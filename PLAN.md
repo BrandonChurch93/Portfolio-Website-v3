@@ -14,6 +14,15 @@ The checklist for the build. `BRIEF.md` holds the rules. This file holds the ord
 
 ## Now
 
+### The audit and the list of proposals (his word, Nov 28: `BRIEF.md`, How we work, "How the page looks changes only from a list he has picked from")
+
+In the web chat, with helper agents. Nothing in it is built into the site until he has picked it.
+
+- [~] The audit: each section as a visitor goes through it, every 3D piece, the effects, and where the picture can be finer while a frame costs less, on his two screens (1728 by 1117 and 2560 by 1440, both at 2). Helper agents are at it since Nov 28, each on its own machine
+- [ ] The list of proposals: what looks good, what could be better, new ideas, each with a still, its cost and Fable's pick. To him as one list
+- [ ] He picks. What he picks is built, each piece on a branch of its own, to `main` only on his word
+- [~] Layouts for every screen and every browser go ahead meanwhile (his word, same entry)
+
 ### The hero's world, built to picture 10 (his word, Nov 26: `BRIEF.md`, Hero, "Picture D is the target for the whole world")
 
 In the web chat, on the branch `slice/layered-hollow`. Not on `main` yet: it goes in by a pull request, behind its switches, once stills prove that the page with no switch is unchanged (the line "The branch onto `main` behind its switches", below). The new world is behind one switch (`?look=d`) and the deep sky behind another (`?sky=deep`): the world as it is today stays what a visitor sees until he says so. Ticked `[~]` when built and measured. Only he ticks `[x]`.
@@ -34,7 +43,7 @@ In the web chat, on the branch `slice/layered-hollow`. Not on `main` yet: it goe
 - [~] Firefox draws the trees. Today it draws the city with none, a fault of `main`'s own. The mend is on a branch of its own cut from `main`, `mend/firefox-trees`, proved by a helper agent in a test build of Firefox and shown to him as Still 48 (Nov 28). **On `main` since Nov 28, 12:08 PM, in pull request 6, by his word (`b3f5666`).** Not seen in Firefox on a Mac
 - [~] The neighbourhood, its two mends and an iPad held sideways onto `main`, behind the switch (his word, Nov 28, about 12:06 PM: `BRIEF.md`, Hero, "The neighbourhood, its two mends, an iPad held sideways and the mend for Firefox are on `main`"). **Merged as pull request 6 on Nov 28 at 12:08 PM (`b3f5666`).** The public site checked after its build on a phone, with the switch and with none. Not seen on his Mac
 - [~] A phone held sideways: his words and the city side by side on the first screen (his go, Nov 28, about 12:06 PM, same entry, with the gap between the two blocks and the buttons' centering to be put right first). Built on the branch `hero/sideways-short`, on top of the line above his name, and shown to him as Still 53. To `main` by a pull request on his word
-- [~] The line above his name says "Designer · AI Product Engineer" (his word, Nov 28, about 12:06 PM: `BRIEF.md`, Hero, "The line above his name is \"Designer · AI Product Engineer\""). Built on the branch `kicker/designer-first`: the hero, the footer and the picture a shared link shows. To `main` only by a pull request, on his word
+- [~] The line above his name says "Designer · AI Product Engineer" (his word, Nov 28, about 12:06 PM: `BRIEF.md`, Hero, "The line above his name is \"Designer · AI Product Engineer\""). Built on the branch `kicker/designer-first`: the hero, the footer and the picture a shared link shows. **Merged as pull request 7 on Nov 28 at 2:20 PM (`9d612f8`), on his word.** The public site serves the new line
 - [ ] Proof: stills of today beside the new world at every screen he named and no film (his word, Nov 27: `BRIEF.md`, How we work, "No films to show him the site"), the type check, a production build, memory and frame times, and where he opens it: the branch's live address, signed in to Vercel. Since Nov 28 the repository's tools take a still with the cost asked before the page makes anything, so a still at the fullest cost is of the fullest world on any machine (`LOG.md`, Nov 28, "The picture tools ask for the cost before the page makes anything")
 - [ ] His own changes on `main` (projects added) and this build both in the finished version (his ruling of Nov 26, 11:12: `BRIEF.md`, Hero). The branch takes `main` in by a merge at the start of every step, never by a rebase
 - [~] A review he asked for on Nov 26, which changes nothing: the hero's sky (he finds it a bit static), Work's two Sun stones and two rails, and the stream. A report with pictures and Fable's picks. The sky's part is delivered, with a mockup film of his idea. Work's and the stream's parts are delivered too (Nov 26, about 7:10 PM): two sheets of stills and a report, `LOG.md`, Nov 26, "A review of Work's Sun stones and rails and of the stream, nothing changed". He has not answered them, and nothing in them is built. He had not seen them (his word, Nov 27, 11:14 AM: `BRIEF.md`, How we work, "He wants to be in the loop"), so they went to him again on Nov 27 at about 11:40 AM, with his "go" asked on the rail and stone options
@@ -545,6 +554,7 @@ Set aside, kept as records: the molten metal test shot at `/lab/pour`, its looks
 - [ ] The project list, with Brandon's category for each
 - [ ] Pictures and video for every project
 - [ ] One project page designed and approved
+- [ ] The words of About and of every project, rewritten with him at the very end (his word, Nov 28, about 2:18 PM: `BRIEF.md`, Words, "The words of About and of every project are stand ins until the end")
 
 ## Phase 7 · The remaining pages (Opus)
 

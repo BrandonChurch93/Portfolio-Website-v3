@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · The line above his name is on `main`, and an audit and a list come before any change to how the page looks (Fable, web chat)
+
+- **His words (about 2:18 and 2:20 PM).** On the line: "Yes, you are good to merge. Sorry." Pull request 7 is merged (`9d612f8`). On the rest: About's and the projects' words wait for the very end, done with him. How the page looks, its 3D pieces and its effects get an audit and a list of proposals first, and nothing from it is built until he picks. Layouts for the screens go ahead. `BRIEF.md`: Hero, Words, How we work.
+- **What changed here.** This branch took `main` in by a merge, so it differs from `main` by the sideways phone alone. The helper agents were given his words: no review of wording, no new trial of a change to the look, and each area sends its findings under his three heads.
+- **Checked:** the public site's home page reads "Designer · AI Product Engineer" (2:21 PM), and its build passed. Nothing built.
+
 ## 2026-11-28 · A phone held sideways in the new look: his words beside the city on the first screen, with the spacing he asked for (Fable, web chat)
 
 - **What he said (about 12:06 PM):** "go with the sideways. Just make sure the spacing between the sections on the left and right are really nice. They look a bit smooshed together and it kinda looks like the button on the right is off centered for where the text is."
