@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProjectView } from '../../../components/ProjectView';
-import { SHARE } from '../../../config/share';
+import { SHARE, pictureAt } from '../../../config/share';
 import { SITE_NAME } from '../../../config/site';
 import { projectOf, projects, standsIn } from '../../../content/projects';
-import { ALL_WORK } from '../../../content/work';
+import { ALL_WORK, SHARE_SIZE, sharePicture } from '../../../content/work';
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -13,7 +13,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const found = projectOf((await params).slug);
   if (!found) return {};
-  const { item, page } = found, url = `${ALL_WORK}/${page.slug}`, images = [{ url: item.picture.src, alt: item.picture.alt }];
+  const { item, page } = found, url = `${ALL_WORK}/${page.slug}`;
+  // Its own picture at the size link previews ask for, where it has one (npm run share). Else the hero's.
+  const file = sharePicture(item), own = file && pictureAt(file);
+  const images = own ? [{ url: own, width: SHARE_SIZE.w, height: SHARE_SIZE.h, type: 'image/jpeg', alt: item.picture.alt }] : SHARE.openGraph.images;
   const title = `${item.name} · ${SITE_NAME}`;
   return {
     title: item.name,
@@ -22,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // A stand in's page is for judging the layout, and is never for a search engine.
     robots: standsIn(page.slug) ? { index: false } : undefined,
     openGraph: { ...SHARE.openGraph, title, description: page.sub, url, images },
-    twitter: { ...SHARE.twitter, title, description: page.sub, images: [item.picture.src] },
+    twitter: { ...SHARE.twitter, title, description: page.sub, images: own ? [own] : SHARE.twitter.images },
   };
 }
 

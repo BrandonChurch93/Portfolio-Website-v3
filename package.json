@@ -19,7 +19,8 @@
     "look": "node scripts/world/look.mjs",
     "match": "node scripts/world/match.mjs",
     "still": "node scripts/world/still.mjs",
-    "picture": "node scripts/world/picture.mjs"
+    "picture": "node scripts/world/picture.mjs",
+    "share": "node scripts/share.mjs"
   },
   "license": "UNLICENSED",
   "dependencies": {

@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Review mends, fourth: a link to a project shows that project's own picture (Fable, web chat)
+
+- **What was wrong.** A link to a project handed apps the card's picture at its own shape, and each app cut it as it liked: four were cut through words or buttons. And every picture's address named his domain, which still serves the portfolio this one replaces, so a link sent before the launch showed no picture.
+- **The mend.** 13 pictures at 1200 by 630 in `public/media/share/` (1.6 MB together), made by `npm run share` (`scripts/share.mjs`, with sharp); `share` on a picture in `src/content/work.ts` says where its link's view is not its card's. The address is the one Vercel names for the project while it builds (`VERCEL_PROJECT_PRODUCTION_URL`), his domain anywhere else; no address of Vercel's is written down. Micro-Interactions Library has no picture yet and shows the hero's. A helper agent's patch (sha256 `c24bea8a6c70...`), its text read here line by line.
+- **Checked:** here, `npm run typecheck` passes, `npm run share -- --check` says 13 pictures, each 1200 by 630, none enlarged, and I looked at all 13. The helper's build passed with the variable set by hand. Not known until a deploy: the address Vercel gives. The page never loads these, so a frame costs the same.
+
 ## 2026-11-28 · Review mends, third: the title says what he does (Fable, web chat)
 
 - **The mend.** The home page's title in a search result, a tab and a shared link is his name, then the line above it in the hero (`TITLE` in `src/config/share.ts`, read from `hero.role`, nothing copied). Until now: his name alone. A helper agent's patch (sha256 `b2a46436fc78...`), read here line by line and taken as it came.

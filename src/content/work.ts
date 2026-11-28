@@ -29,7 +29,9 @@ export interface WorkItem {
   tags: string[];
   // focus: the part of the picture that stays in view when it is cropped, 0 to 1. zoom: how far it is cropped in.
   // loop: a short video of the same view, which plays while the card is awake. Its first frame is the picture.
-  picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string };
+  // share: where the picture a shared link shows (sharePicture, below) differs from the card's view: another part
+  // of the picture, or another of the project's own pictures (src).
+  picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number } };
   page: string;
   links: WorkLink[];
   // The sub categories it is under on the page of all his work. A project is in one category and may be under
@@ -51,6 +53,12 @@ const GITHUB = 'https://github.com/BrandonChurch93';
 // The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
 export const ALL_WORK = '/work';
 
+// The picture a shared link to a project's page shows (public/media/share/, made by `npm run share`): its card's own
+// view at 1200 by 630, the size link previews ask for. A stand in has none, and neither has a project whose picture
+// is still a stand in: their links show the hero's picture, never a plain shape.
+export const SHARE_SIZE = { w: 1200, h: 630 } as const;
+export const sharePicture = (item: WorkItem): string | null => (item.standIn || !item.page || item.picture.src.includes('/stand-in-') ? null : `/media/share/${item.slug}.jpg`);
+
 // How many of a project's links are its main ones, counted from the first: two where it is both a product and the
 // site that sells it (App and Site), one on every other. On a project's page a main link's button carries the arrow
 // that says it leaves this site (his word, Nov 27: "we only need to put it on the primary", and of Kestrel "both
@@ -69,6 +77,9 @@ export const software: WorkItem[] = [
       src: '/media/work/glasses.webp',
       alt: 'The view through the glasses on a city street: a card for the Grace Theater pinned at its storefront, with a label for Trattoria da Lia beside it',
       focus: [0.5, 0.5],
+      // Wider than a link preview: its right side, where the buttons at its right edge are whole and the clock at
+      // its left edge is left out whole.
+      share: { focus: [1, 0.5] },
     },
     page: `${ALL_WORK}/proactive-ui-for-ai-glasses`,
     links: [
@@ -87,6 +98,9 @@ export const software: WorkItem[] = [
       src: '/media/work/claude-docs.webp',
       alt: 'The Ask the Claude Docs type specimen: an answer set in a serif with a cited passage, and a question set in a sans',
       focus: [0.43, 0.4],
+      // Wider than a link preview by a quarter: cut to it, the words at its right edge are cut through. Its page's
+      // own picture is the same specimen with all three voices, and fills the frame from its top.
+      share: { src: '/media/work/claude-docs-full.webp', focus: [0.5, 0] },
     },
     page: `${ALL_WORK}/ask-the-claude-docs`,
     links: [
@@ -107,6 +121,8 @@ export const software: WorkItem[] = [
       alt: 'A Design System Extractor run: the counts of colors, type styles and components it found, and the palette it extracted',
       focus: [0.67, 0.3],
       zoom: 1.75,
+      // The card's view at 1200 across would be enlarged past the picture's own pixels: the whole page's top.
+      share: { focus: [0.5, 0.3], zoom: 1 },
     },
     page: `${ALL_WORK}/design-system-extractor`,
     links: [{ label: 'Code', href: `${GITHUB}/design-system-extractor` }],
@@ -123,6 +139,8 @@ export const software: WorkItem[] = [
       alt: 'A composed answer about a GitHub repo: a sentence that sums it up, then open pull requests, pull requests awaiting review and failing checks',
       focus: [0.36, 0.6],
       zoom: 1.3,
+      // The card's view leaves out the sentence that says what it is: the top of the page, which has it.
+      share: { focus: [0.5, 0], zoom: 1 },
     },
     page: `${ALL_WORK}/generative-ui-github`,
     links: [
@@ -202,7 +220,9 @@ export const more: WorkItem[] = [
     year: '2026',
     line: 'My studio\u2019s site, where accessibility and SEO literally fail the build below a 90. Hand-built design system on 194 CSS tokens, no UI framework, 22 routes of MDX content.',
     tags: ['Design System', 'GSAP', 'Security Headers'],
-    picture: { src: '/media/work/softworks.webp', alt: 'The home page of the Modern Softworks studio site', focus: [0.5, 0.3] },
+    // share: its middle, a little closer. Its mark and name sit in the middle of a picture taller than a link
+    // preview, with a small mark in two of its corners: cut from the top, the name sat low and one mark was gone.
+    picture: { src: '/media/work/softworks.webp', alt: 'The home page of the Modern Softworks studio site', focus: [0.5, 0.3], share: { focus: [0.5, 0.5], zoom: 1.06 } },
     page: `${ALL_WORK}/modern-softworks`,
     links: [{ label: 'View it live', href: 'https://www.modernsoftworks.com' }],
   },
