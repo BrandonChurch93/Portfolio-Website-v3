@@ -157,7 +157,7 @@ export function HeroDraft() {
       </svg>
 
       <header className={styles.words} style={{ top: `${L.words * view.u}px` }}>
-        <p className={styles.role}>Product Engineer · Designer</p>
+        <p className={styles.role}>Designer · AI Product Engineer</p>
         <h1 className={styles.name}>Brandon Church</h1>
         <p className={styles.lead}>
           I take products from the first client conversation all the way to production. I&rsquo;m the person clients trust to own the outcome, not just hand over the artifacts.

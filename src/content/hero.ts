@@ -1,7 +1,7 @@
 // What the hero says. The line, his name and the paragraph are his own, as he sent them. The buttons' words and
 // the preloader's word are stand ins.
 export const hero = {
-  role: 'Product Engineer · Designer',
+  role: 'Designer · AI Product Engineer',
   name: 'Brandon Church',
   lead: 'I take products from the first client conversation all the way to production. I’m the person clients trust to own the outcome, not just hand over the artifacts.',
   // No button here moves a visitor down this page (his ruling, Nov 16). One goes to the page of all his work, the
