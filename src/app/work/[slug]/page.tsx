@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ProjectSchema } from '../../../components/PageSchema';
 import { ProjectView } from '../../../components/ProjectView';
 import { SHARE, pictureAt } from '../../../config/share';
 import { SITE_NAME } from '../../../config/site';
@@ -34,5 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const found = projectOf((await params).slug);
   if (!found) notFound();
-  return <ProjectView {...found} />;
+  return (
+    <>
+      <ProjectView {...found} />
+      {!standsIn(found.page.slug) && <ProjectSchema item={found.item} page={found.page} />}
+    </>
+  );
 }
