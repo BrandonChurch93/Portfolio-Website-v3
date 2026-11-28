@@ -16,8 +16,10 @@ export const PICTURE = {
   // The world as picture 10 draws it (?look=d): where its files are, all of them. What broke away is the same in
   // both looks but is cut against the planet that hides it, and the two planets do not hide the same of it, so that
   // look has pages of its own. `bare` is its planet without the falling sand, which nothing asks for: it is there
-  // to judge a moving sand over a still planet by.
-  drawn: { dir: '/media/world-d', bare: 'planet-no-sand.webp' },
+  // to judge a moving sand over a still planet by. `riding` is how many shards ride its neck at once: each wears a
+  // picture of one shard alone, where the other look's pictures hold several, so it takes more of them to be as
+  // fine a scatter.
+  drawn: { dir: '/media/world-d', bare: 'planet-no-sand.webp', riding: 48 },
   // How many of a file's pixels a unit of the board gets, and the moment on the clock the pictures are taken at.
   scale: 2,
   t: 9,
@@ -35,9 +37,21 @@ export const PICTURE = {
   // The neck of light under the core, cut from the planet with the stream's light on it: how bright a place of it
   // has to be, 0 to 255, to be the light itself, from none of it to all of it.
   neck: [120, 200],
-  // The most shards riding the neck that are kept, and the fewest pixels one has to cover to be kept.
-  riders: [18, 60],
-  // And how many ride at once, each wearing one of the kept pictures in turn.
+  // The fewest pixels of a shard riding the neck that have to be seen for it to be kept. As many are kept as ride
+  // at once in that look, so that no two wear the same picture.
+  riders: 12,
+  // How they are gathered. after: the moments they are taken at, in seconds after `t`. seen: how plainly a place has
+  // to change the neck, 0 to 255, to be a shard's own. thin: one no wider or no taller than this many pixels is a
+  // line and not a shard. most: the most pixels of one, so none is larger than the largest that rode before. fill:
+  // the least share of the inside of its outline that has to be seen. dark: under what share of its own bright
+  // places a pixel is dark, and the most of a shard that may be: a solid one's face is dark until it turns to the
+  // light, and reads as an outline. alike: two as wide, as tall and as much seen as each other to within this
+  // share are one shard twice, and one is kept: the share for a small one, and for a large one, whose shape is
+  // plainer to see. mix: from how many pixels seen a shard is a large one, and the share of the kept that are
+  // large, as in the live frame, where most are small.
+  gather: { after: [0, 0.8, 1.6, 2.4, 3.2, 4, 4.8, 5.6, 6.4, 7.2, 8, 8.8, 9.6, 10.4, 11.2, 12, 12.8, 13.6, 14.4, 15.2], seen: 96, thin: 2, most: 160, fill: 0.45, dark: [0.6, 0.05], alike: [0.05, 0.12], mix: [60, 0.25] },
+  // And how many ride at once, each wearing one of the kept pictures in turn. The look picture 10 draws has its
+  // own count (drawn.riding).
   riding: 16,
   // Over how many units the stream's light gives way at its leading end.
   soft: 14,

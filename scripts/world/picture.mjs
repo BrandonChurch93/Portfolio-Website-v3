@@ -16,7 +16,9 @@
 // the planet that hides it, and the two looks' planets do not hide the same of it, so each look has its own pages.
 // A planet taken alone leaves that hiding as it was: after a change to the planet's outline, take the look whole.
 // --tier high asks the world for that tier where the machine would choose a lower one by itself (a renderer in
-// software), --wait is how many seconds the world is given to be whole, and --out writes to another folder.
+// software), before the world is made, so that it is that tier's world and the same one every time. --wait is how
+// many seconds the world is given to be whole, and --out writes to another folder.
+// The shards that ride the neck are gathered at a few moments of the clock, each cut out alone (PICTURE.gather).
 import process from 'node:process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { browser, parseArgs, server } from '../lib.mjs';
@@ -55,9 +57,18 @@ try {
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
+  // The world is made once, at the tier the page has at that moment, and a tier asked for afterwards changes how it
+  // is drawn and not what it is made of: how many shards ride the neck (26 or 14) and how many strands the neck has.
+  // Asked for after the page had loaded, as it used to be, the tier came before the making on one load and after it
+  // on the next, and the same clock gave 7 shards one day and 12 another. So it is asked for the moment the page
+  // offers its hooks, which is before any piece is made, and the take stops if a world was there already.
+  if (flags.tier) await page.addInitScript((tier) => {
+    let site;
+    Object.defineProperty(window, '__site', { configurable: true, get: () => site, set: (v) => { site = v; window.__tierFirst = !document.querySelector('[data-piece="world"] canvas'); if (v) v.tier(tier); } });
+  }, flags.tier);
   await page.goto(`${srv.base}/lab/piece/world?size=${HOST.tall}&wide=${HOST.wide}&label=0&ui=0&hook=1&lines=0${look ? `&look=${look}` : ''}`, { waitUntil: 'load', timeout: 240000 });
   await page.waitForFunction(() => Boolean(window.__site), null, { timeout: 180000 });
-  if (flags.tier) await page.evaluate((v) => window.__site.tier(v), flags.tier);
+  if (flags.tier && !(await page.evaluate(() => window.__tierFirst === true))) throw new Error(`picture: the world was made before the tier ${flags.tier} could be asked for, so it is not that tier's world: nothing is written`);
   await page.waitForFunction(() => { try { return window.__site.piece('world').whole(); } catch { return false; } }, null, { timeout: Number(flags.wait ?? 240) * 1000 });
   await page.evaluate((t) => window.__site.freeze(t), PICTURE.t);
   await page.evaluate(() => window.__site.settle());
@@ -105,9 +116,10 @@ try {
     scratch.width = W; scratch.height = H;
     const g = scratch.getContext('2d', { willReadFrequently: true });
     const stream = (on) => { if (on) w.setStream(1, 10, P.run); else w.setStream(0, 61, 1); };
-    // The piece draws at once when it is held, and its canvas is read before the browser takes the frame.
+    // The piece draws at once when it is held, and its canvas is read before the browser takes the frame. Where
+    // everything is at a moment comes from the clock alone, so a moment taken twice is the same picture.
     // The planet is taken whole, with the haze under it. What broke away is taken without: it is never behind it.
-    const grab = ([x, y, ww, hh]) => { w.freeze(T); g.clearRect(0, 0, ww, hh); if (haze && hazed) g.drawImage(under, haze.at[0] - x, haze.at[1] - y); g.drawImage(gl, x, y, ww, hh, 0, 0, ww, hh); return g.getImageData(0, 0, ww, hh); };
+    const grab = ([x, y, ww, hh], at = T) => { w.freeze(at); g.clearRect(0, 0, ww, hh); if (haze && hazed) g.drawImage(under, haze.at[0] - x, haze.at[1] - y); g.drawImage(gl, x, y, ww, hh, 0, 0, ww, hh); return g.getImageData(0, 0, ww, hh); };
     const crop = (im, [x, y, ww, hh]) => { const o = new ImageData(ww, hh); for (let r = 0; r < hh; r++) o.data.set(im.data.subarray(((y + r) * im.width + x) * 4, ((y + r) * im.width + x + ww) * 4), r * ww * 4); return o; };
     // The boxes round what is drawn in a pair of pictures: what touches, or nearly, is one box.
     const boxes = (a, c) => {
@@ -207,19 +219,104 @@ try {
       rock = { box: neckBox, cut: put(lit) };
       neck = { box: neckBox, cut: put(light) };
     }
-    // The shards that ride the neck, each cut out of what they add to it.
-    const riders = [];
+    // The shards that ride the neck, each cut out alone, of what it adds to the neck. One moment has few of them and
+    // the 16 that ride in the page each wear one picture, so they are gathered at a few moments (P.gather.after), each
+    // taken the same way: the neck at that moment without them, and with them.
+    const riders = [], said = { found: 0, small: 0, thin: 0, large: 0, open: 0, dark: 0, alike: 0 };
     if (neckBox) {
-      const bare = crop(bright, neckBox);
-      core.riders(true);
-      const ridden = crop(grab([0, 0, W, H]), neckBox), only = new ImageData(new Uint8ClampedArray(ridden.data), ridden.width, ridden.height);
-      for (let i = 0; i < only.data.length; i += 4) {
-        const d = Math.max(Math.abs(ridden.data[i] - bare.data[i]), Math.abs(ridden.data[i + 1] - bare.data[i + 1]), Math.abs(ridden.data[i + 2] - bare.data[i + 2]), Math.abs(ridden.data[i + 3] - bare.data[i + 3]));
-        only.data[i + 3] = Math.round(ridden.data[i + 3] * Math.min(1, Math.max(0, (d - 8) / 30)));
+      const G = P.gather, nw = neckBox[2], nh = neckBox[3], found = [];
+      for (const after of G.after) {
+        core.riders(false);
+        const bare = grab(neckBox, T + after);
+        core.riders(true);
+        const ridden = grab(neckBox, T + after);
+        // How much of a place is a shard: all of it where it changes the neck plainly.
+        const a = new Uint8ClampedArray(nw * nh), solid = new Uint8Array(nw * nh), body = new Uint8Array(nw * nh), mark = new Int32Array(nw * nh);
+        for (let k = 0, i = 0; k < a.length; k++, i += 4) {
+          const d = Math.max(Math.abs(ridden.data[i] - bare.data[i]), Math.abs(ridden.data[i + 1] - bare.data[i + 1]), Math.abs(ridden.data[i + 2] - bare.data[i + 2]), Math.abs(ridden.data[i + 3] - bare.data[i + 3]));
+          a[k] = Math.round(ridden.data[i + 3] * Math.min(1, Math.max(0, (d - 8) / 30)));
+          solid[k] = a[k] >= G.seen ? 1 : 0;
+        }
+        // A shard behind the neck shows through the soft edge of the neck's bright middle as a line one pixel wide,
+        // above and below what is seen of it beside the neck. That line is no part of a shard's shape: a place with
+        // nothing of a shard to its left or its right is left out.
+        for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) { const k = y * nw + x; if (solid[k] && ((x > 0 && solid[k - 1]) || (x < nw - 1 && solid[k + 1]))) body[k] = 1; }
+        // One shard, one cut: only pixels that touch are one cut, so two shards near each other are two.
+        let n = 0;
+        for (let k0 = 0; k0 < body.length; k0++) {
+          if (!body[k0] || mark[k0]) continue;
+          n++;
+          const todo = [k0], own = [];
+          mark[k0] = n;
+          let l = nw, t = nh, r = -1, f = -1;
+          while (todo.length) {
+            const k = todo.pop(), x = k % nw, y = (k - x) / nw;
+            own.push(k);
+            if (x < l) l = x; if (y < t) t = y; if (x > r) r = x; if (y > f) f = y;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx, yy = y + dy, kk = yy * nw + xx;
+              if (xx < 0 || yy < 0 || xx >= nw || yy >= nh || !body[kk] || mark[kk]) continue;
+              mark[kk] = n;
+              todo.push(kk);
+            }
+          }
+          // How wide and how tall its own pixels are, and then a pixel of room round it, where its soft edge is.
+          const lean = Math.min(r - l + 1, f - t + 1);
+          l = Math.max(0, l - 1); t = Math.max(0, t - 1); r = Math.min(nw - 1, r + 1); f = Math.min(nh - 1, f + 1);
+          const bw = r - l + 1, bh = f - t + 1, cut = new ImageData(bw, bh), luma = [];
+          let red = 0, blue = 0;
+          for (let y = t; y <= f; y++) for (let x = l; x <= r; x++) {
+            const k = y * nw + x, o = ((y - t) * bw + (x - l)) * 4;
+            // Its own pixels, and its soft edge: what lies against them and is no other shard's, nor a line's.
+            let mine = mark[k] === n;
+            if (!mine && !solid[k]) for (let dy = -1; dy <= 1 && !mine; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < nw && yy < nh && mark[yy * nw + xx] === n) { mine = true; break; } }
+            if (!mine) continue;
+            cut.data[o] = ridden.data[k * 4]; cut.data[o + 1] = ridden.data[k * 4 + 1]; cut.data[o + 2] = ridden.data[k * 4 + 2]; cut.data[o + 3] = a[k];
+            if (mark[k] === n) { luma.push(0.299 * ridden.data[k * 4] + 0.587 * ridden.data[k * 4 + 1] + 0.114 * ridden.data[k * 4 + 2]); red += ridden.data[k * 4]; blue += ridden.data[k * 4 + 2]; }
+          }
+          // How much of the inside of its outline is seen: what cannot be reached from the cut's edge is inside.
+          const reach = new Uint8Array(bw * bh), walk = [];
+          for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if ((x === 0 || y === 0 || x === bw - 1 || y === bh - 1) && mark[(y + t) * nw + x + l] !== n) { reach[y * bw + x] = 1; walk.push(y * bw + x); }
+          while (walk.length) {
+            const k = walk.pop(), x = k % bw, y = (k - x) / bw;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const xx = x + dx, yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= bw || yy >= bh || reach[yy * bw + xx] || mark[(yy + t) * nw + xx + l] === n) continue;
+              reach[yy * bw + xx] = 1;
+              walk.push(yy * bw + xx);
+            }
+          }
+          const inside = bw * bh - reach.reduce((s, v) => s + v, 0);
+          // How much of it is dark beside its own bright places: a solid shard's face is dark until it turns to the
+          // light while its edges burn, and such a one reads as an outline.
+          luma.sort((p, q) => p - q);
+          const top = luma[Math.floor(0.8 * (luma.length - 1))], dark = luma.filter((v) => v < G.dark[0] * top).length / luma.length;
+          // And how white it is: a copper one has little blue to its red, a white one nearly as much.
+          found.push({ cut, size: [bw, bh], lean, seen: own.length, fill: own.length / inside, dark, white: blue / Math.max(1, red) });
+        }
       }
-      const found = boxes(only, null).filter((q) => q[2] * q[3] >= P.riders[1]).sort((p, r) => r[2] * r[3] - p[2] * p[3]).slice(0, P.riders[0]);
-      for (const q of found) riders.push({ box: q, cut: put(crop(only, q)) });
       core.riders(false);
+      // Each a shard no other kept one is like, the largest looked at first.
+      said.found = found.length;
+      const alike = (p, q, by) => Math.abs(p - q) <= by * Math.max(p, q), good = [];
+      for (const c of found.sort((p, q) => q.seen - p.seen)) {
+        if (c.seen < P.riders[1]) { said.small++; continue; }
+        if (c.lean <= G.thin) { said.thin++; continue; }
+        if (c.seen > G.most) { said.large++; continue; }
+        if (c.fill < G.fill) { said.open++; continue; }
+        if (c.dark > G.dark[1]) { said.dark++; continue; }
+        const by = G.alike[c.seen >= G.mix[0] ? 1 : 0];
+        if (good.some((k) => alike(c.size[0], k.size[0], by) && alike(c.size[1], k.size[1], by) && alike(c.seen, k.seen, by))) { said.alike++; continue; }
+        good.push(c);
+      }
+      // Of those, the mix of sizes the live frame has: so many of the large ones (G.mix), the rest small. Where
+      // there are more than are wanted, the ones that keep most of their copper, so the scatter reads gold and not
+      // white. Then large and small in turn, so that any run of the list has the mix.
+      const copper = (p, q) => p.white - q.white, large = good.filter((c) => c.seen >= G.mix[0]).sort(copper), small = good.filter((c) => c.seen < G.mix[0]).sort(copper);
+      const want = Math.min(P.riders[0], good.length), nl = Math.min(large.length, Math.max(Math.round(want * G.mix[1]), want - small.length)), kept = [];
+      for (let i = 0, a = 0, b = 0; i < want; i++) kept.push(Math.floor((i + 1) * nl / want) > Math.floor(i * nl / want) ? large[a++] : small[b++]);
+      said.good = good.length; said.big = nl; said.white = kept.length ? [Math.min(...kept.map((c) => c.white)), Math.max(...kept.map((c) => c.white))] : [0, 0];
+      for (const c of kept) riders.push({ box: [0, 0, c.size[0], c.size[1]], seen: c.seen, cut: put(c.cut) });
     }
 
     // What broke away, a group at a time, with every other part drawn as depth alone.
@@ -282,8 +379,8 @@ try {
       cuts.forEach((im, i) => { if (where[i][0] === n) k.putImageData(im, where[i][1], where[i][2]); });
       return { size: [p.w, p.h], data: c.toDataURL('image/webp', P.quality.page).split(',')[1] };
     });
-    return { planet, bare, haze, files, where, neck, rock, riders, ride: core.ride, groups: outGroups, chips: outChips, area: cuts.reduce((s, im) => s + im.width * im.height, 0) };
-  }, { T: PICTURE.t, groups, chips, P: { run: PICTURE.run, most: PICTURE.most, gutter: PICTURE.gutter, quality: PICTURE.quality, neck: PICTURE.neck, riders: PICTURE.riders }, W, H, alone });
+    return { planet, bare, haze, files, where, neck, rock, riders, said, ride: core.ride, groups: outGroups, chips: outChips, area: cuts.reduce((s, im) => s + im.width * im.height, 0) };
+  }, { T: PICTURE.t, groups, chips, P: { run: PICTURE.run, most: PICTURE.most, gutter: PICTURE.gutter, quality: PICTURE.quality, neck: PICTURE.neck, riders: [look ? PICTURE.drawn.riding : PICTURE.riding, PICTURE.riders], gather: PICTURE.gather }, W, H, alone });
 
   // In the host's units from here on.
   const u = (v) => Math.round((v / S) * 100) / 100, units = (bx) => bx.map(u);
@@ -345,6 +442,7 @@ try {
   const sprites = outGroups.reduce((s, G) => s + cutsOf(G).length, 0), lits = outGroups.reduce((s, G) => s + cutsOf(G).filter((q) => q.lit).length, 0), tiles = outGroups.reduce((s, G) => s + G.tiles.length * (G.lane ? 2 : 1), 0);
   console.log(`picture: ${outGroups.length} groups (${outGroups.filter((G) => G.lane).length} in the lane), ${tiles} tiles, ${sprites} cuts of them (${lits} lit), ${layers.chips.length} chips, ${layers.riders.length} riders, ${(made.area / 1e6).toFixed(1)} million pixels of cuts`);
   console.log(`picture: the lane is ${lane.join(', ')} · the neck ${neck ? neck.box.join(', ') : 'none'}`);
+  { const k = made.said, px = made.riders.reduce((n, r) => n + r.seen, 0); console.log(`picture: the riders: ${k.found} found at ${PICTURE.gather.after.length} moments, ${made.riders.length} kept, of ${k.good} good ones, ${k.big} of them large, of ${px} pixels seen, the largest ${Math.max(0, ...made.riders.map((r) => r.seen))} · left out: ${k.small} small, ${k.thin} thin, ${k.large} large, ${k.open} open, ${k.dark} dark, ${k.alike} alike${flags.tier ? ` · the world was made at tier ${flags.tier}` : ''}`); }
   const layerPx = outGroups.reduce((s, G) => s + G.tiles.reduce((k, t) => k + t.box[2] * t.box[3], 0) * S * S * (G.lane ? 2 : 1), 0);
   console.log(`picture: the tiles' layers come to ${(layerPx / 1e6).toFixed(1)} million pixels at ${S} to a unit`);
   if (errors.length) { console.log('ERRORS'); for (const e of errors) console.log(`  ${e}`); process.exitCode = 1; }

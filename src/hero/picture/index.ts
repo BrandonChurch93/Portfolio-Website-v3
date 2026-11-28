@@ -35,8 +35,9 @@ const FRONT = CORE.at[2] - 40;
 
 export function mountPicture(host: HTMLElement, opts: { onReady?: () => void; onProgress?: (share: number) => void } = {}): WorldPicture {
   const root = make(styles.world, host), planet = make(styles.planet, root, 'img') as HTMLImageElement;
-  // The look the address asks for has its own folder. A page is this look's own unless its list says where it is.
-  const dir = isDrawn(new URLSearchParams(location.search)) ? PICTURE.drawn.dir : PICTURE.dir;
+  // The look the address asks for has its own folder, and its own count of shards riding the neck. A page is this
+  // look's own unless its list says where it is.
+  const other = isDrawn(new URLSearchParams(location.search)), dir = other ? PICTURE.drawn.dir : PICTURE.dir, riding = other ? PICTURE.drawn.riding : PICTURE.riding;
   const file = (name: string): string => stamped(`${dir}/${name}`);
   let page = (i: number): string => file(PICTURE.page(i));
   root.setAttribute('aria-hidden', 'true');
@@ -81,7 +82,7 @@ export function mountPicture(host: HTMLElement, opts: { onReady?: () => void; on
     const neck = (): void => {
       necked = true;
       ride = L.ride;
-      if (ride && L.riders.length) for (let i = 0; i < PICTURE.riding; i++) {
+      if (ride && L.riders.length) for (let i = 0; i < riding; i++) {
         const r = L.riders[i % L.riders.length], [pw, ph] = L.pages[r.on[0]], e = make(styles.chip, hold!, 'i');
         Object.assign(e.style, { width: U(r.size[0]), height: U(r.size[1]), backgroundImage: `url(${page(r.on[0])})`, backgroundSize: `${U(pw / S)} ${U(ph / S)}`, backgroundPosition: `${U(-r.on[1] / S)} ${U(-r.on[2] / S)}` });
         riders.push({ r, el: e, was: '' });
