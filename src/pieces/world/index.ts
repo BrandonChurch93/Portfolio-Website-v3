@@ -9,7 +9,7 @@ import type { Piece, PieceOptions } from '../../world/piece';
 import { slice } from '../../world/build';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
-import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, isDrawn, isHazed } from './layout';
+import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed } from './layout';
 import { GLINT, STREAM_LONG, WARM, color, world } from './light';
 import { night } from './night';
 import { keep, type Kept } from './kept';
@@ -80,6 +80,7 @@ const loaders: Record<PartName, () => Promise<PartFactory>> = {
   spire: () => import('./parts/spire').then((m) => m.build),
   towers: () => import('./parts/towers').then((m) => m.build),
   trees: () => import('./parts/trees').then((m) => m.build),
+  houses: () => import('./parts/houses').then((m) => m.build),
   debris: () => import('./parts/debris').then((m) => m.build),
   rest: () => import('./parts/rest').then((m) => m.build),
 };
@@ -96,10 +97,12 @@ export interface WorldExtras {
   // drew, how many shader programs it has had compiled, and what the graphics card holds for it.
   // For timing a frame: the world drawn without these parts.
   without(names: string[]): void;
-  // For the script that takes the world as pictures (scripts/world/picture.mjs): what broke away's own tools, and
-  // every other part drawn as depth alone, so a picture of some pieces is cut where the planet stands before them.
+  // For the script that takes the world as pictures (scripts/world/picture.mjs): what broke away's own tools, the
+  // core's and the rock's (which has some only as picture 10 draws it), and every other part drawn as depth alone,
+  // so a picture of some pieces is cut where the planet stands before them.
   debris(): unknown;
   core(): unknown;
+  rock(): unknown;
   ghost(on: boolean): void;
   stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; geometries: number; textures: number; passes: string[]; sharp: ReturnType<Sharp['state']> | null };
   // With ?trace=1, what each frame did and what the making did, since the last call: for finding the frames that run long.
@@ -337,7 +340,7 @@ export function createWorld(): WorldPiece {
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
       h.prepend(canvas);
       const q = new URLSearchParams(location.search), asked = q.get('only') as PartName | null;
-      only = asked && PARTS.includes(asked) ? asked : null;
+      only = asked && PARTS.includes(asked) && (asked !== 'houses' || housed(q)) ? asked : null;
       close = CLOSE[q.get('close') ?? ''] ?? null;
       if (Number(q.get('zoom')) > 0) zoom = Number(q.get('zoom'));
       glow = q.get('glow') === '1';
@@ -370,7 +373,7 @@ export function createWorld(): WorldPiece {
       moon.position.set(...MOONWARD).normalize().multiplyScalar(MOON.far).add(moon.target.position);
       s.add(moon, moon.target);
 
-      const names = only ? [only] : [...PARTS];
+      const names = only ? [only] : PARTS.filter((n) => n !== 'houses' || housed(q));
       parts = [];
       const made = new Set<PartName>(), stands = new Set<number>();
       // The world is made in two helpings. What is on the first screen first (ABOVE), side by side, so those files
@@ -525,6 +528,7 @@ export function createWorld(): WorldPiece {
     without(names: string[]) { left = new Set(names); stale = true; unsharp(); },
     debris: () => parts.find((p) => p.name === 'debris')?.part.tools ?? null,
     core: () => parts.find((p) => p.name === 'core')?.part.tools ?? null,
+    rock: () => parts.find((p) => p.name === 'rock')?.part.tools ?? null,
     ghost(on: boolean) {
       for (const p of parts) if (p.name !== 'debris') p.part.group.traverse((o) => {
         for (const m of [(o as THREE.Mesh).material].flat()) {
