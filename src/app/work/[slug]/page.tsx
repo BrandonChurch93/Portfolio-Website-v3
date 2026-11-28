@@ -22,8 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: item.name,
     description: page.sub,
     alternates: { canonical: url },
-    // A stand in's page is for judging the layout, and is never for a search engine.
-    robots: standsIn(page.slug) ? { index: false } : undefined,
+    // A stand in's page is for judging the layout, and is never for a search engine. A real project's page leaves
+    // robots out, so that the layout's rule holds for it (nothing is indexed until the launch). Written here as
+    // "undefined" it would replace that rule, and the real projects alone would be open to a search engine.
+    ...(standsIn(page.slug) ? { robots: { index: false } } : {}),
     openGraph: { ...SHARE.openGraph, title, description: page.sub, url, images },
     twitter: { ...SHARE.twitter, title, description: page.sub, images: own ? [own] : SHARE.twitter.images },
   };
