@@ -43,6 +43,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Any address of Vercel's own that serves the site: never for a search engine, before the launch or after
+        // it, when the same pages are also on his domain. The pages open there as they did.
+        source: '/:path*',
+        has: [{ type: 'host', value: '.*\\.vercel\\.app' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
         // The world's files, when asked for by this build's name.
         source: '/world/:file*',
         has: [{ type: 'query', key: 'v' }],
