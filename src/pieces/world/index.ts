@@ -9,7 +9,7 @@ import type { Piece, PieceOptions } from '../../world/piece';
 import { slice } from '../../world/build';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
-import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, isDrawn, isHazed } from './layout';
+import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed } from './layout';
 import { GLINT, STREAM_LONG, WARM, color, world } from './light';
 import { night } from './night';
 import { keep, type Kept } from './kept';
@@ -80,6 +80,7 @@ const loaders: Record<PartName, () => Promise<PartFactory>> = {
   spire: () => import('./parts/spire').then((m) => m.build),
   towers: () => import('./parts/towers').then((m) => m.build),
   trees: () => import('./parts/trees').then((m) => m.build),
+  houses: () => import('./parts/houses').then((m) => m.build),
   debris: () => import('./parts/debris').then((m) => m.build),
   rest: () => import('./parts/rest').then((m) => m.build),
 };
@@ -339,7 +340,7 @@ export function createWorld(): WorldPiece {
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
       h.prepend(canvas);
       const q = new URLSearchParams(location.search), asked = q.get('only') as PartName | null;
-      only = asked && PARTS.includes(asked) ? asked : null;
+      only = asked && PARTS.includes(asked) && (asked !== 'houses' || housed(q)) ? asked : null;
       close = CLOSE[q.get('close') ?? ''] ?? null;
       if (Number(q.get('zoom')) > 0) zoom = Number(q.get('zoom'));
       glow = q.get('glow') === '1';
@@ -372,7 +373,7 @@ export function createWorld(): WorldPiece {
       moon.position.set(...MOONWARD).normalize().multiplyScalar(MOON.far).add(moon.target.position);
       s.add(moon, moon.target);
 
-      const names = only ? [only] : [...PARTS];
+      const names = only ? [only] : PARTS.filter((n) => n !== 'houses' || housed(q));
       parts = [];
       const made = new Set<PartName>(), stands = new Set<number>();
       // The world is made in two helpings. What is on the first screen first (ABOVE), side by side, so those files

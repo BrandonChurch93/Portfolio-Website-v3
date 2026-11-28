@@ -97,7 +97,7 @@ vec3 lamped( vec3 own, vec3 facing, vec2 here, vec3 lamp ) {
 // which hold a place's color and not its turn. The ground lies flat and is seen nearly edge on: by its own turn it
 // would stay dark under the cursor and be lit far below it. So it is taken to be turned `facing`, half up and half
 // toward the visitor, and it takes `share` of its color as it stands lit at rest.
-const GROUND = { facing: [0, Math.SQRT1_2, Math.SQRT1_2], share: 0.7 } as const;
+export const GROUND = { facing: [0, Math.SQRT1_2, Math.SQRT1_2], share: 0.7 } as const;
 export const GROUNDED = /* glsl */ `
 vec3 grounded( vec3 own, vec2 here, vec3 lamp ) {
 	return ${f(GROUND.share)} * lamped( own, ${v3(GROUND.facing)}, here, lamp );

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../config/palette';
-import { D2R, MOONWARD, PYRAMID, ROW, drawn, ground, noise, pyramidal, seeded, within } from '../layout';
+import { D2R, MOONWARD, PYRAMID, ROW, drawn, ground, housed, noise, pyramidal, seeded, within } from '../layout';
 import { load } from '../files';
 import type { PartFactory } from '../part';
 import { TOWERS, TREES } from '../placed';
+import { HOUSES } from './houses/design';
 import { isDrawn, lampOf } from './rock/drawn';
 import { leaves, release } from './trees/atlas';
 import { CROWN, DRAWN, FAR, FILES, MODELS, SHADE } from './trees/design';
@@ -212,7 +213,12 @@ export const build: PartFactory = async ({ query }) => {
   const sized = ground0.map(([x, z, , tone, turn], i) => [x, z, own[i].s, tone, turn] as const);
   const look = query.get('treecull') === '0' ? { kept: sized.map((_, i) => i), back: sized.map(() => false) } : viewed(sized, own.map((o) => o.stand), seat);
   const kept = look.kept.map((i) => sized[i]), mine = look.kept.map((i) => own[i]), back = look.back;
-  if (query.get('treecount')) console.error(`trees: ${TREES.length} planned, ${ground0.length} with ground, ${kept.length} drawn, ${back.filter(Boolean).length} far, ${kept.filter((t) => t[1] === ROW.z).length} of the ${TREES.filter((t) => t[1] === ROW.z).length} behind the dunes`);
+  // The ground the neighbourhood takes from the belt, where it stands (HOUSES.builds in ./houses/design.ts). A tree
+  // there is left out last of all, after the view, the models and the shade were worked out with it, so every tree
+  // that stays is drawn as it was.
+  const build = housed(query), rows: readonly (readonly number[])[] = build ? HOUSES.builds[build].cleared : [];
+  const cleared = (x: number, z: number): boolean => rows.some(([from, to, toward]) => x >= from && x < to && z >= toward);
+  if (query.get('treecount')) console.error(`trees: ${TREES.length} planned, ${ground0.length} with ground, ${kept.length} drawn, ${kept.filter(([x, z]) => cleared(x, z)).length} of them left out for the houses, ${back.filter(Boolean).length} far, ${kept.filter((t) => t[1] === ROW.z).length} of the ${TREES.filter((t) => t[1] === ROW.z).length} behind the dunes`);
   // The way a tree's shade lies on the ground: away from the moon.
   const away = new THREE.Vector2(-MOONWARD[0], -MOONWARD[2]).normalize();
 
@@ -235,6 +241,7 @@ export const build: PartFactory = async ({ query }) => {
 
   const byModel: { m: THREE.Matrix4; tone: THREE.Color; tree: [number, number, number, number]; reach: number[] }[][] = MODELS.map(() => []);
   kept.forEach(([x, z, size, tone, turn], i) => {
+    if (cleared(x, z)) return;
     let behind = 0, cover = 0;
     for (const [bx, bz, w, , tall] of TOWERS) if (bz < z - 4 && z - bz < BEHIND.deep && Math.abs(bx - x) < w / 2 + BEHIND.side) behind += tall * (1 - (z - bz) / BEHIND.deep);
     for (const [ox, oz, os] of kept) {

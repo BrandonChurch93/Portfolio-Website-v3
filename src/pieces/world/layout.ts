@@ -93,6 +93,16 @@ export const isDrawn = (query: URLSearchParams): boolean => query.get('look') ==
 // own back rows (MIST in ./parts/towers/materials.ts): wherever the whole world is drawn as the page has it. The two
 // are one haze, so neither is ever on without the other.
 export const isHazed = (query: URLSearchParams): boolean => isDrawn(query) && !query.get('only') && !query.get('close') && query.get('was') !== '1';
+// Which build of the neighbourhood stands in that look, if any (./parts/houses.ts; HOUSES.builds in
+// ./parts/houses/design.ts): `full` is picture M's neighbourhood whole, `near` only what stands on the bare ground
+// beside the pyramid. The look draws HOUSED; ?court=full and ?court=near ask for one by name, and ?court=0 for
+// none, which is that ground as it was.
+export type Housed = 'full' | 'near';
+const HOUSED: Housed = 'full';
+export const housed = (query: URLSearchParams): Housed | null => {
+  const asked = query.get('court');
+  return !isDrawn(query) || asked === '0' ? null : asked === 'full' || asked === 'near' ? asked : HOUSED;
+};
 
 // The world as picture 10 has it (?look=d): the torn planet under the land, and the dunes, as pictures of this one
 // view, which the page lights (./parts/rock/drawn.ts; made by scripts/world/drawn.mjs from
