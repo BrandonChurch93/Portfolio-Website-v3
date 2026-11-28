@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Review mends, second: on a phone, Work's cards light as the rule says (Fable, web chat)
+
+- **What was wrong.** On a phone a card lights when its middle is near the middle of the screen. The cards of the categories not showing lie hidden in the same rows and were counted too. A stand in is shorter, so its middle is higher and it was taken for the nearest: cards 2 to 4 of a category stayed at rest until they had all but reached the middle.
+- **The mend** (`src/components/WorkCard.tsx`, 10 lines added, 1 removed): a hidden card is left out, and the page looks again when a category shows or puts away its cards. A helper agent's patch (sha256 `669ac26ec83b...`), read here line by line and taken as it came. A phone only: off a phone the changed lines are never reached.
+- **Checked:** `npm run typecheck` passes here. As the helper agent measured in a test browser set up as a phone (390 by 844 at 3, touch), Work walked in 50 px steps under every category: 156 steps with a card within the rule's distance, lit in 156; no card lit when the rule says none; no hidden card lit. Today's page on the same walk under Software: lit in 26 of 41. Not done: a real phone, an iPad and a desktop in a browser (read in the code only), `npm run mem` (cannot run here).
+- **Half finished:** on this branch only. To `main` by one pull request with the other mends, on his word.
+
 ## 2026-11-28 · Review mends, first: the older portfolio's project links land on their projects (Fable, web chat)
 
 - **What it was.** A helper agent reviewing search and sharing found that the eight project addresses of the portfolio this one replaces (`/projects/<slug>`, read from its sitemap on Nov 28) show "404. This page is not here." on this site. They are in search results and in links he has sent.
