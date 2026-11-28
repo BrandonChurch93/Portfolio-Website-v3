@@ -2,6 +2,16 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Several tracks at once, by his word: the rest of the review starts, and the branch holds the mends (Fable, web chat)
+
+- **What he said (about 11:05 AM, on Still 49):** "Looks great, good work. Are you able to work on multiple things at once? Would love for you to analyze the rest of the stuff I asked you to instead of just working on one thing at a time." The reading is in `BRIEF.md`, How we work, "Work is shown piece by piece, and several tracks run at once". It is not a word to merge.
+- **This branch now holds the mends,** by two merges made without a checkout: `court/patch-2` (`1e98ecc`) and `mend/firefox-trees` (`d12bd00`). Its tree is the one "merge all" would take to `main`. No pull request yet: the proofs of this tree with no switch are running here.
+- **Helper agents at work since about 11:20 AM,** each on its own machine. None changes the repository.
+    - The four side questions run again: a phone held sideways (`?short=1`), short wide windows (`?fit=1`), the sky's clearing, the one soft row on a 5K screen. For the last, the helper agent is asked first for a form of the mend that does not move the join of the core and the stream at all.
+    - New: the recommendations for the Sun stones and the rails built as trials behind switches (a patch file, never applied without his word, since both are drawn in `src/stream`); a review of Skills and its 3D things; a review of About and Contact; the page as a designed page (type, spacing, words, links, keyboard and reader access, what a shared link shows); every screen below the hero, both ways up, in three engines; where the page's weight and work go, and ways to raise quality without lowering performance.
+- **A helper agent's reading of the mends in three engines, not counted again here.** Under the pointer some 390 to 520 pixels of the houses go darker than at rest by over 2 levels of 255, each a line 1 device pixel wide beside a door, a window or a post that wakes. The neighbourhood as he was shown it had more (638 to 714) and had solid patches. The mends have none. Looked at here on its crops, at the page's size and enlarged: not seen at the page's size. The cause is not known (the helper agent reads it as the edge smoothing).
+- **Checked:** the two merges' tree is the tree the proofs' build was made from (`39290b3`), `git status` is clean after, and `npm run typecheck` and the production build pass on it. Not done: the proofs' counts, and a pull request.
+
 ## 2026-11-28 · The neighbourhood's mends: the phone's and the iPad's pictures are taken again, and he is shown Still 49 (Fable, web chat)
 
 - **What it is.** The two pictures of the new world that a phone, an iPad upright and an iPad held sideways draw (`public/media/world-d-still.webp`, `public/media/world-d/planet.webp`), taken again by a helper agent from the mends, on `court/patch-2` (`1381c51`). Not on this branch and not on `main`. No pull request.
