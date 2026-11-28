@@ -4,6 +4,8 @@ import type { NextConfig } from 'next';
 // a build's name can be kept by the browser for good, since the next build asks for it by another.
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12);
 const live = process.env.NODE_ENV === 'production';
+// The eight project pages in the older portfolio's sitemap (read on Nov 28). Each has a page here under /work.
+const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -14,7 +16,13 @@ const nextConfig: NextConfig = {
   // On his own domain the studies are not for visitors: they go to the home page. On the vercel.app address, where
   // he reviews the work, they stay open.
   async redirects() {
-    return ['brandonchurchportfolio.com', 'www.brandonchurchportfolio.com'].map((value) => ({ source: '/lab/:path*', has: [{ type: 'host' as const, value }], destination: '/', permanent: false }));
+    const lab = ['brandonchurchportfolio.com', 'www.brandonchurchportfolio.com'].map((value) => ({ source: '/lab/:path*', has: [{ type: 'host' as const, value }], destination: '/', permanent: false }));
+    // The portfolio this one replaces kept each project at /projects/<slug>, and those addresses are in search
+    // results and in links he has sent. Each goes for good to the same project here, which kept its slug. Any other
+    // address under /projects goes to the page of all his work, as the older site sent its retired ones.
+    const moved = OLD_PROJECTS.map((slug) => ({ source: `/projects/${slug}`, destination: `/work/${slug}`, permanent: true }));
+    const rest = [{ source: '/projects', destination: '/work', permanent: true }, { source: '/projects/:path*', destination: '/work', permanent: true }];
+    return [...lab, ...moved, ...rest];
   },
   async headers() {
     // Only on a built site: the dev server serves files that change under it.

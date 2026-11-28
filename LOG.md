@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Review mends, first: the older portfolio's project links land on their projects (Fable, web chat)
+
+- **What it was.** A helper agent reviewing search and sharing found that the eight project addresses of the portfolio this one replaces (`/projects/<slug>`, read from its sitemap on Nov 28) show "404. This page is not here." on this site. They are in search results and in links he has sent.
+- **The mend.** `next.config.ts` sends each for good to `/work/<slug>` (all eight slugs are in `src/content/projects.ts`), and any other address under `/projects` to `/work`.
+- **Checked:** `npm run typecheck` passes. The helper proved the eight in its own build (each lands on its project, the browser told "moved for good"). Not checked by me in a build of this branch.
+- **Half finished:** this branch, `review/mends-1`, gathers the small mends the review finds. Not on `main`: it goes there only by a pull request, on his word.
+
 ## 2026-11-28 · Several tracks at once, by his word: the rest of the review starts, and the branch holds the mends (Fable, web chat)
 
 - **What he said (about 11:05 AM, on Still 49):** "Looks great, good work. Are you able to work on multiple things at once? Would love for you to analyze the rest of the stuff I asked you to instead of just working on one thing at a time." The reading is in `BRIEF.md`, How we work, "Work is shown piece by piece, and several tracks run at once". It is not a word to merge.
