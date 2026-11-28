@@ -31,7 +31,7 @@ in `public/world/`. Which of them the look draws is `housed` in `src/pieces/worl
 - `near` is only what stands on the bare ground: the nine houses, to B2's own corner at CSS x 642.9 with the lamp
   post that stands there and its pool of light. Its frame is from 536, 896, 1424 by 484.
 
-Both have M's low grey house and his tree where the back row meets the city, and his two crowns behind the back
+Both have M's low grey house and his tree where the back row meets the city, and his three crowns behind the back
 row's roofs.
 
 Each build's two files are its own: `houses-full-tone.webp` and `houses-full-cut.png`, `houses-near-tone.webp` and
@@ -40,6 +40,32 @@ pixel. In a cut file the cover is 0 on the outermost row and column of every sid
 picture's own edge. The full build's right side ends on the last house's corner by design: the picture's last
 column, 2751, is covered whole, and the frame runs 8 pixels past it, so the file's last column is clear all the
 same. The make script checks both on the files as written, and fails on either.
+
+## How the page draws them
+
+`src/pieces/world/parts/houses.ts` lays a build's two pictures on one sheet behind the world, where M drew them.
+
+- How far off a pixel stands is the cut file's first byte, in units toward the visitor between `HOUSES.depth`. The
+  sheet writes that as its own depth, so the pyramid, the land's edge and a nearer tree cover a house, and a house
+  covers the trees and the towers behind it, pixel by pixel.
+- The sheets are 2704 by 484 (`full`) and 1424 by 484 (`near`), and the page draws them smaller: a pixel of the
+  screen is 2.46 by 2.44 of the sheet's at 1440 by 900 on a screen of 2, 3.69 by 3.66 at 1920 by 970 on a screen of
+  1, and 1.47 by 1.46 at 2560 by 1318 on a screen of 2. So each pixel of the screen reads the sheet in four places,
+  one level finer than the graphics card would pick, and is then pushed half of its difference from four neighbours
+  a pixel off, kept between the least and the most of them (`READ` there). That last step steepens an edge as it
+  is read. The files are not touched by it.
+- Reading finer still, from half a level to two, and with the card's uneven filtering at 16, was tried at 1920 by
+  970 on a screen of 1 and narrowed no edge: an edge of the houses stayed about 1.2 times as wide as one of the
+  towers. Picture M brought down to the screen's pixels as well as a picture can be has edges as wide, so the width
+  is M's drawing, and M was made no larger. The read is left as it is.
+- At rest the sheet is the picture. A tone file is neighbourhood.png in the build's frame, kept as WebP at quality
+  92, with the color within two pixels of an outline carried out from further in (`EDGE` in the make script). The
+  file is not sharpened, not warmed and not scaled: no number in the make script changes a color, so none there
+  would warm the walls. WebP codes a file whole, so making the files again after one outline has changed moves
+  pixels far from it by a level or two.
+- Under the cursor's light a wall, a roof and a post take it as the city's stone does, the paving and the pools of
+  light on it as the page's own ground beside them, and a crown as a leaf of the belt. The sheet gives no pixel out
+  darker than it is at rest.
 
 ## outlines.json
 
@@ -57,8 +83,10 @@ planting's shadow lies on the face, and along the feet, it was traced by hand li
   lit window of the city showed above the roof. The second is the planting on the strip in front of the pyramid's
   right face: a tree, the low shrubs round it, and at its right end a smaller tree on a low wall. The third is a
   shrub in front of A1's yard wall. The fourth and fifth are M's low grey house and his tree where the back row
-  meets the city. The sixth and seventh are his two crowns behind the back row's roofs, one behind R2b and one
-  behind B2's rear roof. Their lower edges are where they meet the ground.
+  meets the city. The sixth, seventh and eighth are his three crowns behind the back row's roofs: one behind R2b,
+  one behind B2's rear roof and one behind R3's roof, where a tower of the page showed with a lit window in it. The
+  ninth is the tip of R2b's roof at that last crown's left end, which the crown's outline takes in: it is a face of
+  R2b, so it stays a roof. Their lower edges are where they meet the ground.
 - `feet`: that lower edge, from B2's corner to the planting's left end. Below it the picture's own paving is laid
   over the page's, thinning out, so that the dark where a wall meets the ground comes with the wall.
 - `pools`: where the picture's pools of light lie on the paving, at the three doorways and under two lamp posts.
@@ -105,3 +133,6 @@ The houses, yards and court right of B2 stand where the belt of trees is today. 
 belt that stands on that ground is not drawn (`cleared` in `HOUSES.builds`, read by
 `src/pieces/world/parts/trees.ts`): it would show through a house or over the court. One more is left out with it,
 whose crown showed above the back row's roofs where M has none. The bare-ground build leaves out no tree.
+
+A tree that is left out still throws the moon's shadow. The houses are a picture and throw none, and without the
+belt's shade the land's edge in front of them stood lighter than the page has it today, and than M has it.
