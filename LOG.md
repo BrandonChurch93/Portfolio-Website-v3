@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Review mends, fifth to eleventh: seven small ones, built and served here (Fable, web chat)
+
+- **What they are.** One commit each, each a helper agent's patch read here line by line. GSAP is taken out (`src/world/clock.ts` was its one use and nothing was ever given to it to move). `npm test` runs the typecheck and the two quick checks. A Skills label keeps one line in Chrome on Linux (`SkillsLab.module.css`: the column 8 units wider, the gap 8 narrower). A real project's page stays out of search until the launch, as every other page did. The pages say who he is and what each project is as data for a search engine (`src/config/schema.ts`: every word is read from the content, so it follows his rewrite). An address of Vercel's own is never for a search engine (`next.config.ts`, by the host's pattern, no address written). On a handheld a cropped card's picture is measured on the part its window shows (`src/metal/renderer.ts`).
+- **What a visitor sees change:** two things. The Skills label in Chrome on Linux. And on a handheld four of Work's fourteen pictures are sharper, the Design System Extractor's most: it was drawn from 585 px where its window is 1240 px across on an upright iPad. Those four hold at most about 9 MB more between them, worked out from their sizes, not measured on a device.
+- **Left out, each needs his word:** X's reader let in before the launch and the address a shared link names; the three opening paragraphs evened, which moves the hero paragraph's line breaks; arrows put into the fonts, which changes every arrow's shape; the README's words.
+- **Checked:** here on 2d8f140: `npm run typecheck`, `npm test`, `npm run build` (78 pages) and `npm run share -- --check` pass. Served: `/projects/meridian` answers 308 to `/work/meridian`; the home page's title is "Brandon Church · Designer · AI Product Engineer"; `/`, `/work` and two project pages carry `noindex`; under a host of Vercel's the header `X-Robots-Tag: noindex` is sent, under another it is not; the data parses on `/` (WebSite, ProfilePage, Person) and on a project (CreativeWork). Not checked here: pixels against `main` (asked of a helper agent), a real iPad.
+- **Half finished:** on this branch only. To `main` by one pull request, on his word.
+
 ## 2026-11-28 · Review mends, fourth: a link to a project shows that project's own picture (Fable, web chat)
 
 - **What was wrong.** A link to a project handed apps the card's picture at its own shape, and each app cut it as it liked: four were cut through words or buttons. And every picture's address named his domain, which still serves the portfolio this one replaces, so a link sent before the launch showed no picture.
