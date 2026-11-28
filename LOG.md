@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Review mends, third: the title says what he does (Fable, web chat)
+
+- **The mend.** The home page's title in a search result, a tab and a shared link is his name, then the line above it in the hero (`TITLE` in `src/config/share.ts`, read from `hero.role`, nothing copied). Until now: his name alone. A helper agent's patch (sha256 `b2a46436fc78...`), read here line by line and taken as it came.
+- **His to approve:** the words a shared link shows are his. It is named on its own in the pull request, and he was shown it in Still 56.
+- **Checked:** `npm run typecheck` passes here. The helper's build read "Brandon Church · Product Engineer · Designer" on `main`'s line. Not built by me on this branch.
+
 ## 2026-11-28 · Review mends, second: on a phone, Work's cards light as the rule says (Fable, web chat)
 
 - **What was wrong.** On a phone a card lights when its middle is near the middle of the screen. The cards of the categories not showing lie hidden in the same rows and were counted too. A stand in is shorter, so its middle is higher and it was taken for the nearest: cards 2 to 4 of a category stayed at rest until they had all but reached the middle.
