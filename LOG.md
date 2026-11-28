@@ -28,6 +28,13 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
 - **Checked:** `npm run typecheck` passes. The helper proved the eight in its own build (each lands on its project, the browser told "moved for good"). Not checked by me in a build of this branch.
 - **Half finished:** this branch, `review/mends-1`, gathers the small mends the review finds. Not on `main`: it goes there only by a pull request, on his word.
 
+## 2026-11-28 · The line above his name says "Designer · AI Product Engineer" (Fable, web chat)
+
+- **What he said (about 12:06 PM):** "One thing I've been meaning to do is fix the kicker I want the kicker to start off with designer and then say AI product engineer."
+- **What it is.** One string (`src/content/hero.ts`, `role`), shown above his name, under his name in the footer, and in the picture a shared link shows (`public/media/share.jpg`, taken again at the high tier from this build; the one before it was from Nov 18, so it also catches up with the world and the buttons as the page has them now). The new line is 30 letters where the old was 27. Under 572 px wide it is set as wide as his name so it stays on one line (`HeroLab.module.css`); under 300 px the footer's line closes its letters up a little (`SiteFoot.module.css`). Wider screens keep the size they had.
+- **Checked:** `npm run typecheck` passes. Measured in Chromium on the production build at 20 screens from 280 to 3440 px wide: one line at every one, the page never wider than the screen, the footer's line on one line. On phones 360 to 430 px wide the line is 13.7 px and 303.2 px long beside his name's 303.9. The first take of the shared picture had the planet's body not yet drawn and was thrown away; the second was looked at beside the old one. Not done: Safari on a real phone, the memory rule (`npm run mem` cannot run here), a look on his Mac.
+- **Half finished:** not on `main`. It goes there only by a pull request, on his word. A phone held sideways gets its own rule for this line from the helper agent's layout, which is built on top of this branch.
+
 ## 2026-11-28 · Several tracks at once, by his word: the rest of the review starts, and the branch holds the mends (Fable, web chat)
 
 - **What he said (about 11:05 AM, on Still 49):** "Looks great, good work. Are you able to work on multiple things at once? Would love for you to analyze the rest of the stuff I asked you to instead of just working on one thing at a time." The reading is in `BRIEF.md`, How we work, "Work is shown piece by piece, and several tracks run at once". It is not a word to merge.
