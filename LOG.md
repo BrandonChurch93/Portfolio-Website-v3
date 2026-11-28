@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · One monitor, two machines: 1440p from his Mac, 4K from his PC (Fable, web chat)
+
+- **His words (2:32 PM, in the chat he keeps his projects in).** "Yeah, macOS has horrible scaling so what I'm on my MacBook it's just sent to 1440 P so I'm only viewing 4K when I'm on my PC computer". Dictated, read as "when I'm on my MacBook it's just set to 1440p". The two views are named as they are in `BRIEF.md` (Reference, "His screens"): the monitor from his Mac at 1440p, the monitor from his PC at 4K.
+- **The Mac's view is measured.** His screenshot of Nov 25 is 5,090 by 2,576 px, named "2x" by his screenshot tool, with the monitor's profile (PG32UCDM) in it: 2560 by 1440 CSS px at 2 device px. Stills at that size stand. Stills 44, 59 and 65 carry the wrong name and nothing else wrong.
+- **The PC's view had not been drawn.** What a page gets there depends on Windows' Scale setting, 100 to 200%, which is not known. Helper agents draw the first screen and Work at each, and read and measure whether every motion is timed by the clock and not by the frame, since the panel goes to 240 frames a second.
+- **Where the wrong name came from.** The entry of Nov 13 below read "his 5K screen" until today's correction. It was written in Claude Code on his Mac and carried on unchecked. The Mac draws 5120 by 2880 for that view, which is likely why.
+- **Checked:** the screenshot's size and profile, read from the file. ASUS lists 3840 by 2160 and up to 240 Hz. The tier rule, read in `src/world/tier-choice.ts`. Nothing of the PC is measured yet.
+
 ## 2026-11-28 · His monitor is a 4K one, and the name is put right (Fable, web chat)
 
 - **His words (2:29 PM, in the chat he keeps his projects in).** Of Still 65: "Where does he keep getting 5K from?" and "Yeah, my monitor is only 4K. It's the. Asus Rog Swift PG32". The name was Fable's, from the entry of Nov 13 on. It is his 4K monitor here, in `BRIEF.md` (Reference, "His screens") and in `PLAN.md` from now on, and the older lines are corrected in place.

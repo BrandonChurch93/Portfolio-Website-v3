@@ -18,10 +18,11 @@ The checklist for the build. `BRIEF.md` holds the rules. This file holds the ord
 
 In the web chat, with helper agents. Nothing in it is built into the site until he has picked it.
 
-- [~] The audit: each section as a visitor goes through it, every 3D piece, the effects, and where the picture can be finer while a frame costs less, on his two screens (1728 by 1117 and 2560 by 1440, both at 2). Helper agents are at it since Nov 28, each on its own machine
+- [~] The audit: each section as a visitor goes through it, every 3D piece, the effects, and where the picture can be finer while a frame costs less, on his screens (the MacBook's own at 1728 by 1117 and the monitor from his Mac at 2560 by 1440, both at 2, and the monitor from his PC at 4K). Helper agents are at it since Nov 28, each on its own machine
 - [ ] The list of proposals: what looks good, what could be better, new ideas, each with a still, its cost and Fable's pick. To him as one list
 - [ ] He picks. What he picks is built, each piece on a branch of its own, to `main` only on his word
 - [~] Layouts for every screen and every browser go ahead meanwhile (his word, same entry)
+- [~] The monitor from his PC at 4K (his word of Nov 28, 2:32 PM: `BRIEF.md`, Reference, "His screens"). No still had drawn it. The first screen and Work at each Windows scale setting, and whether every motion keeps its speed at 240 frames a second. Helper agents are at it
 
 ### The hero's world, built to picture 10 (his word, Nov 26: `BRIEF.md`, Hero, "Picture D is the target for the whole world")
 
