@@ -23,4 +23,4 @@ Then open `http://127.0.0.1:5330`.
 | `LOG.md` | Notes from each working session |
 | `CLAUDE.md` | How Claude sessions work in this repo |
 
-Built with Next.js, TypeScript, Three.js and GSAP.
+Built with Next.js, TypeScript and Three.js.

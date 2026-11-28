@@ -1,9 +1,8 @@
-import { gsap } from 'gsap';
 import { CLOCK } from '../config/site';
 
 export type FrameListener = (t: number, dt: number) => void;
 
-// The one clock. Pieces, water, the lamp drift and GSAP all read time from here, and freeze(t) holds all of them.
+// The one clock. Pieces, water and the lamp drift all read time from here, and freeze(t) holds all of them.
 // Time advances by real frame time, clamped, so a tab that was hidden does not jump ahead.
 class Clock {
   private t = 0;
@@ -56,8 +55,6 @@ class Clock {
   start(): void {
     if (this.started || typeof window === 'undefined') return;
     this.started = true;
-    gsap.ticker.remove(gsap.updateRoot);
-    gsap.ticker.lagSmoothing(0);
     this.lastReal = performance.now();
     const loop = (real: number) => {
       const step = Math.min(CLOCK.maxStep, Math.max(0, (real - this.lastReal) / 1000));
@@ -77,7 +74,6 @@ class Clock {
   emit(dt: number): void {
     this.readView();
     const t = this.now();
-    gsap.updateRoot(t);
     for (const fn of this.listeners) fn(t, dt);
     for (const fn of this.last) fn(t, dt);
   }

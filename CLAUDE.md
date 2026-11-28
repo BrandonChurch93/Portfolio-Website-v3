@@ -205,7 +205,7 @@ The second build is at https://github.com/BrandonChurch93/Portfolio-Website-v2. 
 ## Code and writing
 
 - TypeScript strict. React function components with CSS Modules.
-- Three.js is used directly, and GSAP drives motion. Every animation reads time from the one clock in `src/world/clock.ts`, so a frame can be frozen for a screenshot.
+- Three.js is used directly. Every animation reads time from the one clock in `src/world/clock.ts`, so a frame can be frozen for a screenshot.
 - Each constant is defined once and imported.
 - Almost no code comments. Keep one only when it explains a reason someone could otherwise undo.
 - No em dashes in anything the site shows or in these documents. Use a period, a comma or an interpunct (·).
