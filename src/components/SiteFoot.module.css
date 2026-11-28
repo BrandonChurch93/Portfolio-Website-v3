@@ -156,3 +156,12 @@
     grid-column: 1 / -1;
   }
 }
+
+/* On the narrowest screen there is (a folded phone's cover, 280 px wide) the line under his name, thirty letters
+   since Nov 28, is wider than its column at its own spacing. There its letters close up a little and it stays on
+   one line. */
+@media (max-width: 299.98px) {
+  .role {
+    letter-spacing: 0.04em;
+  }
+}

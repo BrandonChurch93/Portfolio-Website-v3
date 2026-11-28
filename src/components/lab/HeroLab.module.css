@@ -380,6 +380,22 @@
   }
 }
 
+/* The line above his name is thirty letters long (his words of Nov 28: "Designer · AI Product Engineer"), and each
+   takes 0.74 of its size across, the letter and its spacing: 22.2 times its size in all. At its own 15 px that is
+   333 px, wider than his name on any screen under 572 px wide and wider than the column of a phone under 390 px,
+   where it broke in two. So under 572 px it is set as wide as his name (his name is 7.9 times its own size across,
+   and 7.9 / 22.2 is 0.356), which is 13.7 px on a phone and comes to 15 px again at 572. On a phone too narrow for
+   his name on one line it is as large as keeps it on one line. Never under 12 px, and centered whatever its
+   length. */
+@media (max-width: 571.98px) {
+  .role {
+    display: flex;
+    justify-content: center;
+    font-size: max(0.75rem, min(calc(var(--step-5) * 0.356), calc((100vw - var(--gut) * 2) / 22.3)));
+    white-space: nowrap;
+  }
+}
+
 /* A phone held sideways is too short for his words and the city together: the words take the first screen whole,
    with their buttons clear of its foot, and the city comes with the scroll. Left to the taller rule, the buttons
    were cut by the foot of the screen. */
