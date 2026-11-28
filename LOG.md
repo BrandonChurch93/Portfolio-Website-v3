@@ -2,6 +2,19 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · The neighbourhood's mends are judged and wait on a branch of their own (Fable, web chat)
+
+- **What it is.** A helper agent's second patch for the neighbourhood (sha256 `1e2c18df...c6ba95`), taken as it came, on `court/patch-2` (`767dfcc`), cut from this branch. Not on this branch and not on `main`. No pull request. Nothing under `src/stream`.
+    - The land's edge in front of the houses keeps its shade. A tree left out for the houses is still drawn into the moon's shadow map and nowhere else (`parts/trees.ts`). Without it that strip stood lighter than today's page has it: at CSS (713.7, 401.6) it is 136, 84, 42 again, where the neighbourhood as he was shown it has 180, 109, 54.
+    - M's third crown, behind the roof where a lit window of a tower showed through, cut by hand (`reference/concept/m-parts/outlines.json`), and the four pictures made again.
+    - A pool of light and the paving take the pointer's light as the page's ground does and no longer wake as a lit window does, and no pixel of the houses is shown darker than at rest (`parts/houses.ts`). The pool at one door that stayed bright after the pointer had passed: as the helper agent states, that was in stills with the clock held, where the pointer's marks never fade (with the clock running a mark is gone 2.4 s after the pointer leaves), and now a pool takes no marks at all. Not measured here.
+- **Why it is not in the merge he was asked for.** That merge is what he was shown as Stills 46 and 47. This moves pixels at rest, and the phone's and the iPad's pictures of the new world have to be taken again from it. So it is the next piece: the two pictures, then one still to him, then his word.
+- **Left as it is, and why.**
+    - On a screen at 1 device pixel the houses' edges stay about 1.2 times as wide as the towers'. As the helper agent measured, reading the picture finer narrows nothing, and picture M brought down to the screen's pixels as well as a picture can be has edges as wide: it is M's drawing.
+    - One place under the pointer (CSS 807, 402.5): 5 pixels of a pool's top edge go 13 to 19 levels darker and one beside them 32 lighter. The helper agent reads it as the stage's edge smoothing and is proving that.
+    - 77 pixels where two left-out trees' tops stood show the towers behind, as before.
+- **Checked:** `npm run typecheck` passes with the patch. Read line by line. Counted here on the helper agent's still against stills taken here (`/lab/hero?look=d&sky=deep&sharp=0&ui=0`, 1440 by 900 at 2 device pixels, tier high, 450 px down): against the neighbourhood as he was shown it 1,389 pixels move by over 8 levels of 255, all inside CSS 278 to 820 by 363 to 450, and outside the houses' frame none by more than 1. No pixel with every channel at 235 or over and none with green or blue over red, at rest or under the pointer at two places. Looked at close: the row, the land's edge and the crown, before and after. Not done: a production build of it here, the page with no switch on it, Firefox and WebKit. `npm run mem` cannot run here.
+
 ## 2026-11-28 · Firefox draws no trees: the mend is proved by a helper agent and waits for his word (Fable, web chat)
 
 - **What is wrong today.** In Firefox the city has no trees, on the page with no switch and in the new world alike. It is a fault of `main`'s own. Firefox hands a bitmap cut from another bitmap to a texture from the source's corner and not from where it was cut, so all 8 uploads of the leaves' atlas fail there (error 1281). The same behaviour of Firefox is on public record: https://github.com/pixijs/pixijs/issues/10992
