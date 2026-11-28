@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Project pages: the last of three figures keeps the list's full width (Fable, web chat)
+
+- **What it is.** One rule in `src/components/ProjectView.module.css`. Where a project page stands in two columns (a window 1100 px wide and over, or 960 wide and over and no taller than 820), a page with an odd number of figures left its last figure to the rule for narrower windows: it kept to the first column, its words fell under its number, its rule stopped short, and its width set the number column for every row. It now takes the list's full width like the rows above it. He was shown the fault and this fix as Still 57, part 1. A layout mend, which goes ahead by his word of Nov 28, about 2:18 PM.
+- **Checked:** `npm run typecheck` and the production build pass. Measured in Chromium, `main` (`9d612f8`) beside this branch, all 16 project pages at 8 window sizes. The three pages with three figures (Modern Softworks, Hero Animation Builder, Micro Interactions Library) change at the six sizes that stand in two columns, and no other page changes at any size. A phone (390 by 844) and an iPad upright (820 by 1180) are the same on all 16. On Modern Softworks at his MacBook's size the last figure goes from 218 to 517 px wide and the number column from 218 to 85 px. Looked at on stills at 1728 by 1117 at 2.
+- **Half finished:** not on `main`. It goes there only by a pull request, on his word. Other layout mends may join this branch first.
+
 ## 2026-11-28 · The line above his name says "Designer · AI Product Engineer" (Fable, web chat)
 
 - **What he said (about 12:06 PM):** "One thing I've been meaning to do is fix the kicker I want the kicker to start off with designer and then say AI product engineer."

@@ -192,7 +192,10 @@
     border-bottom: 1px solid var(--line-strong);
   }
 
-  .figures li {
+  /* The last of an odd number as well: left to the rule above, it kept to the first column, its words fell under
+     its number and its rule stopped short. */
+  .figures li,
+  .figures li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     gap: normal;
