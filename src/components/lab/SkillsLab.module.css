@@ -182,8 +182,11 @@
 .group {
   --sep: 1.15em;
   display: grid;
-  grid-template-columns: calc(var(--u) * 136) minmax(0, 1fr);
-  column-gap: calc(var(--u) * 18);
+  /* Room to spare past the longest label. At 136 it had a fiftieth of its width over, and a browser that sets each
+     letter on a whole pixel (Chrome on Linux) broke "Frontend & Design" in two where the others kept it on one line.
+     The eight units come out of the gap, so the items begin where they did and no line of them moves. */
+  grid-template-columns: calc(var(--u) * 144) minmax(0, 1fr);
+  column-gap: calc(var(--u) * 10);
   align-items: baseline;
   font-size: max(0.875rem, calc(var(--u) * 14.5));
   line-height: 1.55;
