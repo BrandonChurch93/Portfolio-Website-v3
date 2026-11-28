@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · A phone held sideways in the new look: his words beside the city on the first screen, with the spacing he asked for (Fable, web chat)
+
+- **What he said (about 12:06 PM):** "go with the sideways. Just make sure the spacing between the sections on the left and right are really nice. They look a bit smooshed together and it kinda looks like the button on the right is off centered for where the text is."
+- **What it is.** In `?look=d` only, on a screen wider than tall, 640 to 1099.98 px wide and under 750 px tall (`HeroLab.module.css`, one block of 235 lines; `HeroLab.tsx`, 7 lines, `data-short`). Under 480 px tall, and a little taller on wider screens: the line and his name on the left, his paragraph on the right, a button under the middle of each, the city on the first screen. Taller than that and under 750: his words as today, the picture brought up so the land's front edge is on the screen. `?short=0` gives the page as it was. With no look nothing changes. Nothing under `src/stream`. A helper agent's patch (sha256 `d7c640d3fcc6...`), read here line by line and taken as it came, on top of the line above his name.
+- **The two things he asked for,** as the helper agent measured them in Chromium: the gap between the two blocks 24 to 48.1 px at 844 by 390 and 20 to 42.8 at 750 by 352; the right button's middle 10.4 and 12.3 px off the middle of the text over it, now 0.0 at both. Shown to him as Hero - Still 53 (about 1:47 PM).
+- **Checked:** `npm run typecheck` passes here. As the helper agent measured: a phone upright and a phone held sideways with no look are the same bytes before and after; `?short=0` gives today's bytes; an iPad in Safari's size (1024 by 698) shows the land's front edge where today cuts the city 14.8 px above it. Known and left: the spire stands nearer the right button than the left (92 and 69 px at 844 by 390). Not done: a desktop's unchanged stills (running), Safari on a real phone, `npm run mem` (cannot run here).
+- **Half finished:** on a branch of its own, `hero/sideways-short`, cut from `kicker/designer-first`. To `main` only by a pull request, on his word.
+
 ## 2026-11-28 · The line above his name says "Designer · AI Product Engineer" (Fable, web chat)
 
 - **What he said (about 12:06 PM):** "One thing I've been meaning to do is fix the kicker I want the kicker to start off with designer and then say AI product engineer."
