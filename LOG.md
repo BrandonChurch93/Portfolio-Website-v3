@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · The neighbourhood's mends: the phone's and the iPad's pictures are taken again, and he is shown Still 49 (Fable, web chat)
+
+- **What it is.** The two pictures of the new world that a phone, an iPad upright and an iPad held sideways draw (`public/media/world-d-still.webp`, `public/media/world-d/planet.webp`), taken again by a helper agent from the mends, on `court/patch-2` (`1381c51`). Not on this branch and not on `main`. No pull request.
+- **Shown to him** as Hero - Still 49, the neighbourhood's two mends, before beside now (Nov 28, about 11:05 AM): the land's edge and M's third crown, on a desktop and on a phone. Asked: "merge all" takes the neighbourhood with its mends and the Firefox mend in one pull request. "merge both" and "merge" stay what they were.
+- **Checked:** counted here, the two files against the ones before them: the phone's picture moves by over 24 levels of 255 in 491 pixels, 482 of them in the houses' frame and 9 single ones outside it; the planet's in 454, all in the frame; its cover in none. The helper agent's stills of a phone and of an iPad held sideways against the stills taken here before the mends: 135 and 244 pixels over 24, all at the crown and the land's edge. Looked at close, before above after. As the helper agent states, with no switch a phone and an iPad both ways up are the same in every pixel before and after. Not done yet, and running here before any merge: a production build of this branch with the mends and the Firefox mend together, and the page with no switch on it. `npm run mem` cannot run here.
+
 ## 2026-11-28 · The neighbourhood's mends are judged and wait on a branch of their own (Fable, web chat)
 
 - **What it is.** A helper agent's second patch for the neighbourhood (sha256 `1e2c18df...c6ba95`), taken as it came, on `court/patch-2` (`767dfcc`), cut from this branch. Not on this branch and not on `main`. No pull request. Nothing under `src/stream`.
