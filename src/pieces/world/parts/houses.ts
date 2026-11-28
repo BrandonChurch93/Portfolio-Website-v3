@@ -45,12 +45,16 @@ const SHARE = 0.6;
 // cursor is as near as `near[1]` says (as the rooms' waking counts nearness: 1 on it, a half at WAKE.near units),
 // none from `near[0]`, falling between as the power `falls` of the way.
 const WALLS = { share: 2.5, near: [0.36, 0.8], falls: 1.5 } as const;
-// A lit window, a doorway, a lamp and a pool of light grow brighter where the cursor's light is and where it has
-// just been, as the city's rooms wake there (WAKE in ./towers/materials.ts), by the same marks and over the same
-// reach: by `warm` of their own light at the nearest. They are what a wall, a post and the paving show brighter than
-// `from[0]`, and wholly from `from[1]`. The screen's tone curve keeps a color's hue as it brightens, so they warm
-// and never whiten.
+// A lit window, a doorway and a lamp grow brighter where the cursor's light is and where it has just been, as the
+// city's rooms wake there (WAKE in ./towers/materials.ts), by the same marks and over the same reach: by `warm` of
+// their own light at the nearest. They are what a wall and a post show brighter than `from[0]`, and wholly from
+// `from[1]`. The screen's tone curve keeps a color's hue as it brightens, so they warm and never whiten. A pool of
+// light on the paving is the paving's and takes only what the paving does: the page's own paving lies beside it,
+// and a pool that woke would stand out from it along the sheet's edge. A pixel as bright as a picture may be (MOST
+// in ./rock/sheet.ts) can take no more, and the cursor's light, which is redder than a pool's, would only pull its
+// green and blue down: so no pixel is shown under what it is at rest.
 const LIGHTS = { warm: 0.6, from: [185 / 255, 215 / 255] } as const;
+const LIT: readonly Face[] = ['left', 'right', 'post'];
 // M's dark windows (HOUSES.panes) wake as the city's rooms do: each whole at once, at a nearness of its own between
 // WAKE.from and where the rooms' last wake, the first listed soonest, to the color M's lit windows have (HOUSES.lit).
 // A pane's glass is what the picture shows darker than `glass[0]` there, none of it from `glass[1]`, so the bars
@@ -120,7 +124,7 @@ void main() {
 		int both = int( texelFetch( uCut, ivec2( clamp( uv * SIZE, vec2( 0.0 ), SIZE - 1.0 ) ), 0 ).b * 255.0 + 0.5 );
 		kinds[ i ] = both % ${PANED};
 		panes[ i ] = both / ${PANED};
-		if ( kinds[ i ] != ${kind('roof')} && kinds[ i ] != ${kind('crown')} ) lights += 0.25;
+		if ( ${LIT.map((name) => `kinds[ i ] == ${kind(name)}`).join(' || ')} ) lights += 0.25;
 	}
 	cover *= 0.25;
 	if ( cover < ${f(LEAST)} ) discard;
@@ -131,7 +135,7 @@ void main() {
 	shown *= 0.25;
 	vec3 n0 = texture2D( uTone, vUv + across ).rgb, n1 = texture2D( uTone, vUv - across ).rgb, n2 = texture2D( uTone, vUv + down ).rgb, n3 = texture2D( uTone, vUv - down ).rgb;
 	shown = clamp( shown + ${f(READ.push)} * ( shown - 0.25 * ( n0 + n1 + n2 + n3 ) ), min( shown, min( min( n0, n1 ), min( n2, n3 ) ) ), max( shown, max( max( n0, n1 ), max( n2, n3 ) ) ) );
-	vec3 c = unshown( shown ), add = vec3( 0.0 );
+	vec3 c = unshown( shown ), rest = c, add = vec3( 0.0 );
 	vec2 at = BOX.xy + vUv * BOX.zw;
 	lights *= smoothstep( ${f(LIGHTS.from[0])}, ${f(LIGHTS.from[1])}, shown.r );
 	if ( uWake[ 0 ].z > 0.0 ) {
@@ -148,7 +152,7 @@ void main() {
 	}
 	woken *= 1.0 - smoothstep( ${f(PANES.glass[0])}, ${f(PANES.glass[1])}, shown.r );
 	c = mix( c + add, unshown( ${v3(HOUSES.lit.map((v) => v / 255))} ), woken );
-	gl_FragColor = vec4( c * min( 1.0, ${f(MOST)} / max( max( c.r, c.g ), max( c.b, 1e-4 ) ) ), cover );
+	gl_FragColor = vec4( max( rest, c * min( 1.0, ${f(MOST)} / max( max( c.r, c.g ), max( c.b, 1e-4 ) ) ) ), cover );
 }`;
 
 const MADE_BY = 'node scripts/world/houses.mjs';

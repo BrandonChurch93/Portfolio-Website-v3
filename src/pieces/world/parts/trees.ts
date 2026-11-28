@@ -215,7 +215,9 @@ export const build: PartFactory = async ({ query }) => {
   const kept = look.kept.map((i) => sized[i]), mine = look.kept.map((i) => own[i]), back = look.back;
   // The ground the neighbourhood takes from the belt, where it stands (HOUSES.builds in ./houses/design.ts). A tree
   // there is left out last of all, after the view, the models and the shade were worked out with it, so every tree
-  // that stays is drawn as it was.
+  // that stays is drawn as it was. It is still there for the moon's shadows: the houses are a picture and cast none,
+  // and the land's edge in front of them would stand lit where the belt's shade lies on it today and picture M has it
+  // dark.
   const build = housed(query), rows: readonly (readonly number[])[] = build ? HOUSES.builds[build].cleared : [];
   const cleared = (x: number, z: number): boolean => rows.some(([from, to, toward]) => x >= from && x < to && z >= toward);
   if (query.get('treecount')) console.error(`trees: ${TREES.length} planned, ${ground0.length} with ground, ${kept.length} drawn, ${kept.filter(([x, z]) => cleared(x, z)).length} of them left out for the houses, ${back.filter(Boolean).length} far, ${kept.filter((t) => t[1] === ROW.z).length} of the ${TREES.filter((t) => t[1] === ROW.z).length} behind the dunes`);
@@ -239,9 +241,8 @@ export const build: PartFactory = async ({ query }) => {
     modelOf[i] = m;
   }
 
-  const byModel: { m: THREE.Matrix4; tone: THREE.Color; tree: [number, number, number, number]; reach: number[] }[][] = MODELS.map(() => []);
+  const byModel: { m: THREE.Matrix4; tone: THREE.Color; tree: [number, number, number, number]; reach: number[]; gone: boolean }[][] = MODELS.map(() => []);
   kept.forEach(([x, z, size, tone, turn], i) => {
-    if (cleared(x, z)) return;
     let behind = 0, cover = 0;
     for (const [bx, bz, w, , tall] of TOWERS) if (bz < z - 4 && z - bz < BEHIND.deep && Math.abs(bx - x) < w / 2 + BEHIND.side) behind += tall * (1 - (z - bz) / BEHIND.deep);
     for (const [ox, oz, os] of kept) {
@@ -269,7 +270,7 @@ export const build: PartFactory = async ({ query }) => {
     const { la, lean } = mine[i];
     const m = new THREE.Matrix4().makeTranslation(x, g, z).multiply(new THREE.Matrix4().set(1, Math.cos(la) * lean, 0, 0, 0, 1, 0, 0, 0, Math.sin(la) * lean, 1, 0, 0, 0, 0, 1))
       .multiply(new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), new THREE.Vector3(s, s * tall, s)));
-    byModel[modelOf[i]].push({ m, tone: shade, tree: [mine[i].id, Math.min(1, behind / BEHIND.full), Math.min(1.2, Math.max(0, cover)), room], reach });
+    byModel[modelOf[i]].push({ m, tone: shade, tree: [mine[i].id, Math.min(1, behind / BEHIND.full), Math.min(1.2, Math.max(0, cover)), room], reach, gone: cleared(x, z) });
   });
 
   const uniforms = treeUniforms();
@@ -279,7 +280,8 @@ export const build: PartFactory = async ({ query }) => {
   made.push(passes[0], passes[1], depth);
   let cube = 1;
   for (let k = 0; k < MODELS.length; k++) {
-    const l = file.meshes.get(`tree-${k}`), trees = byModel[k];
+    // The trees left out for the houses come last, so the ones drawn are the first `shown`.
+    const l = file.meshes.get(`tree-${k}`), shown = byModel[k].filter((t) => !t.gone).length, trees = [...byModel[k].filter((t) => !t.gone), ...byModel[k].filter((t) => t.gone)];
     if (!l || !trees.length) continue;
     cube = l.size;
     // The first pass draws the leaves and the bark, the second only what has soft edges (which the make script put
@@ -314,6 +316,8 @@ export const build: PartFactory = async ({ query }) => {
       mesh.renderOrder = order;
       mesh.matrixAutoUpdate = false;
       mesh.computeBoundingSphere();
+      mesh.count = shown;
+      if (mesh.castShadow && shown < n) { mesh.onBeforeShadow = () => { mesh.count = n; }; mesh.onAfterShadow = () => { mesh.count = shown; }; }
       group.add(mesh);
     }
   }
