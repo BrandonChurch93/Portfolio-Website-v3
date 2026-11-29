@@ -45,6 +45,8 @@ interface Plate extends PlateEntry {
   b1: WebGLTexture | null;
   photoTex: WebGLTexture | null;
   photoAspect: number;
+  // How much of a card's picture is in, 0 to 1. Under 1 only while a picture that came late is brought in.
+  photoIn: number;
   videoEl: HTMLVideoElement | null;
   loopEl: HTMLVideoElement | null;
   loopTex: WebGLTexture | null;
@@ -138,6 +140,8 @@ function texture(gl: GL, w: number, h: number, internal: number, format: number,
   return t;
 }
 
+// Seconds for a card's picture to come in, where the card stood on the screen with its window empty before it came.
+const PHOTO_IN = 0.2;
 // Seconds for the pointer's light to come up, and to go once the pointer has left.
 const HOVER = { rise: 0.5, fall: 0.2 };
 // A card wakes quicker than a button's light comes up: its picture changing is a bigger event, and it must not drag.
@@ -255,7 +259,7 @@ class PlateRenderer {
     const ctx = entry.canvas.getContext('2d');
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
-      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, videoEl: null, loopEl: null, loopTex: null,
+      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null,
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
@@ -465,6 +469,16 @@ class PlateRenderer {
       if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       p.photoTex = t;
       p.photoAspect = im.naturalWidth / im.naturalHeight;
+      // A card that stood on the screen with its window empty gets its picture over PHOTO_IN seconds (frame). One
+      // that was not yet drawn, is put away or is off the screen has it whole, and so has every card where less
+      // motion is asked for or the clock is frozen. settle() waits for the picture to be whole.
+      if (p.spec.kind === 'card' && p.mask && p.visible && p.shown && !this.still && !clock.isFrozen()) {
+        p.photoIn = 0;
+        registry.track(new Promise<void>((resolve) => {
+          const wait = (): void => { if (p.photoIn < 1 && this.plates.has(p) && !this.broken) requestAnimationFrame(wait); else resolve(); };
+          wait();
+        }));
+      }
       p.sig = '';
     }).catch(() => undefined));
   }
@@ -699,6 +713,13 @@ class PlateRenderer {
         h.v = h.goal > h.v ? Math.min(h.goal, h.v + dt / T.rise) : Math.max(h.goal, h.v - dt / T.fall);
       }
     }
+    // A picture that came late comes in (loadPhoto). A frozen clock shows it whole, and so does a plate that has
+    // let its picture go. The plate is drawn again on each step, whatever the tier.
+    for (const p of this.plates) {
+      if (p.photoIn >= 1) continue;
+      p.photoIn = frozen || this.still || !p.photoTex ? 1 : Math.min(1, p.photoIn + dt / PHOTO_IN);
+      p.sig = '';
+    }
     // A card's loop plays while the card is awake, and goes back to its first frame once the card is at rest again.
     // A frozen clock seeks it instead (seekVideos).
     if (!frozen) for (const p of this.plates) {
@@ -788,6 +809,9 @@ class PlateRenderer {
       gl.uniform1f(l.u('uBurn'), p.burn);
       gl.uniform3f(l.u('uEnd'), p.end.x, p.end.y, p.blank ? p.end.k : 0);
       gl.uniform3fv(l.u('uCross[0]'), BAND);
+      // How much of its picture is in: none until it has come, then eased at both ends as it comes in.
+      const pin = p.photoTex ? p.photoIn : 0;
+      gl.uniform1f(l.u('uPhotoIn'), pin * pin * (3 - 2 * pin));
     }
     gl.uniform1f(l.u('uRimH'), mask.bead * (mask.deep ? 0.42 : 0.5));
     if (card) {

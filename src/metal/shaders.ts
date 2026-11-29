@@ -300,6 +300,7 @@ uniform vec3 uWipe;          // the band that wakes it: the middle of its circle
 uniform float uBurn;         // how brightly the band burns
 uniform vec3 uEnd;           // the stream's leading end near a sleeping card: where on the screen, CSS px, and how strongly it lights the blank
 uniform vec3 uCross[3];      // the band's colors: its trail, its body and its bright line
+uniform float uPhotoIn;      // how much of the picture is in: 0 until it has come, 1 once it is whole
 uniform sampler2D uLoop;` : `uniform sampler2D uLoop;`}     // a card's loop: the picture in motion, shown in place of it while the card is awake
 uniform float uLoopOn;
 out vec4 frag;
@@ -610,7 +611,13 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
       vec2 wn = normalize(p - uWin.xy + 1e-3);
       vec3 WN = normalize(vec3(-wn.x, wn.y, 0.25));
       // The wall faces into the window; the side that faces the lamp catches it, the far side falls into shade.
-${card ? `      if (wallSeen > 0.0){
+${card ? `      // A card's window before its picture has come is the bronze a picture's middle tone rests in, lit as a resting
+      // picture is, and a picture that comes late comes in over it. A picture that is whole is drawn exactly as it was.
+      if (uPhotoIn < 1.0){
+        vec3 empty = ramp(0.4) * (0.45 + 0.8 * onPrint) * mix(0.12, 1.0, lit) * ao;
+        under = mix(empty, under, uPhotoIn);
+      }
+      if (wallSeen > 0.0){
         vec3 wall = studio(reflect(-V, WN), 0.45) * uF0a * 0.25 + uF0a * max(dot(WN, L), 0.0) * fall * 0.55 + spec(WN, V, L, T, B, 0.4, 0.0, uF0a) * fall * 0.6;
         under = mix(under, wall, wallSeen);
       }
