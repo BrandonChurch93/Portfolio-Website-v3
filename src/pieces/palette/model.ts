@@ -9,7 +9,7 @@ import {
   brushAxis, holeAt, knifeAxis, rim, rimAt, type P2, type Swatch,
 } from './layout';
 import { coil } from './coil';
-import { PAINT, depthMaterial, partChunks, shared, type Shared } from './shading';
+import { PAINT, PALEST, depthMaterial, partChunks, shared, type Shared } from './shading';
 
 // The palette and everything on it, in millimetres under a root scaled by 0.001. Every part is merged by material
 // with the others and carries its own number, so the shaders can move it alone.
@@ -864,6 +864,7 @@ const float PAL_SW_WET[${S}] = float[${S}](${SWATCHES.map((w) => w.wet.toFixed(2
       // The pale steps burn to pale at their crests; the dark ones stay ember through, as a dark paint lit from inside does.
       palE += mix(gc, ${L('pale')}, palK < 2 ? 0.0 : 0.45) * lit * smoothstep(0.65, 1.0, vUv.y) * 0.7;
       if (palK < 2) palE *= 1.0 - 0.5 * palCrease;
+      else if (palK >= ${PALEST.from}) palE *= 1.0 - ${PALEST.crease.toFixed(2)} * palCrease;
     } else if (palK == ${PAINT.mix}) {
       vec2 q = palInSwatch(palSw, vObj.xz);
       float g = palSwatchLit(palSw, clamp(q.x / PAL_SW_LEN[palSw], 0.0, 1.1));

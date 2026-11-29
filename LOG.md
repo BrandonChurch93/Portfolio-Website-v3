@@ -2,6 +2,15 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Group D, Skills (Fable, web chat)
+
+One entry for the whole group, a line added for each piece as it lands on `build/d-skills`. Nothing here is on `main`.
+
+- **Pick 6: the three small things keep their lights.** (Package D-006; its note is `records/packages/D-006-skills-lights-run-on.md`.) Once the stream has struck them, the CPU's, the watch's and the palette's lights come on whole and run on for as long as the stream stays. Before, they stopped 1.5, 1.62 and 1.55 seconds after the strike, part way through (MEASURED by the helper). The two palest dabs of paint burn lower so that their coil shows. Three files: `src/skills/stage.ts`, `src/pieces/palette/shading.ts`, `src/pieces/palette/model.ts`.
+- **Pick 6, for every visitor.** It sits behind no switch, so the merge question names it. On a phone and an iPad the three things are finished pictures and do not change (STATED by the helper from the source).
+- **Pick 6 and the stream.** No file under `src/stream`. On his MacBook's screen at the top grade, at ten held instants, the stream's own canvas differs by 0 pixels, its route, landings, cues and hits are the same, and nothing outside the three things' boxes differs (MEASURED by the helper).
+- **Pick 6, not known.** How the running lights read in motion on his Mac, and how the one frame step reads when the stream draws back above a thing. His still for it is Still 117, read here whole before it went to him.
+
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
 - **His word, Nov 28, about 7:10 PM** (`BRIEF.md`, How we work, "He has read the list"): almost all of the list is to be built, from a plan, start to finish. The three open pull requests went onto `main` on it first (8, 10, then 9), so `main` is `ce61a55`.
