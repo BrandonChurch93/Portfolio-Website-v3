@@ -7,7 +7,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import { paletteVars } from '../config/palette';
 import { COLORS, LAUNCHED, SITE_NAME, SITE_URL } from '../config/site';
-import { SHARE } from '../config/share';
+import { SHARE, TITLE } from '../config/share';
 import { hero } from '../content/hero';
 import { Runtime } from '../components/Runtime';
 
@@ -15,7 +15,7 @@ import { Runtime } from '../components/Runtime';
 // (LAUNCHED in src/config/site.ts).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  title: { default: TITLE, template: `%s · ${SITE_NAME}` },
   description: hero.lead,
   openGraph: SHARE.openGraph,
   twitter: SHARE.twitter,

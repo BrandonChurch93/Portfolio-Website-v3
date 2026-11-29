@@ -55,6 +55,9 @@ function trackPointer(): void {
 // a touch that turns into a scroll is called off, and never ends as a tap.
 const touchCards = new Map<HTMLElement, (on: boolean, at?: [number, number]) => void>();
 let watching = false;
+// On a phone: asks again which card is nearest when a card is shown or put away. A category shows and hides its
+// cards one by one with no scroll, each on the card itself (src/stream/surge.ts).
+let shownWatch: MutationObserver | null = null;
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
   watching = true;
@@ -85,17 +88,22 @@ function watchTouch(): void {
     const away = new Map<HTMLElement, number>();
     let least = innerHeight * 0.32;
     for (const el of touchCards.keys()) {
+      // A card whose category is not the one showing lies out of sight in its row, its top where the top of the
+      // card that shows is. A stand in is shorter, so its middle is higher: counted, it was then the nearest, and
+      // the card in sight stayed at rest until its own middle had all but reached the middle of the screen.
+      if (getComputedStyle(el).visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       const d = Math.abs(r.top + r.height / 2 - mid);
       away.set(el, d);
       if (d < least) least = d;
     }
     // Cards side by side are as near as each other, so a row wakes together.
-    for (const [el, set] of touchCards) set(away.get(el)! <= least + 8 && least < innerHeight * 0.32);
+    for (const [el, set] of touchCards) set(away.has(el) && away.get(el)! <= least + 8 && least < innerHeight * 0.32);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask, { passive: true });
+  shownWatch = new MutationObserver(ask);
   ask();
 }
 
@@ -149,6 +157,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
       setHover((h) => (h.on === on ? h : at ? { on, x: at[0] - r.left, y: at[1] - r.top, meant: true } : { on, x: r.width / 2, y: (r.width / CARD.width) * picture * 0.5, meant: false }));
     });
     watchTouch();
+    shownWatch?.observe(card, { attributes: true, attributeFilter: ['style'] });
     trackPointer();
     return () => { touchCards.delete(card); };
   }, [held, picture]);

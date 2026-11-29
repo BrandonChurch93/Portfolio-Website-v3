@@ -2,6 +2,16 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Pull request 9's proof is whole, and it goes onto `main` (Fable, web chat)
+
+- **Merged on his word of about 7:10 PM** ("You can go ahead and emerge what you've already done": the entry below, which says it goes in once its proof sheet is in). At about 7:41 PM. This branch took `main` in by a merge first (`3a33157`). `LOG.md` was the one conflict, and both sides are kept.
+- **The proof.** By a helper agent on its own machine: one sheet, the branch beside `main`, read and looked at here whole. Chromium on Linux with a software renderer, not his screens. At 1440 by 900 nothing differs over the noise floor. Three cards that must not change (Modern Softworks, Hero Animation Builder and Meridian, on All Work): no pixel differs.
+- **An upright iPad** (820 by 1180 at 2, Chromium set up as one, not Safari on a real one). The four cropped card pictures are sent larger and read sharper: Design System Extractor 1024 by 576 to 1600 by 900, Generative UI for GitHub 1024 by 683 to 1331 by 888, Proactive UI for AI Glasses 1024 by 473 to 1109 by 512, Ask the Claude Docs 1024 by 412 to 1272 by 512.
+- **The Skills label, put right by what the proof found.** On his two Mac views nothing moves: at 1440 by 900 and at 1728 by 1117 none of the 50 items changes place or size. It is a margin there, not a change he can see. Swept over windows 1100 to 2600 wide, in steps of 4: "Frontend & Design" was in two lines up to 1364 wide and is now in two up to 1288. "Game Development" up to 1284, now up to 1212. "AI Engineering" up to 1124, now never. So at 1280 wide "Frontend & Design" is still in two lines. "AI Evaluation & Safety" is in two lines at every width, before and after. The entry of the fifth to eleventh mends says the label "keeps one line in Chrome on Linux": the break at wider windows that it was written for could not be made to happen on the helper's machine, so that case is UNKNOWN.
+- **A phone.** In Work the card that lights is the nearest one in view, as ruled. From the helper's reading of the page, not on the sheet.
+- **One of the eleven is words.** The home page's title follows the line above his name ("Brandon Church · Designer · AI Product Engineer"). He is told so with the merge, and one word from him takes it back out.
+- **Not checked.** A real iPad, a real phone, Chrome on Linux at the widths the label was said to break.
+
 ## 2026-11-28 · He has read the list: a plan, then the building, and pull requests 8 and 10 go onto `main` (Fable, web chat)
 
 - **His words (about 7:10 PM).** "Great work, very detailed! I think pretty much everything you said would be an improvement. Can you go ahead and put together a comprehensive plan to address all these and then work start to finish? You can go ahead and emerge what you've already done." Emerge is merge, dictated. In exact terms, and what is held: `BRIEF.md`, How we work, "He has read the list".
@@ -76,6 +86,39 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
 - **Checked:** `npm run typecheck` passes here. As the helper agent measured: a phone upright and a phone held sideways with no look are the same bytes before and after; `?short=0` gives today's bytes; an iPad in Safari's size (1024 by 698) shows the land's front edge where today cuts the city 14.8 px above it. Known and left: the spire stands nearer the right button than the left (92 and 69 px at 844 by 390). Not done: a desktop's unchanged stills (running), Safari on a real phone, `npm run mem` (cannot run here).
 - **Pull request 8 is open (2:42 PM).** The desktop's unchanged stills are in, counted here from the helper agent's files: at 1440 by 900 with no switch 18 px of 1,296,000 differ between `main` and this branch, and 18 between `main` and `main` a second time. In the new look 3 px, by 1 level. The 13 px by the résumé button in one run did not come back in a second run of the same build. Still being drawn: the iPads, WebKit, the widths from 640 to 1099.
 - **Half finished:** it waits on his word. To `main` only on it.
+## 2026-11-28 · Review mends, fifth to eleventh: seven small ones, built and served here (Fable, web chat)
+
+- **What they are.** One commit each, each a helper agent's patch read here line by line. GSAP is taken out (`src/world/clock.ts` was its one use and nothing was ever given to it to move). `npm test` runs the typecheck and the two quick checks. A Skills label keeps one line in Chrome on Linux (`SkillsLab.module.css`: the column 8 units wider, the gap 8 narrower). A real project's page stays out of search until the launch, as every other page did. The pages say who he is and what each project is as data for a search engine (`src/config/schema.ts`: every word is read from the content, so it follows his rewrite). An address of Vercel's own is never for a search engine (`next.config.ts`, by the host's pattern, no address written). On a handheld a cropped card's picture is measured on the part its window shows (`src/metal/renderer.ts`).
+- **What a visitor sees change:** two things. The Skills label in Chrome on Linux. And on a handheld four of Work's fourteen pictures are sharper, the Design System Extractor's most: it was drawn from 585 px where its window is 1240 px across on an upright iPad. Those four hold at most about 9 MB more between them, worked out from their sizes, not measured on a device.
+- **Left out, each needs his word:** X's reader let in before the launch and the address a shared link names; the three opening paragraphs evened, which moves the hero paragraph's line breaks; arrows put into the fonts, which changes every arrow's shape; the README's words.
+- **Checked:** here on 2d8f140: `npm run typecheck`, `npm test`, `npm run build` (78 pages) and `npm run share -- --check` pass. Served: `/projects/meridian` answers 308 to `/work/meridian`; the home page's title is "Brandon Church · Designer · AI Product Engineer"; `/`, `/work` and two project pages carry `noindex`; under a host of Vercel's the header `X-Robots-Tag: noindex` is sent, under another it is not; the data parses on `/` (WebSite, ProfilePage, Person) and on a project (CreativeWork). Not checked here: pixels against `main` (asked of a helper agent), a real iPad.
+- **Half finished:** on this branch only. To `main` by one pull request, on his word.
+
+## 2026-11-28 · Review mends, fourth: a link to a project shows that project's own picture (Fable, web chat)
+
+- **What was wrong.** A link to a project handed apps the card's picture at its own shape, and each app cut it as it liked: four were cut through words or buttons. And every picture's address named his domain, which still serves the portfolio this one replaces, so a link sent before the launch showed no picture.
+- **The mend.** 13 pictures at 1200 by 630 in `public/media/share/` (1.6 MB together), made by `npm run share` (`scripts/share.mjs`, with sharp); `share` on a picture in `src/content/work.ts` says where its link's view is not its card's. The address is the one Vercel names for the project while it builds (`VERCEL_PROJECT_PRODUCTION_URL`), his domain anywhere else; no address of Vercel's is written down. Micro-Interactions Library has no picture yet and shows the hero's. A helper agent's patch (sha256 `c24bea8a6c70...`), its text read here line by line.
+- **Checked:** here, `npm run typecheck` passes, `npm run share -- --check` says 13 pictures, each 1200 by 630, none enlarged, and I looked at all 13. The helper's build passed with the variable set by hand. Not known until a deploy: the address Vercel gives. The page never loads these, so a frame costs the same.
+
+## 2026-11-28 · Review mends, third: the title says what he does (Fable, web chat)
+
+- **The mend.** The home page's title in a search result, a tab and a shared link is his name, then the line above it in the hero (`TITLE` in `src/config/share.ts`, read from `hero.role`, nothing copied). Until now: his name alone. A helper agent's patch (sha256 `b2a46436fc78...`), read here line by line and taken as it came.
+- **His to approve:** the words a shared link shows are his. It is named on its own in the pull request, and he was shown it in Still 56.
+- **Checked:** `npm run typecheck` passes here. The helper's build read "Brandon Church · Product Engineer · Designer" on `main`'s line. Not built by me on this branch.
+
+## 2026-11-28 · Review mends, second: on a phone, Work's cards light as the rule says (Fable, web chat)
+
+- **What was wrong.** On a phone a card lights when its middle is near the middle of the screen. The cards of the categories not showing lie hidden in the same rows and were counted too. A stand in is shorter, so its middle is higher and it was taken for the nearest: cards 2 to 4 of a category stayed at rest until they had all but reached the middle.
+- **The mend** (`src/components/WorkCard.tsx`, 10 lines added, 1 removed): a hidden card is left out, and the page looks again when a category shows or puts away its cards. A helper agent's patch (sha256 `669ac26ec83b...`), read here line by line and taken as it came. A phone only: off a phone the changed lines are never reached.
+- **Checked:** `npm run typecheck` passes here. As the helper agent measured in a test browser set up as a phone (390 by 844 at 3, touch), Work walked in 50 px steps under every category: 156 steps with a card within the rule's distance, lit in 156; no card lit when the rule says none; no hidden card lit. Today's page on the same walk under Software: lit in 26 of 41. Not done: a real phone, an iPad and a desktop in a browser (read in the code only), `npm run mem` (cannot run here).
+- **Half finished:** on this branch only. To `main` by one pull request with the other mends, on his word.
+
+## 2026-11-28 · Review mends, first: the older portfolio's project links land on their projects (Fable, web chat)
+
+- **What it was.** A helper agent reviewing search and sharing found that the eight project addresses of the portfolio this one replaces (`/projects/<slug>`, read from its sitemap on Nov 28) show "404. This page is not here." on this site. They are in search results and in links he has sent.
+- **The mend.** `next.config.ts` sends each for good to `/work/<slug>` (all eight slugs are in `src/content/projects.ts`), and any other address under `/projects` to `/work`.
+- **Checked:** `npm run typecheck` passes. The helper proved the eight in its own build (each lands on its project, the browser told "moved for good"). Not checked by me in a build of this branch.
+- **Half finished:** this branch, `review/mends-1`, gathers the small mends the review finds. Not on `main`: it goes there only by a pull request, on his word.
 
 ## 2026-11-28 · The line above his name says "Designer · AI Product Engineer" (Fable, web chat)
 

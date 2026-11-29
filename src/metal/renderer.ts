@@ -442,8 +442,16 @@ class PlateRenderer {
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       const t = gl.createTexture()!;
       gl.bindTexture(gl.TEXTURE_2D, t);
-      // On a handheld the picture is sent no larger than HANDHELD.photo on its longest side.
-      const k = handheld() ? Math.min(1, HANDHELD.photo / Math.max(im.naturalWidth, im.naturalHeight)) : 1;
+      // On a handheld the picture is sent no larger than HANDHELD.photo on its longest side. On a card that side is
+      // measured on the part its window shows, which is what the shader's cover and zoom leave of the picture
+      // (uPhotoZoom in shaders.ts). Measured on the whole picture, one that is cropped in gave its window too few
+      // pixels: the Design System Extractor's was drawn from 585 px on an upright iPad, where it is 1240 px across.
+      let seen = Math.max(im.naturalWidth, im.naturalHeight);
+      if (p.spec.kind === 'card') {
+        const pa = im.naturalWidth / im.naturalHeight, wa = p.spec.card?.aspect ?? 2;
+        seen = Math.max(wa > pa ? im.naturalWidth : im.naturalHeight * wa, wa > pa ? im.naturalWidth / wa : im.naturalHeight) / Math.max(photo.zoom ?? 1, 1);
+      }
+      const k = handheld() ? Math.min(1, HANDHELD.photo / seen) : 1;
       if (k < 1) {
         const c = document.createElement('canvas');
         c.width = Math.round(im.naturalWidth * k);

@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
+import { HomeSchema } from '../components/PageSchema';
 import { WholeLab } from '../components/lab/WholeLab';
-import { SHARE } from '../config/share';
-import { SITE_NAME } from '../config/site';
+import { SHARE, TITLE } from '../config/share';
 
-export const metadata: Metadata = { title: { absolute: SITE_NAME }, alternates: { canonical: '/' }, openGraph: { ...SHARE.openGraph, url: '/' } };
+export const metadata: Metadata = { title: { absolute: TITLE }, alternates: { canonical: '/' }, openGraph: { ...SHARE.openGraph, url: '/' } };
 
 // The home page: the hero, Work, Skills and About, and Contact on one page with one stream.
 export default function Home() {
-  return <WholeLab />;
+  return (
+    <>
+      <WholeLab />
+      <HomeSchema />
+    </>
+  );
 }
