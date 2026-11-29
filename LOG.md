@@ -2,6 +2,15 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-29 · Pull request 13 is on `main` on his word (Fable, web chat)
+
+- **His word, Nov 29, about 9:23 AM, typed in the web chat:** "Merge 13". Pull request 13 was merged at 9:25 AM as a merge commit, `e30c399`: `RULES.md` and the records that go with it, six `.md` files, and no file the site is built from. Before the merge the pull request read clean. The site's build of `e30c399` finished at 9:26 AM.
+- **What changes for a session.** `RULES.md` is on `main` and is read first, whole (`CLAUDE.md`, "Start here"). From here a ruling goes into `BRIEF.md` with its date and into `RULES.md` in the same commit.
+- **Written with it:** `BRIEF.md`, How we work, "The rules in force stand in one short file", has its "On `main`" line. `RULES.md` 7.2 says so in one sentence. `PLAN.md`'s box for the short file is ticked with the date.
+- **Every branch takes `main` in by merge, through `build/base`,** which is `main` with this record and no code. Pull requests 11 and 12 read as conflicting the moment 13 went in, in this file alone: each branch writes its entry at the top, and so did 13. Both sides are kept, whole entries, newest first. Each of those merges is checked by git before it is committed: it may change record files and no file the site is built from.
+- **Pushes are held, and why (found Nov 29).** Vercel's free plan builds 100 pushes a day for his whole account (STATED, its limits page). Ten pushes of Nov 29, between 7:07 and 8:04 AM, were refused and show a failed check that is no fault of the code. Since then a commit is held and sent in a small round, one branch at a time, stopping at the first refusal. Before a merge on his word no push goes out for 45 minutes. Each is Fable's own way of working, not his words.
+- **Half finished.** Thirteen answers still wait on him: pull requests 11 and 12, and eleven stills with a question each. The building goes on by the plan on the group branches.
+
 ## 2026-11-29 · The rules in one short file, and his rulings of the night of Nov 28 written in (Fable, web chat)
 
 - **His word, Nov 28, between 10:03 and 10:05 PM, through the chat he keeps his projects in** (`BRIEF.md`, How we work, "The rules in force stand in one short file"): a short rules file with the full files kept as the archive, and a lighter proof, on one condition, that every screen is still checked.
