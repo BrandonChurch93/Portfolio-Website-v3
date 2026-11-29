@@ -94,7 +94,7 @@ export interface PadExtras {
   where(x: number, y: number, z: number): Anchor;
   // What it cost: the milliseconds each part took to build, what the first frame took, what the last frame drew, and
   // how many shader programs it has had compiled.
-  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[] };
+  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[]; shade: ReturnType<Stage['occlusion']> };
 }
 export type PadPiece = Piece & Struck & PadExtras;
 
@@ -181,7 +181,7 @@ export function createPad(): PadPiece {
       only = asked && PARTS.includes(asked) ? asked : null;
       if (q.get('fill')) fill = Math.min(1, Math.max(0, Number(q.get('fill'))));
       if (q.get('launch')) { launch = Number(q.get('launch')); fill = 1; }
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: ALONE.fov, near: 0.3, far: 40, bloom: { strength: 0.22, threshold: 2.2, radius: 0.3 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampAngle: 0.9 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: ALONE.fov, near: 0.3, far: 40, bloom: { strength: 0.22, threshold: 2.2, radius: 0.3 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, aoKeep: true, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampAngle: 0.9 });
       trueDarks(stage.renderer);
       finish(stage, RIM);
       const s = stage.scene;
@@ -274,7 +274,7 @@ export function createPad(): PadPiece {
     },
     stats() {
       const info = stage?.renderer.info.render;
-      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [] };
+      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [], shade: stage?.occlusion() ?? null };
     },
     setProgress() {},
     setWaterLight() {},
