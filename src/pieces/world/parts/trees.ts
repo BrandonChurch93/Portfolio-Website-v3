@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../config/palette';
-import { D2R, MOONWARD, PYRAMID, ROW, drawn, ground, housed, noise, pyramidal, seeded, within } from '../layout';
+import { D2R, MOONWARD, PYRAMID, ROW, drawn, ground, housed, isNewLook, noise, pyramidal, seeded, within } from '../layout';
 import { load } from '../files';
 import type { PartFactory } from '../part';
 import { TOWERS, TREES } from '../placed';
@@ -276,7 +276,7 @@ export const build: PartFactory = async ({ query }) => {
   const uniforms = treeUniforms();
   uniforms.uShade.value.copy(away);
   const lamp = isDrawn(query) ? { value: new THREE.Vector3() } : undefined;
-  const passes = [treeMaterial(map, 0, uniforms, query.get('treelook'), lamp), treeMaterial(map, 1, uniforms, query.get('treelook'), lamp)], depth = treeDepth(map, uniforms);
+  const passes = [treeMaterial(map, 0, uniforms, query.get('treelook'), lamp, isNewLook(query)), treeMaterial(map, 1, uniforms, query.get('treelook'), lamp, isNewLook(query))], depth = treeDepth(map, uniforms);
   made.push(passes[0], passes[1], depth);
   let cube = 1;
   for (let k = 0; k < MODELS.length; k++) {

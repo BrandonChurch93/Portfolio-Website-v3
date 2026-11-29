@@ -162,6 +162,11 @@ export const NIGHT = {
   cap: { border: 2.8, groove: 0.2, dark: 0.35, seams: [7.5, 15.5], seam: 0.35, tip: [6, 1.6, 0.02], lip: [0.45, 2.6, 0.35] },
 };
 export type Night = typeof NIGHT;
+// The new look whole (isNewLook in ../../layout.ts), where these take the place of NIGHT's own, each by its path
+// (../pyramid.ts lays them in). Picture 10's pyramid is a deeper gold than this one was beside it: the moon's glare
+// on the face toward the moon is lower, so that face keeps its gold further up and pales less (the list's 15: what
+// it is built on is said in ../pyramid.ts, at LOOK.deeper).
+export const NIGHT_DEEPER = { lit: { run: { hi: 3.2 } } };
 
 export const VERT_PARS = `
 uniform vec3 uAt;
