@@ -447,40 +447,44 @@ export class Stage {
   // frame itself and wait on as each links. pace is called between the pieces of that work.
   async warm(pace?: () => Promise<void> | void): Promise<void> {
     this.warming++;
-    this.leanShadows();
-    // What follows draws with everything shown, and once with nothing drawn: no occlusion is kept across it.
-    this.aoKept?.again();
-    // Lights keep their state: three compiles for the number of lights in view, and that must match the first frame.
-    const seen = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
-    const dark = new Set<THREE.Object3D>();
-    this.scene.traverse((o) => { if (o instanceof THREE.Light && o.visible && !seen(o)) dark.add(o); });
-    const hidden: THREE.Object3D[] = [];
-    this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) { hidden.push(o); o.visible = true; } });
-    for (const l of dark) l.visible = false;
-    const prev = this.renderer.getRenderTarget();
-    this.renderer.setRenderTarget(this.composer.readBuffer);
-    let spare: THREE.Material[] = [];
-    if (pace) spare = await this.compileAhead(pace);
-    else {
-      const linked = this.renderer.compileAsync(this.scene, this.camera);
-      // three waits for the programs to link by asking every 10 ms, and asks nothing else of the GPU meanwhile. With
-      // no flush the browser does not begin the last link until it is next idle, about a second later.
-      this.renderer.getContext().flush();
-      await linked;
+    // Lowered again whatever happens: a compile that fails must not leave the stage waiting on it for good.
+    try {
+      this.leanShadows();
+      // What follows draws with everything shown, and once with nothing drawn: no occlusion is kept across it.
+      this.aoKept?.again();
+      // Lights keep their state: three compiles for the number of lights in view, and that must match the first frame.
+      const seen = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
+      const dark = new Set<THREE.Object3D>();
+      this.scene.traverse((o) => { if (o instanceof THREE.Light && o.visible && !seen(o)) dark.add(o); });
+      const hidden: THREE.Object3D[] = [];
+      this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) { hidden.push(o); o.visible = true; } });
+      for (const l of dark) l.visible = false;
+      const prev = this.renderer.getRenderTarget();
+      this.renderer.setRenderTarget(this.composer.readBuffer);
+      let spare: THREE.Material[] = [];
+      if (pace) spare = await this.compileAhead(pace);
+      else {
+        const linked = this.renderer.compileAsync(this.scene, this.camera);
+        // three waits for the programs to link by asking every 10 ms, and asks nothing else of the GPU meanwhile. With
+        // no flush the browser does not begin the last link until it is next idle, about a second later.
+        this.renderer.getContext().flush();
+        await linked;
+      }
+      this.renderer.setRenderTarget(prev);
+      const shadows = pace ? await this.drawAhead(pace) : null;
+      // The GPU driver builds a program's pipeline at its first draw, so one frame is drawn with everything shown. The
+      // piece draws its real first frame straight after; this one is never seen. Paced, it is drawn a pass to a task.
+      if (pace) await this.renderInSteps(pace);
+      else this.composer.render();
+      shadows?.();
+      for (const m of spare) m.dispose();
+      for (const o of hidden) o.visible = false;
+      for (const l of dark) l.visible = true;
+      // That frame had everything shown: the occlusion is not kept from it.
+      this.aoKept?.again();
+    } finally {
+      this.warming--;
     }
-    this.renderer.setRenderTarget(prev);
-    const shadows = pace ? await this.drawAhead(pace) : null;
-    // The GPU driver builds a program's pipeline at its first draw, so one frame is drawn with everything shown. The
-    // piece draws its real first frame straight after; this one is never seen. Paced, it is drawn a pass to a task.
-    if (pace) await this.renderInSteps(pace);
-    else this.composer.render();
-    shadows?.();
-    for (const m of spare) m.dispose();
-    for (const o of hidden) o.visible = false;
-    for (const l of dark) l.visible = true;
-    // That frame had everything shown: the occlusion is not kept from it.
-    this.aoKept?.again();
-    this.warming--;
     await pause();
   }
 

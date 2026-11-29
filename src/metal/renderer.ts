@@ -85,6 +85,13 @@ interface Plate extends PlateEntry {
   inClose: boolean;
   // Far from the screen on a handheld: its relief, its picture and its pixels are let go (HANDHELD.plates).
   away: boolean;
+  // A button's relief made again at the size its page grows it to under the pointer (LIFT), kept once made. raised
+  // says its canvas holds that one now, and lifting which size is being made.
+  lift: { mask: Mask; b0: WebGLTexture; b1: WebGLTexture } | null;
+  raised: boolean;
+  lifting: string;
+  // A button's size on the screen as last seen, when it last changed, and whether it was looked at since.
+  held: { w: number; h: number; at: number; tried: boolean };
 }
 
 // A card's relief as it was baked, read back out so that something else can light it too: the stream lays its own
@@ -148,6 +155,13 @@ const boxed = (): boolean => typeof ResizeObserverEntry !== 'undefined' && 'devi
 const HOVER = { rise: 0.5, fall: 0.2 };
 // A card wakes quicker than a button's light comes up: its picture changing is a bigger event, and it must not drag.
 const WAKE = { rise: 0.3, fall: 0.22 };
+
+// A button grows a little under the pointer, by a scale on its page (MetalButton.module.css), and its picture was
+// the picture of its rest stretched to that size: every pixel of it fell between the screen's, and its words went
+// soft for as long as the pointer stayed. Once it has stopped growing for wait ms, its picture is made again at the
+// size it has grown to, once, and its canvas is fitted so that it grows by a whole number of the screen's pixels
+// each way, as near what the page asked as that allows. Under least, a button is not taken to have grown.
+const LIFT = { least: 1.004, wait: 60 };
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
@@ -266,6 +280,7 @@ class PlateRenderer {
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
       seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, away: false, inFar: false, inClose: false,
+      lift: null, raised: false, lifting: '', held: { w: 0, h: 0, at: 0, tried: false },
     };
     this.plates.add(p);
     this.byHost.set(entry.host, p);
@@ -293,6 +308,7 @@ class PlateRenderer {
     if (!this.plates.size) { this.io?.disconnect(); this.ro?.disconnect(); this.far?.disconnect(); this.close?.disconnect(); }
     const gl = this.gl;
     if (gl) { if (p.b0) gl.deleteTexture(p.b0); if (p.b1) gl.deleteTexture(p.b1); if (p.photoTex) gl.deleteTexture(p.photoTex); if (p.loopTex) gl.deleteTexture(p.loopTex); }
+    if (gl && p.lift) { gl.deleteTexture(p.lift.b0); gl.deleteTexture(p.lift.b1); }
     p.videoEl?.pause();
     p.loopEl?.pause();
     p.bakeGen++;
@@ -302,7 +318,7 @@ class PlateRenderer {
     // And it can keep the last closure a piece of compiled code was run with, a bake's among them, long after: the
     // plate that closure holds must not hold the page it stood in.
     const gone = p as unknown as Record<string, unknown>;
-    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo']) gone[k] = null;
+    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo', 'lift']) gone[k] = null;
   }
 
   // Tilt toward the cursor, a few degrees, eased in frame().
@@ -374,6 +390,7 @@ class PlateRenderer {
     if (!on && !p.hover.pinned) { p.hover.goal = 0; p.hover.v = 0; p.meant = false; }
     // On a handheld a card that is put away keeps its relief and its picture, so it comes back at once, but not its
     // pixels: twelve of Work's sixteen cards are put away at any time.
+    if (!on) this.lower(p);
     if (!on && this.far) { p.canvas.width = 0; p.canvas.height = 0; }
     if (on && p.mask && p.canvas.width !== p.mask.w) { p.canvas.width = p.mask.w; p.canvas.height = p.mask.h; }
     if (on) this.waits.get(p)?.();
@@ -489,6 +506,7 @@ class PlateRenderer {
 
   private away(p: Plate): void {
     if (p.away) return;
+    this.lower(p, true);
     p.away = true;
     p.bakeGen++;
     const gl = this.gl;
@@ -573,15 +591,40 @@ class PlateRenderer {
     done();
     if (gen !== p.bakeGen || !this.gl) return;
     const gl = this.gl;
-    const sdf = texture(gl, mask.w, mask.h, gl.RG16F, gl.RG, gl.FLOAT, rg, gl.LINEAR);
+    const made = this.relief(p, mask, rg);
     if (p.b0) gl.deleteTexture(p.b0);
     if (p.b1) gl.deleteTexture(p.b1);
-    p.b0 = texture(gl, mask.w, mask.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
-    p.b1 = texture(gl, mask.w, mask.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
+    p.b0 = made.b0;
+    p.b1 = made.b1;
+    p.mask = mask;
+    p.baked++;
+    // A button that was grown when its size changed is looked at again at its new size.
+    this.lower(p, true);
+    if (p.shown || !this.far) {
+      p.canvas.width = mask.w;
+      p.canvas.height = mask.h;
+    }
+    p.canvas.style.width = p.whole ? `${p.cssW}px` : '';
+    p.canvas.style.height = p.whole ? `${p.cssH}px` : '';
+    p.sig = '';
+    if (this.glCanvas!.width < mask.w || this.glCanvas!.height < mask.h) {
+      this.glCanvas!.width = Math.max(this.glCanvas!.width, mask.w);
+      this.glCanvas!.height = Math.max(this.glCanvas!.height, mask.h);
+    }
+    this.draw(p, true);
+    p.onState?.('ready');
+  }
+
+  // A plate's relief, baked from its mask into two pictures.
+  private relief(p: Plate, mask: Mask, rg: Float32Array): { b0: WebGLTexture; b1: WebGLTexture } {
+    const gl = this.gl!;
+    const sdf = texture(gl, mask.w, mask.h, gl.RG16F, gl.RG, gl.FLOAT, rg, gl.LINEAR);
+    const b0 = texture(gl, mask.w, mask.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
+    const b1 = texture(gl, mask.w, mask.h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, gl.LINEAR);
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, p.b0, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, p.b1, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, b0, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, b1, 0);
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
     const b = this.bake!;
     gl.useProgram(b.p);
@@ -620,21 +663,77 @@ class PlateRenderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(fbo);
     gl.deleteTexture(sdf);
-    p.mask = mask;
-    p.baked++;
-    if (p.shown || !this.far) {
-      p.canvas.width = mask.w;
-      p.canvas.height = mask.h;
+    return { b0, b1 };
+  }
+
+  // A button that has stopped growing under the pointer (LIFT): its picture at that size is shown, or made first.
+  private raise(p: Plate, r: DOMRect): void {
+    const mask = p.mask;
+    const d = devicePixelRatio || 1;
+    // Only where a plate's pixels are the screen's: under 2x a plate is made at 2x and the browser brings it down,
+    // lit or not, and a second picture would be no sharper there (measured at 1x, 1.25x and 1.5x, Nov 29).
+    if (!mask || !this.gl || p.raised || p.dpr !== d) return;
+    const cs = getComputedStyle(p.host);
+    const sx = r.width / parseFloat(cs.width), sy = r.height / parseFloat(cs.height);
+    if (!(sx > LIFT.least && sy > LIFT.least)) return;
+    // How far it has grown each way, to the nearest whole pixel of the screen.
+    const w = mask.w + Math.round(((r.width - r.width / sx) * d) / 2) * 2;
+    const h = mask.h + Math.round(((r.height - r.height / sy) * d) / 2) * 2;
+    if (w === mask.w && h === mask.h) return;
+    if (!p.lift || p.lift.mask.w !== w || p.lift.mask.h !== h) {
+      if (p.lifting !== `${w}:${h}`) { p.lifting = `${w}:${h}`; registry.track(this.relift(p, w, h, p.bakeGen, p.held.at)); }
+      return;
     }
-    p.canvas.style.width = p.whole ? `${p.cssW}px` : '';
-    p.canvas.style.height = p.whole ? `${p.cssH}px` : '';
+    p.raised = true;
+    p.canvas.width = w;
+    p.canvas.height = h;
+    // The canvas keeps its place in the page and holds more pixels, and the page's scale is trimmed so that each of
+    // them lands on one of the screen's. Its box can be part of a pixel wider or narrower than its picture at rest,
+    // and grown from its middle that part grows too: the canvas is moved back by as much as that comes to.
+    const kx = w / mask.w, ky = h / mask.h;
+    const bw = (p.whole ? p.cssW : parseFloat(cs.width)) * d, bh = (p.whole ? p.cssH : parseFloat(cs.height)) * d;
+    const tx = ((kx - 1) * (bw - mask.w)) / 2 / (d * sx), ty = ((ky - 1) * (bh - mask.h)) / 2 / (d * sy);
+    p.canvas.style.transform = `translate(${tx.toFixed(5)}px, ${ty.toFixed(5)}px) scale(${kx / sx}, ${ky / sy})`;
+    if (this.glCanvas!.width < w || this.glCanvas!.height < h) {
+      this.glCanvas!.width = Math.max(this.glCanvas!.width, w);
+      this.glCanvas!.height = Math.max(this.glCanvas!.height, h);
+    }
     p.sig = '';
-    if (this.glCanvas!.width < mask.w || this.glCanvas!.height < mask.h) {
-      this.glCanvas!.width = Math.max(this.glCanvas!.width, mask.w);
-      this.glCanvas!.height = Math.max(this.glCanvas!.height, mask.h);
+    this.draw(p, true, r);
+  }
+
+  private async relift(p: Plate, w: number, h: number, gen: number, at: number): Promise<void> {
+    await this.fontsReady;
+    if (gen !== p.bakeGen || !this.gl) return;
+    const mask = paintMask(p.spec, w / p.dpr, h / p.dpr, p.dpr);
+    const rg = await distanceField(mask.glyphs, mask.panel, mask.w, mask.h);
+    if (gen !== p.bakeGen || !this.gl || !this.plates.has(p) || p.away) return;
+    p.lifting = '';
+    if (mask.w !== w || mask.h !== h) return;
+    const made = this.relief(p, mask, rg);
+    if (p.lift) { this.gl.deleteTexture(p.lift.b0); this.gl.deleteTexture(p.lift.b1); }
+    p.lift = { mask, ...made };
+    // It is shown at once if the button has not moved since.
+    if (p.held.at === at && p.visible && p.shown) this.raise(p, p.host.getBoundingClientRect());
+  }
+
+  // Back to the picture of its rest. With free, the larger one is let go as well.
+  private lower(p: Plate, free = false, r?: DOMRect): void {
+    if (p.raised) {
+      p.raised = false;
+      p.canvas.style.transform = '';
+      if (p.mask && p.canvas.width) {
+        p.canvas.width = p.mask.w;
+        p.canvas.height = p.mask.h;
+        p.sig = '';
+        if (p.b0 && p.b1) this.draw(p, true, r);
+      }
     }
-    this.draw(p, true);
-    p.onState?.('ready');
+    if (!free) return;
+    if (p.lift && this.gl) { this.gl.deleteTexture(p.lift.b0); this.gl.deleteTexture(p.lift.b1); }
+    p.lift = null;
+    p.lifting = '';
+    p.held.tried = false;
   }
 
   private common(prog: ReturnType<typeof program>, p: Plate, mask: Mask): void {
@@ -662,6 +761,20 @@ class PlateRenderer {
     const rects = this.rects;
     rects.clear();
     for (const p of this.plates) if (p.visible && p.mask && p.shown) rects.set(p, p.host.getBoundingClientRect());
+    // A button the page has grown under the pointer shows its picture made at that size once it has stopped growing
+    // (LIFT), and goes back to the picture of its rest the moment its size moves again.
+    for (const p of this.plates) {
+      if (p.spec.kind !== 'control') continue;
+      const r = rects.get(p), held = p.held;
+      if (!r) { if (p.raised && p.hover.goal === 0) this.lower(p); continue; }
+      if (Math.abs(r.width - held.w) > 1e-3 || Math.abs(r.height - held.h) > 1e-3) {
+        held.w = r.width; held.h = r.height; held.at = t0; held.tried = false;
+        this.lower(p, false, r);
+      } else if (!p.raised && !held.tried && p.hover.goal > 0 && t0 - held.at >= LIFT.wait) {
+        held.tried = true;
+        this.raise(p, r);
+      }
+    }
     for (const p of this.plates) {
       const dx = p.tilt.gx - p.tilt.x;
       const dy = p.tilt.gy - p.tilt.y;
@@ -722,7 +835,11 @@ class PlateRenderer {
 
   private draw(p: Plate, force: boolean, rect?: DOMRect): void {
     const gl = this.gl!;
-    const mask = p.mask!;
+    // A raised button is lit just as at rest, on more pixels: up is how many more, across and down.
+    const lift = p.raised ? p.lift : null;
+    const mask = lift ? lift.mask : p.mask!;
+    const up = lift ? [mask.w / p.mask!.w, mask.h / p.mask!.h, mask.S / p.mask!.S] : [1, 1, 1];
+    const b0 = lift ? lift.b0 : p.b0, b1 = lift ? lift.b1 : p.b1;
     const r = rect ?? p.host.getBoundingClientRect();
     const L = lamp.get();
     const video = p.videoEl && p.videoEl.readyState >= 2;
@@ -749,13 +866,13 @@ class PlateRenderer {
     gl.disable(gl.BLEND);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.b0); gl.uniform1i(l.u('uB0'), 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.b1); gl.uniform1i(l.u('uB1'), 1);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, p.photoTex ?? p.b0); gl.uniform1i(l.u('uPhoto'), 2);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, loop && p.loopTex ? p.loopTex : p.b0); gl.uniform1i(l.u('uLoop'), 3);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, b0); gl.uniform1i(l.u('uB0'), 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b1); gl.uniform1i(l.u('uB1'), 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, p.photoTex ?? b0); gl.uniform1i(l.u('uPhoto'), 2);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, loop && p.loopTex ? p.loopTex : b0); gl.uniform1i(l.u('uLoop'), 3);
     gl.uniform1f(l.u('uLoopOn'), loop && p.loopTex ? 1 : 0);
     this.common(l, p, mask);
-    gl.uniform1f(l.u('uDpr'), p.dpr);
+    gl.uniform1f(l.u('uDpr'), p.dpr * up[2]);
     gl.uniform2f(l.u('uOrigin'), r.left, r.top);
     gl.uniform2f(l.u('uView'), clock.view.w, clock.view.h);
     gl.uniform3f(l.u('uLamp'), L.px, L.py, LAMP.depth * Math.max(clock.view.w, clock.view.h * 0.8));
@@ -791,7 +908,7 @@ class PlateRenderer {
     gl.uniform1f(l.u('uRing'), p.spec.kind === 'control' ? CONTROL_RING : 0);
     gl.uniform1f(l.u('uSoft'), p.spec.kind === 'control' ? FINISHES[p.spec.finish].soft ?? 0 : 0);
     gl.uniform1f(l.u('uInlay'), p.spec.kind === 'control' ? FINISHES[p.spec.finish].inlay ?? 0 : 0);
-    gl.uniform2f(l.u('uPointer'), p.pointer.x * p.dpr, p.pointer.y * p.dpr);
+    gl.uniform2f(l.u('uPointer'), p.pointer.x * p.dpr * up[0], p.pointer.y * p.dpr * up[1]);
     gl.uniform1f(l.u('uBand'), p.spec.kind === 'control' ? FINISHES[p.spec.finish].band ?? 1 : 1);
     gl.uniform1f(l.u('uCoat'), p.spec.kind === 'control' ? FINISHES[p.spec.finish].coat ?? 0 : 0);
     const F = FINISHES[p.spec.finish];
