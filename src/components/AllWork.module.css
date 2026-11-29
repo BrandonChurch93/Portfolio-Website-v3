@@ -83,7 +83,8 @@
   padding: 0 var(--space-2);
   border: 0;
   background: none;
-  color: var(--text-3);
+  /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
+  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
   font-family: var(--font-mono);
   font-size: clamp(0.625rem, 2.6vw, var(--step--1));
   letter-spacing: var(--track-label);
