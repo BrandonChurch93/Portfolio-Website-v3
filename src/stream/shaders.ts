@@ -1,6 +1,6 @@
 import { ROOM, SPEC } from '../metal/shaders';
 import { STREAM } from './config';
-import { STONE, STONE_BAKE, STONE_TALL } from './stone';
+import { STONE, STONE_BAKE_WALL, STONE_SEAT, STONE_TALL, STONE_WALL } from './stone';
 
 // GLSL for the stream. WebGL2.
 // Positions are CSS pixels of the page, y down, z toward the eye. uView is the part of the page the canvas covers:
@@ -497,11 +497,25 @@ void main(){
 // Each is worked out as a surface with real form, as a height and the way it slopes, and lit by the same code the
 // buttons are lit by (src/metal/shaders.ts): the room they reflect, the cursor, and with them the stream.
 
-const FITTING = `
+// The cursor's light on a Sun stone. Near the cursor it is held closer to the face, so it falls as a spot and not
+// across the whole stone: the heart of the spot is hot and the rest stays copper. Past its reach from the cursor
+// it is the light every other fitting has, to the last figure.
+// reach: how far from the cursor any of this holds, in units. near: the share of the light's height it is held at
+// under the cursor.
+const TIGHT = { reach: 260, near: 0.25 };
+
+// tight: with the cursor's light held close, as a Sun stone takes it.
+const fittingOf = (tight: boolean) => `
 uniform vec3 uF0, uCopper, uPale, uHot, uFlame;
 const vec3 INK = vec3(0.006, 0.005, 0.004);
 float bell(float x){ return exp(-x * x); }
-// N is the way the surface faces and T the way it was turned or brushed, both with y down the page. shade is how
+${tight ? `// The way from a point to the cursor's light, which is held lower the nearer the cursor is.
+vec3 toLamp(vec2 p){
+  vec2 d = uLamp.xy - p;
+  float k = max(1.0 - dot(d, d) / (${(TIGHT.reach * TIGHT.reach).toFixed(1)} * uUnit * uUnit), 0.0);
+  return vec3(d, uLamp.z * (1.0 - ${(1 - TIGHT.near).toFixed(2)} * k * k));
+}
+` : ''}// N is the way the surface faces and T the way it was turned or brushed, both with y down the page. shade is how
 // much of each light reaches the point past whatever stands round it: the room's, the cursor's and the stream's.
 vec3 fitting(vec2 p, vec3 N, vec3 T, vec3 F0, float rough, float aniso, vec3 shade){
   vec3 V = vec3(0.0, 0.0, 1.0);
@@ -510,7 +524,7 @@ vec3 fitting(vec2 p, vec3 N, vec3 T, vec3 F0, float rough, float aniso, vec3 sha
   // At rest it is dark metal in a dark room: enough to be found, and to be read as a made thing.
   vec3 col = (studio(reflect(-V, n), rough) * 0.75 + vec3(0.16, 0.14, 0.12) * 0.3) * F0 * shade.x;
   // The cursor: close, it flares. From across the screen it still finds the turning marks.
-  vec3 Lv = vec3(uLamp.xy - p, uLamp.z);
+  vec3 Lv = ${tight ? 'toLamp(p)' : 'vec3(uLamp.xy - p, uLamp.z)'};
   float away = length(Lv.xy);
   float lamp = uLampI * (2.6 / (1.0 + (away / (230.0 * uUnit)) * (away / (230.0 * uUnit))) + 0.45 / (1.0 + (away / (900.0 * uUnit)) * (away / (900.0 * uUnit))));
   vec3 Ll = normalize(vec3(Lv.x, -Lv.y, Lv.z));
@@ -532,15 +546,22 @@ vec3 fitting(vec2 p, vec3 N, vec3 T, vec3 F0, float rough, float aniso, vec3 sha
 }
 vec3 fitting(vec2 p, vec3 N, vec3 T, vec3 F0, float rough, float aniso){ return fitting(p, N, T, F0, rough, aniso, vec3(1.0)); }
 `;
+const FITTING = fittingOf(false);
 
-export const STONE_BAKE_FRAG = `${HEAD}${STONE_BAKE}`;
+export const STONE_BAKE_FRAG = `${HEAD}${STONE_BAKE_WALL}`;
+
+// The stone's openings, its eyes and its mouth, have no color of their own: the page shows in them, a little
+// deeper than it is beside the stone, so they are the page's own black whatever the page is there. see: how much
+// of the page shows. wall: the wall of each opening, seen past its edge, as a share of the copper. behind: how far
+// behind the face the hollow is taken to be, in radii of the stone.
+const OPENING = { see: 0.7, wall: 0.02, behind: 0.05 };
 
 // The sun stone, lit from its carving (stone.ts). The carving says which way each point faces, how high it stands,
 // how shut in it is, how rubbed and how tarnished. Here it is lit by the room, the cursor and the stream, and each
 // of the two moving lights throws real shadows across the carving, found by walking toward the light over the heights.
-// Its eyes and its mouth go through to a hollow behind the face. From off to one side the far wall of each shows,
-// as it would. Lit, the hollow glows in the stream's colors, hottest at its heart, and a little of that light spills
-// onto the lids and the lips.
+// Its eyes and its mouth go through to a hollow behind the face, and the page shows in them (OPENING). From off to
+// one side the far wall of each shows, as it would. Lit, the hollow glows in the stream's colors, hottest at its
+// heart, and a little of that light spills onto the lids and the lips.
 export const stoneFrag = (float: boolean) => `${HEAD}
 ${packing(float)}
 in vec2 vP;
@@ -550,7 +571,7 @@ uniform float uLit;        // how far its face is lit from inside, 0 to 1
 uniform vec3 uEmber;
 out vec4 frag;
 uniform float uSoft, uBand;   // read by the buttons' room
-${CLIP}${LIT}${NOISE}${ROOM}${SPEC}${FITTING}${RAMP_OF}
+${CLIP}${LIT}${NOISE}${ROOM}${SPEC}${fittingOf(true)}${RAMP_OF}
 const float FILL = ${(STONE.fill * 0.5).toFixed(3)}, TALL = ${STONE_TALL.toFixed(2)};
 vec2 where(vec2 r){ return vec2(r.x, -r.y) * FILL + 0.5; }
 // How much of a light reaches a point, the light being Ld away with y down the page. Each point starts its walk
@@ -570,14 +591,18 @@ void main(){
   vec2 q = vP - uPost.xy;
   float R = uPost.z, d = length(q);
   float cov = clamp(0.5 - (d - R) * uDpr, 0.0, 1.0);
-  if (cov <= 0.0){ frag = vec4(0.0); return; }
+  // A pixel is drawn in a block of four, and how finely the carving is read at one of them is worked out across
+  // the block. So the two pixels past the rim go through the carving as well, though nothing of them is kept:
+  // stopped here, they left the rim's own pixels to read the carving at a fineness the block could not give, and a
+  // few of those came out a different color from one load of the page to the next.
+  if ((d - R) * uDpr > 2.0){ frag = vec4(0.0); return; }
   vec2 r = q / R * vec2(uPost.w, 1.0);
   vec4 t0 = texture(uT0, where(r)), t1 = texture(uT1, where(r));
   vec3 N = vec3((t0.xy * 2.0 - 1.0) * vec2(uPost.w, 1.0), 0.0);
   N.z = sqrt(max(1.0 - dot(N.xy, N.xy), 0.0));
   float h = t0.b * TALL, ao = t0.a, wear = t1.r, grime = t1.g, open = t1.b, near = t1.a;
   vec2 er = q / max(d, 1e-4);
-  vec3 Lv = vec3(uLamp.xy - vP, uLamp.z);
+  vec3 Lv = toLamp(vP);
   vec2 amount;
   vec3 Ls = streamLight(vP, amount);
   float start = hash2(floor(q * uDpr) + 0.5);
@@ -591,21 +616,55 @@ void main(){
   // light dies away across the carving with the shadows it throws.
   float lit = amount.y * 6.0 + amount.x * 8.0;
   col += F0 * mix(uFlame, uHot, 0.5) * min(lit, 3.4) * past * (0.3 + 0.7 * ao) * (0.2 + 0.7 * wear);
+  // The wall stands square to a stream that lies against it and takes all of its light. It keeps its hue as it
+  // gets bright: cut off channel by channel, it went yellow.
+  col /= mix(1.0, max(1.0, max(col.r, max(col.g, col.b))), smoothstep(${(0.953 * STONE_WALL.inset - 0.006).toFixed(3)}, ${(0.953 * STONE_WALL.inset + 0.004).toFixed(3)}, d / R));
   // The hollow behind the eyes and the mouth, seen past the edge of each: the eye stands over the middle of the screen.
   vec3 eye = vec3(uView.xy + uView.zw * 0.5 - vP, max(uView.z, uView.w) * 1.25);
-  vec2 back = r - eye.xy / eye.z * vec2(uPost.w, 1.0) * 0.035;
+  vec2 back = r - eye.xy / eye.z * vec2(uPost.w, 1.0) * ${OPENING.behind.toFixed(3)};
   float through = smoothstep(0.3, 0.7, texture(uT1, where(back)).b);
   // The light is deep inside, so it is hottest at the heart of each opening and only embers at its edges, and the
   // upper lid keeps the top of it in shade.
   float heart = smoothstep(0.3, 0.9, textureLod(uT1, where(back + vec2(0.0, 0.012)), 3.2).b);
   float glow = uLit * uLit * (through * (0.05 + 0.62 * heart * heart) + (1.0 - through) * 0.24);
-  vec3 hollow = INK * (1.0 + 2.0 * (1.0 - through)) + ramp(glow);
+  vec3 hollow = uCopper * ${OPENING.wall.toFixed(3)} * (1.0 - through) + ramp(glow);
   col = mix(col, hollow, smoothstep(0.35, 0.65, open));
   // What spills out of them onto the lids, the cheeks, the lips and the tongue. It is this that shows the light
   // comes from inside: without it the eyes and the mouth were three flat shapes of light.
   float halo = max(near, textureLod(uT1, where(r), 3.6).a);
   col += ramp(uLit * uLit * halo * 0.85) * (0.25 + 2.8 * F0) * (1.0 - smoothstep(0.35, 0.65, open)) * (0.45 + 0.55 * ao);
-  frag = vec4(min(col, vec3(1.0)) * cov, cov);
+  if (cov <= 0.0){ frag = vec4(0.0); return; }
+  // Lit from inside, an opening is its light and nothing shows through it.
+  frag = vec4(min(col, vec3(1.0)) * cov, cov * (1.0 - ${OPENING.see.toFixed(2)} * smoothstep(0.35, 0.65, open) * through * (1.0 - uLit * uLit)));
+}`;
+
+// The seat of a Sun stone: the soft dark where it meets the page (STONE_SEAT in stone.ts). It is drawn before the
+// light and has no color: it only covers the page, so the page takes less of the stream's light there and shows
+// less of its own color under the canvas. The stream's own light, laid over it afterwards, is what it was.
+// The dark gives way to the stream's light, all of it: a thing shades the page beside it from the room, not from a
+// light that lies against it. So it thins where the stream's light falls, and a stone the stream has lit has none
+// (the renderer does not draw it). Under a stone there is none, so that its openings show the page as it is.
+const SEAT_GIVES = `// How much of a seat's dark is left at a point of the page: all of it where the stream's light is faint, and none
+// where it shows. The light is the glow that hugs the stream, the wide light and the close light together, the
+// last two as the last pass lays them on the page.
+float seatLeft(vec2 p){
+  vec3 c = glowAt(p);
+  return 1.0 - smoothstep(${STONE_SEAT.gives[0].toFixed(3)}, ${STONE_SEAT.gives[1].toFixed(3)}, c.g + c.b * 0.35 + c.r * ${STONE_SEAT.hug.toFixed(1)});
+}
+`;
+export const seatFrag = (float: boolean) => `${HEAD}
+${packing(float)}
+in vec2 vP;
+uniform vec4 uSeat;        // the stone that stands over it: its center and its radius, and how dark the seat is where the two meet
+uniform vec4 uSeatLie;     // where the dark begins, from its own middle, and how far out it reaches from there. Then how far across and down the page it lies
+out vec4 frag;
+${CLIP}${LIT}${SEAT_GIVES}
+void main(){
+  float off = 1.0 - clamp((length(vP - uSeat.xy - uSeatLie.zw) - uSeatLie.x) / uSeatLie.y, 0.0, 1.0);
+  float beside = clamp(length(vP - uSeat.xy) - uSeat.z + 1.0, 0.0, 1.0);
+  // Under the stone and past the dark's reach there is nothing to lay, and the stream's light is not read.
+  if (off <= 0.0 || beside <= 0.0){ frag = vec4(0.0); return; }
+  frag = vec4(0.0, 0.0, 0.0, uSeat.w * off * off * seatLeft(vP) * beside);
 }`;
 
 // The rail, seen from the front: a slim bar with a section to it. Along its top a round bead, polished, which the

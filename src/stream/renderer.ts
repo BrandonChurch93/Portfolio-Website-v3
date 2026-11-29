@@ -5,7 +5,7 @@ import { STREAM, type StreamBudget } from './config';
 import * as G from './shaders';
 import { COPPER_FRAG, glassFrag } from './shaders-first';
 import { FACET_KINDS, FIRST_KINDS, VERTEX_FLOATS, type Look, type ShardMeshes } from './shards';
-import { STONE } from './stone';
+import { STONE, STONE_SEAT } from './stone';
 
 // Draws the stream. In order: the light, as amounts, into its own buffer. The glow, by making that buffer smaller
 // step by step and building it back up. Then the picture: the solid shards behind the core, the light, the title and
@@ -265,6 +265,7 @@ export class StreamRenderer {
     }
     if (shapes.posts) {
       this.prog.post = compile(gl, G.RELIEF_VERT, G.stoneFrag(f), ['aPos']);
+      this.prog.seat = compile(gl, G.RELIEF_VERT, G.seatFrag(f), ['aPos']);
       if (!this.stone) this.stone = this.carve();
     }
     if (shapes.drawn ?? shapes.rails) this.prog.rail = compile(gl, G.RELIEF_VERT, G.railFrag(f), ['aPos']);
@@ -624,6 +625,22 @@ export class StreamRenderer {
     };
     const set = SETS[f.look], first = f.look === 'first';
     const solidProgram = first ? P.copper : P.solid, clearProgram = first ? P.glass : P.clear;
+    // The stones' seats lie under everything else in the picture (seatFrag). A stone the stream has lit has none: its
+    // seat goes as its face comes up, and once it has gone it is not drawn at all.
+    if (P.seat && this.stone) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindVertexArray(this.quad);
+      this.posts.forEach((o, i) => {
+        const S = STONE_SEAT, left = 1 - (f.lit?.[i] ?? 0) / S.lit;
+        if (left <= 0) return;
+        const pad = o.r * (1 + S.reach) + 1, [dx, dy] = S.lie.map((v) => v * o.r);
+        gl.useProgram(P.seat.p);
+        gl.uniform4f(P.seat.u('uSeat'), o.x, o.y, o.r, S.dark * left);
+        gl.uniform4f(P.seat.u('uSeatLie'), o.r - 1, o.r * S.reach, dx, dy);
+        relief(P.seat, [o.x + dx - pad, o.y + dy - pad, pad * 2, pad * 2]);
+      });
+    }
     lot(solidProgram, 0, set.solid[1], set.solid[0]);
 
     gl.enable(gl.BLEND);
