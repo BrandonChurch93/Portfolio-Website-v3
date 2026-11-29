@@ -419,6 +419,241 @@
   }
 }
 
+/* A screen held sideways in ?look=d (data-short on the page): a screen that is too short for the city shows it on
+   its first screen all the same, as a phone held upright does, and not his words alone or the city cut above its
+   land. It is that look's own layout (his word, Nov 28), and ?short=0 turns it off, to see the page as it was
+   beside it. Without the look nothing here applies. It is for a screen that is wider than tall, too narrow for
+   the board, 640 px wide or more and under 750 px tall. Narrower than 640 his name and his paragraph do not fit
+   side by side, and such a screen keeps the rule above. From 750 tall the rule above holds the city whole at
+   every one of these widths (the widest needs 745), and keeps them.
+   There are two layouts. Side by side, which is this rule: a phone, and any screen under 480 px tall. It is kept on
+   a taller screen too, up to a step that rises with the width (under 500 tall up to 760 wide, 530 up to 880, 560
+   up to 1000, 580 from there), because stacked would draw the picture narrower than the screen there. Stacked,
+   further down: from that step up to 750 tall, his words as they are today over the city.
+   His words go where the picture has only sky, over the spire's tip and the tallest towers: the line and his name
+   on one side of the spire, his paragraph on the other, and under each its own button, in the middle of what is
+   over it. In the picture the spire's tip is 0.054 of its width under its top, the ring round the spire and the
+   tower beside it reach 0.08 of its width from the spire, and the next towers out begin 0.1 of its width down: so
+   the words end a little over that, and the buttons end over the ring, with the spire's tip between them.
+   Where the screen has the height, the picture keeps the cut a phone held upright has: the foot of the screen is
+   0.42 of the way down it, 0.304 of its width, between the land's front edge and the top of the core. Where it has
+   not, the picture stays as wide as the screen and the foot comes up toward the land's front edge, which is 0.2826
+   of the picture's width down, until it is 6.5 px under it (the pyramid's base is 2 or 3 px under that edge, and
+   the half is there so that no rounding leaves the edge with less than 6). On a screen shorter than that his words
+   go up toward the bar, whose own lower part is empty air at the top of this page, and only when they are as near
+   under its letters as they may come is the picture drawn narrower, giving way at its sides, never under 400 px
+   wide. An iPhone held sideways in Safari is 712 to 750 px wide and 325 to 352 tall with Safari's bar showing,
+   and drawn narrower there the city was a small island under large words. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px), (orientation: landscape) and (min-width: 640px) and (max-width: 759.98px) and (max-height: 499.98px), (orientation: landscape) and (min-width: 760px) and (max-width: 879.98px) and (max-height: 529.98px), (orientation: landscape) and (min-width: 880px) and (max-width: 999.98px) and (max-height: 559.98px), (orientation: landscape) and (min-width: 1000px) and (max-width: 1099.98px) and (max-height: 579.98px) {
+  /* His name's size, how wide and how tall his paragraph is, how far its longest line ends short of that width,
+     the air between his name and his paragraph, the size of the line over his name, how tall the buttons are, and
+     what that line and the spaces add to his name's height. From these: the least his words need, which is
+     the taller of his paragraph over the buttons and his name over them, to the pixel, because every pixel they
+     are given and do not need is 5.5 px off the picture's width.
+     Then what is over his words: the bar and a little air where the screen has the height, and less as the screen
+     gets shorter, down to 54 px, which leaves his words 20 px under the bar's letters. And from that, what the
+     screen has left under them, how wide the picture is, and how tall the room his words stand in.
+     The air between the two is a share of the screen's width (48 px on a screen 844 wide): at 24 px they read as
+     one block and not as two. His paragraph keeps the 356 px it has (three lines need 346) and his name takes what
+     is left beside it, with 30 px kept clear at each side of the screen: a little smaller where that is less than
+     it needs (it is 7.92 times its size wide, and 8.1 is allowed for), which is under 733 px wide, and never under
+     30 px. A fourth line cost the city 21 px of the screen's height, 115 px of its width.
+     The line over his name is as wide as his name: its thirty letters ("Designer · AI Product Engineer") are
+     that wide at 0.392 of his name's size. It is the letters that are matched and not their boxes, the first on
+     his name's first and the last on his name's last: the B of his name stands 1.9 px inside its own box at this
+     size. Never under 12 px. */
+  .page[data-short] .board {
+    --lead-w: 22.25rem;
+    --lead-h: 3.9375rem;
+    --rag: 0.734rem;
+    --gap: 5.7vw;
+    --name: min(var(--step-4), (100vw - 3.75rem - var(--gap) - var(--lead-w) + var(--rag)) / 8.1);
+    --role: max(0.75rem, var(--name) * 0.392);
+    --head: calc(1rem + var(--role) * 1.6);
+    --button: 3rem;
+    --least: calc(max(var(--lead-h) + var(--space-3), var(--head) + var(--name)) + var(--button));
+    --over: clamp(3.375rem, var(--screen) - var(--least) - var(--space-3) - 18.26vw - 0.40625rem, var(--nav) + var(--space-2));
+    --free: calc(var(--screen) - var(--over) - var(--space-3) - var(--least));
+    --pic: max(400px, min(100vw, (var(--free) - 0.40625rem) / 0.1826));
+    --up: calc(var(--pic) * 0.1 - var(--space-3));
+    --room: max(var(--least), calc(var(--screen) - var(--over) - var(--space-3) - var(--pic) * 0.204));
+    padding-top: var(--over);
+  }
+
+  /* Under 700 px wide there is no room for that: his name is its own size and his paragraph four lines, which
+     need 280 px. Its longest line ends 4.6 px short of this column. */
+  @media (max-width: 699.98px) {
+    .page[data-short] .board {
+      --name: var(--step-4);
+      --lead-w: 17.75rem;
+      --lead-h: 5.25rem;
+      --rag: 0.288rem;
+    }
+  }
+
+  /* From 900 px wide his paragraph is a step larger, and needs 372 px to stay on three lines at that size. */
+  @media (min-width: 900px) {
+    .page[data-short] .board {
+      --lead-w: 24rem;
+      --lead-h: 4.21875rem;
+      --rag: 0.95rem;
+    }
+  }
+
+  /* Two columns as wide as what is in them, together in the middle of the screen: his name's, and his
+     paragraph's. So the words' ink is as far from one side of the screen as from the other, which two equal
+     columns did not give (his name is shorter than its half). His paragraph's longest line ends short of its
+     column (by 11.75 px at this width of column, read in Chromium and in WebKit), and the words stand half of
+     that to the right. The other two widths of column have their own figure.
+     The buttons are laid out with the words, one under each column, and not as a row of their own. */
+  .page[data-short] .words {
+    display: grid;
+    grid-template-columns: auto var(--lead-w);
+    justify-content: center;
+    column-gap: var(--gap);
+    align-content: center;
+    max-width: none;
+    min-height: var(--room);
+    margin: 0 auto;
+    padding-bottom: 0;
+  }
+
+  .page[data-short] .role {
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: end;
+    /* The line did not fit over his name with its letters as far apart as they are elsewhere, so here they are
+       closer. The last letter's own space is taken back, less what the last letter of his name stands inside its
+       box, so that the line's last letter ends where his name's does. */
+    margin-right: -0.025em;
+    font-size: var(--role);
+    letter-spacing: 0.07em;
+    line-height: 1.6;
+    text-align: right;
+    white-space: nowrap;
+    translate: calc(var(--rag) / 2) 0;
+  }
+
+  .page[data-short] .name {
+    grid-area: 2 / 1;
+    justify-self: end;
+    align-self: start;
+    margin-top: var(--space-1);
+    font-size: var(--name);
+    text-align: right;
+    white-space: nowrap;
+    translate: calc(var(--rag) / 2) 0;
+  }
+
+  .page[data-short] .lead {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    max-width: none;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: left;
+    /* Broken a line at a time, which every browser does alike. Left to even its lines out, WebKit broke the four
+       lines elsewhere than Chromium, its longest line was 8 px shorter, and the button under it was 2 px off its
+       middle in each. */
+    text-wrap: wrap;
+    translate: calc(var(--rag) / 2) 0;
+  }
+
+  @media (min-width: 900px) {
+    .page[data-short] .lead {
+      font-size: 0.9375rem;
+    }
+  }
+
+  /* Each button stands in the middle of what is over it: his name's ink, and his paragraph's longest line, which
+     is its column less what that line ends short of it. A button is 13rem wide. Set in the middle of the screen
+     as a pair, they stood 10 to 21 px off what was over them. */
+  .page[data-short] .buttons {
+    display: contents;
+  }
+
+  .page[data-short] .buttons .button {
+    grid-row: 3;
+    margin-top: var(--space-3);
+    translate: calc(var(--rag) / 2) 0;
+  }
+
+  .page[data-short] .buttons .button:first-child {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .page[data-short] .buttons .button:last-child {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: calc((var(--lead-w) - var(--rag)) / 2 - 6.5rem);
+  }
+
+  /* The sky's picture has no place here: his words fill the screen's width over the city, and its stars and its
+     moon stood behind them (at 960 by 540 the moon is on the end of his paragraph). The world's picture brings its
+     own sky and its glow up under them. Stacked keeps the sky's picture, as today. */
+  .page[data-short] .night {
+    display: none;
+  }
+}
+
+/* Stacked. A screen held sideways that is taller than those and still too short for today's rule, which cuts the
+   city above the land's front edge there (800 by 480 by 154 px, an iPad in Safari, 1024 by 698, by 15). His words
+   stay as they are today, the same sizes and the same order. They need 15.6rem and 4vw: the line 24 px, his name
+   its own size (1.2rem and 4vw) and 14 over it, his paragraph three lines of 29.45 and 26 over it, the buttons 48
+   and 30 over them. Today's rule needs the top of the board (7rem), that, 3vh under it and 0.2826 of the picture's
+   width for the land's front edge. What the screen is short of that, with 6.5 px to spare, is taken back in this
+   order: first the picture comes up under the buttons, until the spire's tip is 12 px under them (the tip is 0.0543
+   of the picture's width down it); then his words go up toward the bar, as far as they do side by side; and then
+   the picture is drawn narrower and gives way at its sides. A screen that is short of nothing is laid out by
+   today's own numbers. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 759.98px) and (min-height: 500px) and (max-height: 749.98px), (orientation: landscape) and (min-width: 760px) and (max-width: 879.98px) and (min-height: 530px) and (max-height: 749.98px), (orientation: landscape) and (min-width: 880px) and (max-width: 999.98px) and (min-height: 560px) and (max-height: 749.98px), (orientation: landscape) and (min-width: 1000px) and (max-width: 1099.98px) and (min-height: 580px) and (max-height: 749.98px) {
+  .page[data-short] .board {
+    --least: calc(15.6rem + 4vw);
+    --top: 3.375rem;
+    --pic: max(400px, min(100vw, (var(--screen) - var(--top) - var(--space-3) - var(--least) - 0.40625rem) / 0.2286));
+    --tight: max(0px, var(--space-9) + var(--least) + 3vh + var(--pic) * 0.2826 + 0.40625rem - var(--screen));
+    --up: min(var(--tight), 3vh + var(--pic) * 0.0543 - var(--space-3));
+    --lift: min(var(--tight) - var(--up), var(--space-9) - var(--top));
+    padding-top: calc(var(--space-9) - var(--lift));
+  }
+}
+
+/* Both layouts: the picture, its glow and the pieces that fall under it follow the picture's width, and the
+   picture comes up under his words as far as its layout says. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 749.98px) {
+  .page[data-short] .still {
+    --glow: calc(var(--pic) * 0.2);
+    margin-top: calc(var(--glow) * -1 - var(--up));
+    background: radial-gradient(ellipse calc(var(--pic) * 0.37) calc(var(--glow) * 1.1) at 50% calc(var(--glow) + var(--pic) * 0.03), rgb(40 17 3) 0, rgb(34 14 3 / 0.86) 30%, rgb(26 10 3 / 0.6) 55%, rgb(14 6 3 / 0.25) 80%, transparent 100%);
+  }
+
+  /* Narrower than the screen, the picture gives way at its own sides: its sky over a fifth of its width, so that
+     its glow dies away into the page and does not end at an edge, and from the roofs of its outermost buildings
+     down over no more than the screen's edges take from it, so that the land keeps its two ends. Both grow from
+     nothing as the picture falls short of the screen: as wide as the screen, it has the sides it had.
+     The picture's own least width (540 px, set on the image itself for a phone held upright) is lifted here, or
+     the shortest of these screens could not hold the city. */
+  .page[data-short] .still img {
+    --short: calc(100vw - var(--pic));
+    --side: min(7%, var(--short) / 2);
+    --sky: min(22%, var(--short) * 1.5);
+    width: var(--pic);
+    min-width: 0 !important;
+    -webkit-mask-image: linear-gradient(transparent, #000 13%), linear-gradient(90deg, transparent, #000 var(--sky), #000 calc(100% - var(--sky)), transparent), linear-gradient(transparent 19%, #000 25%), linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+    mask-image: linear-gradient(transparent, #000 13%), linear-gradient(90deg, transparent, #000 var(--sky), #000 calc(100% - var(--sky)), transparent), linear-gradient(transparent 19%, #000 25%), linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+    -webkit-mask-composite: source-in, source-over, source-in;
+    mask-composite: intersect, add, intersect;
+  }
+
+  /* The pieces that fall under the picture are as wide as the picture is here too. */
+  .page[data-short] .fall.fall {
+    width: var(--pic);
+    height: calc(var(--pic) * 0.62);
+  }
+}
+
 /* One of several sections on a page that has its own ground and its own stream: it does not clip what reaches out of
    it, it ends at the lowest of what broke away from the world, and Work itself stands where the stand in for its
    bar did. */

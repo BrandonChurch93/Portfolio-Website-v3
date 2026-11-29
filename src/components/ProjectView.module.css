@@ -68,9 +68,10 @@
   min-width: 0;
 }
 
+/* The kind and the year are one line of words, and where it does not fit it breaks as a sentence does: the year
+   stays with the last word. As two boxes in a row the kind broke in two inside its own box and the year stood
+   alone at the far end of its first line. */
 .kind {
-  display: flex;
-  gap: 0.9em;
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--step--1);
@@ -81,7 +82,7 @@
 
 .kind span + span::before {
   content: '·';
-  margin-right: 0.9em;
+  margin: 0 0.9em;
   color: var(--text-3);
 }
 
@@ -192,7 +193,10 @@
     border-bottom: 1px solid var(--line-strong);
   }
 
-  .figures li {
+  /* The last of an odd number as well: left to the rule above, it kept to the first column, its words fell under
+     its number and its rule stopped short. */
+  .figures li,
+  .figures li:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     gap: normal;
