@@ -596,15 +596,34 @@ void main() {
   o = uInto * (vLight * (uGauss.x * exp(-q * uGauss.y) + uGauss.z * exp(-q * uGauss.w)));
 }`;
 
+// How early the reveal shows a place where a soft thing (a galaxy, the cluster's glow: its light c, its own
+// earliness e) lies with stars (their light s, their earliness a). A place keeps one earliness for all of its light.
+// Where a star was the earlier, the place had the star's over the whole of the star's round, so the soft thing's
+// light came up inside that round before the rest of it: a disc with a hard rim round the star, at the edge of what
+// the pointer shows. Here the place keeps the star's earliness where half of its light or more is the star's, so
+// the star itself comes up as it did. Below a half it goes toward the soft thing's own in step with the star's
+// share of the light, and it is the soft thing's own where none of the light is the star's, at the rim of the
+// round. Where no star is the earlier the place is left as it was: the 0.002 is more than a float picture rounds an
+// earliness by, which the cluster's glow is read back from. No light is changed, and no place is shown sooner than
+// it was. In the cluster the star's light is one star's own, and the other stars' is the soft thing's with the glow
+// (DEEP_LAY_FS): its stars stand on each other's light, and each made the same disc of that.
+const EARLY = /* glsl */ `
+float starEarly(vec3 s, float a, vec3 c, float e) {
+  float ls = max(s.r, max(s.g, s.b)), lc = max(c.r, max(c.g, c.b));
+  return e > 0.0 && a > e + 0.002 ? mix(e, a, min(1.0, 2.0 * ls / max(ls + lc, 1e-4))) : a;
+}
+`;
+
 // A thing laid over the hidden stars is summed with what their picture held under its square (uUnder, a copy, with
 // its first row at the square's foot). The sum is held at the most the picture keeps in the sum's own color: added a
-// channel at a time, a bright star over a bright heart would go to white.
-const OVER = /* glsl */ `
+// channel at a time, a bright star over a bright heart would go to white. How early the place shows is the thing's
+// own, or the stars' under it where the light there is theirs (EARLY).
+const OVER = EARLY + /* glsl */ `
 uniform sampler2D uUnder;
 vec4 over(vec3 c, float early, vec2 q, float size) {
   vec4 under = texelFetch(uUnder, ivec2(q.x, size - q.y), 0);
   vec3 sum = under.rgb + c;
-  return vec4(sum * min(1.0, 1.0 / max(max(sum.r, max(sum.g, sum.b)), 1e-4)), max(under.a, early));
+  return vec4(sum * min(1.0, 1.0 / max(max(sum.r, max(sum.g, sum.b)), 1e-4)), max(starEarly(under.rgb, under.a, c, early), early));
 }
 `;
 
@@ -637,44 +656,67 @@ void main() {
 }`;
 
 // A soft oval of light (Smudge in deep.ts): the cluster's glow, summed into the cluster's own picture, and each far
-// galaxy, added to the hidden stars' picture. uOff is where the picture it is drawn into begins in the hidden
-// stars'. Its grain is the same from one pixel to the next but one, so it reads as stars too far to be points. Its
-// fourth channel is written as a galaxy's is.
-export const DEEP_SMUDGE_FS = HEAD + COMMON + /* glsl */ `
+// galaxy, added to the hidden stars' picture. This is its light at a place of the hidden stars' picture. Its grain is
+// the same from one pixel to the next but one, so it reads as stars too far to be points. Its fourth channel is
+// written as a galaxy's is, and is -1 where the oval is too faint to be drawn at all.
+const SMUDGE = /* glsl */ `
 uniform sampler2D uMask;
 uniform vec3 uGrid;
 uniform float uS;
-uniform vec2 uOff;
 uniform vec4 uAt;
 uniform vec2 uLong;
 uniform vec3 uTone;
 uniform vec4 uFalls;
 uniform vec4 uWide;
 uniform float uGrain;
-out vec4 o;
-void main() {
-  vec2 t = P() + uOff, d = t - uAt.xy;
+vec4 smudge(vec2 t) {
+  vec2 d = t - uAt.xy;
   float rr = length(vec2(d.x * uAt.z + d.y * uAt.w, (d.y * uAt.z - d.x * uAt.w) / uLong.y)) / uLong.x;
   float lum = uFalls.x * exp(-pow(rr / uWide.x, uFalls.y)) + uFalls.z * exp(-pow(rr / uWide.y, uFalls.w));
   lum *= 1.0 + uGrain * (0.5 * (h2(t) + h2(t + vec2(1.0, 0.0)) + h2(t + vec2(0.0, 1.0)) + h2(t + vec2(1.0, 1.0))) - 1.0);
   vec3 c = uTone * lum * texture(uMask, (t / uS / uGrid.z + 0.5) / uGrid.xy).r;
   float most = max(c.r, max(c.g, c.b)) * 255.0;
-  if (most < 0.25) discard;
+  if (most < 0.25) return vec4(0.0, 0.0, 0.0, -1.0);
   float grain = (h2(t + vec2(4171.0, 1931.0)) + h2(t + vec2(977.0, 5527.0)) - 1.0) / 255.0;
-  o = vec4(max(c + grain * step(0.5 / 255.0, c), 0.0), most > 0.6 ? 1.0 - mix(uWide.z, uWide.w, 1.0 - pow(clamp(lum, 0.0, 1.0), 0.45)) : 0.0);
+  return vec4(max(c + grain * step(0.5 / 255.0, c), 0.0), most > 0.6 ? 1.0 - mix(uWide.z, uWide.w, 1.0 - pow(clamp(lum, 0.0, 1.0), 0.45)) : 0.0);
+}
+`;
+
+// The oval drawn. uOff is where the picture it is drawn into begins in the hidden stars'. Told a square of the hidden
+// stars' picture (uUnder, a copy as OVER has it, the square's corner and size in uPlace), its fourth channel is how
+// early the stars under it show beside its light (EARLY): a far galaxy's first pass, which writes that channel
+// alone (index.ts). Told none, a size of 0, it is the oval as it always was.
+export const DEEP_SMUDGE_FS = HEAD + COMMON + SMUDGE + EARLY + /* glsl */ `
+uniform sampler2D uUnder;
+uniform vec3 uPlace;
+uniform vec2 uOff;
+out vec4 o;
+void main() {
+  vec2 t = P() + uOff, q = t - uPlace.xy;
+  o = smudge(t);
+  if (o.a < 0.0) discard;
+  if (uPlace.z > 0.0) {
+    vec4 under = texelFetch(uUnder, ivec2(q.x, uPlace.z - q.y), 0);
+    o.a = starEarly(under.rgb, under.a, o.rgb, o.a);
+  }
 }`;
 
 // The cluster laid into the hidden stars' picture from its own, where its stars and its glow were summed and no
-// channel was cut short.
-export const DEEP_LAY_FS = HEAD + COMMON + OVER + /* glsl */ `
+// channel was cut short. Its stars lie on each other's light as well as on its glow, so here the star's light at a
+// place is the most that any one of them gives there (uOne, index.ts), and the soft thing is all the rest: the glow
+// and the crowd of the other stars (EARLY). The glow is worked out once more for its own earliness.
+export const DEEP_LAY_FS = HEAD + COMMON + SMUDGE + OVER + /* glsl */ `
 uniform sampler2D uAcc;
+uniform sampler2D uOne;
 uniform vec3 uPlace;
 out vec4 o;
 void main() {
-  vec2 q = P() - uPlace.xy;
-  vec4 acc = texelFetch(uAcc, ivec2(q.x, uPlace.z - q.y), 0);
+  vec2 t = P(), q = t - uPlace.xy;
+  ivec2 at = ivec2(q.x, uPlace.z - q.y);
+  vec4 acc = texelFetch(uAcc, at, 0);
   if (max(acc.r, max(acc.g, acc.b)) * 255.0 < 0.25) discard;
-  o = over(acc.rgb, acc.a, q, uPlace.z);
+  vec3 one = texelFetch(uOne, at, 0).rgb;
+  o = over(acc.rgb, starEarly(one, acc.a, max(acc.rgb - one, 0.0), smudge(t).a), q, uPlace.z);
 }`;
 
 // The deep sky's warm gas (GAS in deep.ts), drawn once into its own picture in display levels, a texel for each CSS
