@@ -63,8 +63,13 @@ export interface Sharp {
 // reads as clear. The edge smoothing mixes two colors as light, raised to a power, and their cover straight: beside a
 // clear pixel that makes a color brighter than its cover, which WebKit lays over a bright picture under it wrapped
 // round, cyan specks on every edge of the city. Over the dark sky it never showed. So beside a cleared pixel the two
-// are mixed straight, and a pixel next to one is held to its cover. The world's empty ground is clear too and is not
-// marked: away from the city's picture the edges against the sky are mixed as they always were.
+// are mixed straight, and a pixel next to one is held to its cover (HELD). The world's empty ground is clear too and
+// is not marked: away from a cleared pixel the color of an edge is mixed as it always was.
+// The picture also lies under edges the canvas goes on drawing itself, further from a cleared pixel than that: the
+// spire's cap, the pyramid's tip. There a lit edge brighter than its cover and the picture under it summed past white.
+// So in the canvas's own passes every other mixed pixel covers as much as it is bright (RAISED), as finish() has it
+// one pass before: nothing leaves the canvas brighter than its cover, whatever is under it. The picture's own pass
+// keeps HELD alone: its color is cut to its cover as it is put down, and more cover would thicken its every edge.
 const MARK = 'gl_FragColor = s * ( e.x * e.y );';
 const MARKED = 'gl_FragColor = c.a < 0.0 ? vec4( 0.0, 0.0, 0.0, - 1.0 ) : s * ( e.x * e.y );';
 const BLEND = 'C.xyz = pow(C.xyz, vec3(2.2));';
@@ -76,6 +81,8 @@ const HELD = `${LIGHT}
 				for ( int i = - 2; i <= 2; i ++ ) for ( int j = - 2; j <= 2; j ++ ) least = min( least, texture2D( colorTex, at + vec2( float( i ), float( j ) ) * resolution, 0.0 ).a );
 				float most = max( mixed.r, max( mixed.g, mixed.b ) );
 				if ( least < 0.0 && most > mixed.a ) mixed.rgb *= max( mixed.a, 0.0 ) / most;`;
+const RAISED = `${HELD}
+				else mixed.a = max( mixed.a, most );`;
 const patch = (m: THREE.ShaderMaterial | THREE.RawShaderMaterial, from: string, to: string): boolean => {
   if (m.fragmentShader.includes(to)) return true;
   if (!m.fragmentShader.includes(from)) return false;
@@ -83,9 +90,9 @@ const patch = (m: THREE.ShaderMaterial | THREE.RawShaderMaterial, from: string, 
   m.needsUpdate = true;
   return true;
 };
-const straight = (smaa: SMAAPass): boolean => {
+const straight = (smaa: SMAAPass, to = HELD): boolean => {
   const m = (smaa as unknown as { _materialBlend: THREE.ShaderMaterial })._materialBlend;
-  return patch(m, BLEND, STRAIGHT + BLEND) && patch(m, LIGHT, HELD);
+  return patch(m, BLEND, STRAIGHT + BLEND) && patch(m, LIGHT, to);
 };
 
 // How many of the picture's rows a strip draws, and how many more above and below it for the edge smoothing to see.
@@ -108,7 +115,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   const r = stage.renderer;
   const edges = () => {
     for (const p of stage.composer.passes) {
-      if (p instanceof SMAAPass) straight(p);
+      if (p instanceof SMAAPass) straight(p, RAISED);
       if ((p as ShaderPass).material?.name === 'finish') patch((p as ShaderPass).material, MARK, MARKED);
     }
   };
