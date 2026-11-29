@@ -522,6 +522,13 @@
   text-wrap: balance;
 }
 
+/* A group's only thing has no neighbour to be kept whole against, so it runs as text. Held as one block, a
+   sentence stood its group's name beside its last line, and in Safari's engine lay over the sentence under it
+   (his number 203). */
+.items > :only-child > .keep {
+  display: inline;
+}
+
 @media (min-width: 700px) {
   .stack {
     grid-template-columns: max-content minmax(0, 1fr);
