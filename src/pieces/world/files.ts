@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { slice } from '../../world/build';
+import { handheld } from '../../world/device';
 import { stamped } from './stamp';
 
 // The world's meshes are made ahead by scripts/world/ and shipped as files in public/world/. This reads one: the
@@ -61,14 +62,42 @@ function climb(v: Whole, from: number, to: number, high: number): number {
   return high;
 }
 
-export async function load(file: string): Promise<WorldFile> {
-  // Asked for by a name made from its own bytes (./stamp.ts), so the browser may keep it for good: a visitor who
-  // comes back does not ask again for 20 MB he already has, and a file that changed is never the old one.
+// A file's bytes as they come. Asked for by a name made from its own bytes (./stamp.ts), so the browser may keep it
+// for good: a visitor who comes back does not ask again for 20 MB he already has, and a file that changed is never
+// the old one.
+async function fetched(file: string): Promise<ArrayBuffer> {
   const res = await fetch(stamped(`/world/${file}`));
   if (!res.ok) throw new Error(`The world's file ${file} is missing (${res.status}). Make it with: npm run world`);
-  let buf = await res.arrayBuffer();
-  // A packed file (the letters WRLZ) is unpacked first. One written before files were packed is read as it is.
+  return res.arrayBuffer();
+}
+
+// A file two pieces read is asked for once: the second to ask is handed the bytes the first was sent, or is being
+// sent. The hero's world and the launch pad both lay their debris from debris.bin, and the page asked for it twice.
+// What is kept is the file as it came, packed, and each piece reads its own numbers out of it, so neither can touch
+// the other's. It is let go as soon as the second has asked, or HOLD after it came if no second ever asks.
+const HOLD = 60_000;
+const kept = new Map<string, Promise<ArrayBuffer>>();
+function shared(file: string): Promise<ArrayBuffer> {
+  const first = kept.get(file);
+  if (first) { kept.delete(file); return first; }
+  const bytes = fetched(file), drop = () => { if (kept.get(file) === bytes) kept.delete(file); };
+  kept.set(file, bytes);
+  // One that failed is let go at once, so the next to ask tries again.
+  bytes.then(() => setTimeout(drop, HOLD), drop);
+  return bytes;
+}
+
+// `twice` is for a file another piece on the page reads too (shared, above). A handheld keeps nothing: a piece is
+// made there when the page comes near it and let go behind it (PieceView), so the world is gone before the launch pad
+// is made, and a phone and an upright iPad show the world as a picture. No second reader comes within the minute,
+// and a file's bytes held for one are memory a phone has least of.
+export async function load(file: string, twice = false): Promise<WorldFile> {
+  const both = twice && !handheld();
+  let buf = await (both ? shared(file) : fetched(file));
+  // A packed file (the letters WRLZ) is unpacked first. One written before files were packed is read as it is,
+  // where it lies: of a file two pieces read, each then takes a copy of its own.
   if (new DataView(buf).getUint32(0, true) === 0x5a4c5257) buf = await new Response(new Blob([buf.slice(8)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  else if (both) buf = buf.slice(0);
   const head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x444c5257) throw new Error(`${file} is not a world file`);
   if (head.getUint32(4, true) > VERSION) throw new Error(`${file} is a world file of version ${head.getUint32(4, true)}, and this page reads up to ${VERSION}`);
