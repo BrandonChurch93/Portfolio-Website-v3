@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ABOUT_TABS, COMPETENCIES } from '../../skills-about/content';
-import { ABOUT, BOARD, SKILLS, throwLine } from '../../skills/plan';
+import { ABOUT, BOARD, REFLECTOR_HOST, SKILLS, throwLine } from '../../skills/plan';
 import type { DeskPiece } from '../../pieces/desk/index';
 import type { DeskLike, PropLike, ThingLike } from '../../skills/pictures';
 import type { SkillsStage } from '../../skills/stage';
@@ -219,7 +219,7 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
 
         <section ref={about} className={styles.about} aria-labelledby={`${id}-about`} style={{ height: u(ABOUT.h) }}>
           <div className={styles.glow} aria-hidden="true"><Glow /></div>
-          <div className={styles.prop} data-part="reflector" aria-hidden="true" style={{ width: u(ABOUT.reflector.host), height: u(ABOUT.reflector.host) }}>
+          <div className={styles.prop} data-part="reflector" aria-hidden="true" style={{ '--reflector-host': REFLECTOR_HOST, width: 'var(--reflector-host)', height: 'var(--reflector-host)' } as CSSProperties}>
             {wide && (pictured('reflector') ? pair('reflectorDark', 'reflector', faceLit) : <PieceView name="reflector" reach={REACH} early className={styles.piece} onPiece={hold('reflector')} />)}
           </div>
           <div className={styles.prop} data-part="light" aria-hidden="true" style={{ width: u(ABOUT.light.host), height: u(ABOUT.light.host) }}>
@@ -240,8 +240,16 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
               {ABOUT_TABS[showing].text.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
             </div>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/portrait-cut-1600.webp" srcSet="/media/portrait-cut-960.webp 960w, /media/portrait-cut-1600.webp 1600w" sizes="62vw" width={1600} height={1552} alt="Brandon Church" className={styles.portrait} data-part="portrait" style={at(P.x, P.y, P.w)} />
+          {/* Which file of his portrait a screen is sent. In the wide layout a screen that asks for more than 1600
+              across is sent the cut at his photograph's own size, 2048 across; the board stops growing at
+              BOARD.most, where he is 1480 wide. A narrower screen draws him 26rem wide at most and chooses between
+              the two smaller files as it always has, so a phone held on its side is never sent the larger one. The
+              picture element has no box of its own: his portrait is laid out as the section's own child. */}
+          <picture style={{ display: 'contents' }}>
+            <source media={`(min-width: ${BOARD.least}px)`} srcSet="/media/portrait-cut-960.webp 960w, /media/portrait-cut-1600.webp 1600w, /media/portrait-cut-2048.webp 2048w" sizes={`(min-width: ${BOARD.most}px) ${Math.ceil((P.w * BOARD.most) / BOARD.w)}px, 62vw`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/portrait-cut-1600.webp" srcSet="/media/portrait-cut-960.webp 960w, /media/portrait-cut-1600.webp 1600w" sizes="62vw" width={1600} height={1552} alt="Brandon Church" className={styles.portrait} data-part="portrait" style={at(P.x, P.y, P.w)} />
+          </picture>
         </section>
       </div>
 

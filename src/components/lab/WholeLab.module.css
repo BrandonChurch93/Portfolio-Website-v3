@@ -23,7 +23,7 @@
     .page {
       --unit: calc(min(100vw, 2400px) / 1460);
       --tall: 7.25rem;
-      --more: clamp(0px, calc(100vh - var(--unit) * 672 - var(--tall) - 9px), calc(var(--unit) * 13.5));
+      --more: clamp(0px, calc(100vh - var(--unit) * 705 - var(--tall) - 9px), calc(var(--unit) * 13.5));
       --foot: calc(var(--tall) + var(--more));
       --spill: calc(9rem - round(up, 9rem - var(--foot), 4px));
     }
@@ -39,5 +39,26 @@
     .page {
       --tall: 7.5rem;
     }
+  }
+}
+
+/* In a window too short for the last screen the unit is taken from the window's height, as the board's and the
+   foot's are there (ContactLab.module.css, where the sum is told), so the page still ends where the foot ends. */
+@media (min-width: 1100px) and (pointer: fine) {
+  .page {
+    --unit-least: calc(1rem * 1100 / 23360);
+    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
+  }
+}
+
+@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+  .page {
+    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
+  }
+}
+
+@media (min-width: 3600px) and (pointer: fine) {
+  .page {
+    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
   }
 }

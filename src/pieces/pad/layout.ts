@@ -52,12 +52,16 @@ export const burn = (age: number) => (age <= 0 ? 0 : Math.min(1, 0.35 + 0.65 * M
 // each other.
 // A cluster is a great piece (where its middle is and how far across) with middle and small pieces trailing from it
 // along `trail`, as far as `long` past its edge and spread `spread` either side; a cluster with no great piece trails
-// from `at` itself. `front` holds the pieces in front of the stone. Lengths in units.
+// from `at` itself. `front` holds the piece in front of the stone, at its right end. `near` holds the two that hung
+// in front of its left end, across its rim: they are as near the visitor as they were and as heavy, and hang over
+// that end now, left of the tower, clear of the stone's top and its rim as the page sees them, by the rule the rest
+// of the field keeps. Lengths in units.
 export const DEBRIS = {
   bounds: { l: -326, r: 120, top: 970, low: 14 },
   lane: 72,
   clear: 10,
-  front: { end: 190, land: 35, right: 334, pieces: [[-262, 52, 330, 66], [-236, 36, 440, 42], [301, 62, 400, 28]] as [number, number, number, number][] },
+  front: { end: 190, land: 35, right: 334, pieces: [[301, 62, 400, 28]] as [number, number, number, number][] },
+  near: [[-262, 170, 330, 66], [-224, 173, 440, 42]] as [number, number, number, number][],
   clusters: [
     { at: [-200, 829, 160], great: 168, trail: [0.5, -0.35, 0.6], long: 190, spread: 34, middle: 3, small: 4 },
     { at: [-244, 690, -60], great: 92, trail: [0.2, -0.5, -0.8], long: 170, spread: 30, middle: 2, small: 3 },

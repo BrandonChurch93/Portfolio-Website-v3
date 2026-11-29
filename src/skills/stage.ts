@@ -158,7 +158,10 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
       el.style.setProperty('--ay', String(anchors.things[row][1]));
     }
     const put = (el: HTMLElement, x: number, y: number, host: number, a: Anchor) => { el.style.left = `calc(var(--u) * ${(x - a[0] * host - host / 2).toFixed(2)})`; el.style.top = `calc(var(--u) * ${(y - a[1] * host - host / 2).toFixed(2)})`; };
-    put(reflector, A.reflector.x, A.reflector.y, A.reflector.host, anchors.reflector);
+    // The reflector's host is as large as the page makes it (--reflector-host, ABOUT.reflector), so it is put by that
+    // size: the middle of its face stays at its place on the board, whatever its size.
+    reflector.style.left = `calc(var(--u) * ${A.reflector.x} - var(--reflector-host) * ${(anchors.reflector[0] + 0.5).toFixed(4)})`;
+    reflector.style.top = `calc(var(--u) * ${A.reflector.y} - var(--reflector-host) * ${(anchors.reflector[1] + 0.5).toFixed(4)})`;
     put(light, T.lens[0], T.lens[1], A.light.host, anchors.lens);
   };
 
