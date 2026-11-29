@@ -40,5 +40,5 @@ export const build: PartFactory = async (ctx) => {
     part.receiveShadow = true;
     group.add(part);
   }
-  return { group, alone: { at: [0, SPIRE.tall * 0.5, 0], r: SPIRE.tall * 0.56 }, update(s) { lives(s); return wake ? wake.update(s) : false; }, dispose() { for (const d of made) d.dispose(); } };
+  return { group, alone: { at: [0, SPIRE.tall * 0.5, 0], r: SPIRE.tall * 0.56 }, update(s) { const opens = lives(s), woke = wake ? wake.update(s) : false; return opens || !!woke; }, dispose() { for (const d of made) d.dispose(); } };
 };
