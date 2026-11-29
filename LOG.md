@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Contact: a wrong field that holds the focus shows the site's ring (Fable, web chat)
+
+- **What it is.** Seven lines in `src/components/lab/ContactLab.module.css`. After an empty send the form puts the focus back on Name, but the rule for a wrong field came after the focus rule with the same weight and took its sign away. The three wrong fields looked alike, and a keyboard user could not tell which one held the focus. A wrong field that holds the focus now wears the site's own ring (`--focus`: 2 px of the palette's flame, 3 px off), as the links and buttons do. Nothing changes at rest, on a right field or on the button. An access mend, from the access reviewer's patch (sha256 `2294fd4e…`).
+- **Checked:** `npm run typecheck` passes here. By the helper, measured on a production build of `9d612f8` with the patch, 390 by 844 at 3: the ring is on Name after the empty send, moves to Email and to Message with Tab, and is gone once the field is right. At rest, with a right field focused and with the button focused, the form is the same pixel for pixel as today. Its stills of today beside new were looked at here.
+- **Not checked:** other window sizes (the rule sits in no media query), Safari and Firefox.
+- **Half finished:** not on `main`. It rides this branch's pull request, which merges only on his word.
+
 ## 2026-11-28 · Project pages: the last of three figures keeps the list's full width (Fable, web chat)
 
 - **What it is.** One rule in `src/components/ProjectView.module.css`. Where a project page stands in two columns (a window 1100 px wide and over, or 960 wide and over and no taller than 820), a page with an odd number of figures left its last figure to the rule for narrower windows: it kept to the first column, its words fell under its number, its rule stopped short, and its width set the number column for every row. It now takes the list's full width like the rows above it. He was shown the fault and this fix as Still 57, part 1. A layout mend, which goes ahead by his word of Nov 28, about 2:18 PM.
