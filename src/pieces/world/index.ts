@@ -9,7 +9,7 @@ import type { Piece, PieceOptions } from '../../world/piece';
 import { slice } from '../../world/build';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
-import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed } from './layout';
+import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed, isNewLook } from './layout';
 import { GLINT, STREAM_LONG, WARM, color, world } from './light';
 import { night } from './night';
 import { keep, type Kept } from './kept';
@@ -454,7 +454,7 @@ export function createWorld(): WorldPiece {
       if (hazy) {
         const far = await hazy;
         if (!stage || !canvas) return;
-        hazed = far ? far(canvas, handheld()) : null;
+        hazed = far ? far(canvas, handheld(), isNewLook(q)) : null;
       }
       loading.end(LOADING);
       opts.onReady?.();

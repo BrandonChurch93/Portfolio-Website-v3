@@ -1,4 +1,4 @@
-import { BRIGHT, DEEP, FAINT, FIND, FIND_TONE, FINDS, GAS, GAS_HAZE, GATHER, STARS, gasRamp } from './deep';
+import { BRIGHT, CUTS, DEEP, FAINT, FIND, FIND_TONE, FINDS, GAS, GAS_HAZE, GATHER, STARS, gasRamp } from './deep';
 
 // The sky's shaders. Everything is worked out in linear light in device pixels, y down, and turned into the
 // palette's tones only at the end (TONE): what is too bright goes to pale gold, never to white.
@@ -690,7 +690,13 @@ void main() {
   vec2 dc = X - vec2(${n(GATHER.cloud.x)}, ${n(GATHER.cloud.y)});
   vec2 cu = vec2(dot(dc, vec2(${n(Math.cos(CLOUD_TURN))}, ${n(Math.sin(CLOUD_TURN))})) / ${n(GATHER.cloud.rx)}, dot(dc, vec2(${n(-Math.sin(CLOUD_TURN))}, ${n(Math.cos(CLOUD_TURN))})) / ${n(GATHER.cloud.ry)});
   float low = exp(-0.5 * dot(cu, cu));
-  float open = may * smoothstep(${n(GAS.clear[0])} * uU, ${n(GAS.clear[1])} * uU, length(max(abs(off) - vec2(${n(STARS.block[0])}, ${n(STARS.block[1])}) * uWords.zw, 0.0)));
+  float past = ${STARS.rows.map(([half, up, down]) => `length(max(vec2(abs(off.x) - ${n(half)} * uWords.z, max(${n(up)} * uWords.w - off.y, off.y - ${n(down)} * uWords.w)), 0.0))`).reduce((x, y) => `min(${x}, ${y})`)};
+  ${CUTS.length ? `const vec2 cuts[${CUTS.length}] = vec2[${CUTS.length}](${CUTS.map(([half, at]) => `vec2(${n(half)}, ${n(at)})`).join(', ')});
+  for (int i = 0; i < ${CUTS.length}; i++) past = min(past, length(vec2(max(abs(off.x) - cuts[i].x * uWords.z, 0.0), off.y - cuts[i].y * uWords.w)));` : ''}
+  float bay = clamp((octaves(off / uU, ${n(STARS.wander.cell)}, ${STARS.wander.octaves}, ${n(STARS.wander.gain)}, ${n(STARS.wander.seed)}, false) + ${n(STARS.wander.fine.share)} * (octaves(off / uU, ${n(STARS.wander.fine.cell)}, 1, 1.0, ${n(STARS.wander.fine.seed)}, false) - 0.5) - ${n(STARS.wander.reach[0])}) / ${n(STARS.wander.reach[1] - STARS.wander.reach[0])}, 0.0, 1.0);
+  float lean = smoothstep(${n(STARS.wander.side[0])} * uWords.z, ${n(STARS.wander.side[1])} * uWords.z, off.x) * smoothstep(${n(STARS.wander.under[0])} * uWords.w, ${n(STARS.wander.under[1])} * uWords.w, off.y);
+  float near = ${n(GAS.clear[0])} + ${n(GAS.wander[0])} * (${n(STARS.wander.out)} * bay + ${n(STARS.wander.lean)} * lean);
+  float open = may * smoothstep(near * uU, (near + ${n(GAS.clear[1] - GAS.clear[0])} + ${n(GAS.wander[1])} * bay) * uU, past);
   float far = exp(-0.5 * (a * a / ${sq(GATHER.band.haze[0])} + b * b / ${sq(GATHER.band.haze[1])})) * smoothstep(1.0, 1.65, length(off / uWords.zw)) * top * may;
   vec2 q = fr * uBand.zw / (uU * vec2(${n(GATHER.band.stretch)}, 1.0));
   float gas = 0.0, dark = 0.0;
