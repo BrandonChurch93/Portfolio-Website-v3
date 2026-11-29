@@ -15,6 +15,7 @@ import { night } from './night';
 import { keep, type Kept } from './kept';
 import { sharpen, type Sharp, type SharpParts } from './sharp';
 import type { Far } from './far';
+import { ahead, type Ahead } from './ahead';
 import { ABOVE, LOADING, PARTS, type PartFactory, type PartName, type PartState, type WorldPart } from './part';
 import { STEP, TOWERS } from './placed';
 
@@ -129,6 +130,9 @@ export function createWorld(): WorldPiece {
   let lampUV = { x: 0.6, y: 0.3, led: 0 }, reach = 1, first = 0;
   // The held moment the last frame was drawn for: a moment held since then is owed a frame of its own.
   let heldAt: number | null = null;
+  // What is under the first screen, asked for ahead, and the planet's still under the land until it is drawn
+  // (./ahead.ts).
+  let early: Ahead | null = null;
   // Which way the page last moved (1 down it), when, and where the host's top was. was: everything as before this
   // round's changes (?was=1), for timing against.
   let way = 0, movedAt = -1e9, lastTop = 0, was = false;
@@ -430,6 +434,7 @@ export function createWorld(): WorldPiece {
       await Promise.all(above.map(make));
       if (!stage) return;
       note(above);
+      if (under.length && canvas) early = ahead(canvas, q);
       if (!under.length) { for (const name of last) await make(name); }
       if (!stage) return;
       add(under.length ? above : [...above, ...last]);
@@ -451,6 +456,7 @@ export function createWorld(): WorldPiece {
       off = clock.onFrame(frame);
       stale = true;
       frame();
+      early?.lay();
       if (hazy) {
         const far = await hazy;
         if (!stage || !canvas) return;
@@ -482,8 +488,9 @@ export function createWorld(): WorldPiece {
         unsharp();
         stale = true;
         frame();
+        early?.drawn();
         first = Math.round(performance.now() - from);
-      })().catch((e) => { if (stage === live) console.warn(`world: what is under the first screen could not be finished. ${String(e)}`); });
+      })().catch((e) => { if (stage === live) { early?.drawn(); console.warn(`world: what is under the first screen could not be finished. ${String(e)}`); } });
   };
 
   return {
@@ -572,6 +579,8 @@ export function createWorld(): WorldPiece {
       sharp = null;
       hazed?.dispose();
       hazed = null;
+      early?.dispose();
+      early = null;
       stage?.dispose();
       stage = null;
       moon = null;

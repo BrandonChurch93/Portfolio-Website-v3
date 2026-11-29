@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { slice } from '../../world/build';
 import { handheld } from '../../world/device';
-import { stamped } from './stamp';
+import { ask } from './asked';
 
 // The world's meshes are made ahead by scripts/world/ and shipped as files in public/world/. This reads one: the
 // page loads the world and never builds it. scripts/world/lib/pack.mjs writes the format and describes it.
@@ -64,9 +64,10 @@ function climb(v: Whole, from: number, to: number, high: number): number {
 
 // A file's bytes as they come. Asked for by a name made from its own bytes (./stamp.ts), so the browser may keep it
 // for good: a visitor who comes back does not ask again for 20 MB he already has, and a file that changed is never
-// the old one.
+// the old one. A file that was asked for ahead of its part (./ahead.ts) is not asked for again: this is handed that
+// answer (./asked.ts).
 async function fetched(file: string): Promise<ArrayBuffer> {
-  const res = await fetch(stamped(`/world/${file}`));
+  const res = await ask(file);
   if (!res.ok) throw new Error(`The world's file ${file} is missing (${res.status}). Make it with: npm run world`);
   return res.arrayBuffer();
 }
@@ -86,6 +87,9 @@ function shared(file: string): Promise<ArrayBuffer> {
   bytes.then(() => setTimeout(drop, HOLD), drop);
   return bytes;
 }
+// Whether a file is kept here for a second reader now: asking for it ahead (./ahead.ts) would then be an ask no
+// reader takes, since the next to ask is handed what is kept.
+export const holds = (file: string): boolean => kept.has(file);
 
 // `twice` is for a file another piece on the page reads too (shared, above). A handheld keeps nothing: a piece is
 // made there when the page comes near it and let go behind it (PieceView), so the world is gone before the launch pad
