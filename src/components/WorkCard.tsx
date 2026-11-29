@@ -219,7 +219,9 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
         </Plate>
         <div className={styles.inner}>
           <div className={styles.picture} />
-          <div ref={band} className={styles.strip}>
+          {/* --band-n: how many letters the band holds. Where the card lies on its side the stylesheet closes a long
+              kind up to the band's width with it. */}
+          <div ref={band} className={styles.strip} style={{ '--band-n': item.kind.length + item.year.length } as CSSProperties}>
             <span>{item.kind}</span>
             <span>{item.year}</span>
           </div>

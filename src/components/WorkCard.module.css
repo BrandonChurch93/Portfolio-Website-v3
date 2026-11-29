@@ -419,15 +419,23 @@
     height: auto;
   }
 
-  /* As wide as the window over it, as on a card that stands upright: the rail's own width is left beside it. */
+  /* As wide as the window over it, as on a card that stands upright: the rail's own width is left beside it.
+     Its kind and its year are one line of a type whose letters are all one width, 0.6 of its size. --letter is the
+     room each has: the band's width inside its padding, less the gap between the two and 2 px for a browser's
+     rounding, shared among them (--band-n, set on the band by the card). Where a long kind leaves a letter less
+     than 12 px type takes at its own spacing, the letters close up first and then the type is smaller, never
+     under the 10.5 px the band has on an upright phone, so the kind is whole on one line and the band and the card
+     are no taller. A kind that fits keeps 12 px and its spacing, to the pixel. Only one too long for 10.5 px
+     still ends in an ellipsis. */
   .card[data-beside] .strip {
+    --letter: calc((46cqw - var(--u) * (var(--rail) + 37) - 2px) / var(--band-n, 1));
     grid-area: 2 / 1;
     min-height: 30px;
     gap: 0 calc(var(--u) * 6);
     margin: 0 calc(var(--u) * var(--rail)) 0 calc(var(--u) * var(--inset));
     padding: 0 calc(var(--u) * 9) 0 calc(var(--u) * (22 - var(--inset)));
-    font-size: 12px;
-    letter-spacing: 0.06em;
+    font-size: clamp(10.5px, calc(var(--letter) / 0.6), 12px);
+    letter-spacing: clamp(0px, calc(var(--letter) - 7.2px), 0.72px);
   }
 
   /* The lines are measured on every card in WebKit and Chromium, as the upright card's are. */
