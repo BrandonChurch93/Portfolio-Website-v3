@@ -289,8 +289,9 @@ class PlateRenderer {
     if (gl) { if (p.b0) gl.deleteTexture(p.b0); if (p.b1) gl.deleteTexture(p.b1); if (p.photoTex) gl.deleteTexture(p.photoTex); if (p.loopTex) gl.deleteTexture(p.loopTex); }
     p.videoEl?.pause();
     p.loopEl?.pause();
-    // Its loop leaves the page with it, and the place the loops are kept in goes with the last of them.
-    p.loopEl?.remove();
+    // Its loop leaves the page with it, and the place the loops are kept in goes with the last of them. A film taken
+    // out of the page goes on being fetched while it has an address: without one, what was still coming is let go.
+    if (p.loopEl) { p.loopEl.removeAttribute('src'); p.loopEl.load(); p.loopEl.remove(); }
     if (this.den && !this.den.childElementCount) { this.den.remove(); this.den = null; }
     p.bakeGen++;
     // Safari keeps a canvas's pixels until the element is collected. Emptied, it lets them go now.
@@ -468,17 +469,18 @@ class PlateRenderer {
     }).catch(() => undefined));
   }
 
-  // A card's loop. Only its size and length are fetched until the card is on screen (frame). A card that is put away
-  // asks for none of it until it is shown: twelve of Work's sixteen cards are put away at any time, the browser
-  // takes each of them to be on screen behind the one that shows, and their loops were fetched whole and played
-  // there. The page's own layer says a card is put away before setShown has: it is asked too.
+  // A card's loop. Nothing of it is asked for until the card wakes (frame): a card that is never woken costs its
+  // visitor none of its loop, and its own picture stands in the window meanwhile. Twelve of Work's sixteen cards are
+  // put away at any time, the browser takes each of them to be on screen behind the one that shows, and their loops
+  // were fetched whole and played there. The page's own layer says a card is put away before setShown has: it is
+  // asked too.
   private loadLoop(p: Plate): void {
     if (!p.photo?.loop || p.loopEl || p.away || !p.shown || getComputedStyle(p.host).visibility === 'hidden') return;
     const v = document.createElement('video');
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
-    v.preload = 'metadata';
+    v.preload = 'none';
     v.crossOrigin = 'anonymous';
     v.src = p.photo.loop;
     p.loopEl = v;
@@ -704,10 +706,10 @@ class PlateRenderer {
       if (!p.loopEl) this.loadLoop(p);
       const v = p.loopEl;
       if (!v) continue;
-      // Once the card is on screen the rest of the loop may be fetched, so it starts at once when the card wakes.
-      // A card that is put away fetches no more of it and does not play.
-      if (p.visible && p.shown && v.preload !== 'auto' && !this.still) v.preload = 'auto';
+      // The loop is asked for when its card wakes, and not before: until then the film holds an address and nothing
+      // else. A card that is put away asks for none of it and does not play.
       const want = p.hover.goal > 0 && p.visible && p.shown && !this.still;
+      if (want && v.preload !== 'auto') v.preload = 'auto';
       if (want && v.paused) v.play().catch(() => undefined);
       else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
     }
@@ -856,10 +858,22 @@ class PlateRenderer {
       for (const v of [p.videoEl, p.hover.goal > 0 ? p.loopEl : null]) {
         if (!v) continue;
         if (!v.duration) {
-          // A loop that has not been asked for yet has only its size: fetch it, then show the frame.
+          // A loop that has not been asked for yet has nothing: fetch it, then show the frame at t. A film that
+          // fails, or is let go of meanwhile (remove), must not hold the clock.
           if (v !== p.loopEl) continue;
           v.preload = 'auto';
-          waits.push(new Promise((res) => { v.addEventListener('loadeddata', () => res(), { once: true }); v.addEventListener('error', () => res(), { once: true }); v.load(); }));
+          waits.push(new Promise((res) => {
+            const done = (): void => res();
+            v.addEventListener('error', done, { once: true });
+            v.addEventListener('emptied', () => { if (!v.hasAttribute('src')) done(); });
+            v.addEventListener('loadeddata', () => {
+              const target = v.duration ? t % v.duration : 0;
+              if (!v.duration || Math.abs(v.currentTime - target) < 1e-3) { done(); return; }
+              v.addEventListener('seeked', done, { once: true });
+              v.currentTime = target;
+            }, { once: true });
+            v.load();
+          }));
           continue;
         }
         v.pause();
