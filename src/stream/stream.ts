@@ -711,7 +711,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // The second side's own core runs from the parting to where the two sides meet again.
       const to = b === 1 ? Math.min(head, route.join[1]) : head;
       if (head > from + 1) {
-        const i0 = Math.floor(from / br.step), i1 = Math.floor(to / br.step);
+        // Where the stream begins part way down its route, its ribbon begins at the first step it is as good as whole
+        // at (0.97 of its width). Opened from a point across the steps before, its heart was drawn slanted across
+        // them: a short pale hooked stroke beside the stream. From that step down it is laid as it was.
+        const born = b === 0 ? route.dark?.find((d) => d.source && d.core) : undefined;
+        const i0 = born ? Math.ceil((born.to + 0.97 * (born.ease?.[1] ?? 3 * unit)) / br.step - 1e-6) : Math.floor(from / br.step), i1 = Math.floor(to / br.step);
         const lay = (x: number, y: number, tx: number, ty: number, s: number, hold: number) => {
           const w = (route!.dark ? CORE_HALF * unit * shownAt(s, true) : CORE_HALF * unit) * (planned?.quiet?.(s) ?? 1);
           if (surging) { shove(b, s, tx, ty, hold, y); x += push[0]; y += push[1]; }
