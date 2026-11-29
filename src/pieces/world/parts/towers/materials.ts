@@ -128,7 +128,17 @@ const SHEET = { seam: 1.3, dark: 0.45, weather: 0.22 };
 // A lit room seen far off is this warm (0 flame, 0.5 hot, 1 pale); close up its color runs from its own warmth less
 // lamp[0] at its back toward pale by lamp[1] for each step of the lamp's glow. The rooms round a place, read over
 // spill[1] windows each way, light the wall between them by spill[0] of their level, so a lit clump has a glow.
-const ROOM = { far: 0.25, lamp: [-0.22, 0.32], spill: [0.9, 4] };
+// In the new look whole (isNewLook in ../../layout.ts) the light of a room behind glass is held under `held`, near
+// and far off: that is where a lit thing begins to go to the palette's pale (LIT_FACE.pale), so a lit room stays
+// amber, a little dimmer, and none is cream (the list's pick 2, way a: the plan's choice of Nov 28, not a word of
+// his; way b, amber and as bright as before, needs his word). It is held as it is
+// seen, after a curtain wall's coating (CURTAIN.through) and not before it: held before it, a coated wall's wide
+// floors came out a third as bright as any other room and duller than the stone beside them. `firm` is how firm the
+// shoulder is: at 1 it is the soft one the far patches have (FAR.cap), under which a lit room sat near half of
+// `held`; at 2 a room's light is as it was for longer and is then held, so the lit rooms sit just under `held`. And
+// there no room's own color is paler than `warmest` (0 flame, 0.5 hot, 1 pale): held under the pale, a room whose
+// own light was pale came out grey. The light a window lays on the stone beside it is baked and is as it was.
+const ROOM = { far: 0.25, lamp: [-0.22, 0.32], spill: [0.9, 4], held: LIT_FACE.pale[0], firm: 2, warmest: 0.5 };
 // A curtain wall of coated glass, on a few towers (the look `curtain` in scripts/world/parts/towers/designs.mjs):
 // how wide its mullions are, in units; how much of a room's light its coating lets through; the coating's color, as
 // a share of the world's bronze eased `gild` toward its gold, how metallic it is and how rough, so each face mirrors
@@ -515,6 +525,8 @@ outgoingLight = tAir( outgoingLight, vWPos.z );
 
 function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, mists = false, deeper = false): THREE.MeshStandardMaterial {
   const back = deeper ? DEPTH.deeper : DEPTH;
+  // In the new look no room's own color is paler than ROOM.warmest: its warmth is held where it is read.
+  const warm = (w: string): string => (deeper ? `min( ${w}, ${f(ROOM.warmest)} )` : w);
   const fr = WINDOW.frame, [c0, c1, c2] = WINDOW.colors, img = map.image as { width: number; height: number };
   const blindMean = 1 - WINDOW.blind * WINDOW.blinds * 0.5;
   const m = new THREE.MeshStandardMaterial({ color: METAL.bronze.clone().multiplyScalar(BAY.bronze), roughness: BAY.rough, metalness: BAY.metal });
@@ -613,7 +625,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		float own = smoothstep( ${f(FAR.tint[0])}, ${f(FAR.tint[1])}, px );
 		float level = pow( d.r, ${f(WINDOW.curve)} );
 		float blind = own * step( 0.003, d.r ) * ( tHash( id + vec2( 41.0, 23.0 ) ) < ${f(WINDOW.blinds)} ? 0.2 + 0.6 * tHash( id + vec2( 7.0, 91.0 ) ) : 0.0 );
-		vec3 tint = tTint( mix( ${f(ROOM.far)}, d.g, own ) );
+		vec3 tint = tTint( ${warm(`mix( ${f(ROOM.far)}, d.g, own )`)} );
 		// The rooms round about, a few windows each way: their light on the wall between them.
 		float about = textureGrad( uWin, ( id + 0.5 ) / uWinSize, ${f(ROOM.spill[1])} * dFdx( c ) / uWinSize, ${f(ROOM.spill[1])} * dFdy( c ) / uWinSize ).r;
 		bSpill = ${f(ROOM.spill[0])} * pow( about, ${f(WINDOW.curve)} );
@@ -647,7 +659,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			}
 			near *= ${f(WINDOW.near)};
 			// A room is deep amber at its back and pale only near its lamp.
-			tint = mix( tint, tTint( clamp( d.g + ${f(ROOM.lamp[0])} + ${f(ROOM.lamp[1])} * ( glow - 1.0 ), 0.0, 1.0 ) ), detail );
+			tint = mix( tint, tTint( ${warm(`clamp( d.g + ${f(ROOM.lamp[0])} + ${f(ROOM.lamp[1])} * ( glow - 1.0 ), 0.0, 1.0 )`)} ), detail );
 			room = mix( room, near, detail );
 			vec2 lo = vec2( fSide, fSill ), hi = cs - vec2( fSide, fHead );
 			float bev = ${f(BAY.bevel)};
@@ -662,8 +674,8 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		}
 		{
 			// Far off, a patch's light is held under the hot light by a soft shoulder (FAR.cap), so it stays amber.
-			float e = ${f(WINDOW.gain)} * level * room.r * mix( 1.0, ${f(FAR.boost)}, bFar ), cap = mix( 1e3, ${f(FAR.cap)}, bFar );
-			bEmit += bGlass * tint * ( e / ( 1.0 + e / cap ) ) * ( room / max( room.r, 1e-4 ) );
+			float e = ${f(WINDOW.gain)} * level * room.r * mix( 1.0, ${f(FAR.boost)}, bFar ), cap = ${deeper ? `min( mix( 1e3, ${f(FAR.cap)}, bFar ), ${f(ROOM.held)} )` : `mix( 1e3, ${f(FAR.cap)}, bFar )`};
+			bEmit += bGlass * tint * ${deeper ? `( e / pow( 1.0 + pow( e * mix( 1.0, ${f(CURTAIN.through)}, bCurtain ) / cap, ${f(ROOM.firm)} ), ${f(1 / ROOM.firm)} ) )` : '( e / ( 1.0 + e / cap ) )'} * ( room / max( room.r, 1e-4 ) );
 		}
 		// Behind a curtain wall's coated glass a room is seen dimmer (CURTAIN.through), and the glass is a sheet that
 		// mirrors the night, near and far.
