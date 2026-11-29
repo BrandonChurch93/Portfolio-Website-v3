@@ -77,7 +77,9 @@
   z-index: 6;
   margin: 0;
   font-family: var(--font-display);
-  font-size: calc(var(--u) * 72);
+  /* About's title is the size of Contact's (CONTACT.title.size in src/contact/board.ts). It was 72 to its 80, a
+     near miss. */
+  font-size: calc(var(--u) * 80);
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
