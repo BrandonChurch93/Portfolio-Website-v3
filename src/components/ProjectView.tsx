@@ -63,16 +63,42 @@ const reach = (to: WorkItem) => (to.page.startsWith('/') || to.page.startsWith('
 // The way on wears the card's own picture, in the card's own shape, so it is cut as the card cuts it and no worse:
 // in a taller frame a wide screenshot lost a third of its width and its words were cut through.
 const WAY_ASPECT = PICTURE_ASPECT;
-// The part of a card's picture the card keeps in view, and how far it is cropped in (WorkItem.picture).
-const kept = (to: WorkItem): CSSProperties => {
-  const [x, y] = to.picture.focus ?? [0.5, 0.3], at = `${x * 100}% ${y * 100}%`;
-  return { objectPosition: at, transformOrigin: at, scale: to.picture.zoom ?? 1 };
+// The part of a card's picture the card keeps in view, and how far it is cropped in (WorkItem.picture), worked out
+// as the card's plate works it out (src/metal/shaders.ts, uPhotoFocus): the picture covers the window, cropped in
+// by its zoom, with its focus point at the window's middle but never so far that the window runs past the picture's
+// edge. shape is the picture's own width over its height, and 0 until it has loaded. Placed at the focus point by
+// the browser's own rule, as it is until then, a picture that is cropped keeps another part than its card does, and
+// three screenshots were cut through their words.
+const kept = (to: WorkItem, shape: number): CSSProperties => {
+  const focus = to.picture.focus ?? [0.5, 0.3], zoom = Math.max(to.picture.zoom ?? 1, 1);
+  const [x, y] = focus.map((f, i) => {
+    if (!shape) return f;
+    // span: how much of the picture's width (i 0) or height (i 1) the window shows. from: where that part starts.
+    const span = Math.min(1, i ? shape / WAY_ASPECT : WAY_ASPECT / shape) / zoom;
+    const from = Math.min(Math.max(f, span / 2), 1 - span / 2) - span / 2;
+    return span < 1 ? from / (1 - span) : 0.5;
+  });
+  const at = `${x * 100}% ${y * 100}%`;
+  return { objectPosition: at, transformOrigin: at, scale: zoom };
 };
+
+// A way on's picture. Its shape is read from the picture itself once it is here, which its cut needs.
+function WayPicture({ to }: { to: WorkItem }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [shape, setShape] = useState(0);
+  const read = () => {
+    const i = img.current;
+    if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
+  };
+  // A picture that had loaded before the page woke says nothing more, so it is asked.
+  useEffect(read, []);
+  return <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={kept(to, shape)} />;
+}
 
 function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) {
   const way = (to: WorkItem | null, label: string, side: 'prev' | 'next') => to && (
     <a href={reach(to)} className={styles.way} data-side={side}>
-      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><img src={to.picture.src} alt="" decoding="async" style={kept(to)} /></Framed>
+      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} /></Framed>
       <span className={styles.wayLabel}>{side === 'prev' ? '← ' : ''}{label}{side === 'next' ? ' →' : ''}</span>
       <span className={styles.wayName}>{to.name}</span>
     </a>
