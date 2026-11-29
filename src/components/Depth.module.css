@@ -1,0 +1,156 @@
+/* A TRIAL: depth on a desktop (Depth.tsx, src/config/depth.ts). Nothing here takes the pointer, and nothing here is
+   in the page at all without ?depth= in the address. */
+.depth {
+  --u: calc(min(100vw, 2400px) / 1460);
+  --band: max(0px, calc((100vw - 2400px) / 2));
+  --px: 0;
+  --py: 0;
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+/* A Mac or a PC: a screen wide enough for the board, with a pointer that hovers. A phone and an iPad keep what they
+   have. */
+@media (min-width: 1100px) and (hover: hover) {
+  .depth {
+    display: block;
+  }
+}
+
+.depth[data-depth='off'] {
+  display: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The far layer is the first thing in the page, so all of the page lies over it. The middle one is under the
+   stream's canvas (3), so the stream and its glow are never hidden. The near one is over everything, and hangs
+   only at the screen's edges. */
+.layer[data-of='mid'] {
+  z-index: 2;
+}
+
+.layer[data-of='near'] {
+  z-index: 7;
+}
+
+.piece {
+  position: absolute;
+  left: calc(50% + var(--u) * var(--x));
+  top: calc(var(--at) + var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  --tall: calc(var(--u) * var(--h));
+}
+
+.piece[data-at='work'] {
+  --at: var(--at-work, 0px);
+}
+
+.piece[data-at='skills'] {
+  --at: var(--at-skills, 0px);
+}
+
+.piece[data-at='contact'] {
+  --at: var(--at-contact, 0px);
+}
+
+/* Beside the board: only where there is a band to hang in. */
+.band {
+  display: none;
+  --wide: min(calc(var(--u) * var(--w)), calc(var(--band) * 0.9));
+  --tall: calc(var(--wide) * var(--ratio));
+  left: calc(50% + var(--side) * (1200px + var(--band) * var(--across)) - var(--wide) / 2);
+  top: calc(var(--py-share) * 100%);
+  width: var(--wide);
+  height: var(--tall);
+}
+
+@media (min-width: 2440px) {
+  .band {
+    display: block;
+  }
+}
+
+.depth[data-depth='light'] .piece:is([data-s='2'], [data-s='3']),
+.depth[data-depth='mid'] .piece[data-s='3'] {
+  display: none;
+}
+
+.piece img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  scale: var(--flip) 1;
+  rotate: var(--turn);
+  opacity: var(--dim);
+}
+
+/* A near piece is darker and not fainter: it must hide what is behind it. Its picture is darkened once, when it is
+   drawn, and not again as it moves. */
+.piece[data-layer='near'] img {
+  opacity: 1;
+  filter: brightness(var(--dim));
+}
+
+/* Lit by the stream: the lit picture lies over the dark one and comes up when the stream's leading end has gone
+   by, and goes down again when it has drawn back. Only its opacity changes. */
+.piece img.lit {
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
+}
+
+.piece[data-lit='1'] img.lit {
+  opacity: 1;
+}
+
+/* Passed at the layer's own pace. The piece is where it rests when it is in the middle of the screen, and from one
+   edge of the screen to the other it gains or loses `lag` of the way the page has gone. The timeline runs from 15%
+   of a screen before the piece's box comes in to 15% after it has gone, so a slow piece is already at its pace
+   when it comes into sight and still at it when it leaves. The middle layer has no lag and is not moved at all. */
+@supports (animation-timeline: view()) {
+  .piece:is([data-layer='far'], [data-layer='near']) {
+    animation: pass linear both;
+    animation-timeline: view(block -15%);
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes pass {
+    from {
+      translate: 0 calc(var(--lag) * -0.5 * (130vh + var(--tall)));
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * 0.5 * (130vh + var(--tall)));
+    }
+  }
+}
+
+/* The pointer leans a whole layer, the near one most, against the way the pointer went: one transform a layer. Only
+   at the full strength. */
+.depth[data-depth='full'] .layer {
+  translate: calc(var(--px) * var(--lean) * -1px) calc(var(--py) * var(--lean) * -0.6px);
+  transition: translate 0.5s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece:is([data-layer='far'], [data-layer='near']) {
+    animation: none;
+  }
+
+  .depth[data-depth='full'] .layer {
+    translate: none;
+    transition: none;
+  }
+
+  .piece img.lit {
+    transition: none;
+  }
+}

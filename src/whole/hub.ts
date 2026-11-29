@@ -32,6 +32,8 @@ export interface Hub {
   // The hero, over Work, and what it runs its stream down to: the top of Work's title.
   hero(): StreamHost;
   workTop(): HTMLElement | null;
+  // The stream, to be read and not steered: where its leading end is (a trial, src/components/Depth.tsx).
+  stream(): Pick<StreamHandle, 'head' | 'nearest'>;
   // After dispose, when the same page is shown again: React in development takes a page down and puts it straight
   // back, and the sections hand their parts over again before the page itself is told.
   wake(): void;
@@ -119,6 +121,7 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     contact(top) { tops.contact = top; return (plan) => { plans.contact = plan; mount(); return handle; }; },
     hero() { return (plan) => { plans.hero = plan; mount(); return handle; }; },
     workTop: () => work?.title ?? null,
+    stream: () => handle,
     wake() { gone = false; mount(); },
     dispose() { gone = true; real?.dispose(); real = null; },
   };

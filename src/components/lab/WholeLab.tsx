@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BOARD } from '../../hero/board';
 import { createHub, type Hub } from '../../whole/hub';
+import { Depth } from '../Depth';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
 import { ContactLab } from './ContactLab';
@@ -34,10 +35,12 @@ export function WholeLab() {
     <>
     {ui && <SiteNav here="home" />}
     <main ref={page} id={MAIN} className={styles.page}>
+      <Depth hub={hub} part="back" />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />
       <ContactLab hub={hub} />
+      <Depth hub={hub} part="front" />
     </main>
     <SiteFoot here="home" />
     </>
