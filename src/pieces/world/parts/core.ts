@@ -309,7 +309,7 @@ export const build: PartFactory = (ctx) => {
   group.add(root, ball);
 
   const q = new THREE.Quaternion(), m4 = new THREE.Matrix4();
-  let wide = -1;
+  let wide = -1, tall = -1, fits = false;
 
   return {
     group,
@@ -317,10 +317,13 @@ export const build: PartFactory = (ctx) => {
     update(s) {
       rootU.uTime.value = s.t;
       rootU.uLevel.value = s.core;
-      // The page's stream and its units follow the screen's width.
-      if (innerWidth !== wide) {
+      // The page's stream and its units follow the screen's width. Under ?fit=1, where the board follows the
+      // screen's height, they follow that too.
+      if (innerWidth !== wide || (fits && innerHeight !== tall)) {
         wide = innerWidth;
+        tall = innerHeight;
         const k = rootScale(SOURCE, strands);
+        fits = k.fit;
         rootU.uRootScale.value.set(k.across, k.along, k.heart);
       }
       const state = rootU.uRootState.value, on = held ? 1 : s.stream.on;

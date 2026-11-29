@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
-import { BOARD, CITY, CX, SKY, WORDS, WORK, WORLD } from '../../hero/board';
+import { BOARD, CITY, CX, FIT, SKY, WORDS, WORK, WORLD } from '../../hero/board';
 import type { HeroStage } from '../../hero/stage';
 import { HOST, isDrawn } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
@@ -50,7 +50,9 @@ const FALL: Adrift[] = [
 // anything is drawn. They say what the component says when it wakes. His name is on the screen before the page's
 // own scripts have run (src/components/Preloader.tsx), and laid out when they did it was seen to move. They are
 // written as src/components/Still.tsx writes its own, and a page made in the browser never runs them and needs none.
-const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')==='d'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','')}catch(e){}})(document.currentScript)`;
+// The trial's switch is put on here too (?fit=1 and its two numbers, read as the component reads them): on a short
+// screen it makes the board smaller, and his name with it.
+const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')==='d'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','');var f=(q.get('fit')||'').split(',').map(Number),p=b.parentNode;if(f[0]>=1){b.setAttribute('data-fit','');p.setAttribute('data-fit','');p.style.setProperty('--fit',f[0]>1?f[0]:${FIT.k});p.style.setProperty('--fit-least',(f[1]>=0?f[1]:${FIT.least})+'px')}}catch(e){}})(document.currentScript)`;
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
@@ -68,11 +70,16 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   // that the city stands on its first screen (data-short, and the stylesheet's rules under it). It is that look's
   // own layout. ?short=0 turns it off, to see the page as it was beside it. Without the look the page is as it was.
   const [short, setShort] = useState(false);
+  // ?fit=1 keeps the board no wider than the screen's height allows (FIT in src/hero/board.ts). A trial: without
+  // it nothing is set and nothing is changed. ?fit=1.9794 tries another number, and ?fit=1,0 another least width.
+  const [fit, setFit] = useState<{ k: number; least: number } | null>(null);
 
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0' && !hub);
     setThird(new URLSearchParams(location.search).get('words') === 'third');
     setShort(isDrawn(new URLSearchParams(location.search)) && new URLSearchParams(location.search).get('short') !== '0');
+    const [k, least] = (new URLSearchParams(location.search).get('fit') ?? '').split(',').map(Number);
+    if (k >= 1) setFit({ k: k > 1 ? k : FIT.k, least: least >= 0 ? least : FIT.least });
     const fits = matchMedia(`(min-width: ${BOARD.least}px)`), read = () => setWide(fits.matches);
     setFlat(pictured('world'));
     read();
@@ -130,9 +137,13 @@ export function HeroLab({ hub }: { hub?: Hub }) {
       if (!isDeep(new URLSearchParams(location.search))) return mount();
       void import('../../pieces/world/skyline').then(({ skyline }) => { outline = skyline; }, () => {}).then(mount);
     });
-    const watch = new ResizeObserver(() => made?.replan());
+    // Under ?fit=1 the sky's box is told when the board is narrower than the screen: only then do the sky's sides
+    // fade (HeroLab.module.css). Without the switch nothing is set.
+    const sides = () => host.toggleAttribute('data-sides', b.hasAttribute('data-fit') && b.offsetWidth < (b.parentElement?.clientWidth ?? 0));
+    const watch = new ResizeObserver(() => { sides(); made?.replan(); });
     watch.observe(b);
-    return () => { gone = true; watch.disconnect(); made?.dispose(); };
+    addEventListener('resize', sides);
+    return () => { gone = true; watch.disconnect(); removeEventListener('resize', sides); made?.dispose(); };
   }, [wide]);
 
   const vars = {
@@ -142,14 +153,14 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   } as CSSProperties;
 
   return (
-    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined} suppressHydrationWarning>
+    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined} data-fit={fit ? '' : undefined} style={fit ? ({ '--fit': fit.k, '--fit-least': `${fit.least}px` } as CSSProperties) : undefined} suppressHydrationWarning>
       <Preloader name={hero.name} word={hero.loading} />
       {ui && (
         <div className={styles.head}>
           <p className={styles.label}>Study 30 · The hero</p>
         </div>
       )}
-      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} suppressHydrationWarning>
+      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit={fit ? '' : undefined} suppressHydrationWarning>
         <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
         <div ref={sky} className={styles.sky} aria-hidden="true" />
         <Still name="sky" className={styles.night} />
