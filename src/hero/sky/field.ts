@@ -40,8 +40,15 @@ export const SPARKS = { count: 18, big: 4, apart: 135, flux: [5, 10], bigFlux: [
 // Every bright star's spikes lie the same way, as one lens draws them, a little off square.
 export const TILT = 0.21;
 // A meteor often: the first after so many seconds, then one every so many. He found the hero too static (Nov 16:
-// "more stuff going on in the sky"): one every 20 to 40 seconds was a sky a visitor never saw move.
-export const METEORS = { count: 700, first: 2.5, every: [4, 11], dur: [0.38, 0.7], len: [80, 230], after: 0.32 } as const;
+// "more stuff going on in the sky"): one every 20 to 40 seconds was a sky a visitor never saw move. No path comes
+// nearer a side of the sky than `side`: some fell down its very edge (Nov 28). A path that did is drawn again, in
+// at most `again` tries, from a start found on a grid of `grid`.
+export const METEORS = { count: 700, first: 2.5, every: [4, 11], dur: [0.38, 0.7], len: [80, 230], after: 0.32, side: 36, again: 4000, grid: 12 } as const;
+// The head of the home page lies over the top of the sky, his name at its left and one link at its right
+// (SiteNav.module.css): a bar 1160 units wide and 66 tall, never under 68 pixels. `name` and `link` are how wide
+// the two stand, with room to spare, in units and never under so many pixels, and `clear` is the room kept beside
+// them. A path that is drawn again keeps out from behind both.
+export const HEAD = { bar: 1160, tall: [66, 68], name: [136, 128], link: [96, 90], clear: 10 } as const;
 
 export const smooth = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -166,24 +173,33 @@ export function sparks(p: SkyPlan, s: number): { data: Float32Array; count: numb
 export interface Meteor { at: number; dur: number; x0: number; y0: number; x1: number; y1: number; bright: number }
 
 // When and where each meteor crosses, worked out from the plan alone. Never across the words, never over the moon,
-// and only where the sky is thick.
+// only where the sky is thick, and never down the sky's very edge.
 export function meteors(p: SkyPlan, avoid: { x: number; y: number }[]): Meteor[] {
   const r = seeded(31337), out: Meteor[] = [];
   let t: number = METEORS.first;
-  const ok = (x: number, y: number) => {
-    const w = weigh(p, x, y), e = Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry);
-    return w.dens > 0.35 && e > 1.3 && y < Math.min(p.end * 0.75, p.words.y + p.words.ry) && avoid.every((q) => Math.hypot(q.x - x, q.y - y) > 40 * p.u);
+  // The same four tests as ever, the light ones first: most places tried are behind the words.
+  const low = Math.min(p.end * 0.6, p.words.y + p.words.ry), foot = Math.min(p.end * 0.75, p.words.y + p.words.ry);
+  const ok = (x: number, y: number) =>
+    y < foot && Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry) > 1.3 && weigh(p, x, y).dens > 0.35 && avoid.every((q) => Math.hypot(q.x - x, q.y - y) > 40 * p.u);
+  // Behind the head's name or its link, with the room kept beside them.
+  const most = (v: readonly [number, number]) => Math.max(v[0] * p.u, v[1]), l = (p.w - HEAD.bar * p.u) / 2, c = HEAD.clear * p.u;
+  const words = (x: number, y: number) => y < most(HEAD.tall) && ((x > l - c && x < l + most(HEAD.name) + c) || (x > p.w - l - most(HEAD.link) - c && x < p.w - l + c));
+  // One try at a path from a start, kept `far` in from both sides: a slope and a length, clear at every point. A
+  // `shy` one keeps out from behind the head's words as well.
+  const path = (r: () => number, x0: number, y0: number, far: number, shy = false): { x0: number; y0: number; x1: number; y1: number } | null => {
+    const clear = shy ? (x: number, y: number) => ok(x, y) && !words(x, y) : ok;
+    if (!clear(x0, y0)) return null;
+    const ang = (0.12 + 0.76 * r()) * Math.PI, len = (METEORS.len[0] + (METEORS.len[1] - METEORS.len[0]) * r()) * p.u;
+    const dir = x0 < p.w / 2 ? 1 : -1, dx = Math.cos(ang) * len * (r() < 0.75 ? -dir : dir), dy = Math.sin(ang) * len;
+    if (x0 + dx < far || x0 + dx > p.w - far) return null;
+    for (let k = 12; k > 0; k--) if (!clear(x0 + (dx * k) / 12, y0 + (dy * k) / 12)) return null;
+    return { x0, y0, x1: x0 + dx, y1: y0 + dy };
   };
   for (let i = 0; i < METEORS.count; i++) {
     let made: Meteor | null = null;
     for (let tries = 0; tries < 200 && !made; tries++) {
-      const x0 = r() * p.w, y0 = r() * Math.min(p.end * 0.6, p.words.y + p.words.ry);
-      if (!ok(x0, y0)) continue;
-      const ang = (0.12 + 0.76 * r()) * Math.PI, len = (METEORS.len[0] + (METEORS.len[1] - METEORS.len[0]) * r()) * p.u;
-      const dir = x0 < p.w / 2 ? 1 : -1, dx = Math.cos(ang) * len * (r() < 0.75 ? -dir : dir), dy = Math.sin(ang) * len;
-      let good = true;
-      for (let k = 0; k <= 12 && good; k++) good = ok(x0 + (dx * k) / 12, y0 + (dy * k) / 12);
-      if (good) made = { at: t, dur: METEORS.dur[0] + (METEORS.dur[1] - METEORS.dur[0]) * r(), x0, y0, x1: x0 + dx, y1: y0 + dy, bright: 0.6 + 0.4 * r() };
+      const at = path(r, r() * p.w, r() * low, 0);
+      if (at) made = { at: t, dur: METEORS.dur[0] + (METEORS.dur[1] - METEORS.dur[0]) * r(), ...at, bright: 0.6 + 0.4 * r() };
     }
     // A meteor that found no clear path keeps its time for the next try: left to pass, most times went by with no
     // meteor at all, and the first came after twenty seconds.
@@ -191,7 +207,27 @@ export function meteors(p: SkyPlan, avoid: { x: number; y: number }[]): Meteor[]
     out.push(made);
     t += METEORS.every[0] + (METEORS.every[1] - METEORS.every[0]) * r();
   }
-  return out;
+  // The plan above is the one the sky has always had, and it stays: when each meteor falls, how long it lives and
+  // how bright it is. Only a path that came nearer a side than `side` is drawn again, by the same rules, on its own
+  // side of the sky and from a stream of that meteor's own, so no other meteor moves with it. On a short, wide
+  // window little of the sky is clear enough to start in, so the starts are found first, on a grid, each side's
+  // apart. The room that is left is mostly in the top corners, where the head of the home page stands: for the
+  // first half of its tries a path keeps out from behind the head's name and its link. A meteor that finds no path
+  // even so is left out.
+  const far = METEORS.side * p.u, g = METEORS.grid * p.u, starts: number[][] = [[], []];
+  const edged = (m: Meteor) => Math.min(m.x0, m.x1) < far || Math.max(m.x0, m.x1) > p.w - far;
+  if (out.some(edged)) for (let y = g / 2; y < low; y += g) for (let x = far; x <= p.w - far; x += g) if (ok(x, y)) starts[x < p.w / 2 ? 0 : 1].push(x, y);
+  return out.flatMap((m, i) => {
+    if (!edged(m)) return [m];
+    const own = seeded(cellSeed(i, 31337, 21)), from = starts[m.x0 < p.w / 2 ? 0 : 1];
+    for (let tries = 0; tries < METEORS.again && from.length; tries++) {
+      const j = 2 * Math.floor((own() * from.length) / 2);
+      const x0 = Math.min(p.w - far, Math.max(far, from[j] + (own() - 0.5) * g)), y0 = Math.min(low, Math.max(0, from[j + 1] + (own() - 0.5) * g));
+      const at = path(own, x0, y0, far, tries < METEORS.again / 2);
+      if (at) return [{ ...m, ...at }];
+    }
+    return [];
+  });
 }
 
 // Where a meteor is at a time: its tail and head as shares of its path, how bright it is, and how bright its head.
