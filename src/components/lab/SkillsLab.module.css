@@ -293,14 +293,16 @@
   mask-composite: intersect;
 }
 
-/* His portrait is the ground of About: large, blended into the page at his left, his right and his foot. */
+/* His portrait is the ground of About: large, blended into the page at his left, his right and his foot. The foot
+   is gone by 85% of the way down him: his sleeves end and his bare arms begin at 85.5% on his right arm and 87.5%
+   on his left, and faded out further down they were two pale shapes with nothing between them. */
 .portrait {
   position: absolute;
   z-index: 5;
   height: auto;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent);
-  mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent 85%);
+  mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent 85%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
