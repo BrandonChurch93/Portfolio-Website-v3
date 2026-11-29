@@ -142,6 +142,8 @@ function texture(gl: GL, w: number, h: number, internal: number, format: number,
 const HOVER = { rise: 0.5, fall: 0.2 };
 // A card wakes quicker than a button's light comes up: its picture changing is a bigger event, and it must not drag.
 const WAKE = { rise: 0.3, fall: 0.22 };
+// The longest a put away plate waits for the page to be idle before it is made anyway, in milliseconds.
+const IDLE_MS = 1200;
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
@@ -212,6 +214,10 @@ class PlateRenderer {
   private making = 0;
   private turn: Plate | null = null;
   private waits = new Map<Plate, () => void>();
+  // The plates whose picture has been asked for, where a put away one's is not asked for until its turn (rebake).
+  private asked = new WeakSet<Plate>();
+  // A put away card was shown before it was made: the rest no longer wait for the page to be idle.
+  private hurry = false;
   frameMs = 0;
 
   private init(): boolean {
@@ -300,6 +306,11 @@ class PlateRenderer {
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
       seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, away: false, inFar: false, inClose: false,
     };
+    // A card of a category that is not the one showing lies out of sight from the start (WorkLab.module.css, .layer):
+    // twelve of Work's sixteen. It is known as put away before the stream's first frame says so (setShown), so it is
+    // made after the four that show and not with them. Only there: the stream says when each of those is shown, and
+    // a card out of sight for another reason has nothing to say so.
+    if (entry.spec.kind === 'card' && entry.host.closest('[data-part="layer"]:not([data-current="true"])') && getComputedStyle(entry.host).visibility === 'hidden') p.shown = false;
     this.plates.add(p);
     this.byHost.set(entry.host, p);
     this.io!.observe(entry.host);
@@ -307,7 +318,8 @@ class PlateRenderer {
     // Until the first word of how far it is, a plate on a handheld is taken to be far.
     if (this.far) { p.away = true; this.far.observe(entry.host); }
     this.close?.observe(entry.host);
-    if (entry.photo && (!p.away || entry.photo.video)) this.loadPhoto(p, entry.photo);
+    // A put away card's picture is fetched when its turn to be made comes (rebake).
+    if (entry.photo && ((!p.away && p.shown) || entry.photo.video)) { this.asked.add(p); this.loadPhoto(p, entry.photo); }
     this.measure(p);
     this.start();
     return () => this.remove(p);
@@ -409,6 +421,7 @@ class PlateRenderer {
     // pixels: twelve of Work's sixteen cards are put away at any time.
     if (!on && this.far) { p.canvas.width = 0; p.canvas.height = 0; }
     if (on && p.mask && p.canvas.width !== p.mask.w) { p.canvas.width = p.mask.w; p.canvas.height = p.mask.h; }
+    if (on && this.waits.has(p)) this.hurry = true;
     if (on) this.waits.get(p)?.();
     if (this.close) this.place(p);
     // It is drawn as it now is before it is seen. Its canvas still holds what it showed when it was put away.
@@ -564,13 +577,26 @@ class PlateRenderer {
   // screen waited for the others, and on a fast flick a card was on the screen with only its words for over half a
   // second (WebKit as an iPad, Nov 21). A put away plate waits until none that shows is being made, then they go one
   // at a time. One that is shown while it waits goes at once.
+  // The same holds with a mouse, where all sixteen were made at once at the load for the four that show, their
+  // pictures fetched with them. There the put away ones are made when the page is idle, one each time it is, and
+  // each one's picture is fetched as its turn comes.
   private waited(p: Plate): Promise<void> {
-    if (p.shown || !this.far) return Promise.resolve();
+    if (p.shown) return Promise.resolve();
+    // A plate measured again while it waits is let go at its old size first, where it finds it is out of date and
+    // stops: left waiting, it was never heard of again, and settle() waited for it for good.
+    this.waits.get(p)?.();
     return new Promise((resolve) => {
       const go = () => { if (this.waits.delete(p)) resolve(); };
       this.waits.set(p, go);
-      if (!this.making) setTimeout(() => this.next(), 0);
+      if (!this.making) this.soon();
     });
+  }
+
+  // The next put away plate's turn: at once on a handheld, as it was, and when the page is next idle elsewhere, or
+  // after IDLE_MS if it never is. Safari has no word for idle and takes the next at once.
+  private soon(): void {
+    if (this.far || this.hurry || typeof requestIdleCallback !== 'function') setTimeout(() => this.next(), 0);
+    else requestIdleCallback(() => this.next(), { timeout: IDLE_MS });
   }
 
   private next(): void {
@@ -584,8 +610,9 @@ class PlateRenderer {
   private async rebake(p: Plate, gen: number): Promise<void> {
     await this.fontsReady;
     await this.waited(p);
-    const done = () => { if (this.turn === p) this.turn = null; setTimeout(() => this.next(), 0); };
+    const done = () => { if (this.turn === p) this.turn = null; this.soon(); };
     if (gen !== p.bakeGen || !this.gl || p.away) { done(); return; }
+    if (!this.far && p.photo && !this.asked.has(p)) { this.asked.add(p); this.loadPhoto(p, p.photo); }
     const showing = p.shown;
     if (showing) this.making++;
     const mask = paintMask(p.spec, p.cssW, p.cssH, p.dpr);
