@@ -86,6 +86,9 @@ export function faceOnScreen(): { angle: number; depth: number } {
 
 export const REFLECTOR: { strike: Anchor } = { strike: anchorOf(new THREE.Vector3(...RF.D)) };
 
+// The metals of the arm, its joints and the wall plate (model.ts), which reflect the room by their own strengths.
+const ARM = new Set(['rfBack', 'rfDark', 'rfTube', 'rfBronze', 'rfBronzeCast', 'rfDisc', 'rfKnob', 'rfPlate']);
+
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 export function createReflector(): StruckPiece {
@@ -298,6 +301,19 @@ export function createReflector(): StruckPiece {
       stage.lamp.shadow.camera.near = 0.6;
       stage.lamp.shadow.camera.far = 4.5;
       model = await buildReflector();
+      // The arm, the joints and the wall plate reflect the room by the strengths the model gives them. A material
+      // with no room of its own takes the scene's strength, which is the face's and far lower, and its own is not
+      // read: so each of these is handed the scene's room as its own. On the page's dark ground they then read as
+      // metal, not as a shadow under the dish.
+      const room = stage.scene.environment;
+      model.root.traverse((o) => {
+        const of = (o as THREE.Mesh).material;
+        for (const m of (Array.isArray(of) ? of : of ? [of] : []) as THREE.MeshPhysicalMaterial[]) {
+          if (!ARM.has(m.name) || m.envMap) continue;
+          m.envMap = room;
+          m.needsUpdate = true;
+        }
+      });
       qRest.copy(model.dish.quaternion);
       knockAxis.set(dishAxis().z, 0, -dishAxis().x).normalize();
       {

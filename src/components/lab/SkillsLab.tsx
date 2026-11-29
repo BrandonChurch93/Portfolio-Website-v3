@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ABOUT_TABS, COMPETENCIES } from '../../skills-about/content';
-import { ABOUT, BOARD, SKILLS, throwLine } from '../../skills/plan';
+import { ABOUT, BOARD, REFLECTOR_HOST, SKILLS, throwLine } from '../../skills/plan';
 import type { DeskPiece } from '../../pieces/desk/index';
 import type { DeskLike, PropLike, ThingLike } from '../../skills/pictures';
 import type { SkillsStage } from '../../skills/stage';
@@ -219,7 +219,7 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
 
         <section ref={about} className={styles.about} aria-labelledby={`${id}-about`} style={{ height: u(ABOUT.h) }}>
           <div className={styles.glow} aria-hidden="true"><Glow /></div>
-          <div className={styles.prop} data-part="reflector" aria-hidden="true" style={{ width: u(ABOUT.reflector.host), height: u(ABOUT.reflector.host) }}>
+          <div className={styles.prop} data-part="reflector" aria-hidden="true" style={{ '--reflector-host': REFLECTOR_HOST, width: 'var(--reflector-host)', height: 'var(--reflector-host)' } as CSSProperties}>
             {wide && (pictured('reflector') ? pair('reflectorDark', 'reflector', faceLit) : <PieceView name="reflector" reach={REACH} early className={styles.piece} onPiece={hold('reflector')} />)}
           </div>
           <div className={styles.prop} data-part="light" aria-hidden="true" style={{ width: u(ABOUT.light.host), height: u(ABOUT.light.host) }}>
