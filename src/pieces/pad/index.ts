@@ -48,10 +48,13 @@ const ROOM = {
 // carving: a light close over a surface burns a white spot into it. How wide the cone is, in degrees, how far it
 // reaches, in metres, and how strong it is with the stone full.
 const GLOW = { cone: 72, reach: 1.8, power: 2.2 };
-// The engine's light: how far over the engine's mouth it stands, in units, and how strong it is at full thrust. It
-// stands clear of the stone: any nearer, it burned a white spot into the stone's middle that the bloom spread into
-// a dome over the whole pad.
-const FIRE = { over: 30, power: 0.3 };
+// The engine's light: how far over the engine's mouth it stands, in units, how strong it is at full thrust, and the
+// share by which it wavers with the flame. It stands clear of the stone: any nearer, it burned a white spot into the
+// stone's middle that the bloom spread into a dome over the whole pad.
+// `more` and the waver are for while the rocket is near: they fall away over `near` units of climb, so the pad under
+// the rocket that has gone is lit as it was.
+// `sand` is the launch's count by which the sand blown off the stone is gone (DUST.thins in parts/rocket/fire.ts).
+const FIRE = { over: 30, power: 0.3, more: 0.2, wavers: 0.14, near: 400, sand: 4.8 };
 
 function room(): THREE.Scene {
   const s = studioScene();
@@ -156,13 +159,19 @@ export function createPad(): PadPiece {
     const now = hold ?? clock.now(), b = burn(launch), climb = climbed(launch);
     const s: PartState = { t: now, fill, launch, burn: b, climb, stream, cursor, still: reduced || frozen || stage.tier === 'static' };
     if (glow) glow.intensity = GLOW.power * fill;
-    if (fire) { fire.intensity = FIRE.power * b; fire.position.y = (ROCKET.mouth + FIRE.over + climb) * M; }
+    if (fire) {
+      const near = Math.exp(-climb / FIRE.near);
+      fire.intensity = b * (FIRE.power + FIRE.more * near) * (s.still ? 1 : 1 + FIRE.wavers * near * Math.sin(now * 61) * Math.sin(now * 23.7));
+      fire.position.y = (ROCKET.mouth + FIRE.over + climb) * M;
+    }
     moving = false;
     for (const { name, part } of parts) {
       if (name === 'rocket') {
         part.group.position.y = climb;
-        // Once it is over the top of what the host shows, with its fire, it is not drawn.
-        part.group.visible = only !== null || climb < shows + 260;
+        // Once it is over the top of what the host shows, with its fire, it is not drawn. Its fire reaches 316 units
+        // under its mouth (PLUME.long in parts/rocket/fire.ts), and 30 are spare.
+        // The sand it blew off the stone is drawn with it, so it is kept until the sand is gone.
+        part.group.visible = only !== null || climb < shows + 346 || (launch > 0 && launch < FIRE.sand);
       }
       if (part.update?.(s) && !s.still) moving = true;
     }
