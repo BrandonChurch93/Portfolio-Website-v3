@@ -1,0 +1,84 @@
+G-000 whole pixel mend (number 243): the eight 3D pictures counted against main (eed799b) and against the before copy (09521e6).
+MEASURED on a test machine (4 cores, drawn in software), not his Mac, in Chrome's engine. The home page as it opens, top grade, the default look, each picture's size read and nothing drawn.
+css = the picture's size in units of the page; box = the screen pixels the screen gives it; buffer = the rows and columns the page made.
+In every window below the eight lines of main and of the before copy are the same, character for character.
+
+window 1728 by 1117 at 2: main 3 of 8 fit, the before copy 3 of 8
+   sky            css 1728 by 1149.3047        box 3456 by 2299   buffer 3456 by 2299   fits
+   world          css 1728 by 1799.0078        box 3456 by 3598   buffer 3456 by 3598   fits
+   desk           css 1585.9688 by 956.3125    box 3172 by 1913   buffer 3172 by 1912   off by 0 across, -1 down
+   chip           css 355.0625 by 260.3828     box 710 by 521     buffer 710 by 520     off by 0 across, -1 down
+   watch          css 355.0625 by 260.3828     box 710 by 521     buffer 710 by 520     off by 0 across, -1 down
+   palette        css 355.0625 by 260.3828     box 710 by 521     buffer 710 by 520     off by 0 across, -1 down
+   reflector      css 307.7188 by 307.7188     box 615 by 615     buffer 616 by 616     off by 1 across, 1 down
+   studio-light   css 355.0625 by 355.0625     box 710 by 710     buffer 710 by 710     fits
+
+window 1441 by 900 at 2: main 6 of 8 fit, the before copy 6 of 8
+   sky            css 1441 by 926.9375         box 2882 by 1854   buffer 2882 by 1854   fits
+   world          css 1441 by 1500.2188        box 2882 by 3000   buffer 2882 by 3000   fits
+   desk           css 1322.5547 by 797.4844    box 2645 by 1595   buffer 2646 by 1594   off by 1 across, -1 down
+   chip           css 296.0938 by 217.1328     box 592 by 434     buffer 592 by 434     fits
+   watch          css 296.0938 by 217.1328     box 592 by 434     buffer 592 by 434     fits
+   palette        css 296.0938 by 217.1328     box 592 by 434     buffer 592 by 434     fits
+   reflector      css 256.6094 by 256.6094     box 513 by 513     buffer 514 by 514     off by 1 across, 1 down
+   studio-light   css 296.0938 by 296.0938     box 592 by 592     buffer 592 by 592     fits
+
+window 1727 by 1000 at 2: main 2 of 8 fit, the before copy 2 of 8
+   sky            css 1727 by 1032.2891        box 3454 by 2065   buffer 3454 by 2064   off by 0 across, -1 down
+   world          css 1727 by 1797.9688        box 3454 by 3596   buffer 3454 by 3596   fits
+   desk           css 1585.0547 by 955.7578    box 3170 by 1911   buffer 3170 by 1912   off by 0 across, 1 down
+   chip           css 354.8594 by 260.2266     box 710 by 521     buffer 710 by 520     off by 0 across, -1 down
+   watch          css 354.8594 by 260.2266     box 710 by 520     buffer 710 by 520     fits
+   palette        css 354.8594 by 260.2266     box 709 by 520     buffer 710 by 520     off by 1 across, 0 down
+   reflector      css 307.5469 by 307.5469     box 615 by 615     buffer 616 by 616     off by 1 across, 1 down
+   studio-light   css 354.8594 by 354.8594     box 709 by 710     buffer 710 by 710     off by 1 across, 0 down
+
+window 2560 by 1318 at 2: main 3 of 8 fit, the before copy 3 of 8
+   sky            css 2400 by 1368.9609        box 4800 by 2738   buffer 4800 by 2739   off by 0 across, 1 down
+   world          css 2400 by 2498.625         box 4800 by 4998   buffer 4800 by 4998   fits
+   desk           css 2202.7344 by 1328.2188   box 4406 by 2656   buffer 4406 by 2656   fits
+   chip           css 493.1484 by 361.6406     box 987 by 723     buffer 986 by 724     off by -1 across, 1 down
+   watch          css 493.1484 by 361.6406     box 987 by 723     buffer 986 by 724     off by -1 across, 1 down
+   palette        css 493.1484 by 361.6406     box 986 by 723     buffer 986 by 724     off by 0 across, 1 down
+   reflector      css 427.3906 by 427.3906     box 855 by 855     buffer 854 by 854     off by -1 across, -1 down
+   studio-light   css 493.1484 by 493.1484     box 986 by 986     buffer 986 by 986     fits
+
+window 3840 by 2073 at 1: main 4 of 8 fit, the before copy 4 of 8
+   sky            css 2400 by 2117.875         box 2400 by 2118   buffer 2400 by 2118   fits
+   world          css 2400 by 2498.625         box 2400 by 2498   buffer 2400 by 2499   off by 0 across, 1 down
+   desk           css 2202.7344 by 1328.2188   box 2203 by 1328   buffer 2203 by 1328   fits
+   chip           css 493.1406 by 361.6406     box 493 by 361     buffer 493 by 362     off by 0 across, 1 down
+   watch          css 493.1406 by 361.6406     box 493 by 362     buffer 493 by 362     fits
+   palette        css 493.1406 by 361.6406     box 493 by 361     buffer 493 by 362     off by 0 across, 1 down
+   reflector      css 427.3906 by 427.3906     box 428 by 427     buffer 427 by 427     off by -1 across, 0 down
+   studio-light   css 493.1406 by 493.1406     box 493 by 493     buffer 493 by 493     fits
+
+window 3072 by 1640 at 1.25: main 4 of 8 fit, the before copy 4 of 8
+   sky            css 2400 by 1684.875         box 3000 by 2106   buffer 3000 by 2107   off by 0 across, 1 down
+   world          css 2400 by 2498.625         box 3000 by 3124   buffer 3000 by 3123   off by 0 across, -1 down
+   desk           css 2202.7375 by 1328.2125   box 2753 by 1661   buffer 2753 by 1660   off by 0 across, -1 down
+   chip           css 493.15 by 361.6375       box 616 by 452     buffer 616 by 452     fits
+   watch          css 493.15 by 361.6375       box 616 by 452     buffer 616 by 452     fits
+   palette        css 493.15 by 361.6375       box 616 by 452     buffer 616 by 452     fits
+   reflector      css 427.3875 by 427.3875     box 534 by 535     buffer 533 by 533     off by -1 across, -2 down
+   studio-light   css 493.15 by 493.15         box 616 by 616     buffer 616 by 616     fits
+
+window 2560 by 1353 at 1.5: main 3 of 8 fit, the before copy 3 of 8
+   sky            css 2400 by 1398.2084        box 3600 by 2097   buffer 3600 by 2097   fits
+   world          css 2400 by 2498.625         box 3600 by 3748   buffer 3600 by 3748   fits
+   desk           css 2202.7397 by 1328.2188   box 3304 by 1993   buffer 3304 by 1992   off by 0 across, -1 down
+   chip           css 493.1458 by 361.6354     box 739 by 542     buffer 739 by 543     off by 0 across, 1 down
+   watch          css 493.1458 by 361.6354     box 740 by 543     buffer 739 by 543     off by -1 across, 0 down
+   palette        css 493.1458 by 361.6354     box 740 by 543     buffer 739 by 543     off by -1 across, 0 down
+   reflector      css 427.3958 by 427.3958     box 641 by 641     buffer 640 by 640     off by -1 across, -1 down
+   studio-light   css 493.1458 by 493.1458     box 739 by 739     buffer 739 by 739     fits
+
+window 2194 by 1147 at 1.75: main 6 of 8 fit, the before copy 6 of 8
+   sky            css 2194.2859 by 1232.6161   box 3840 by 2157   buffer 3840 by 2157   fits
+   world          css 2194.2859 by 2284.4556   box 3840 by 3998   buffer 3839 by 3997   off by -1 across, -1 down
+   desk           css 2013.9287 by 1214.3661   box 3525 by 2125   buffer 3524 by 2124   off by -1 across, -1 down
+   chip           css 450.875 by 330.6429      box 789 by 579     buffer 789 by 579     fits
+   watch          css 450.875 by 330.6429      box 789 by 579     buffer 789 by 579     fits
+   palette        css 450.875 by 330.6429      box 789 by 579     buffer 789 by 579     fits
+   reflector      css 390.7589 by 390.7589     box 684 by 684     buffer 684 by 684     fits
+   studio-light   css 450.875 by 450.875       box 789 by 789     buffer 789 by 789     fits
