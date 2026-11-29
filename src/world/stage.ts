@@ -589,6 +589,11 @@ export class Stage {
     this.resize();
   }
 
+  // How many samples a pixel the scene is drawn with now: what StageOptions.samples asked for, as the tier and the
+  // browser allow it, and 0 where the scene is drawn as it was before them. For a piece whose own shading has a
+  // line finer than a pixel and must know which way it is drawn.
+  get samples(): number { return this.fine?.samples ?? 0; }
+
   resize(): void {
     const r = this.host.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
