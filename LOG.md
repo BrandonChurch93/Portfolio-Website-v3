@@ -2,6 +2,18 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Group E, About and Contact (Fable, web chat)
+
+One entry for the whole group, a line added for each piece as it lands on `build/e-about-contact`. Nothing here is on `main`.
+
+- **Pick 5: the rocket's flame has a core, and the first light comes up round the bell.** (Package E-005 from the effects helper.) Today the flame at launch is one flat orange column with a pale wash down its middle. Now it has three layers, each plain beside the next: flame out to the tips of its tongues, a hot sheath inside that, and a narrow pale core that tapers to a point and swells into shock diamonds, the first just under the bell. It stays orange to its tail. In the first second, while the rocket still stands, fire comes up through the table's hole to each side of the bell and is drawn back down as the thrust builds. One file, `src/pieces/pad/parts/rocket/fire.ts`, 57 lines in and 25 out: two new sets of numbers, `CORE` and `LICK`, and the plume's part of the shader. `LICK.tall` at 0 leaves the first light out. The colors are the palette's own (`flame`, `hot`, `pale`).
+- **For every visitor.** The pad has no look switch and the plan's line names none, so this changes Contact for everyone once the group is merged. The merge question names it.
+- **What it costs, MEASURED by the helper in counts.** The pad alone at launch in the box Contact gives it on his MacBook's screen: 117 draws before and 117 after, 26 programs and 26, 397,679 triangles and 397,679, no picture added. The rocket's chunk goes from 37,648 to 39,527 bytes. The time a frame takes on his Mac is UNKNOWN: his own look at a launch finds it.
+- **The stream.** Nothing under `src/stream`. Read in `/lab/contact` at 1728 by 1117 before and after: the route, the hits, the cues, the landing on the pad, the three rails and the pad's box are the same to the last digit (MEASURED by the helper, at a pixel ratio of 1, since at 2 the page did not answer on its machine). One live count, the shards in flight, read 310 and 312, and moves between 305 and 317 by itself in one page.
+- **The still.** The pad alone in its lab page, in the box Contact gives it on four screens (his MacBook's, his monitor from his Mac at 1440p, a phone, an iPad upright), the clock held 2.4 seconds and 0.3 seconds into the launch, today beside new. Passed by the sheet checker. Read here whole: in none of its pictures does a pixel reach white (0 with all three channels at 245 or over; the core's brightest are near 253, 212, 173), MEASURED on the sheet itself. Typecheck and test exit 0 here; typecheck, test and build exit 0 on the helper's machine.
+- **Not known.** How the fire sits under the stream on the whole home page (the helper's machine could not draw Contact whole at his MacBook's size at 2), and whether the first light should stand lower.
+- **Half finished.** The rest of group E is still on the helpers' machines.
+
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
 - **His word, Nov 28, about 7:10 PM** (`BRIEF.md`, How we work, "He has read the list"): almost all of the list is to be built, from a plan, start to finish. The three open pull requests went onto `main` on it first (8, 10, then 9), so `main` is `ce61a55`.
