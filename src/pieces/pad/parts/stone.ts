@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { registry } from '../../../hooks/registry';
 import { pause } from '../../../world/build';
 import type { PartFactory } from '../part';
-import { bake } from './stone/bake';
+import { bake, type Carving } from './stone/bake';
 import { EDGE, LIP, R, TOP } from './stone/form';
 import { U, edgeMaterial, stoneMaterial } from './stone/material';
 
@@ -16,28 +16,38 @@ import { U, edgeMaterial, stoneMaterial } from './stone/material';
 const FLASH = 1.5;
 const LIVE = { from: 0.97, pace: 1 };
 
-export const build: PartFactory = async ({ renderer }) => {
+export const build: PartFactory = async ({ renderer, between }) => {
   const plain = typeof location !== 'undefined' && new URLSearchParams(location.search).get('boss') === 'plain';
-  const carving = await bake(renderer, plain);
+  // The stone's shell and its edge, on the carving c.
+  const shape = (c: Carving) => {
+    const group = new THREE.Group();
+
+    // The shell the carving is drawn on: its top over the highest the carving stands, and its side down to the rim's lip.
+    const shellGeo = new THREE.CylinderGeometry(R, R, TOP - LIP + 0.6, 192, 1, false);
+    shellGeo.translate(0, (TOP + LIP - 0.6) / 2, 0).rotateY(Math.PI);
+    const top = new THREE.Mesh(shellGeo, stoneMaterial(c));
+    top.receiveShadow = true;
+    top.castShadow = false;
+    top.userData.noAO = true;
+    top.userData.noWire = true;
+    const at = new THREE.Vector3();
+    top.onBeforeRender = (_r, _s, cam) => { U.uCam.value.copy(top.worldToLocal(at.setFromMatrixPosition(cam.matrixWorld))); };
+    group.add(top);
+
+    // Both are turned so the seam where they close lies at the back.
+    const edge = new THREE.Mesh(new THREE.LatheGeometry(EDGE.map(([r, y]) => new THREE.Vector2(r, y)), 192).rotateY(Math.PI), edgeMaterial());
+    edge.castShadow = edge.receiveShadow = true;
+    group.add(edge);
+    return { group, shellGeo, top, edge };
+  };
+  // Where the pad gives a between, its other parts are built while the carving is drawn (../index.ts).
+  // The order the pad's parts are drawn in follows the order their materials were made in. So there the shell and
+  // the edge are made as the carving is opened, before any other part is begun, and the pad is drawn in the order it
+  // has where the stone is whole before the next part is begun.
+  let early: ReturnType<typeof shape> | undefined;
+  const carving = await bake(renderer, plain, between, between && ((c) => { early = shape(c); }));
   await pause();
-  const group = new THREE.Group();
-
-  // The shell the carving is drawn on: its top over the highest the carving stands, and its side down to the rim's lip.
-  const shellGeo = new THREE.CylinderGeometry(R, R, TOP - LIP + 0.6, 192, 1, false);
-  shellGeo.translate(0, (TOP + LIP - 0.6) / 2, 0).rotateY(Math.PI);
-  const top = new THREE.Mesh(shellGeo, stoneMaterial(carving));
-  top.receiveShadow = true;
-  top.castShadow = false;
-  top.userData.noAO = true;
-  top.userData.noWire = true;
-  const at = new THREE.Vector3();
-  top.onBeforeRender = (_r, _s, cam) => { U.uCam.value.copy(top.worldToLocal(at.setFromMatrixPosition(cam.matrixWorld))); };
-  group.add(top);
-
-  // Both are turned so the seam where they close lies at the back.
-  const edge = new THREE.Mesh(new THREE.LatheGeometry(EDGE.map(([r, y]) => new THREE.Vector2(r, y)), 192).rotateY(Math.PI), edgeMaterial());
-  edge.castShadow = edge.receiveShadow = true;
-  group.add(edge);
+  const { group, shellGeo, top, edge } = early ?? shape(carving);
 
   registry.tool('stoneShow', (k: number) => { U.uShow.value = k; });
 
