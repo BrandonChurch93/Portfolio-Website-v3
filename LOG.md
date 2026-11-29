@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Group A, the new look's colour and depth (Fable, web chat)
+
+One entry for the whole group, a line added for each piece as it lands on `build/a-new-look`. Nothing here is on `main`. Only his link shows the new look, so nothing here changes what a visitor gets today.
+
+- **118. The hidden stars keep clear of his words' rows, not of one box.** Today the hidden stars under the pointer stop on a straight line beside his words, like a wall, because one box is kept clear round all four rows. Now the clear area follows the role, his name, the lead and the buttons, row by row, with the rows' corners taken off and an edge that wanders, and it is wider to the right of his name. No star is nearer a row than the stars began before (18.5 units). The gas follows the same edge in its own shader. Two files, `src/hero/sky/deep.ts` and `src/hero/sky/shaders.ts`. **It changes the deep sky he approved, so the question that asks for this group's merge names that ruling.** He has seen it as a trial on Still 82. Proven by helper agents on their own machines, Chromium with a software renderer: at rest 2 pixels of 5,184,000 differ, by 1 level of 255; on a touch screen it changes no pixel, at rest or with a finger held, because no hidden star is made there; a phone has no such sky. Here: read line by line, typecheck and `npm test` pass. The stars' random draws are taken in the same order as before, so every star that is kept stands where it stood. On a graphics card and in Safari and Firefox: UNKNOWN until the group's proof.
+
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
 - **His word, Nov 28, about 7:10 PM** (`BRIEF.md`, How we work, "He has read the list"): almost all of the list is to be built, from a plan, start to finish. The three open pull requests went onto `main` on it first (8, 10, then 9), so `main` is `ce61a55`.
