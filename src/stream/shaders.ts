@@ -86,7 +86,9 @@ export const SWELLS = 4;
 // units it comes to its whole light. It starts whole and at once: narrower than a pixel it was drawn dim, and a dim
 // heart is orange and covers the core's pale neck under it as far as it is bright, which was a waist again.
 const BORN = { thread: 1, lit: 2 };
-export const coreFrag = (strands: number, ends = false, swell = false, born = false) => `${HEAD}
+// small: the page has small streams that stand apart from the route (the six under the hero's rock). Without it the
+// shader is as it was, letter for letter.
+export const coreFrag = (strands: number, ends = false, swell = false, born = false, small = false) => `${HEAD}
 in vec3 vAlong;
 uniform float uTime, uEnergy, uHeart;
 uniform vec2 uOwn;   // a shift that gives each side its own strands, and where along the route they begin${ends ? `
@@ -96,7 +98,8 @@ uniform vec2 uSwellSize;          // how far ahead of a front the swell reaches,
 uniform float uHush;              // how far the core ahead of a front is turned down, 0 to 1` : ''}${born ? `
 uniform float uBorn;              // where along the route the stream begins
 uniform float uRise;              // and over how far its strands gather there
-uniform float uOpen;              // and over how far its heart comes to its whole light` : ''}
+uniform float uOpen;              // and over how far its heart comes to its whole light` : ''}${small ? `
+uniform vec3 uSmall;              // a small stream: how bright it is against the stream, from which share of its length it fades toward its foot, and how fast. All 0 for the stream itself` : ''}
 out vec4 frag;
 ${NOISE}
 void main(){
@@ -140,7 +143,12 @@ void main(){
   // Light runs down it, and it burns hotter toward its leading end.
   float run = 0.84 + 0.16 * sin(s / 83.0 - t * 2.1) * sin(s / 211.0 - t * 0.9 + 0.8);
   float head = 1.0 - smoothstep(0.0, 120.0, lead);
-  sum *= run * (1.0 + (0.6 + 1.3 * uEnergy) * head * head) * smoothstep(0.0, 5.0, lead) * smoothstep(${CORE_HALF}.0, 22.0, abs(x));${swell ? `
+  ${small ? `// A small stream is brightest where it leaves the rock and fades to nothing toward its foot. It has no leading
+  // end: it does not burn hotter there and it does not end at a line. Drawn as the stream is, each was dark where it
+  // left the rock and ended in its brightest point: a needle.
+  float fall = step(0.001, uSmall.x), share = vAlong.y / max(vAlong.y + lead, 0.001);
+  float end = mix(smoothstep(0.0, 5.0, lead), uSmall.x * pow(1.0 - smoothstep(uSmall.y, 1.0, share), max(uSmall.z, 0.001)), fall);
+  sum *= run * (1.0 + (0.6 + 1.3 * uEnergy) * head * head * (1.0 - fall)) * end * smoothstep(${CORE_HALF}.0, 22.0, abs(x));` : `sum *= run * (1.0 + (0.6 + 1.3 * uEnergy) * head * head) * smoothstep(0.0, 5.0, lead) * smoothstep(${CORE_HALF}.0, 22.0, abs(x));`}${swell ? `
   float hush = 0.0;
   for (int i = 0; i < ${SWELLS}; i++){
     // A swell is the heart of the line burning fiercer, sharp ahead and long behind, and no wider than the heart
@@ -919,7 +927,8 @@ void main(){
 // rails counts every straight solid that throws a shadow. drawn says whether any rail is drawn at all.
 // swell says whether a surge can run along the core.
 // born: the stream begins part way down its route, and its heart comes to its whole light over a little way there.
-export interface Shapes { cards: number; posts: number; rails: number; plates?: number; drawn?: number; swell?: boolean; born?: boolean }
+// small: small streams stand apart from the route, and are drawn lit where they leave and fading toward their foot.
+export interface Shapes { cards: number; posts: number; rails: number; plates?: number; drawn?: number; swell?: boolean; born?: boolean; small?: boolean }
 const plain = (n: Shapes) => n.cards <= 1 && !n.posts && !n.rails;
 
 const RAIL_FIELD = `

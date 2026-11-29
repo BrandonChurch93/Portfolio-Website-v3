@@ -62,6 +62,10 @@ export interface PlateCard {
 
 // How lively a standing fall's light is, against a leading end at full pace.
 const FALL_ENERGY = 0.35;
+// A small stream that stands apart from the route: how bright it is against the stream, from which share of its
+// length it begins to fade toward its foot, how fast (a power), and over how many units its strands come on where it
+// leaves the rock, as they do at the top of a page.
+const SMALL = { gain: 0.5, from: 0.35, power: 1.2, rise: 34 } as const;
 
 export interface Frame {
   view: [number, number, number, number];
@@ -225,7 +229,7 @@ export class StreamRenderer {
   // Programs that depend on the budget, or on how many things stand on the page, are built again when those change.
   // ends: the two sides of the stream meet again.
   configure(budget: StreamBudget, shapes: G.Shapes = { cards: 1, posts: 0, rails: 0 }, ends = false): void {
-    const same = this.budget === budget && this.ends === ends && !this.shapes.swell === !shapes.swell && this.shapes.cards === shapes.cards && this.shapes.posts === shapes.posts && this.shapes.rails === shapes.rails && !this.shapes.plates === !shapes.plates && !this.shapes.drawn === !shapes.drawn && !this.shapes.born === !shapes.born;
+    const same = this.budget === budget && this.ends === ends && !this.shapes.swell === !shapes.swell && this.shapes.cards === shapes.cards && this.shapes.posts === shapes.posts && this.shapes.rails === shapes.rails && !this.shapes.plates === !shapes.plates && !this.shapes.drawn === !shapes.drawn && !this.shapes.born === !shapes.born && !this.shapes.small === !shapes.small;
     if (!this.ok || same) return;
     const gl = this.gl, f = this.float;
     for (const old of Object.values(this.prog)) gl.deleteProgram(old.p);
@@ -234,7 +238,7 @@ export class StreamRenderer {
     this.ends = ends;
     const shard = ['aPos', 'aNormal', 'aEdge', 'aTag', 'aBevel0', 'aBevel1', 'aBevel2'];
     this.prog = {
-      core: compile(gl, G.CORE_VERT, G.coreFrag(budget.split ? 9 : 7, ends, !!shapes.swell, !!shapes.born), []),
+      core: compile(gl, G.CORE_VERT, G.coreFrag(budget.split ? 9 : 7, ends, !!shapes.swell, !!shapes.born, !!shapes.small), []),
       streak: compile(gl, G.STREAK_VERT, G.STREAK_FRAG, []),
       down: compile(gl, G.FULL_VERT, G.downFrag(f), ['aPos']),
       up: compile(gl, G.FULL_VERT, G.upFrag(f), ['aPos']),
@@ -489,6 +493,7 @@ export class StreamRenderer {
     gl.uniform1f(P.core.u('uTime'), f.time);
     gl.uniform1f(P.core.u('uHeart'), 1 + GLOW.more.heart * f.presence);
     if (this.shapes.born) { gl.uniform1f(P.core.u('uBorn'), f.from ?? 0); gl.uniform1f(P.core.u('uRise'), STREAM.hero.rise); gl.uniform1f(P.core.u('uOpen'), STREAM.hero.open); }
+    if (this.shapes.small) gl.uniform3f(P.core.u('uSmall'), 0, 0, 0);
     gl.bindVertexArray(this.bare);
     for (let b = 0; b < 2; b++) {
       if (f.coreRuns[b * 2 + 1] < 3) continue;
@@ -502,6 +507,11 @@ export class StreamRenderer {
       }
       gl.uniform1i(P.core.u('uFirst'), f.coreRuns[b * 2]);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, f.coreRuns[b * 2 + 1]);
+    }
+    // A small stream begins at its own top and not where the stream does, and fades toward its foot.
+    if (this.shapes.small && f.falls?.length) {
+      gl.uniform3f(P.core.u('uSmall'), SMALL.gain, SMALL.from, SMALL.power);
+      if (this.shapes.born) { gl.uniform1f(P.core.u('uBorn'), 0); gl.uniform1f(P.core.u('uRise'), SMALL.rise); }
     }
     if (f.falls) for (let i = 0; i < f.falls.length; i += 2) {
       if (f.falls[i + 1] < 3) continue;

@@ -462,7 +462,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulses = [];
       }
       const under = planned?.rails?.(sinceOf) ?? [];
-      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source) }, route.join[0] < Infinity);
+      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length }, route.join[0] < Infinity);
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(made ? made.field : null, base.reliefs, base.posts, [...base.rails, ...under], [], [...base.bars, ...under]);
       stones = route.landings.flatMap((L, i) => (L.kind === 'post' ? [i] : []));
@@ -470,7 +470,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     } else if (opts.plan) {
       planned = opts.plan({ box: (el) => boxOf(el as HTMLElement), width: w, bottom, unit, view: clock.view.h });
       route = planned.route;
-      renderer.configure(budget, { cards: 0, posts: 0, rails: route.rails.length, drawn: route.rails.length, swell: true, born: !!route.dark?.some((d) => d.source) });
+      renderer.configure(budget, { cards: 0, posts: 0, rails: route.rails.length, drawn: route.rails.length, swell: true, born: !!route.dark?.some((d) => d.source), small: !!planned.falls?.length });
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(null, [], [], planned.rails?.(sinceOf) ?? [], [], route.rails);
       pulses = [];
