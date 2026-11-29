@@ -15,6 +15,7 @@ One entry for the whole group, a line added for each piece as it lands on `build
 - **68, what it saves, in counts.** At the top grade with the pointer moving over the desk: draws 242 to 160 with the fans at rest and 205 with them turning, triangles 991,158 to 614,339 and 890,592. The low grade is 155 draws before and after. The page's code grows from 6,743,048 to 6,747,622 bytes. The list's 203 draws is a frame with the pointer still, and the saving is the same there (MEASURED by the helper).
 - **68 and the stream.** No file under `src/stream`. Its route and landings on the home page at his MacBook's size read the same in every number (MEASURED by the helper with the draws counted and not carried out). The stream's own pixels were not drawn on the helper's machine: the group's proof draws them.
 - **68, not known.** The milliseconds a frame gives back on his Mac and on his PC. His still for it is Still 120, read here whole.
+- **68, what it leans on.** The mend wraps four inner methods of three.js's own `GTAOPass` (`_overrideVisibility`, `_renderOverride`, `_renderPass`, `render`), names the library does not promise to keep. `three` is held at exactly 0.187.0 in `package.json`, so it holds today. At any update of three.js: read those four names in the new version first, and draw the Skills desk before and after. The group's merge question names this.
 
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
