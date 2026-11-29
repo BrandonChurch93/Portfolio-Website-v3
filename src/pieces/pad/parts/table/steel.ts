@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../../config/palette';
 import { Builder } from '../../../../world/build';
 import { NOISE, lin } from '../../../../world/surface';
-import { SCALE, STONE } from '../../layout';
+import { SCALE, STONE, TABLE } from '../../layout';
 
 // The materials of the launch table and the tower, which both parts share. A part's budget is a few shader programs,
 // so every surface of both is one program and what each piece is made of rides on its vertices (its kind, in the cell
@@ -31,7 +31,8 @@ export const KIND = {
   bronze: { color: tone('bronze', 0.85), metal: 1, rough: 0.36, room: 2.8 },
   // Rubber and lagging: the hoses, the lines' insulation, the lift's cables.
   rubber: { color: 0x171615, metal: 0, rough: 0.75, room: 1 },
-  // The flame hole's collar: steel tinted by the heat in rings round the hole.
+  // The flame hole's collar and wall: steel tinted by the heat in rings round the hole. It glows while the engine's
+  // fire is through it and for some seconds after (HOT).
   heat: { color: 0x55514d, metal: 1, rough: 0.42, room: 2.2 },
   // A painted panel: dark steel with marks in a worn pale paint, from a picture of its own (MARKS).
   sign: { color: 0x1a1918, metal: 0.4, rough: 0.5, room: 1.6 },
@@ -92,12 +93,20 @@ function marksPicture(): THREE.Texture {
 // from this share of it. The small marker lights are lit from the start, as they were.
 const SIGNAL = { from: 0.95 };
 
+// The flame hole, hot. Its heat is 1 at the hole's lip and falls to `edge` of that over `reach` units out across the
+// collar, and to `deep` of it down the wall to the table's underside, broken up by `mott` either way. What is under
+// `dark` gives no light and what is over `full` gives all of it, `power` times the palette's color: ember where it
+// is coolest, through copper, to flame where it is hottest. Nothing of it is paler than flame.
+const HOT = { lip: 30, edge: 0.2, reach: 19, deep: 0.35, mott: 0.15, dark: 0.05, full: 0.7, power: 1.2 };
+
 export const U = {
   // How far in from the stone's rim its light has come, in units, and how strong it is.
   uRin: { value: STONE.r as number },
   uStone: { value: 0 },
   // How far on the beacon is.
   uBeacon: { value: 0 },
+  // How hot the flame hole is, 0 to 1.
+  uHeat: { value: 0 },
   uMarks: { value: null as THREE.Texture | null },
 };
 
@@ -114,7 +123,7 @@ const f = (x: number) => x.toFixed(4);
 const HEAD = /* glsl */ `
 varying float vKind;
 varying vec3 vPad;
-uniform float uRin, uStone, uBeacon;
+uniform float uRin, uStone, uBeacon, uHeat;
 uniform sampler2D uMarks;
 varying vec3 vSign;
 ${NOISE}
@@ -207,7 +216,15 @@ function material(name: string): THREE.MeshStandardMaterial {
     s = s.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(KM[kk], 0.0, paint);');
     s = s.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (KG[kk] > 1.5) totalEmissiveRadiance += ${lin(hex('flame'))} * 0.9 + ${lin(hex('ember'))} * 2.0;
-  else if (KG[kk] > 0.5) totalEmissiveRadiance += mix(${lin(hex('hot'))}, ${lin(hex('pale'))}, 0.7) * 3.2 * uBeacon;`);
+  else if (KG[kk] > 0.5) totalEmissiveRadiance += mix(${lin(hex('hot'))}, ${lin(hex('pale'))}, 0.7) * 3.2 * uBeacon;
+  else if (kk == ${K.heat} && uHeat > 0.0) {
+    float across = 1.0 - ${f(1 - HOT.edge)} * smoothstep(${f(HOT.lip)}, ${f(HOT.lip + HOT.reach)}, length(vPad.xz));
+    float down = mix(${f(HOT.deep)}, 1.0, smoothstep(${f(TABLE.under)}, ${f(TABLE.top)}, vPad.y));
+    float temp = uHeat * across * down * (${f(1 - HOT.mott)} + ${f(2 * HOT.mott)} * mott);
+    vec3 hot = mix(${lin(hex('ember'))}, ${lin(hex('copper'))}, smoothstep(0.1, 0.45, temp));
+    hot = mix(hot, ${lin(hex('flame'))}, smoothstep(0.4, 0.8, temp));
+    totalEmissiveRadiance += hot * smoothstep(${f(HOT.dark)}, ${f(HOT.full)}, temp) * ${f(HOT.power)};
+  }`);
     s = s.replace('#include <lights_fragment_begin>', L);
     s = s.replace('#include <lights_fragment_end>', `
   {
@@ -249,6 +266,11 @@ export interface Steel { cast: THREE.MeshStandardMaterial; fine: THREE.MeshStand
 export function steelMaterials(): Steel {
   if (!U.uMarks.value) U.uMarks.value = marksPicture();
   return { cast: material('pad-steel'), fine: material('pad-steel-fine'), halo: halo() };
+}
+
+// Sets how hot the flame hole is, 0 to 1.
+export function setHeat(k: number): void {
+  U.uHeat.value = Math.min(1, Math.max(0, k));
 }
 
 // Sets what the stone's light is: how far it is lit and how strongly. And the beacon, which follows from it.
