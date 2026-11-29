@@ -34,9 +34,10 @@ type Found = { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: W
 
 // The room behind a project's page: the wall of the page of all his work, quieter. Its raking light is on the
 // viewer and has died away a screen and a half down, so his words are read on a wall that is nearly dark, and it
-// takes less than half of the cursor's light. ?room=wall is the wall as All work has it and ?room=none is no room,
-// for telling the three apart.
-const QUIET: Quiet = { fall: 1.5, lamp: 0.45 };
+// takes less than half of the cursor's light. While the film plays it keeps a quarter of its light, as a room does
+// for a film (his number 91). ?room=wall is the wall as All work has it and ?room=none is no room, for telling the
+// three apart.
+const QUIET: Quiet = { fall: 1.5, lamp: 0.45, film: 0.25 };
 
 function Page({ children }: { children: ReactNode }) {
   const page = useRef<HTMLElement>(null);

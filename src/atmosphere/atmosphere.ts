@@ -22,9 +22,11 @@ export interface Atmosphere { dispose(): void }
 // the cursor is from it, and the most, in pixels.
 const TYPE = { share: 0.035, most: 22 };
 
-// quiet is the wall for a page a person reads: its raking light dies away this many screens down the page, and it
-// takes this much of the cursor's light.
-export interface Quiet { fall: number; lamp: number }
+// quiet is the wall for a page a person reads: its raking light dies away this many screens down the page, it
+// takes this much of the cursor's light, and while a film on the page plays it keeps this much of its light.
+export interface Quiet { fall: number; lamp: number; film: number }
+// How fast the room's light falls for a film and comes back, per second: most of the way in a second.
+const HOUSE = 2.5;
 
 export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], radius = 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
   const canvas = document.createElement('canvas');
@@ -47,7 +49,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   const u = (name: string) => gl.getUniformLocation(prog, name);
-  const U = { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), count: u('uCount'), radius: u('uRadius') };
+  const U = { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), radius: u('uRadius') };
   host.prepend(canvas);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,6 +58,11 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   const since = new WeakMap<Element, number>();
   const ARRIVE = 0.9;
   let dpr = 1, w = 1, h = 1, light = { px: innerWidth * 0.3, py: innerHeight * 0.3, led: 0 }, gone = false;
+  // The room dims for a film (his number 91): the last film played on the page, and how much light the room has.
+  // A film that is taken off the page stops without a word here, so it is asked on every frame.
+  let film: HTMLMediaElement | null = null, house = 1;
+  const played = (e: Event) => { if (e.target instanceof HTMLMediaElement) film = e.target; };
+  if (quiet) host.addEventListener('play', played, true);
   const size = () => {
     w = innerWidth; h = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, handheld() ? 1 : SHARP[look]);
@@ -65,8 +72,10 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   size();
   addEventListener('resize', size);
   const offLamp = lamp.subscribe((s) => { light = { px: s.px, py: s.py, led: s.led }; });
-  const off = clock.onFrame((t) => {
+  const off = clock.onFrame((t, dt) => {
     if (gone || gl.isContextLost() || document.hidden) return;
+    const to = quiet && film?.isConnected && !film.paused && !film.ended && !film.error ? quiet.film : 1;
+    house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);
     let n = 0;
     for (const el of cards()) {
       if (n >= MOST) break;
@@ -102,6 +111,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.uniform1f(U.radius, radius);
     gl.uniform1f(U.fall, quiet ? quiet.fall * h : 0);
     gl.uniform1f(U.lampK, quiet ? quiet.lamp : 1);
+    gl.uniform1f(U.house, house);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
 
@@ -110,6 +120,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       gone = true;
       off();
       offLamp();
+      host.removeEventListener('play', played, true);
       removeEventListener('resize', size);
       sweep(gl);
       canvas.remove();
