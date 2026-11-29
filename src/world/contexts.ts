@@ -12,6 +12,21 @@ type Made = { sets: Map<string, Set<object>>; shown: boolean };
 
 const KINDS = ['Texture', 'Renderbuffer', 'Buffer', 'Framebuffer', 'VertexArray', 'Program', 'Shader', 'Sampler', 'Query', 'TransformFeedback'] as const;
 const known = new Map<GL, Made>();
+// The canvases whose contexts the site has let go itself. A loss on one of these is the site's own doing, and whoever
+// makes a piece again when the browser takes its graphics away (src/components/PieceView.tsx) leaves it alone.
+const done = new WeakSet<HTMLCanvasElement>();
+export const letGo = (canvas: HTMLCanvasElement): boolean => done.has(canvas);
+
+// Chrome paints a canvas whose graphics have been taken away white, with its mark for a broken picture, the next
+// time it paints that canvas afresh: at once where a piece is still being made, and when the window changes size
+// otherwise (both measured). It tells the page of the loss only afterwards: two seconds after, measured on a slow
+// machine while the city was being made. So whoever owns a canvas asks here once a frame, and the canvas is hidden
+// for as long as it has no graphics. was: what this answered the frame before.
+export function hideLost(gl: GL, was: boolean): boolean {
+  const lost = gl.isContextLost();
+  if (lost !== was && typeof HTMLCanvasElement !== 'undefined' && gl.canvas instanceof HTMLCanvasElement) gl.canvas.style.visibility = lost ? 'hidden' : '';
+  return lost;
+}
 
 function watch(gl: GL): void {
   if (known.has(gl)) return;
@@ -44,6 +59,7 @@ export function sweep(gl: GL | null | undefined): void {
   if (!gl) return;
   const made = known.get(gl);
   known.delete(gl);
+  if (typeof HTMLCanvasElement !== 'undefined' && gl.canvas instanceof HTMLCanvasElement) done.add(gl.canvas);
   try {
     if (made && !gl.isContextLost()) {
       const g = gl as WebGL2RenderingContext;

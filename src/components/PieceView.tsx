@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HANDHELD, PIECE_MOUNT, READING_LINE, SMALL_PIECES } from '../config/site';
+import { HANDHELD, PIECE_LOST, PIECE_MOUNT, READING_LINE, SMALL_PIECES } from '../config/site';
 import { site } from '../content/site';
 import { registry, type PieceHandle } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
 import { loaderFor } from '../pieces/load';
 import { budget, distanceOf } from '../world/budget';
+import { letGo } from '../world/contexts';
 import { handheld, webgl } from '../world/device';
 import { loading as wait } from '../world/loading';
 import { tiers } from '../world/tier';
@@ -58,6 +59,12 @@ export function PieceView({ name, entrance = false, once, making = false, classN
     let loading: Promise<void> | null = null;
     let played = false;
     let again = false;
+    // For a piece whose graphics the browser takes away (PIECE_LOST). taken: they went while it was being made.
+    // lost: they have gone here at least once, so a making that fails is tried again. tries: how many times running
+    // it has been made again. resting: it waits its turn to be. madeAt: when it was last made whole.
+    let taken = false, lost = false, tries = 0, resting = false, madeAt = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let offSeen: (() => void) | null = null;
     tiers.detect();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const seen = once ? sessionStorage.getItem(`played:${once}`) === '1' : false;
@@ -76,9 +83,27 @@ export function PieceView({ name, entrance = false, once, making = false, classN
         if (eased && distanceOf(h) === 0) h.querySelector('canvas')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PIECE_MOUNT.fade, easing: 'ease-out' });
         onReady?.();
       };
-      await p.mount(h, { tier: tiers.get(), entrance: play, onReady: ready, frame, entranceFrom: play ? entranceFrom : 0 });
+      taken = false;
+      let failed = false;
+      try {
+        await p.mount(h, { tier: tiers.get(), entrance: play, onReady: ready, frame, entranceFrom: play ? entranceFrom : 0 });
+      } catch (e) {
+        // A making that fails is not tried again, as it never was, unless the graphics have gone from this place.
+        if (!taken && !lost) throw e;
+        failed = true;
+      }
+      // Its graphics went while it was being made, or it could not be made after they had gone: what there is of it
+      // is let go, and it is made again in its turn.
+      if (taken || failed) {
+        try { p.dispose(); } catch { /* half made */ }
+        loading = null;
+        budget.drop(id);
+        if (alive) retry();
+        return;
+      }
       if (!alive || !near || evicted) { p.dispose(); loading = null; budget.drop(id); return; }
       mounted = p;
+      madeAt = performance.now();
       again = true;
       piece.current = p;
       onPiece?.(p);
@@ -125,6 +150,49 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       }
       budget.drop(id);
     };
+    // The browser can take a piece's graphics away: its graphics process ends, or a phone wants the memory of a tab
+    // left in the background. What three then does by itself is send again every buffer and picture it was given,
+    // and the pieces let those go once they are sent (the arrays are tens of megabytes), so the first frame after
+    // threw and the piece stayed empty. A piece is made again instead, by the road it is made by after a jump down
+    // the page: at once the first time, then after PIECE_LOST's waits if its graphics go again or it cannot be made,
+    // and not at all once those are used up. Never in a hidden tab, which draws nothing: it is made as the tab is
+    // seen again. And never by itself on a phone or an iPad (retry).
+    const wake = () => {
+      timer = undefined;
+      if (!alive) return;
+      if (document.hidden) {
+        const seenAgain = () => { offSeen?.(); wake(); };
+        offSeen = () => { document.removeEventListener('visibilitychange', seenAgain); offSeen = null; };
+        document.addEventListener('visibilitychange', seenAgain);
+        return;
+      }
+      resting = false;
+      check();
+    };
+    const retry = () => {
+      resting = true;
+      // On a phone or an iPad the piece is let go and no more: it holds less than it did, never more. It is made as
+      // any piece there is, when the visitor has left it and comes back (check). What a making takes there while the
+      // rest of the page is handed its graphics back has not been measured in Safari's engine.
+      if (handheld()) return;
+      if (tries > PIECE_LOST.waits.length) return;
+      timer = setTimeout(wake, tries ? (PIECE_LOST.waits[tries - 1] ?? 0) * 1000 : 0);
+      tries++;
+    };
+    // Heard on the way down to the canvas (the loss does not come back up from it), so before three hears it: the
+    // piece is let go here and now, three no longer listens, nobody asks the browser to hand the old graphics back,
+    // and the new piece has a canvas of its own. A context the site has let go itself is not a loss.
+    const went = (e: Event) => {
+      const c = e.target;
+      if (!alive || !(c instanceof HTMLCanvasElement) || c.parentElement !== h || letGo(c)) return;
+      lost = true;
+      if (mounted) {
+        if (performance.now() - madeAt > PIECE_LOST.calm * 1000) tries = 0;
+        stop();
+        retry();
+      } else if (loading) taken = true;
+    };
+    h.addEventListener('webglcontextlost', went, true);
     // Mount when the host comes within a screen of the viewport; dispose when it is three screens away, so only the
     // pieces near the visitor hold a WebGL context.
     // Within the budget of contexts (src/world/budget.ts): a piece that gives way waits for a place to come free.
@@ -149,13 +217,15 @@ export function PieceView({ name, entrance = false, once, making = false, classN
         near = true;
         // A piece that gave its place up asks again once any of it is on the screen.
         if (evicted && dist === 0) evicted = false;
-        if (!mounted && !loading && !evicted) {
+        if (!mounted && !loading && !evicted && !resting) {
           if (small || budget.claim(id, { distance: () => distanceOf(h), keepsStill: false, release: () => { evicted = true; stop(); } })) loading = registry.track(start().finally(() => { if (awaited) wait.end(id); }));
           else evicted = true;
         }
       } else if (dist > vh * (behind ? PIECE_MOUNT.near + 0.5 : gone)) {
         near = false;
         evicted = false;
+        // On a handheld a piece whose graphics went has now been left: it is made when it is come back to (retry).
+        if (held) resting = false;
         stop();
       }
     };
@@ -168,6 +238,9 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       offFree();
       removeEventListener('scroll', check);
       removeEventListener('resize', check);
+      h.removeEventListener('webglcontextlost', went, true);
+      clearTimeout(timer);
+      offSeen?.();
       stop();
     };
   }, [name, entrance, once]);

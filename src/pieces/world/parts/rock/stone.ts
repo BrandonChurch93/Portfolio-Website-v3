@@ -156,7 +156,6 @@ let shared: { maps: Promise<StoneMaps>; users: number; textures: THREE.Texture[]
 // The maps, made once for every user. Each user releases them once, and the last to do so frees them.
 export function stoneMaps(renderer: THREE.WebGLRenderer): Promise<StoneMaps> {
   if (!shared) {
-    const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const held = { users: 0, textures: [] as THREE.Texture[], maps: null as unknown as Promise<StoneMaps> };
     held.maps = grain(GRAIN.size, slice).then((data) => {
       const t = new THREE.DataTexture(data, GRAIN.size, GRAIN.size, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -165,7 +164,12 @@ export function stoneMaps(renderer: THREE.WebGLRenderer): Promise<StoneMaps> {
       t.magFilter = THREE.LinearFilter;
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.generateMipmaps = true;
-      t.anisotropy = aniso;
+      // Asked for outright: three holds it to what the graphics card allows as it sends the map. It was worked out
+      // here from the renderer, and a renderer whose graphics the browser has taken away says the card allows none.
+      // These maps are shared, and a world let go while it is being made does not release them, so the world made
+      // after such a loss drew its stone with none (measured: the rock alone differed, in 33,551 pixels of the
+      // first screen at 1728 by 1117 at 2).
+      t.anisotropy = 8;
       t.needsUpdate = true;
       held.textures = [t];
       return {

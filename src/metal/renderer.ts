@@ -83,6 +83,10 @@ interface Plate extends PlateEntry {
   inClose: boolean;
   // Far from the screen on a handheld: its relief, its picture and its pixels are let go (HANDHELD.plates).
   away: boolean;
+  // The browser has emptied the plate's own picture and has not yet given it a canvas to draw in again (add), and
+  // what is told of that.
+  dark: boolean;
+  heard: [(e: Event) => void, (e: Event) => void];
 }
 
 // A card's relief as it was baked, read back out so that something else can light it too: the stream lays its own
@@ -233,17 +237,9 @@ class PlateRenderer {
       if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) { /* the bake writes RGBA8 only; floats are only read */ }
       this.gl = gl;
       this.glCanvas = c;
-      this.bake = program(gl, BAKE);
-      this.light = program(gl, LIGHT);
-      this.lightCard = program(gl, LIGHT_CARD);
-      this.quad = gl.createVertexArray();
-      gl.bindVertexArray(this.quad);
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      this.tools(gl);
       c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost(); });
+      c.addEventListener('webglcontextrestored', () => this.back());
       this.io = new IntersectionObserver((entries) => {
         for (const en of entries) { const p = this.byHost.get(en.target); if (p) { p.visible = en.isIntersecting; p.sig = ''; } }
       }, { rootMargin: '300px 0px' });
@@ -267,9 +263,57 @@ class PlateRenderer {
     }
   }
 
+  // The programs and the one triangle every plate is drawn with: made with the context, and made again when the
+  // browser hands the context back after taking it away.
+  private tools(gl: GL): void {
+    this.bake = program(gl, BAKE);
+    this.light = program(gl, LIGHT);
+    this.lightCard = program(gl, LIGHT_CARD);
+    this.quad = gl.createVertexArray();
+    gl.bindVertexArray(this.quad);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
+
+  // The browser has taken the context away, and with it everything a plate held there. The plates show their words
+  // plainly until it is handed back.
   private lost(): void {
     this.broken = true;
-    for (const p of this.plates) p.onState?.('failed');
+    for (const p of this.plates) {
+      p.b0 = p.b1 = p.photoTex = p.loopTex = null;
+      p.mask = null;
+      p.bakeGen++;
+      p.sig = '';
+      p.onState?.('failed');
+    }
+  }
+
+  // It has handed the context back, empty. The plates stayed plain from then on, for nothing was made in it again.
+  // The programs are, and every plate that holds anything is baked and its picture sent, as a plate on a handheld
+  // is when it comes near again. Not on a phone or an iPad, where the plates stay plain as they did: what baking
+  // them again takes there, with the rest of the page being handed its graphics back, has not been measured in
+  // Safari's engine (PIECE_LOST in src/config/site.ts).
+  private back(): void {
+    const gl = this.gl;
+    if (!gl || !this.broken || handheld()) return;
+    try { this.tools(gl); } catch { return; }
+    this.broken = false;
+    // After a browser has lost the process it draws with, this canvas can be drawn in and read from again, but a
+    // plate that draws from it takes nothing until the canvas has been given its size again: the same size, set
+    // again, is enough (measured in Chrome's engine). Elsewhere it empties a canvas every plate is about to fill.
+    const c = this.glCanvas!, w = c.width, h = c.height;
+    c.width = w;
+    c.height = h;
+    for (const p of this.plates) {
+      if (p.away) continue;
+      // Its picture is sent again if it had been asked for. A put away plate that has not had its turn yet asks for
+      // its own when the turn comes (rebake).
+      if (p.photo && !p.photo.video && !p.videoEl && (this.far || this.asked.has(p))) this.loadPhoto(p, p.photo);
+      this.measure(p);
+    }
   }
 
   private start(): void {
@@ -305,7 +349,24 @@ class PlateRenderer {
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
       seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, away: false, inFar: false, inClose: false,
+      dark: false,
+      // A browser that loses the process it draws with empties a plate's own picture as well as the context the
+      // plates are lit in, and says so on the plate's canvas: once as the picture goes, and once when it has given
+      // the canvas an empty one to draw in. Nothing drawn in between is kept, and nothing drew the plate again, so
+      // it stood empty with its words gone. It shows its words plainly in between, and then it is lit again.
+      heard: [
+        () => { p.dark = true; p.onState?.('failed'); },
+        () => {
+          p.dark = false;
+          p.sig = '';
+          if (!p.mask || !this.gl || this.broken) return;
+          this.draw(p, true);
+          p.onState?.('ready');
+        },
+      ],
     };
+    entry.canvas.addEventListener('contextlost', p.heard[0]);
+    entry.canvas.addEventListener('contextrestored', p.heard[1]);
     // A card of a category that is not the one showing lies out of sight from the start (WorkLab.module.css, .layer):
     // twelve of Work's sixteen. It is known as put away before the stream's first frame says so (setShown), so it is
     // made after the four that show and not with them. Only there: the stream says when each of those is shown, and
@@ -313,6 +374,8 @@ class PlateRenderer {
     if (entry.spec.kind === 'card' && entry.host.closest('[data-part="layer"]:not([data-current="true"])') && getComputedStyle(entry.host).visibility === 'hidden') p.shown = false;
     this.plates.add(p);
     this.byHost.set(entry.host, p);
+    // One that comes while the browser has the context is plain until it is handed back.
+    if (this.broken) entry.onState?.('failed');
     this.io!.observe(entry.host);
     this.ro!.observe(entry.host);
     // Until the first word of how far it is, a plate on a handheld is taken to be far.
@@ -333,6 +396,8 @@ class PlateRenderer {
     this.far?.unobserve(p.host);
     this.close?.unobserve(p.host);
     this.waits.delete(p);
+    p.canvas.removeEventListener('contextlost', p.heard[0]);
+    p.canvas.removeEventListener('contextrestored', p.heard[1]);
     // Safari keeps a host these have watched after it is unobserved, and with it the page it was in. Disconnected,
     // they keep nothing.
     if (!this.plates.size) { this.io?.disconnect(); this.ro?.disconnect(); this.far?.disconnect(); this.close?.disconnect(); }
@@ -347,7 +412,7 @@ class PlateRenderer {
     // And it can keep the last closure a piece of compiled code was run with, a bake's among them, long after: the
     // plate that closure holds must not hold the page it stood in.
     const gone = p as unknown as Record<string, unknown>;
-    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo']) gone[k] = null;
+    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo', 'heard']) gone[k] = null;
   }
 
   // Tilt toward the cursor, a few degrees, eased in frame().
@@ -611,7 +676,7 @@ class PlateRenderer {
     await this.fontsReady;
     await this.waited(p);
     const done = () => { if (this.turn === p) this.turn = null; this.soon(); };
-    if (gen !== p.bakeGen || !this.gl || p.away) { done(); return; }
+    if (gen !== p.bakeGen || !this.gl || this.broken || p.away) { done(); return; }
     if (!this.far && p.photo && !this.asked.has(p)) { this.asked.add(p); this.loadPhoto(p, p.photo); }
     const showing = p.shown;
     if (showing) this.making++;
@@ -619,7 +684,7 @@ class PlateRenderer {
     const rg = await distanceField(mask.glyphs, mask.panel, mask.w, mask.h);
     if (showing) this.making--;
     done();
-    if (gen !== p.bakeGen || !this.gl) return;
+    if (gen !== p.bakeGen || !this.gl || this.broken) return;
     const gl = this.gl;
     const sdf = texture(gl, mask.w, mask.h, gl.RG16F, gl.RG, gl.FLOAT, rg, gl.LINEAR);
     if (p.b0) gl.deleteTexture(p.b0);
@@ -680,7 +745,8 @@ class PlateRenderer {
       this.glCanvas!.height = Math.max(this.glCanvas!.height, mask.h);
     }
     this.draw(p, true);
-    p.onState?.('ready');
+    // A plate whose own picture the browser has emptied stays plain until it has a canvas to be drawn in (add).
+    if (!p.dark) p.onState?.('ready');
   }
 
   private common(prog: ReturnType<typeof program>, p: Plate, mask: Mask): void {
