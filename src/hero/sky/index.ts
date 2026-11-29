@@ -104,6 +104,10 @@ export function mountSky(host: HTMLElement, plan: () => SkyPlan): Sky {
   };
 }
 
+// Whether the browser says what a canvas's box is in the screen's pixels (a ResizeObserver's
+// devicePixelContentBoxSize). Chrome and Firefox do. Safari does not.
+const boxed = (): boolean => typeof ResizeObserverEntry !== 'undefined' && 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype;
+
 function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -272,9 +276,19 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     const p = plan();
     current = p;
     s = Math.min(MAX_DPR, devicePixelRatio || 1, handheld() ? Math.sqrt(HANDHELD.screen / Math.max(1, p.w * p.h)) : Infinity);
-    W = Math.max(1, Math.round(p.w * s));
-    H = Math.max(1, Math.round(p.h * s));
+    // Laid out as the pixels it has, where it is drawn at the screen's own density: its host is not always a whole
+    // number of the screen's pixels across (a window 1367.43 CSS px wide at a scale of 1.75), and a canvas stretched
+    // over such a box is resampled by the browser and its stars go soft (world/stage.ts has the same for the pieces).
+    // A browser that does not say what a canvas's box is in the screen's pixels (Safari) lays one out on whole CSS px:
+    // counted in its engine at a ratio of 2 on Nov 29, 2299 rows laid out 1149.5 px tall were drawn over 2300 and no
+    // row was its own, and 2298 laid out 1149 px tall were each its own. So there, at a whole ratio, the sky is made
+    // on whole CSS px, as the pieces and the plates are.
+    const own = s === (devicePixelRatio || 1), whole = own && Number.isInteger(s) && !boxed();
+    W = Math.max(1, whole ? Math.round(p.w) * s : Math.round(p.w * s));
+    H = Math.max(1, whole ? Math.round(p.h) * s : Math.round(p.h * s));
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    canvas.style.width = own ? `${W / s}px` : '100%';
+    canvas.style.height = own ? `${H / s}px` : '100%';
     if (sky) { gl.deleteFramebuffer(sky.fb); gl.deleteTexture(sky.tex); sky = null; }
     if (plate) { gl.deleteFramebuffer(plate.fb); gl.deleteTexture(plate.tex); plate = null; }
     if (gas) { gl.deleteFramebuffer(gas.fb); gl.deleteTexture(gas.tex); gas = null; }

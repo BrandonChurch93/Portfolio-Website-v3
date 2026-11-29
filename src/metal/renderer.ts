@@ -40,6 +40,8 @@ interface Plate extends PlateEntry {
   cssW: number;
   cssH: number;
   dpr: number;
+  // Whether it is made on whole CSS px, cssW by cssH, and its canvas laid out at that size and not at its host's.
+  whole: boolean;
   mask: Mask | null;
   b0: WebGLTexture | null;
   b1: WebGLTexture | null;
@@ -137,6 +139,10 @@ function texture(gl: GL, w: number, h: number, internal: number, format: number,
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return t;
 }
+
+// Whether the browser says what a canvas's box is in the screen's pixels (a ResizeObserver's
+// devicePixelContentBoxSize). Chrome and Firefox do. Safari does not. The sky asks the same (hero/sky/index.ts).
+const boxed = (): boolean => typeof ResizeObserverEntry !== 'undefined' && 'devicePixelContentBoxSize' in ResizeObserverEntry.prototype;
 
 // Seconds for the pointer's light to come up, and to go once the pointer has left.
 const HOVER = { rise: 0.5, fall: 0.2 };
@@ -255,7 +261,7 @@ class PlateRenderer {
     const ctx = entry.canvas.getContext('2d');
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
-      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, videoEl: null, loopEl: null, loopTex: null,
+      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, whole: false, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, videoEl: null, loopEl: null, loopTex: null,
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
@@ -509,13 +515,25 @@ class PlateRenderer {
     // small letters swallow their strokes. On a 1x screen the browser scales the plate down, which smooths it.
     // The low tier caps at 2x. Plates redraw only on change.
     const dpr = Math.min(Math.max(devicePixelRatio || 1, 2), tiers.get() === 'low' ? 2 : 3);
-    const cssW = Math.round(r.width * 100) / 100;
-    const cssH = Math.round(r.height * 100) / 100;
+    // A button is as wide as its words, 186.61 px, and a canvas in a box of part px is fitted by each browser in its
+    // own way. Chrome and Firefox snap the box to the screen's px, and there a plate keeps every pixel and is made as
+    // it always was. WebKit paints a 2D canvas into a box of whole CSS px (HTMLCanvasElement::paint, snappedIntRect),
+    // so its 373 px were drawn over 374 and the words cut in it went soft: in WebKit at 2x nine buttons of twelve
+    // kept from 52 to 88 hundredths of their fine detail, and the three whose boxes happened to be whole px kept all
+    // of it (Nov 28). So in a browser that does not say what a canvas's box is in the screen's px, and where a CSS px
+    // is a whole number of them, a plate is made on whole CSS px and its canvas is laid out at that size, not at its
+    // host's. The browser is judged by what it can be asked, not by its name: Safari cannot be asked. At a ratio with
+    // a part, 2.625, a whole CSS px is no whole number of screen px and the plate is made as before. So is one
+    // measured while a transform has it larger than it lies (a button under the pointer).
+    const whole = !boxed() && Number.isInteger(devicePixelRatio) && Math.abs(r.width - p.host.offsetWidth) < 1 && Math.abs(r.height - p.host.offsetHeight) < 1;
+    const cssW = whole ? Math.round(r.width) : Math.round(r.width * 100) / 100;
+    const cssH = whole ? Math.round(r.height) : Math.round(r.height * 100) / 100;
     if (cssW < 4 || cssH < 4) return;
     if (cssW === p.cssW && cssH === p.cssH && dpr === p.dpr && p.mask) return;
     p.cssW = cssW;
     p.cssH = cssH;
     p.dpr = dpr;
+    p.whole = whole;
     const gen = ++p.bakeGen;
     registry.track(this.rebake(p, gen));
   }
@@ -608,6 +626,8 @@ class PlateRenderer {
       p.canvas.width = mask.w;
       p.canvas.height = mask.h;
     }
+    p.canvas.style.width = p.whole ? `${p.cssW}px` : '';
+    p.canvas.style.height = p.whole ? `${p.cssH}px` : '';
     p.sig = '';
     if (this.glCanvas!.width < mask.w || this.glCanvas!.height < mask.h) {
       this.glCanvas!.width = Math.max(this.glCanvas!.width, mask.w);

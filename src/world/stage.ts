@@ -196,6 +196,19 @@ function quietResize(): void {
 // How many vertices warm() sends to the GPU at a time when it is paced.
 const DRAW_AHEAD = 40000;
 
+// How far the CSS size the browser gave with a box may lie from the host's and still be the same layout, in px: the
+// browser lays out in sixty-fourths. And how long a box has to hold still, in ms, before the stage resizes itself.
+const GRAIN = 1 / 32;
+const REFIT = 200;
+
+// The CSS size that three makes into this many of the screen's pixels at this ratio. Divided and multiplied back, a
+// ratio such as 1.75 or 2.625 can come out a hair under the number it was, and three would floor that to a pixel
+// fewer: a quarter of a pixel is added there, which the floor takes off again.
+function sizeFor(px: number, ratio: number): number {
+  const s = px / ratio;
+  return s * ratio === px ? s : (px + 0.25) / ratio;
+}
+
 export class Stage {
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
@@ -235,6 +248,22 @@ export class Stage {
   private lean = false;
   // The most a picture may be on a side as the device has it, before a handheld's pieces are held to less.
   private maxTexture = 4096;
+  // The canvas's box as the browser draws it, in the screen's own pixels, and the CSS size it had at that moment. A
+  // box that begins or ends part way through a pixel is drawn a row or a column more or less than its rounded CSS
+  // size says, and a buffer of any other size is resampled on its way to the screen: at 2x, 2400 by 2498.625 CSS px
+  // was 4997 rows of the screen where the rounding made 4998, and 8 lines of one row in 56 came out whole.
+  private box: { dw: number; dh: number; cw: number; ch: number } | null = null;
+  private boxWatch: ResizeObserver | null = null;
+  // The host's size at the last resize, and further down whether a frame has been drawn, how many warm() are under
+  // way, and the wait before the stage resizes itself.
+  private sized: [number, number] | null = null;
+  // The share of its rounded CSS size the buffer is of, across and down: 1 and 1 wherever the rounding stands.
+  private share: [number, number] = [1, 1];
+  private framed = false;
+  private warming = 0;
+  private refit = 0;
+  // How the canvas was laid out when it came: what it goes back to wherever it is not laid out as its own pixels.
+  private filled: [string, string] | null = null;
 
   constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private o: StageOptions) {
     this.tier = o.tier;
@@ -314,6 +343,15 @@ export class Stage {
     this.stats.className = 'piece-stats';
     this.stats.setAttribute('aria-hidden', 'true');
     host.appendChild(this.stats);
+
+    // The canvas and not its host: it is the canvas the buffer is drawn into, whatever its host has round it. Safari
+    // has no such box, and either refuses the watch or gives entries without one. Both leave the rounding as it was.
+    try {
+      this.boxWatch = new ResizeObserver((es) => this.boxed(es[es.length - 1]));
+      this.boxWatch.observe(canvas, { box: 'device-pixel-content-box' });
+    } catch {
+      this.boxWatch = null;
+    }
   }
 
   private buildPost(): void {
@@ -408,6 +446,7 @@ export class Stage {
   // thing, then the post chain's, the shadows' and the occlusion pass's, which three would otherwise compile in the
   // frame itself and wait on as each links. pace is called between the pieces of that work.
   async warm(pace?: () => Promise<void> | void): Promise<void> {
+    this.warming++;
     this.leanShadows();
     // What follows draws with everything shown, and once with nothing drawn: no occlusion is kept across it.
     this.aoKept?.again();
@@ -441,6 +480,7 @@ export class Stage {
     for (const l of dark) l.visible = true;
     // That frame had everything shown: the occlusion is not kept from it.
     this.aoKept?.again();
+    this.warming--;
     await pause();
   }
 
@@ -595,19 +635,101 @@ export class Stage {
   get samples(): number { return this.fine?.samples ?? 0; }
 
   resize(): void {
-    const r = this.host.getBoundingClientRect();
-    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-    const drawn = pixelRatioFor(this.tier, devicePixelRatio || 1, w * h) * this.resScale;
-    const dpr = handheld() ? Math.min(drawn, Math.sqrt((this.o.pixels ?? HANDHELD.piece) / (w * h))) : drawn;
+    const { r, w, h, dpr, box } = this.plan();
+    clearTimeout(this.refit);
+    this.sized = [r.width, r.height];
     this.width = w;
     this.height = h;
     this.renderer.setPixelRatio(dpr);
-    this.renderer.setSize(w, h, false);
-    this.composer.setPixelRatio(dpr);
-    this.composer.setSize(w, h);
+    if (box) {
+      // three multiplies the size by the ratio and floors it. The post chain multiplies and does not floor, so it is
+      // given the box itself at a ratio of 1: its targets are the buffer's size to the pixel at any ratio.
+      const sw = sizeFor(box[0], dpr), sh = sizeFor(box[1], dpr);
+      this.share = [sw / w, sh / h];
+      this.renderer.setSize(sw, sh, false);
+      this.composer.setPixelRatio(1);
+      this.composer.setSize(box[0], box[1]);
+    } else {
+      this.share = [1, 1];
+      this.renderer.setSize(w, h, false);
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(w, h);
+    }
+    // The scene's own target is the composer's size to the pixel: even() reads both by the pixel's number.
     this.fine?.setSize(this.composer.renderTarget1.width, this.composer.renderTarget1.height);
+    // The view is the host's shape, as it was: the same picture from edge to edge, on the rows the screen has.
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.layOut(dpr);
+  }
+
+  // A browser that gives no box in the screen's pixels (Safari) cannot be asked what it will draw, so there the canvas
+  // is laid out as the pixels it has and not as its host's box: its buffer divided by the ratio, in CSS px. A box
+  // that is a whole number of the screen's pixels is drawn on that many of them wherever it begins, and the buffer is
+  // not resampled. It is under a CSS px larger or smaller than its host. Only where it is drawn at the screen's own
+  // density: under that it is enlarged anyway, and fills its host as it always has.
+  private layOut(dpr: number): void {
+    const c = this.canvas, device = devicePixelRatio || 1;
+    this.filled ??= [c.style.width, c.style.height];
+    const own = !this.boxWatch && dpr === device;
+    c.style.width = own ? `${c.width / device}px` : this.filled[0];
+    c.style.height = own ? `${c.height / device}px` : this.filled[1];
+  }
+
+  // What resize() makes of the host as it stands: its rounded CSS size, the ratio, and the buffer in the screen's
+  // pixels where that is the canvas's box and not what the rounding makes. Drawn at the screen's own density, the
+  // buffer is the box the browser draws, pixel for pixel. Anywhere else (no box yet, a browser that gives none, a
+  // density under the screen's, a box the rounding already makes) it is sized as it always was.
+  private plan(): { r: DOMRect; w: number; h: number; dpr: number; box: [number, number] | null } {
+    const r = this.host.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    const device = devicePixelRatio || 1, held = handheld(), most = this.o.pixels ?? HANDHELD.piece;
+    const drawn = pixelRatioFor(this.tier, device, w * h) * this.resScale;
+    const dpr = held ? Math.min(drawn, Math.sqrt(most / (w * h))) : drawn;
+    return { r, w, h, dpr, box: dpr === device ? this.fit(r, w, h, dpr, held ? most : Infinity) : null };
+  }
+
+  // The canvas's box in the screen's pixels, or nothing where the rounding stands. Not a box of another layout than
+  // the host's now. Not one more than a CSS px from the rounding, which no box of this canvas is: a test browser
+  // that only emulates a scale counts the box in CSS px, and is left to the rounding by this. Not one that would put
+  // a handheld over the pixels it is held to. And not the box the rounding makes anyway.
+  private fit(r: DOMRect, w: number, h: number, ratio: number, most: number): [number, number] | null {
+    const b = this.box;
+    if (!b || Math.abs(b.cw - r.width) > GRAIN || Math.abs(b.ch - r.height) > GRAIN) return null;
+    const bw = Math.round(b.dw), bh = Math.round(b.dh);
+    if (bw < 1 || bh < 1 || Math.abs(bw - w * ratio) > ratio || Math.abs(bh - h * ratio) > ratio) return null;
+    if (bw * bh > most) return null;
+    if (bw === Math.floor(w * ratio) && bh === Math.floor(h * ratio)) return null;
+    return [bw, bh];
+  }
+
+  // The browser has said what the canvas's box is in the screen's pixels. Nothing is resized here: where the host
+  // changed size its piece resizes the stage as it always has, after this, and that resize reads the box.
+  private boxed(e: ResizeObserverEntry): void {
+    const d = e.devicePixelContentBoxSize?.[0], c = e.contentBoxSize?.[0];
+    if (!d || !c) { this.boxWatch?.disconnect(); this.boxWatch = null; this.layOut(this.renderer.getPixelRatio()); return; }
+    this.box = { dw: d.inlineSize, dh: d.blockSize, cw: c.inlineSize, ch: c.blockSize };
+    clearTimeout(this.refit);
+    this.refit = window.setTimeout(() => this.again(), REFIT);
+  }
+
+  // A box can change with the host's size as it was: a window made taller moves the canvas down by part of a pixel,
+  // and its last row falls on the other side of one. No piece hears of that, so once the box has held still the
+  // stage resizes itself, once, and draws the whole canvas again as its piece last left the scene. Not before the
+  // piece's first frame, not while it is warming, and not where the host's size has changed and its piece has not
+  // resized it: all of those are the piece's to do.
+  private again(): void {
+    if (this.warming) { this.refit = window.setTimeout(() => this.again(), REFIT); return; }
+    const p = this.plan(), s = this.sized;
+    if (!this.framed || !s || p.r.width !== s[0] || p.r.height !== s[1]) return;
+    const to = p.box ?? [Math.floor(p.w * p.dpr), Math.floor(p.h * p.dpr)];
+    if (to[0] === this.canvas.width && to[1] === this.canvas.height) return;
+    this.resize();
+    const win = this.win;
+    this.win = null;
+    this.wasCut = true;
+    this.render();
+    this.win = win;
   }
 
   // The making view: the same scene as clean wireframe over the lit surface, plus a readout.
@@ -691,7 +813,8 @@ export class Stage {
   private cut(): void {
     const on = !!this.win && this.win[1] > this.win[0], H = this.height;
     const y = on ? H - this.win![1] : 0, h = on ? this.win![1] - this.win![0] : H;
-    this.renderer.setScissor(0, y, this.width, h);
+    // The canvas is cut in CSS px of the buffer it has, so that it is cut on the rows its targets are below.
+    this.renderer.setScissor(0, y * this.share[1], this.width * this.share[0], h * this.share[1]);
     this.renderer.setScissorTest(on);
     const smaa = this.smaa as unknown as { _edgesRT?: THREE.WebGLRenderTarget; _weightsRT?: THREE.WebGLRenderTarget } | null;
     for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2, this.fine, smaa?._edgesRT, smaa?._weightsRT]) {
@@ -708,6 +831,7 @@ export class Stage {
     this.renderer.info.autoReset = false;
     if (this.win || this.wasCut) { this.cut(); this.wasCut = !!this.win; }
     this.composer.render();
+    this.framed = true;
     this.frameMs = performance.now() - t0;
     if (this.making) {
       const i = this.renderer.info.render;
@@ -719,6 +843,10 @@ export class Stage {
   }
 
   dispose(): void {
+    this.boxWatch?.disconnect();
+    this.boxWatch = null;
+    this.box = null;
+    clearTimeout(this.refit);
     this.composer.dispose();
     this.ao?.dispose();
     this.fine?.dispose();
