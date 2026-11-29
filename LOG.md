@@ -2,6 +2,35 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · One monitor, two machines: 1440p from his Mac, 4K from his PC (Fable, web chat)
+
+- **His words (2:32 PM, in the chat he keeps his projects in).** "Yeah, macOS has horrible scaling so what I'm on my MacBook it's just sent to 1440 P so I'm only viewing 4K when I'm on my PC computer". Dictated, read as "when I'm on my MacBook it's just set to 1440p". The two views are named as they are in `BRIEF.md` (Reference, "His screens"): the monitor from his Mac at 1440p, the monitor from his PC at 4K.
+- **The Mac's view is measured.** His screenshot of Nov 25 is 5,090 by 2,576 px, named "2x" by his screenshot tool, with the monitor's profile (PG32UCDM) in it: 2560 by 1440 CSS px at 2 device px. Stills at that size stand. Stills 44, 59 and 65 carry the wrong name and nothing else wrong.
+- **The PC's view had not been drawn.** What a page gets there depends on Windows' Scale setting, 100 to 200%, which is not known. Helper agents draw the first screen and Work at each, and read and measure whether every motion is timed by the clock and not by the frame, since the panel goes to 240 frames a second.
+- **Where the wrong name came from.** The entry of Nov 13 below read "his 5K screen" until today's correction. It was written in Claude Code on his Mac and carried on unchecked. The Mac draws 5120 by 2880 for that view, which is likely why.
+- **Checked:** the screenshot's size and profile, read from the file. ASUS lists 3840 by 2160 and up to 240 Hz. The tier rule, read in `src/world/tier-choice.ts`. Nothing of the PC is measured yet.
+
+## 2026-11-28 · His monitor is a 4K one, and the name is put right (Fable, web chat)
+
+- **His words (2:29 PM, in the chat he keeps his projects in).** Of Still 65: "Where does he keep getting 5K from?" and "Yeah, my monitor is only 4K. It's the. Asus Rog Swift PG32". The name was Fable's, from the entry of Nov 13 on. It is his 4K monitor here, in `BRIEF.md` (Reference, "His screens") and in `PLAN.md` from now on, and the older lines are corrected in place.
+- **What does not change.** Set to "looks like 2560 by 1440", as his screenshot of Nov 16 was, a browser there lays the page out at 2560 by 1440 at 2 device px. The stills were taken at that size, so their findings stand. How the monitor is set today is not known.
+- **Checked:** ASUS lists the PG32UCDM at 3840 by 2160. No still of his own screen was taken here.
+
+## 2026-11-28 · The line above his name is on `main`, and an audit and a list come before any change to how the page looks (Fable, web chat)
+
+- **His words (about 2:18 and 2:20 PM).** On the line: "Yes, you are good to merge. Sorry." Pull request 7 is merged (`9d612f8`). On the rest: About's and the projects' words wait for the very end, done with him. How the page looks, its 3D pieces and its effects get an audit and a list of proposals first, and nothing from it is built until he picks. Layouts for the screens go ahead. `BRIEF.md`: Hero, Words, How we work.
+- **What changed here.** This branch took `main` in by a merge, so it differs from `main` by the sideways phone alone. The helper agents were given his words: no review of wording, no new trial of a change to the look, and each area sends its findings under his three heads.
+- **Checked:** the public site's home page reads "Designer · AI Product Engineer" (2:27 PM), and its build passed. Nothing built.
+
+## 2026-11-28 · A phone held sideways in the new look: his words beside the city on the first screen, with the spacing he asked for (Fable, web chat)
+
+- **What he said (about 12:06 PM):** "go with the sideways. Just make sure the spacing between the sections on the left and right are really nice. They look a bit smooshed together and it kinda looks like the button on the right is off centered for where the text is."
+- **What it is.** In `?look=d` only, on a screen wider than tall, 640 to 1099.98 px wide and under 750 px tall (`HeroLab.module.css`, one block of 235 lines; `HeroLab.tsx`, 7 lines, `data-short`). Under 480 px tall, and a little taller on wider screens: the line and his name on the left, his paragraph on the right, a button under the middle of each, the city on the first screen. Taller than that and under 750: his words as today, the picture brought up so the land's front edge is on the screen. `?short=0` gives the page as it was. With no look nothing changes. Nothing under `src/stream`. A helper agent's patch (sha256 `d7c640d3fcc6...`), read here line by line and taken as it came, on top of the line above his name.
+- **The two things he asked for,** as the helper agent measured them in Chromium: the gap between the two blocks 24 to 48.1 px at 844 by 390 and 20 to 42.8 at 750 by 352; the right button's middle 10.4 and 12.3 px off the middle of the text over it, now 0.0 at both. Shown to him as Hero - Still 53 (about 1:47 PM).
+- **Checked:** `npm run typecheck` passes here. As the helper agent measured: a phone upright and a phone held sideways with no look are the same bytes before and after; `?short=0` gives today's bytes; an iPad in Safari's size (1024 by 698) shows the land's front edge where today cuts the city 14.8 px above it. Known and left: the spire stands nearer the right button than the left (92 and 69 px at 844 by 390). Not done: a desktop's unchanged stills (running), Safari on a real phone, `npm run mem` (cannot run here).
+- **Pull request 8 is open (2:42 PM).** The desktop's unchanged stills are in, counted here from the helper agent's files: at 1440 by 900 with no switch 18 px of 1,296,000 differ between `main` and this branch, and 18 between `main` and `main` a second time. In the new look 3 px, by 1 level. The 13 px by the résumé button in one run did not come back in a second run of the same build. Still being drawn: the iPads, WebKit, the widths from 640 to 1099.
+- **Half finished:** it waits on his word. To `main` only on it.
+
 ## 2026-11-28 · The line above his name says "Designer · AI Product Engineer" (Fable, web chat)
 
 - **What he said (about 12:06 PM):** "One thing I've been meaning to do is fix the kicker I want the kicker to start off with designer and then say AI product engineer."
@@ -14,7 +43,7 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
 - **What he said (about 11:05 AM, on Still 49):** "Looks great, good work. Are you able to work on multiple things at once? Would love for you to analyze the rest of the stuff I asked you to instead of just working on one thing at a time." The reading is in `BRIEF.md`, How we work, "Work is shown piece by piece, and several tracks run at once". It is not a word to merge.
 - **This branch now holds the mends,** by two merges made without a checkout: `court/patch-2` (`1e98ecc`) and `mend/firefox-trees` (`d12bd00`). Its tree is the one "merge all" would take to `main`. No pull request yet: the proofs of this tree with no switch are running here.
 - **Helper agents at work since about 11:20 AM,** each on its own machine. None changes the repository.
-    - The four side questions run again: a phone held sideways (`?short=1`), short wide windows (`?fit=1`), the sky's clearing, the one soft row on a 5K screen. For the last, the helper agent is asked first for a form of the mend that does not move the join of the core and the stream at all.
+    - The four side questions run again: a phone held sideways (`?short=1`), short wide windows (`?fit=1`), the sky's clearing, the one soft row on his 4K monitor. For the last, the helper agent is asked first for a form of the mend that does not move the join of the core and the stream at all.
     - New: the recommendations for the Sun stones and the rails built as trials behind switches (a patch file, never applied without his word, since both are drawn in `src/stream`); a review of Skills and its 3D things; a review of About and Contact; the page as a designed page (type, spacing, words, links, keyboard and reader access, what a shared link shows); every screen below the hero, both ways up, in three engines; where the page's weight and work go, and ways to raise quality without lowering performance.
 - **A helper agent's reading of the mends in three engines, not counted again here.** Under the pointer some 390 to 520 pixels of the houses go darker than at rest by over 2 levels of 255, each a line 1 device pixel wide beside a door, a window or a post that wakes. The neighbourhood as he was shown it had more (638 to 714) and had solid patches. The mends have none. Looked at here on its crops, at the page's size and enlarged: not seen at the page's size. The cause is not known (the helper agent reads it as the edge smoothing).
 - **Checked:** the two merges' tree is the tree the proofs' build was made from (`39290b3`), `git status` is clean after, and `npm run typecheck` and the production build pass on it. Not done: the proofs' counts, and a pull request.
@@ -397,7 +426,7 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
     - A 4K monitor 3840 by 2000 at 1 (151, 1061, 1324): the same board, from 720 px in to 3120. His name starts 588 px down, and the world is small in a large dark screen.
     - A monitor turned upright 1440 by 2400 at 1 (91, 1834, 1994): his name starts 1553 px down, under a tall sky.
     - A narrow window 1000 by 800 at 2 (59, 437, 496): the plain stand in, with today's sky and world as pictures.
-    - None of the ultra-wide, the 4K and the upright monitor is at the bar. They are the next piece of work, with his 5K screen at 2560 by 1318 at 2.
+    - None of the ultra-wide, the 4K and the upright monitor is at the bar. They are the next piece of work, with his 4K monitor at 2560 by 1318 at 2.
 - **A correction to the commit before this one:** its message says stills of thirteen sizes. Twelve had been looked at then, which is what the brief and the entry below list. The thirteenth, the small laptop, is in this entry.
 - **Checked:** `npm run typecheck` and `npm run build` pass. The stills above are of that build.
 
@@ -431,7 +460,7 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
     - An iPad upright: 290 px empty between the buttons and the world.
     - An iPad sideways, both sizes: the desktop's layout with today's world as pictures, the city at the foot.
 - **Not done, and where it is picked up:**
-    - Stills still being taken when this was written: a small laptop 1366 by 650, an ultra-wide monitor 3440 by 1300, a 4K monitor 3840 by 2000, an upright monitor 1440 by 2400, a narrow window 1000 by 800. Then his 5K screen at 2560 by 1318 at 2, and today's page at the same sizes, to prove the switches change nothing on a handheld. That is read in the code so far, not measured.
+    - Stills still being taken when this was written: a small laptop 1366 by 650, an ultra-wide monitor 3440 by 1300, a 4K monitor 3840 by 2000, an upright monitor 1440 by 2400, a narrow window 1000 by 800. Then his 4K monitor at 2560 by 1318 at 2, and today's page at the same sizes, to prove the switches change nothing on a handheld. That is read in the code so far, not measured.
     - The new world's pictures for the handhelds (`npm run picture` for `public/media/world/`, `src/config/stills.ts` for the stand in's). The sand does not move in a picture. What the falling sand is on a handheld is his to rule when it is shown.
     - The sand's answer to the pointer. Read in `parts/rock/falls.ts`: `parted()` pushes every ribbon, streak and grain away from the pointer and `sand()` lights them. Choices go behind switches. Nothing is built.
     - The low cloud thins and the cluster shrinks on a wider screen. The change for the cloud is written and not applied (the chat's workspace, `review/rv/sizes/cloud.patch`).
@@ -772,7 +801,7 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
 - **Not measured, so not known:** how the gas comes up, follows and fades, frame time and memory on his Mac, and how long the gas's one drawing takes on a real GPU. `/` itself.
 - **Half finished, and known:**
     - Short of the mockup, and said to him: the band's ribbons lie flatter than the mockup's and are fainter at its left end. The cloud is a different cloud, soft folds and one bright ribbon where the mockup had a pillar with a fan of threads. Near the cloud the hidden stars are fewer than the mockup's.
-    - One texel for a CSS pixel, so on a 2x screen the threads are softer than the mockup's, whose gas was made at the screen's own pixels. Two texels would be four times the memory (about 14 MB already on his 5K screen at one) and four times the drawing.
+    - One texel for a CSS pixel, so on a 2x screen the threads are softer than the mockup's, whose gas was made at the screen's own pixels. Two texels would be four times the memory (about 14 MB already on his 4K monitor at one) and four times the drawing.
     - The gas is drawn in one go when the sky is built. Before the deep sky could be the default: in strips over several frames, or when the pointer first comes into the sky.
     - Today's bright stars are drawn after the deep pass, so gas under one adds to it: up to 4 levels, in 2 pixels of each, in these stills. Fixed since: the entry above.
     - The threads share the body's wide warp, and the mockup's faint gas over the whole sky (under one level) is left out.
@@ -858,7 +887,7 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
     - The bar, the collar and the inner end hold up at three times. What carries the bar does not pass test 16, "The rail sits": the strap and the blade under each half read as ornaments hanging from it. The Blade's shoulders are rounder than the sketch's (`reference/studies/22-work-pairing.jpg`), and at three times its highlights are two flat patches and its ridge a dotted line. The fine lines along the sloped bar step at three times. Whether they crawl in motion is not known.
     - `railFrag` works the rail out five times for every pixel of every frame: once for the height and four times for the slope. The stone is carved once into two pictures (`stone.ts`). Carving the rail once in the same way is what Fable would do for its fine lines. What it would save is not measured.
 - **The stream:** Fable would change nothing in its look. At three times on the high tier a shard is a solid object with each face in its own tone. Noted for his Mac and not as faults: a faint crease where the two sides join over the last fall, arcs with square ends at three times, and the largest thrown shards at about 30 CSS px across. The core's face measures (241, 216, 158), hue 42, against the (241, 218, 164) its code aims at from picture 9.
-- **Not known, and worth finding out with him: which tier and which sharpness his Mac is given on the 5K screen.** Read in the code, for a window 2560 CSS px wide:
+- **Not known, and worth finding out with him: which tier and which sharpness his Mac is given on his 4K monitor.** Read in the code, for a window 2560 CSS px wide:
     - The stream's canvas draws the stones and the rails too. Its sharpness is one of a few steps (`stream.ts`, where `dpr` is set): on the high tier 2 if the window is about 1350 CSS px tall or less, and 1.5 if it is taller. On the middle tier it is 1.
     - `chooseTier` moves a machine down a tier when the window's pixels reach 3840 by 2160, unless the timing test took 3 ms a frame or less. So the high tier there needs a test twice as fast as the high tier's own limit.
     - With `?hook=1` on the live site, `__site.info()` in the console gives the tier and the test's time. The report gives him the three steps.
@@ -5087,7 +5116,7 @@ Leave the phone and every screen under 1100 px alone. Mobile is now one pass aft
 
 **What cost the frame rate. Measured, not guessed**
 
-- His Mac is an M4 Pro. Its own screen and his 5K screen both draw 120 frames a second, so a frame is 8.3 ms. The screenshot tools draw 60 and show nothing: the drop does not appear in them.
+- His Mac is an M4 Pro. Its own screen and his 4K monitor both draw 120 frames a second, so a frame is 8.3 ms. The screenshot tools draw 60 and show nothing: the drop does not appear in them.
 - Every plate on screen was lit again in full on every frame in which the cursor's light moved a pixel. That light follows the pointer and drifts on its own otherwise, so it was nearly every frame, pointer or not.
 - Lighting costs 1.0 to 1.6 ms a megapixel. A card 460 px wide is 0.94 megapixels. On `/lab/work-cards` that was 5 to 7.7 ms a frame at a laptop's window and 8.4 ms at a 2560 wide one: more than a whole frame on its own.
 - The copy from the hidden canvas to the card's own was 0.2 ms. It was not the cost.
