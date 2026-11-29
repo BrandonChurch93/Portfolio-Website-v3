@@ -52,11 +52,14 @@
    ground has to be gone first). Then they are where the page has them, under the bar at the top of the screen,
    though the preloader is in the page until the last of the lift has arrived: a visitor who scrolls as the page
    opens does not see his name pass over that bar. Of his words only his name is seen until the lift. */
-.loader[data-state='wait'] ~ * .words {
+/* Only where his name is the preloader's name. On a page opened part way down (data-away) his words are never
+   lifted over the ground: the bar stands on its band there, and his name over the ground stood over the bar until
+   the lift was over. */
+.loader[data-state='wait']:not([data-away]) ~ * .words {
   z-index: 1001;
 }
 
-.loader[data-state='lift'] ~ * .words {
+.loader[data-state='lift']:not([data-away]) ~ * .words {
   animation: over 0.85s linear calc(0s - var(--open-at, 0s)) var(--open-run, running);
 }
 

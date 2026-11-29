@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { HOME } from '../config/site';
+import { HOME, PAGE_TOP } from '../config/site';
 import { hero } from '../content/hero';
 import { nav as words } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
@@ -14,7 +14,7 @@ import styles from './SiteNav.module.css';
 // Nothing else, and no box: a rule of copper under it, as the foot has over it. It stands at the top of a page,
 // leaves as the page is scrolled down so nothing lies over the stream or the work, and comes back the moment the
 // page is scrolled up or something in it takes the keyboard's focus.
-const NAV = { top: 24, slack: 6 };
+const NAV = { top: PAGE_TOP, slack: 6 };
 
 // The id a page's main block carries, for the link that skips to it.
 export const MAIN = 'main';

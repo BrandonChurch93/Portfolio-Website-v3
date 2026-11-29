@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import { flushSync } from 'react-dom';
+import { PAGE_TOP } from '../config/site';
 import { hooksWanted, registry } from '../hooks/registry';
 import { clock } from '../world/clock';
 import { loading } from '../world/loading';
@@ -17,8 +18,10 @@ import styles from './Preloader.module.css';
 // What it shows is true: the line is how much of the wait is done. Between two steps it creeps a little, so it
 // never looks stuck, and it never goes back.
 // It can never trap a visitor: after `most` it lifts whatever is still loading.
-// A page opened part way down, where his name is not on the screen, gets a small block in the middle of the
-// screen: his name in small letters over the line.
+// A page opened part way down gets a small block in the middle of the screen: his name in small letters over the
+// line. Part way down is from PAGE_TOP on (src/config/site.ts): there the navigation stands on its band, and his
+// name lifted over the preloader's ground stood over the navigation until the lift was over. So does any page
+// where his name is not whole on the screen.
 // A visitor who asks for reduced motion gets the preloader standing still and then the page, at once.
 // The moment it begins to lift is the page's one moment (src/world/loading.ts, show), which whatever plays as the
 // page opens counts from.
@@ -63,11 +66,11 @@ const watchLine = (fn: () => void): (() => void) => {
 // What shows his name as soon as its own letters have come, before any of the site's own scripts have run: a
 // visitor on a slow line waits for those, and until then would look at a line with no name over it. These few
 // words run when the page's HTML has been read, wait for the letters of his heading and mark the preloader
-// (data-name), as the component does once it is awake. Until it is awake they also say whether his name is on
-// the screen (data-away, as `place` below does): a page opened part way down has its small block at once and not
-// a bare ground. They are written as the words of a hidden span, as src/components/Still.tsx writes its own, and
-// a page made in the browser never runs them and needs none.
-const ink = `(function(d){var go=function(){var l=d.querySelector('.${styles.loader}'),h=d.querySelector('.${styles.named}'),u=h&&h.querySelector('.${styles.under}'),on=function(){l&&l.setAttribute('data-name','')},pl=function(){if(!l||!h||!u||!l.isConnected||l.hasAttribute('data-woke')){removeEventListener('scroll',pl);return}var a=h.getBoundingClientRect(),b=u.getBoundingClientRect();l.toggleAttribute('data-away',!(a.top>=0&&b.bottom<=innerHeight&&a.width>0))};try{var c=getComputedStyle(h);setTimeout(on,${WAIT.name});d.fonts.load(c.fontWeight+' '+c.fontSize+' '+c.fontFamily,h.textContent).then(on,on)}catch(e){on()}try{pl();addEventListener('scroll',pl,{passive:true})}catch(e){}};d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()})(document)`;
+// (data-name), as the component does once it is awake. Until it is awake they also say whether his name is the
+// preloader's name (data-away, as `here` below reads it): a page opened part way down has its small block at once
+// and not a bare ground. They are written as the words of a hidden span, as src/components/Still.tsx writes its
+// own, and a page made in the browser never runs them and needs none.
+const ink = `(function(d){var go=function(){var l=d.querySelector('.${styles.loader}'),h=d.querySelector('.${styles.named}'),u=h&&h.querySelector('.${styles.under}'),on=function(){l&&l.setAttribute('data-name','')},pl=function(){if(!l||!h||!u||!l.isConnected||l.hasAttribute('data-woke')){removeEventListener('scroll',pl);return}var a=h.getBoundingClientRect(),b=u.getBoundingClientRect();l.toggleAttribute('data-away',!(scrollY<${PAGE_TOP}&&a.top>=0&&b.bottom<=innerHeight&&a.width>0))};try{var c=getComputedStyle(h);setTimeout(on,${WAIT.name});d.fonts.load(c.fontWeight+' '+c.fontSize+' '+c.fontFamily,h.textContent).then(on,on)}catch(e){on()}try{pl();addEventListener('scroll',pl,{passive:true})}catch(e){}};d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()})(document)`;
 
 function Gauge({ word, fill, count }: { word: string; fill: Ref<HTMLSpanElement>; count: Ref<HTMLSpanElement> }) {
   return (
@@ -133,6 +136,12 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       if (root.current && Number(n) % 10 === 0) root.current.setAttribute('aria-valuenow', n);
     };
     const done = (): void => { setGone(true); setLine(false); };
+    // Whether his name is the preloader's name: the page is at its top, and his name and the line under it are
+    // whole on the screen.
+    const here = (): boolean => {
+      const el = line.root, its = el?.parentElement?.getBoundingClientRect(), under = el?.getBoundingClientRect();
+      return scrollY < PAGE_TOP && !!its && !!under && its.top >= 0 && under.bottom <= innerHeight && its.width > 0;
+    };
     // The preloader goes when the last of the lift has arrived, and the last is the buttons, with the order and
     // without it (Preloader.module.css). The buttons say so themselves, as the fade they arrive by ends. A timer
     // set at the lift could not know: what plays in the lift counts from the first frame drawn after it began,
@@ -164,14 +173,18 @@ export function Preloader({ name, word }: { name: string; word: string }) {
         registry.freezeAll(k === null ? null : from + k);
         return loading.opening();
       }
-      // Begun again from its wait, so that everything that plays in the lift is at its own start when it is held.
-      flushSync(() => { setLine(true); setGone(false); setState('wait'); setNamed(true); setAway(false); });
+      // Begun again from its wait, so that everything that plays in the lift is at its own start when it is held,
+      // and as a visitor has it where the page is: with his name, or part way down with the small block.
+      flushSync(() => { setLine(true); setGone(false); setState('wait'); setNamed(true); });
+      const on = here();
+      root.current?.toggleAttribute('data-away', !on);
+      flushSync(() => setAway(!on));
       void root.current?.offsetWidth;
       doc.style.setProperty('--open-at', `${k}s`);
       doc.style.setProperty('--open-run', 'paused');
       flushSync(() => setState('lift'));
       show(1);
-      loading.cover(true);
+      loading.cover(on);
       loading.show(from);
       clock.freeze(from + k);
       registry.freezeAll(from + k);
@@ -197,12 +210,11 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     loading.begin('fonts', 1);
     void document.fonts.ready.then(() => loading.end('fonts'));
 
-    // Whether his name and the line under it are on the screen. Where they are not, the preloader has its own
-    // small block, and nothing plays as it lifts.
+    // Where his name is not the preloader's name, the preloader has its own small block, and nothing plays as it
+    // lifts.
     const place = (): void => {
       if (lifted || !alive) return;
-      const el = line.root, its = el?.parentElement?.getBoundingClientRect(), under = el?.getBoundingClientRect();
-      const on = !!its && !!under && its.top >= 0 && under.bottom <= innerHeight && its.width > 0;
+      const on = here();
       // Put on the preloader itself as well: the words that ran before the component woke may have left it the
       // other way, and a render that changes nothing would not put it right.
       root.current?.toggleAttribute('data-away', !on);
