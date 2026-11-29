@@ -196,39 +196,60 @@ function makeRiders(route: Route, budget: StreamBudget, look: Look): Riders {
 }
 
 // The title's letters as a field of distances, drawn the way the page draws them, so the stream can light any heading.
+// The field is worked TITLE_OVER times finer than it is kept, and averaged down. Worked at the size it is kept at,
+// the distances along a slanted stroke ripple with the stroke's own stair of pixels, and the letters' bevel, which is
+// lit by the field's slope, showed the ripple as a row of small teeth down the slanted edges of W and K.
+const TITLE_OVER = 2;
 function titleField(el: HTMLElement, host: DOMRect, dpr: number): { field: TitleField; ink: Box } | null {
   const cs = getComputedStyle(el), box = el.getBoundingClientRect();
   const pad = 30;
   const w = Math.ceil((box.width + pad * 2) * dpr), h = Math.ceil((box.height + pad * 2) * dpr);
   if (w < 4 || h < 4 || w * h > 6e6) return null;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  if (!g) return null;
   const size = parseFloat(cs.fontSize);
-  g.font = `${cs.fontStyle} ${cs.fontWeight} ${size * dpr}px ${cs.fontFamily}`;
-  g.fillStyle = '#fff';
-  g.textBaseline = 'alphabetic';
   let text = el.textContent ?? '';
   if (cs.textTransform === 'uppercase') text = text.toUpperCase();
-  const m = g.measureText(text);
-  const line = (cs.lineHeight === 'normal' ? size * 1.2 : parseFloat(cs.lineHeight)) * dpr;
-  const rise = m.fontBoundingBoxAscent, drop = m.fontBoundingBoxDescent;
-  const base = (pad + parseFloat(cs.paddingTop)) * dpr + (line - (rise + drop)) / 2 + rise;
-  const gap = (parseFloat(cs.letterSpacing) || 0) * dpr;
-  let x = (pad + parseFloat(cs.paddingLeft)) * dpr;
-  for (const ch of text) { g.fillText(ch, x, base); x += g.measureText(ch).width + gap; }
-  const px = g.getImageData(0, 0, w, h).data;
-  const cover = new Uint8Array(w * h);
+  // The letters drawn k pixels to a CSS pixel: how much of each pixel they cover.
+  const drawn = (k: number, W: number, H: number): Uint8Array | null => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${size * k}px ${cs.fontFamily}`;
+    g.fillStyle = '#fff';
+    g.textBaseline = 'alphabetic';
+    const m = g.measureText(text);
+    const line = (cs.lineHeight === 'normal' ? size * 1.2 : parseFloat(cs.lineHeight)) * k;
+    const rise = m.fontBoundingBoxAscent, drop = m.fontBoundingBoxDescent;
+    const base = (pad + parseFloat(cs.paddingTop)) * k + (line - (rise + drop)) / 2 + rise;
+    const gap = (parseFloat(cs.letterSpacing) || 0) * k;
+    let x = (pad + parseFloat(cs.paddingLeft)) * k;
+    for (const ch of text) { g.fillText(ch, x, base); x += g.measureText(ch).width + gap; }
+    const px = g.getImageData(0, 0, W, H).data, cover = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) cover[i] = px[i * 4 + 3];
+    return cover;
+  };
+  // Where the ink is, is read at the size the field is kept at, as it always was: the route is planned round it.
+  const cover = drawn(dpr, w, h);
+  if (!cover) return null;
   let l = w, t = h, r = 0, b = 0;
   for (let i = 0; i < w * h; i++) {
-    const v = px[i * 4 + 3];
-    cover[i] = v;
-    if (v > 24) { const cx = i % w, cy = (i / w) | 0; if (cx < l) l = cx; if (cx > r) r = cx; if (cy < t) t = cy; if (cy > b) b = cy; }
+    if (cover[i] > 24) { const cx = i % w, cy = (i / w) | 0; if (cx < l) l = cx; if (cx > r) r = cx; if (cy < t) t = cy; if (cy > b) b = cy; }
   }
   if (r <= l) return null;
-  const dist = signedDistance(cover, w, h, 255);
+  // Finer only where there is room for it: a heading too large for that is worked as it was.
+  const over = w * h * TITLE_OVER * TITLE_OVER <= 6e6 ? TITLE_OVER : 1;
+  const finer = over > 1 ? drawn(dpr * over, w * over, h * over) : null;
+  let dist: Float32Array;
+  if (finer) {
+    const far = signedDistance(finer, w * over, h * over, 255), share = 1 / (over * over * over);
+    dist = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let sum = 0;
+      for (let j = 0; j < over; j++) for (let i = 0, at = (y * over + j) * w * over + x * over; i < over; i++) sum += far[at + i];
+      dist[y * w + x] = sum * share;
+    }
+  } else dist = signedDistance(cover, w, h, 255);
   const fine = 6, out = 150, inn = 10;
   const data = new Uint8Array(w * h * 2);
   for (let i = 0; i < w * h; i++) {
