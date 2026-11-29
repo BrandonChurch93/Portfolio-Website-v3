@@ -148,6 +148,45 @@ const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelD
 // The one plate renderer: a single WebGL2 context, off the page, that draws every plate and copies it to the plate's
 // own canvas. Plates bake once per size and redraw only when the lamp, their place in the viewport, the stream or
 // their tilt changed.
+
+// The frame a film shows, by the stamp the film itself puts on it. A film of 30 frames a second has a new frame on
+// every other frame of a screen that draws 60 times a second and on every eighth of one that draws 240, and a frame
+// was sent again on each of them: the film's clock moves between its frames, and the plate was drawn and its frame
+// sent whenever that clock had moved. A playing film is now known by its frame, once the browser has shown
+// STAMP.trust frames running that its stamp moves with the film's clock. One that is paused or being sought is
+// known by its clock, as it was, and so is one whose stamp has stood still while its clock moved on by STAMP.step
+// seconds, until the stamp is in step again.
+// The stamp is believed in Chrome's engine alone, where it was measured (Nov 29). The test is whether the browser
+// has navigator.userAgentData, which only that engine has: no word of the user agent is read. Firefox's stamp does
+// not move (159: it stands at 0 while the film plays), and Safari's has not been read on a Mac. In both a film is
+// known by its clock, as it was, and nothing is saved there.
+const STAMPED = typeof navigator !== 'undefined' && 'userAgentData' in navigator;
+const STAMP = { trust: 4, step: 0.25 };
+const stamps = new WeakMap<HTMLVideoElement, { at: number; clock: number; steps: number }>();
+const held = new WeakMap<WebGLTexture, string>();
+
+function filmMark(v: HTMLVideoElement): string {
+  const clock = v.currentTime;
+  if (!STAMPED || v.paused || v.seeking || typeof VideoFrame !== 'function') return clock.toFixed(3);
+  let at = 0;
+  try {
+    const frame = new VideoFrame(v);
+    at = frame.timestamp;
+    frame.close();
+  } catch { return clock.toFixed(3); }
+  let s = stamps.get(v);
+  if (!s) stamps.set(v, s = { at: NaN, clock, steps: 0 });
+  if (at !== s.at) {
+    s.steps = Math.abs(at / 1e6 - clock) < STAMP.step ? s.steps + 1 : 0;
+    s.at = at;
+    s.clock = clock;
+  } else if (Math.abs(clock - s.clock) > STAMP.step) {
+    s.steps = 0;
+    s.clock = clock;
+  }
+  return s.steps >= STAMP.trust ? `f${at}` : clock.toFixed(3);
+}
+
 class PlateRenderer {
   private gl: GL | null = null;
   private glCanvas: HTMLCanvasElement | null = null;
@@ -707,10 +746,11 @@ class PlateRenderer {
     const L = lamp.get();
     const video = p.videoEl && p.videoEl.readyState >= 2;
     const loop = !!p.loopEl && p.loopEl.readyState >= 2 && p.hover.v > 0 && !this.still;
+    const film = video ? filmMark(p.videoEl!) : '', reel = loop ? filmMark(p.loopEl!) : '';
     const sig = [Math.round(L.px), Math.round(L.py), Math.round(r.left), Math.round(r.top), clock.view.w, clock.view.h,
       p.tilt.x.toFixed(3), p.tilt.y.toFixed(3), p.stream.k.toFixed(3), Math.round(p.stream.x), Math.round(p.stream.y), p.hover.v.toFixed(3), p.blank ? `${Array.from(p.wipe, (v) => v.toFixed(1)).join(':')}:${p.burn.toFixed(3)}:${Math.round(p.end.x)}:${Math.round(p.end.y)}:${p.end.k.toFixed(2)}` : '', !!p.photoTex,
       p.hover.v > 0 ? `${Math.round(p.pointer.x)}:${Math.round(p.pointer.y)}` : '',
-      video ? p.videoEl!.currentTime.toFixed(3) : '', loop ? p.loopEl!.currentTime.toFixed(3) : ''].join();
+      film, reel].join();
     if (!force && sig === p.sig) return;
     // The static tier does not follow the lamp, but a plate still answers the pointer or focus on it.
     const hovered = `${p.hover.v.toFixed(3)}:${Math.round(p.pointer.x)}:${Math.round(p.pointer.y)}`;
@@ -718,8 +758,8 @@ class PlateRenderer {
     p.hovered = hovered;
     p.sig = sig;
     p.wiping = false;
-    if (video) this.uploadVideo(p);
-    if (loop) p.loopTex = this.uploadFrame(p.loopEl!, p.loopTex);
+    if (video) this.uploadVideo(p, film);
+    if (loop) p.loopTex = this.uploadFrame(p.loopEl!, p.loopTex, reel);
     const card = p.spec.kind === 'card';
     const l = card ? this.lightCard! : this.light!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -793,12 +833,14 @@ class PlateRenderer {
     p.host.style.setProperty('--lamp-dy', ((r.top + r.height / 2 - L.py) / clock.view.h).toFixed(3));
   }
 
-  private uploadVideo(p: Plate): void {
-    p.photoTex = this.uploadFrame(p.videoEl!, p.photoTex);
+  private uploadVideo(p: Plate, mark: string): void {
+    p.photoTex = this.uploadFrame(p.videoEl!, p.photoTex, mark);
   }
 
-  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null): WebGLTexture {
+  // The frame the film shows now, unless it is known by its frame and the texture already holds that one.
+  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null, mark: string): WebGLTexture {
     const gl = this.gl!;
+    if (tex && mark.startsWith('f') && held.get(tex) === mark) return tex;
     let t = tex;
     if (!t) {
       t = gl.createTexture()!;
@@ -811,6 +853,7 @@ class PlateRenderer {
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+    held.set(t, mark);
     return t;
   }
 
