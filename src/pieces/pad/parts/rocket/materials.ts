@@ -200,20 +200,17 @@ export function hullMaterial(): THREE.MeshStandardMaterial {
   vec3 base = KC[rk];
   float tar = wFbm(vObj * 0.05 + 2.0);
   if (vCell.y > 1.5) {
-    // A fin's face, in its own radius and height: a line of rivets up the root and in from the swept leading edge, a
-    // seam across, and the faint grain of the sheet running out along it.
+    // A fin's face, in its own radius and height: a line of rivets up the frame by the root and in from the swept
+    // leading edge, and the faint grain of the sheet running out along it. Its ribs and pockets are the model's own.
     float fr = length(vObj.xz), fy = vObj.y;
     vec2 e0 = vec2(${f(R + 0.6)}, ${f(FIN.rootHi - 1.2)}), ed = normalize(vec2(${f(FIN.out - 0.9 - R - 0.6)}, ${f(FIN.tipHi + 1.8 - FIN.rootHi + 1.2)}));
     vec2 fp = vec2(fr, fy) - e0;
     float lead = abs(dot(fp, vec2(-ed.y, ed.x))), along = dot(fp, ed);
     float fpx = max(fwidth(fr) + fwidth(fy), 1e-4);
     float dots = 1.0 - smoothstep(0.3, 0.7, fpx);
-    float rv = min(length(vec2(mod(fy, 4.2) - 2.1, fr - ${f(R + 4.5)})), length(vec2(mod(along, 4.2) - 2.1, lead - 4.0)));
+    float rv = min(length(vec2(mod(fy, 4.2) - 2.1, fr - ${f(R + 5.6)})), length(vec2(mod(along, 4.2) - 2.1, lead - 4.6)));
     rH += (1.0 - smoothstep(0.0, 0.55, rv)) * 0.18 * dots;
-    float fs = groove(lead - 11.0, 0.35) * step(along, 0.0) * (1.0 - smoothstep(0.6, 1.4, fpx));
-    fs = max(fs, groove(fy - 84.0, 0.35) * step(fr, ${f(R + 46)}) * (1.0 - smoothstep(0.6, 1.4, fpx)));
-    rH -= fs * 0.12;
-    base *= (1.0 - 0.45 * fs) * (0.94 + 0.12 * mix(0.5, wNoise(vec3(fr * 0.08, fy * 2.5, 4.0)), 1.0 - smoothstep(0.25, 0.6, fpx * 2.5)));
+    base *= (0.94 + 0.12 * mix(0.5, wNoise(vec3(fr * 0.08, fy * 2.5, 4.0)), 1.0 - smoothstep(0.25, 0.6, fpx * 2.5)));
   }
   if (onSkin) {
     rH = skinRelief(rs, ra, rpx, rSeam, rPaint);

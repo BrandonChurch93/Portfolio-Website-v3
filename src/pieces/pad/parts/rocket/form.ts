@@ -31,12 +31,28 @@ export const R2 = R - 1.6;
 // and with their faces to the light. Seen edge on, a fin toward the visitor drew a line down the middle of the bell.
 // A fin's root runs up the body, its swept leading edge out to its tip, which comes straight down to its foot on the
 // table: the feet stand at FIN.out from the axis, ROCKET.fin across and ROCKET.fin deep, at FIN.foot under the mouth.
-export const FIN = { angles: [45, 135, 225, 315].map((a) => a * D2R), rootLo: 30, rootHi: 138, out: ROCKET.fin * Math.SQRT2, tipHi: 14, foot: -7, thick: 3.4 } as const;
+export const FIN = { angles: [45, 135, 225, 315].map((a) => a * D2R), rootLo: 30, rootHi: 138, out: ROCKET.fin * Math.SQRT2, tipHi: 14, foot: -7, thick: 5.2 } as const;
+// Its section: a thin web between a frame and two ribs that stand proud of it on each face, all of it thinning from
+// the root (FIN.thick) to this share of it at the tip. The frame's widths in from the root, the leading edge, the tip
+// and the lower edge, and the heights of the ribs.
+export const SECTION = { web: 2, taper: 0.46, frame: [8.5, 7.5, 7.5, 5.5], ribs: [44, 86], rib: 4.4 } as const;
+// The leg at each fin's tip, over its foot: a strut in a sleeve with a rounded cap, inside the fin's own outline.
+export const LEG = { in: 3.9, r: 2.4, lo: 1, hi: 15.5, cap: 2.4 } as const;
 // Where the four feet stand on the table, in the pad's units: the table's hold downs are under these.
 export const FEET = FIN.angles.map((a) => [Math.sin(a) * FIN.out, ROCKET.mouth + FIN.foot, Math.cos(a) * FIN.out] as [number, number, number]);
 
-// The bell: radius against height, outside, from its mouth up to its throat.
-export const BELL: [number, number][] = [[21.5, 0], [20.2, 2.4], [18, 5.6], [15.4, 9.2], [12.8, 12.6], [10.8, 15.4], [9.8, 17], [9.6, 19.5]];
+// The bell: radius against height, outside, from its mouth up to its throat and on to the foot of the chamber. Its
+// wall is a bell's and not a cone's: it leaves the throat steeply and has all but straightened by the mouth.
+export const NOZZLE = { mouth: 21.5, throat: 8.2, at: 17.6, lip: 0.2 } as const;
+export function bellR(y: number): number {
+  const L = NOZZLE.at, s = Math.max(0, L - y);
+  const b = (NOZZLE.mouth - NOZZLE.throat - NOZZLE.lip * L) / (L * L), a = NOZZLE.lip + 2 * b * L;
+  return NOZZLE.throat + a * s - b * s * s;
+}
+export const BELL: [number, number][] = [
+  ...Array.from({ length: 15 }, (_, i): [number, number] => [bellR((NOZZLE.at * i) / 14), (NOZZLE.at * i) / 14]),
+  [9.6, 19.5],
+];
 
 // The raceway that runs up the side and carries the line of light, and the hatches, the ports and the code, by their
 // angle round the axis and their heights.

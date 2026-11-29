@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { Builder, cyl, rbox, slice } from '../../../../world/build';
-import { BELL, FIN, H, PLATES, PORTS, R, R2, RACEWAY, ogive, round } from './form';
+import { BELL, FIN, H, LEG, PLATES, PORTS, R, R2, RACEWAY, SECTION, bellR, ogive, round } from './form';
 import { GRAIN, K, LIGHT, type KindName } from './materials';
 
-// The rocket, built in units up from its engine's mouth and merged per material: the bell with its tubes, manifold
-// and actuators, the heat shield, the turned steel skirt, the wound carbon tank, the interstage with its vents and
-// copper rims, the upper stage with its ports, the collar, the nose and its spike, the four fins standing on their
-// feet, the raceway up the side with its line of light, and the plates the tower's arms reach.
+// The rocket, built in units up from its engine's mouth and merged per material: the bell with its tubes, hoops,
+// manifolds and actuators, the heat shield, the turned steel skirt, the wound carbon tank, the interstage with its
+// vents and copper rims, the upper stage with its ports, the collar, the nose and its spike, the four fins with
+// their ribs and pockets standing on their legs, the raceway up the side with its line of light, and the plates the
+// tower's arms reach.
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -58,6 +59,21 @@ function onSkin(a: number, r: number, h: number, tilt = 0): THREE.Matrix4 {
   return new THREE.Matrix4().makeBasis(across, up, n).setPosition(V(...round(a, r, h)));
 }
 
+// What is left of an outline on the inner side of a line: the line goes through (px, py) and (nx, ny) points inward.
+type P = [number, number];
+function cut(poly: P[], px: number, py: number, nx: number, ny: number): P[] {
+  const out: P[] = [];
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const dp = (p[0] - px) * nx + (p[1] - py) * ny, dq = (q[0] - px) * nx + (q[1] - py) * ny;
+    if (dp >= 0) out.push(p);
+    if (dp >= 0 !== dq >= 0) out.push([p[0] + ((q[0] - p[0]) * dp) / (dp - dq), p[1] + ((q[1] - p[1]) * dp) / (dp - dq)]);
+  });
+  return out;
+}
+// How thick a fin is at a distance from the axis, against its root.
+const thin = (x: number) => 1 - (1 - SECTION.taper) * Math.min(1, Math.max(0, (x - R) / (FIN.out - R)));
+
 // A rod between two points.
 function rod(b: Parts, p: THREE.Vector3, q: THREE.Vector3, r: number, kind: KindName, o: Mark = {}, seg = 16): void {
   const d = q.clone().sub(p), len = d.length();
@@ -74,17 +90,22 @@ export async function buildRocket(mat: THREE.Material): Promise<{ group: THREE.G
   const b = new Parts(mat);
   const group = new THREE.Group();
 
-  // ---- the engine: the bell, its tubes and manifold, the actuators and the plumbing --------------------------------
+  // ---- the engine: the bell, its hoops and manifolds, the lines down it, the actuators and the plumbing -------------
   turn(b, BELL, 'bell', { shadow: true }, 96);
   const inner = BELL.slice(0, -1).map(([r, y]) => [r - 0.7, y + 0.15] as [number, number]).reverse();
   turn(b, inner, 'bell', {}, 96);
-  b.add(new THREE.TorusGeometry(BELL[0][0] - 0.3, 0.55, 8, 96).rotateX(Math.PI / 2), 'dark', undefined, {});
-  b.add(new THREE.TorusGeometry(11.1, 1.05, 10, 64).rotateX(Math.PI / 2), 'copper', new THREE.Matrix4().makeTranslation(0, 15.8, 0));
-  b.add(new THREE.TorusGeometry(18.9, 0.6, 8, 72).rotateX(Math.PI / 2), 'copper', new THREE.Matrix4().makeTranslation(0, 4.6, 0));
-  b.add(cyl(9.6, 5, 48), 'dark', new THREE.Matrix4().makeTranslation(0, 20, 0));
+  // A band round the bell at a height, standing on its wall.
+  const hoop = (y: number, tube: number, kind: KindName, out: number, seg = 8) => b.add(new THREE.TorusGeometry(bellR(y) + out, tube, seg, 96).rotateX(Math.PI / 2), kind, new THREE.Matrix4().makeTranslation(0, y, 0));
+  hoop(0, 0.55, 'dark', -0.3);
+  // The manifolds the coolant goes in and comes out by, at the lip and under the throat, and two hoops between.
+  hoop(1.5, 1, 'copper', 0.55, 10);
+  hoop(15.6, 1.05, 'copper', 0.7, 10);
+  for (const y of [6, 11]) hoop(y, 0.6, 'steel', 0.2);
+  b.add(cyl(9.6, 3, 48), 'dark', new THREE.Matrix4().makeTranslation(0, 21, 0));
   for (const s of [-1, 1]) {
     // The gimbal's actuators at the sides, from the thrust structure to the bell's shoulder.
-    const top = V(s * 21, H.shield - 0.2, 4), foot = V(s * 14.2, 11.5, 3);
+    const reach = bellR(11.5) + 0.9;
+    const top = V(s * 21, H.shield - 0.2, 4), foot = V(s * Math.sqrt(reach * reach - 9), 11.5, 3);
     rod(b, top, foot, 1.25, 'steel');
     rod(b, top, top.clone().lerp(foot, 0.45), 2.1, 'dark');
     b.add(new THREE.SphereGeometry(1.7, 12, 8), 'dark', new THREE.Matrix4().makeTranslation(foot.x, foot.y, foot.z));
@@ -95,6 +116,12 @@ export async function buildRocket(mat: THREE.Material): Promise<{ group: THREE.G
     const c = new THREE.CatmullRomCurve3([p0, p1, p2]);
     b.add(new THREE.TubeGeometry(c, 10, 0.75, 8, false), 'steel', undefined, { grain: GRAIN.none });
     b.add(cyl(1.15, 1.4, 12), 'copper', new THREE.Matrix4().makeBasis(...frameAlong(p2.clone().sub(p1))).setPosition(p2));
+  }
+
+  for (const a of [0.55, 5.3]) {
+    // From the two lines at the front, a thinner line on down the bell's wall to the manifold at its lip.
+    const down = [14.4, 11, 7.5, 4.5, 2.4].map((y) => V(...round(a, bellR(y) + 0.75, y)));
+    b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(down), 14, 0.55, 8, false), 'steel', undefined, { grain: GRAIN.none });
   }
 
   await slice();
@@ -137,29 +164,64 @@ export async function buildRocket(mat: THREE.Material): Promise<{ group: THREE.G
   b.add(new THREE.SphereGeometry(1.25, 16, 12), 'diffuser', new THREE.Matrix4().makeTranslation(0, H.spike - 1.25, 0), { light: LIGHT.beacon });
 
   await slice();
-  // ---- the fins: blackened steel, swept and chamfered, a copper leading edge, a root fairing with its bolts, a foot ----
-  const finShape = new THREE.Shape([
-    new THREE.Vector2(R - 1, FIN.rootLo), new THREE.Vector2(R - 1, FIN.rootHi), new THREE.Vector2(FIN.out - 1.4, FIN.tipHi + 2),
-    new THREE.Vector2(FIN.out - 1.4, FIN.foot + 4), new THREE.Vector2(FIN.out - 5, FIN.foot + 4.5),
-  ]);
-  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: FIN.thick - 1.6, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.8, bevelSegments: 2, curveSegments: 1 });
-  finGeo.translate(0, 0, -(FIN.thick - 1.6) / 2);
-  const lead0 = V(R + 0.6, FIN.rootHi - 1.2, 0), lead1 = V(FIN.out - 0.9, FIN.tipHi + 1.8, 0);
+  // ---- the fins: a thin web in a frame with two ribs, thinning to the tip, a copper leading edge, a stepped root
+  // fairing with its bolts, and a leg over each foot ---------------------------------------------------------------
+  const edge: P[] = [[R - 1, FIN.rootLo], [R - 1, FIN.rootHi], [FIN.out - 1.4, FIN.tipHi + 2], [FIN.out - 1.4, FIN.foot + 4], [FIN.out - 5, FIN.foot + 4.5]];
+  // The pockets: the fin's outline drawn in by the frame's widths, cut across by the ribs.
+  const [f0, f1, f2, f3] = SECTION.frame;
+  let field = edge;
+  [f0, f1, f2, f3, f3].forEach((w, i) => {
+    const p = edge[i], q = edge[(i + 1) % edge.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const nx = (q[1] - p[1]) / l, ny = -(q[0] - p[0]) / l;
+    field = cut(field, p[0] + nx * w, p[1] + ny * w, nx, ny);
+  });
+  const half = SECTION.rib / 2, bands = [[-1e3, SECTION.ribs[0] - half], [SECTION.ribs[0] + half, SECTION.ribs[1] - half], [SECTION.ribs[1] + half, 1e3]];
+  const pockets = bands.map(([lo, hi]) => cut(cut(field, 0, lo, 0, 1), 0, hi, 0, -1)).filter((q) => q.length > 2);
+  const sheet = (holes: P[][], thick: number, bevel: number) => {
+    const sh = new THREE.Shape(edge.map(([x, y]) => new THREE.Vector2(x, y)));
+    // A hole is given the other way round from the outline, or its edge is broken inward and faces into the metal.
+    for (const h of holes) sh.holes.push(new THREE.Path([...h].reverse().map(([x, y]) => new THREE.Vector2(x, y))));
+    const g = new THREE.ExtrudeGeometry(sh, { depth: thick - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 1 });
+    g.translate(0, 0, -(thick - 2 * bevel) / 2);
+    const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), flat = thick / 2 - bevel, slope = -(1 - SECTION.taper) / (FIN.out - R);
+    for (let i = 0; i < pos.count; i += 3) {
+      // A broken edge is shaded as a rounded one, from the wall's own way out to the face's, so that somewhere along
+      // it the room's light is reflected as a line: two flat facets reflected none of it.
+      const nx = nor.getX(i), ny = nor.getY(i), l = Math.hypot(nx, ny), edged = l > 0.05 && Math.abs(nor.getZ(i)) > 0.05;
+      for (let j = i; j < i + 3; j++) {
+        const x = pos.getX(j), z = pos.getZ(j), k = thin(x);
+        let n = V(nor.getX(j), nor.getY(j), nor.getZ(j));
+        if (edged) { const t = Math.min(1, Math.max(0, (Math.abs(z) - flat) / bevel)) * (Math.PI / 2); n = V((nx / l) * Math.cos(t), (ny / l) * Math.cos(t), Math.sign(z) * Math.sin(t)); }
+        // Thinner toward the tip, so the two faces are not parallel and each takes the light its own way.
+        const inside = x > R && x < FIN.out ? slope : 0;
+        n.set(n.x - (n.z * z * inside) / k, n.y, n.z / k).normalize();
+        nor.setXYZ(j, n.x, n.y, n.z);
+        pos.setZ(j, z * k);
+      }
+    }
+    return g;
+  };
+  const frameGeo = sheet(pockets, FIN.thick, 0.8), webGeo = sheet([], SECTION.web, 0.4);
+  const lead0 = V(R + 0.6, FIN.rootHi - 1.2, 0), lead1 = V(FIN.out - 0.9, FIN.tipHi + 1.8, 0), leadD = lead1.clone().sub(lead0);
+  const leadGeo = cyl(1.5, leadD.length(), 10, 0.9).applyMatrix4(new THREE.Matrix4().makeBasis(...frameAlong(leadD)).setPosition(lead0.clone().addScaledVector(leadD, 0.5)));
+  const legX = FIN.out - LEG.in, capped: [number, number][] = [[LEG.r * 0.88, LEG.hi + 0.5]];
+  for (let i = 1; i <= 8; i++) capped.push([Math.max(LEG.r * 0.88 * Math.cos((i / 8) * 1.42), 0.3), LEG.hi + 0.5 + (LEG.cap * i) / 8]);
   for (const a of FIN.angles) {
     const spin = new THREE.Matrix4().makeRotationY(a - Math.PI / 2);
-    b.add(finGeo, 'dark', spin, { shadow: true, grain: GRAIN.none, fin: true });
-    const lead = new THREE.TubeGeometry(new THREE.LineCurve3(lead0, lead1), 1, 0.95, 10, false);
-    b.add(lead, 'copper', spin, { grain: GRAIN.none });
-    // The root fairing, and its bolts down each side.
-    const fair = rbox(1.8, FIN.rootHi - FIN.rootLo + 6, 7.6, 0.7);
-    b.add(fair, 'dark', new THREE.Matrix4().makeTranslation(R + 0.6, (FIN.rootLo + FIN.rootHi) / 2, 0).premultiply(spin), { grain: GRAIN.along });
-    for (let y = FIN.rootLo + 2; y <= FIN.rootHi; y += 9) for (const z of [-2.6, 2.6]) b.add(cyl(0.75, 0.8, 10).rotateZ(Math.PI / 2), 'steel', new THREE.Matrix4().makeTranslation(R + 1.7, y, z).premultiply(spin), { grain: GRAIN.none });
-    // A doubler of carbon on each face by the root, screwed through.
-    for (const side of [-1, 1]) {
-      const z = side * (FIN.thick / 2 + 0.25);
-      b.add(rbox(22, 44, 0.7, 0.3), 'graphite', new THREE.Matrix4().makeTranslation(R + 13, 60, z).premultiply(spin), { grain: GRAIN.none });
-      for (const [dx, dy] of [[-8.5, -18.5], [8.5, -18.5], [-8.5, 18.5], [8.5, 18.5], [-8.5, 0], [8.5, 0]]) b.add(cyl(0.7, 0.6, 10).rotateX(Math.PI / 2), 'steel', new THREE.Matrix4().makeTranslation(R + 13 + dx, 60 + dy, z + side * 0.5).premultiply(spin), { grain: GRAIN.none });
-    }
+    const put = (x: number, y: number, z = 0) => new THREE.Matrix4().makeTranslation(x, y, z).premultiply(spin);
+    b.add(frameGeo, 'dark', spin, { shadow: true, grain: GRAIN.none, fin: true });
+    b.add(webGeo, 'black', spin, { grain: GRAIN.none, fin: true });
+    b.add(leadGeo, 'copper', spin, { grain: GRAIN.none });
+    // The root fairing in two steps, and its bolts down each flange.
+    const span = FIN.rootHi - FIN.rootLo;
+    b.add(rbox(1.8, span + 6, FIN.thick + 5.4, 0.7), 'dark', put(R + 0.6, (FIN.rootLo + FIN.rootHi) / 2), { grain: GRAIN.along });
+    b.add(rbox(1.9, span + 1, FIN.thick + 2, 0.8), 'dark', put(R + 2.2, (FIN.rootLo + FIN.rootHi) / 2), { grain: GRAIN.along });
+    for (let y = FIN.rootLo + 2; y <= FIN.rootHi; y += 9) for (const z of [-1, 1]) b.add(cyl(0.75, 0.8, 10).rotateZ(Math.PI / 2), 'steel', put(R + 1.7, y, z * (FIN.thick / 2 + 1.9)), { grain: GRAIN.none });
+    // The leg at the tip: a sleeve with a rounded cap and a copper band, and the strut that comes out of it to the foot.
+    for (const g of turned([[LEG.r * 0.7, LEG.lo], [LEG.r, LEG.lo + 0.9], [LEG.r, LEG.hi], [LEG.r * 0.88, LEG.hi + 0.5]], 20)) b.add(g, 'dark', put(legX, 0), { shadow: true, grain: GRAIN.along });
+    for (const g of turned(capped, 20)) b.add(g, 'dark', put(legX, 0), { grain: GRAIN.along });
+    b.add(new THREE.TorusGeometry(LEG.r + 0.1, 0.5, 8, 24).rotateX(Math.PI / 2), 'copper', put(legX, LEG.hi - 2.2), { grain: GRAIN.none });
+    b.add(cyl(LEG.r * 0.56, LEG.lo - FIN.foot - 6.4, 14), 'steel', put(legX, (LEG.lo + FIN.foot + 6.4) / 2), { grain: GRAIN.along });
     // The foot the fin stands on, and its pad on the hold down.
     b.add(rbox(10, 6.4, 6.6, 1), 'dark', new THREE.Matrix4().makeTranslation(FIN.out - 4.6, FIN.foot + 4.2, 0).premultiply(spin), { shadow: true });
     b.add(rbox(10.8, 1.4, 7.4, 0.4), 'black', new THREE.Matrix4().makeTranslation(FIN.out - 4.6, FIN.foot + 0.7, 0).premultiply(spin));
