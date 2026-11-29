@@ -36,9 +36,16 @@
 
 /* The board is 1460 units wide and is drawn as wide as the screen, up to a width. Nothing here may make a stacking
    context of its own: the stream's canvas is drawn between the things on the board, over the desk and the small
-   pieces and under his portrait and the words. */
+   pieces and under his portrait and the words.
+   It is also drawn no wider than 2.05 times the window's height. The desk, from the top of its headphones to its
+   front foot, is 0.468 of the board's width tall, and on a screen far wider than it is tall it stood taller than
+   the window and was never whole: 1123 px of desk on an ultra wide 2560 by 1080. Held so, it takes 96% of the
+   window's height at most. A window at least 0.488 times as tall as it is wide, or 1171 px tall where it is wider
+   than the board's most, is drawn as it always was. The board is never drawn narrower than 1100 px, where the wide
+   layout starts and its type has its room, so nothing changes on a screen narrower than that, and a window that
+   wide and under 515 px tall still cannot hold the desk. */
 .board {
-  --u: calc(min(100vw, 2400px) / 1460);
+  --u: calc(min(100vw, 2400px, max(1100px, 205vh)) / 1460);
   position: relative;
   width: calc(var(--u) * 1460);
   margin: 0 auto;
