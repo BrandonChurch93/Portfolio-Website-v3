@@ -6,7 +6,7 @@ import { handheld } from '../../world/device';
 import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
 import { CRATER, SECOND, SPARK, SPLAT, TILT, TINT, craters, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
-import { BAND_FS, BLIT_FS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
+import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
 
 // The night sky of the hero, on its own canvas: the stars, the bright few with four points, a moon, a band of far
 // stars, the city's glow, and now and then a meteor. What never changes is drawn once into a texture when the plan
@@ -41,8 +41,19 @@ export { isDeep };
 
 const MAX_DPR = 2;
 const TWINKLE = { hz: 20, amp: 0.22 } as const;
+// The fine stars breathe: each brightens a little and comes back, slowly and in its own time, in a small square
+// drawn over it once the sky's picture is copied to the canvas, as often as the bright few twinkle already. None is
+// ever dimmer than it is drawn, and none is taken over the sky's ceiling. lift is how far a star may brighten, as a
+// share of its own light. swell is how many times a second a star brightens and comes back, from the slowest to the
+// quickest: the time the bright few keep. spell is the same for how often its swells come and go. A star that a
+// moon or one of the bright few stands over takes no part. A sky that is still (reduced motion, a handheld's
+// picture) does not breathe, and nor does one under a held clock, so that a picture taken of it (npm run still) is
+// what it was, star for star, unless the page's tool skyBreath asks for the breath.
+const BREATH = { lift: 0.9, swell: [0.13, 0.49], spell: [0.06, 0.21] } as const;
 // How bright anything in the sky may get: a share of pale gold.
 const CEIL = 0.8;
+// What a share of light is on the screen, by the curve the sky's own shaders use.
+const shownAs = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 const BAND = { bright: 0.056 } as const;
 const GLOW = { peak: 0.13, down: 0.42 } as const;
 const MOON = {
@@ -118,9 +129,13 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   if (!glOr) return { replan() {}, dispose() { canvas.remove(); }, meteor() {} };
   const gl = glOr;
 
-  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'spark' | 'meteor', Prog>;
+  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'breath' | 'spark' | 'meteor', Prog>;
   let quad: WebGLBuffer, splatVao: WebGLVertexArrayObject, sparkVao: WebGLVertexArrayObject, rectVao: WebGLVertexArrayObject, bareVao: WebGLVertexArrayObject;
   let splatBuf: WebGLBuffer, sparkBuf: WebGLBuffer;
+  // The fine stars' breath: their places, how many corners that is, whether a held clock is to show it, and half
+  // the side of a star's square in the canvas's pixels, less the middle one: five pixels across at a scale of 2.
+  let breathBuf: WebGLBuffer, breathVao: WebGLVertexArrayObject, breathCount = 0, breathe = false;
+  const breathHalf = () => Math.max(1, Math.round(s));
   let floatOk = false;
   let sky: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null;
   let W = 1, H = 1, s = 1, sparkCount = 0, alive = true, dirty = true, visible = true, last = '';
@@ -135,6 +150,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   let forced: { at: number; m: Meteor } | null = null;
   let current: SkyPlan | null = null;
   const white = scale3(TINT.pale, CEIL);
+  // The sky's ceiling as the screen shows it, channel by channel: what the fine stars' breath is held under.
+  const top: V3 = [shownAs(white[0]), shownAs(white[1]), shownAs(white[2])];
 
   const init = () => {
     floatOk = !!gl.getExtension('EXT_color_buffer_float');
@@ -146,6 +163,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       moon: program(gl, RECT_VS, MOON_FS),
       resolve: program(gl, RECT_VS, RESOLVE_FS),
       blit: program(gl, RECT_VS, BLIT_FS),
+      breath: program(gl, BREATH_VS, BREATH_FS),
       spark: program(gl, SPARK_VS, SPARK_FS),
       meteor: program(gl, RECT_VS, METEOR_FS),
     };
@@ -184,6 +202,12 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       gl.vertexAttribPointer(loc, n, gl.FLOAT, false, ss, off * 4);
       gl.vertexAttribDivisor(loc, 1);
     }
+    breathBuf = gl.createBuffer()!;
+    breathVao = gl.createVertexArray()!;
+    gl.bindVertexArray(breathVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, breathBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     bareVao = gl.createVertexArray()!;
     gl.bindVertexArray(null);
   };
@@ -292,6 +316,27 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     gl.bufferData(gl.ARRAY_BUFFER, field.data, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf);
     gl.bufferData(gl.ARRAY_BUFFER, bright.data, gl.STATIC_DRAW);
+    // Where the fine stars are, kept for their breath, each six times over for its square's two triangles. Left out:
+    // a star a moon stands over, and one inside the square that one of the bright few is drawn in, whose light goes
+    // on over the sky's. So no square holds any of a moon's face, and no star is lifted under a bright one's light.
+    // A sky that is still keeps none.
+    const room = 2 * breathHalf() + 1;
+    const moons = [[p.moon.x * s, p.moon.y * s, p.moon.r * s * (p.moon.with === 'ring' ? MOON.ring.r[1] : 1)]];
+    if (p.moon.with === 'moon') moons.push([(p.moon.x + SECOND.dx * p.moon.r) * s, (p.moon.y + SECOND.dy * p.moon.r) * s, p.moon.r * s * SECOND.r]);
+    const places: number[] = [];
+    for (let i = 0; !still && i < field.count; i++) {
+      const x = field.data[i * SPLAT], y = field.data[i * SPLAT + 1];
+      if (moons.some(([mx, my, mr]) => Math.hypot(x - mx, y - my) <= mr + room)) continue;
+      let lit = false;
+      for (let j = 0; j < bright.count && !lit; j++) {
+        const reach = bright.data[j * SPARK + 6] * 1.01 + 3 + room;
+        lit = Math.abs(x - bright.data[j * SPARK]) <= reach && Math.abs(y - bright.data[j * SPARK + 1]) <= reach;
+      }
+      if (!lit) for (let k = 0; k < 6; k++) places.push(x, y);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, breathBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(places), gl.STATIC_DRAW);
+    breathCount = places.length / 2;
     const cpu = performance.now() - t0;
 
     const acc = target(gl, W, H, floatOk);
@@ -613,8 +658,23 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     gl.uniform1i(bl.u('uTex'), 0);
     rect(bl, 0, 0, W, H);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const tw = Math.floor(t * TWINKLE.hz) / TWINKLE.hz;
+    if (breathCount && !still && (breathe || !clock.isFrozen())) {
+      // The greater of the picture and the square is kept, so a star is only ever lifted.
+      const br = progs.breath;
+      gl.useProgram(br.p);
+      gl.uniform1i(br.u('uTex'), 0);
+      gl.uniform2f(br.u('uSize'), W, H);
+      gl.uniform3f(br.u('uShim'), BREATH.lift, tw, breathHalf());
+      gl.uniform4f(br.u('uRate'), BREATH.swell[0], BREATH.swell[1], BREATH.spell[0], BREATH.spell[1]);
+      gl.uniform1i(br.u('uFar'), Math.max(2, Math.round(3 * s)));
+      gl.uniform3fv(br.u('uTop'), top);
+      gl.blendEquation(gl.MAX);
+      gl.bindVertexArray(breathVao);
+      gl.drawArrays(gl.TRIANGLES, 0, breathCount);
+      gl.blendEquation(gl.FUNC_ADD);
+    }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // The pointer's pools, as the bright few and the deep sky are both told them, and the part of the sky they reach.
     const reach = current ? DEEP.reach * current.u : 0;
     let n = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -759,6 +819,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   registry.tool('skyBright', () => brightest.map((q, i) => ({ ...q, answers: answers[i] ?? 0 })));
   // Holds the reveal at one place of the host, in CSS pixels, as deep as given. With nothing, lets it go.
   registry.tool('skyDeep', (x?: number, y?: number, depth = 1) => { pointer?.pin(x === undefined || y === undefined ? null : { x, y, s: depth }); dirty = true; });
+  // The fine stars' breath under a held clock: drawn when asked for, and not otherwise.
+  registry.tool('skyBreath', (on = true) => { breathe = Boolean(on); dirty = true; });
   // Frame times, each made to wait for the graphics card: n frames with the bright few only, and n with a meteor.
   registry.tool('skyBench', (n = 60) => {
     const time = (fn: (i: number) => void) => { sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { fn(i); sync(); } return (performance.now() - t0) / n; };
