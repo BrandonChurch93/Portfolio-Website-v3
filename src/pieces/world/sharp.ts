@@ -389,7 +389,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4);
       shut = null;
       const one = ++made;
-      shutting = r.readRenderTargetPixelsAsync(cover, 0, 0, cw, ch, px).then(() => { if (one === made && !shut) spread(px, cw, ch); }, () => { if (one === made && job) job.gone = true; });
+      shutting = r.readRenderTargetPixelsAsync(cover, 0, 0, cw, ch, px).then(() => { if (one === made && !shut && parts) spread(px, cw, ch); }, () => { if (one === made && job) job.gone = true; });
       band.set(1 / W, H - p.band[1] * k, 1 / ((p.band[1] - p.band[0]) * k), 0);
       job = { density: d, rows, wide, next: 0, pending: 0, done: false, gone: false };
     },
