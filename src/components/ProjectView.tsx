@@ -6,12 +6,14 @@ import { useRoom } from '../atmosphere/useRoom';
 import type { GalleryPage, ProjectPage, StudyPage } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
 import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
+import { lamp } from '../lamp/lamp';
 import { Framed } from './Framed';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
 import { Viewer } from './Viewer';
 import { PICTURE_ASPECT } from './WorkCard';
+import { POINTER, restPicture, restSize } from './restPicture';
 import styles from './ProjectView.module.css';
 
 // A project's own page (BRIEF.md, Open 33), in two kinds.
@@ -26,15 +28,17 @@ import styles from './ProjectView.module.css';
 // Both end on the project before and the project after, each with its picture. No stream runs here. A part with
 // nothing written for it yet says so in its own place.
 const SHOWN = 4;
-const STUDY_ASPECT = 2000 / 1230;
+// The shape of his films, every one of them: a frame of another shape stood the film in dark bands.
+const STUDY_ASPECT = 16 / 9;
 
 type Found = { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: WorkItem | null };
 
 // The room behind a project's page: the wall of the page of all his work, quieter. Its raking light is on the
 // viewer and has died away a screen and a half down, so his words are read on a wall that is nearly dark, and it
-// takes less than half of the cursor's light. ?room=wall is the wall as All work has it and ?room=none is no room,
-// for telling the three apart.
-const QUIET: Quiet = { fall: 1.5, lamp: 0.45 };
+// takes less than half of the cursor's light. While the film plays it keeps a quarter of its light, as a room does
+// for a film (his number 91). ?room=wall is the wall as All work has it and ?room=none is no room, for telling the
+// three apart.
+const QUIET: Quiet = { fall: 1.5, lamp: 0.45, film: 0.25 };
 
 function Page({ children }: { children: ReactNode }) {
   const page = useRef<HTMLElement>(null);
@@ -45,6 +49,30 @@ function Page({ children }: { children: ReactNode }) {
     if (asked === 'wall') setRoom({ look: 'wall', quiet: null });
   }, []);
   useRoom(page, room.look, room.quiet);
+  // The cursor's light on the thread, as the navigation's rule takes it (SiteNav.tsx): where the lamp stands from
+  // each length of the thread, written on that length alone. Where a length stands on the page is read when the
+  // page is laid out again and not in every frame.
+  useEffect(() => {
+    const main = page.current;
+    const lengths = [...(main?.querySelectorAll<HTMLElement>('[data-thread]') ?? [])];
+    if (!main || !lengths.length) return;
+    let at: { x: number; y: number; h: number }[] = [], y = scrollY;
+    const read = () => {
+      y = scrollY;
+      at = lengths.map((l) => { const r = l.getBoundingClientRect(); return { x: r.left, y: r.top + y, h: r.height }; });
+    };
+    const laid = new ResizeObserver(read);
+    laid.observe(main);
+    const scrolled = () => { y = scrollY; };
+    addEventListener('scroll', scrolled, { passive: true });
+    const off = lamp.subscribe((s) => lengths.forEach((l, i) => {
+      const a = at[i];
+      if (!a?.h) return;
+      const to = `${Math.round(s.px - a.x)}px ${Math.round(s.py + y - a.y)}px`;
+      if (l.style.getPropertyValue('--lamp') !== to) l.style.setProperty('--lamp', to);
+    }));
+    return () => { off(); laid.disconnect(); removeEventListener('scroll', scrolled); };
+  }, []);
   return (
     <>
       <SiteNav here="project" />
@@ -86,13 +114,70 @@ const kept = (to: WorkItem, shape: number): CSSProperties => {
 function WayPicture({ to }: { to: WorkItem }) {
   const img = useRef<HTMLImageElement>(null);
   const [shape, setShape] = useState(0);
+  // The rest picture: its address once it is made, and whether the page has it ready to draw.
+  const [rest, setRest] = useState<string | null>(null);
+  const [rested, setRested] = useState(false);
   const read = () => {
     const i = img.current;
     if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
   };
   // A picture that had loaded before the page woke says nothing more, so it is asked.
   useEffect(read, []);
-  return <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={kept(to, shape)} />;
+  // The rest picture: made once the picture is here, where there is a pointer, and made again when its window has
+  // changed size or the window has gone to a finer screen. While the size is still changing it waits.
+  useEffect(() => {
+    const i = img.current;
+    if (!shape || !i) return;
+    const pointer = matchMedia(POINTER), zoom = Math.max(to.picture.zoom ?? 1, 1);
+    let wait = 0, made = false, live = true, of = '', held: string | null = null, fine: MediaQueryList | null = null;
+    // The page is given the next rest picture, or none, and the one before it is let go.
+    const show = (next: string | null) => {
+      if (held) URL.revokeObjectURL(held);
+      held = next;
+      setRest(next);
+      if (!next) setRested(false);
+    };
+    const make = async () => {
+      made = true;
+      if (!pointer.matches) { of = ''; show(null); return; }
+      if (!i.clientWidth || !i.clientHeight) return;
+      const [w, h] = restSize(i, zoom), key = `${i.currentSrc} ${w} ${h}`;
+      if (key === of) return;
+      of = key;
+      const next = restPicture(i, w, h);
+      // Where one is shown already the next is read first, so that it takes its place with nothing drawn between them.
+      if (next && held) { const ready = new Image(); ready.src = next; await ready.decode().catch(() => undefined); }
+      if (live && of === key) show(next);
+      else if (next) URL.revokeObjectURL(next);
+    };
+    const later = () => { clearTimeout(wait); wait = window.setTimeout(make, made ? 160 : 0); };
+    // A question about the screen's fineness answers one change only, so it is asked again after each.
+    const finer = () => { later(); watch(); };
+    const watch = () => {
+      fine?.removeEventListener('change', finer);
+      fine = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+      fine.addEventListener('change', finer);
+    };
+    const sized = new ResizeObserver(later);
+    sized.observe(i);
+    pointer.addEventListener('change', later);
+    watch();
+    return () => {
+      live = false;
+      clearTimeout(wait);
+      sized.disconnect();
+      pointer.removeEventListener('change', later);
+      fine?.removeEventListener('change', finer);
+      show(null);
+    };
+  }, [shape, to]);
+  const cut = kept(to, shape);
+  return (
+    <>
+      <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={cut} />
+      {rest && <img className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
+    </>
+  );
 }
 
 function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) {
@@ -112,6 +197,11 @@ function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) 
   );
 }
 
+// The thread: a hair of copper down the left of the reading, one length to a part, each reaching up to the part
+// before it, so it runs unbroken from the rule the reading starts under to the rule over the way on. It is drawn by
+// the stylesheet, on a screen wide enough for the reading to stand in the middle with room beside it.
+const thread = <span className={styles.thread} data-thread="" aria-hidden="true" />;
+
 // Names in a row with a point between them. A name is kept whole unless it is longer than the line, and its
 // point stays with it, so no line begins with one.
 function Items({ items }: { items: string[] }) {
@@ -121,6 +211,7 @@ function Items({ items }: { items: string[] }) {
 function Words({ id, name, text, blank }: { id: string; name: string; text: string[]; blank: string }) {
   return (
     <section className={styles.part} aria-labelledby={id}>
+      {thread}
       <h2 id={id} className={styles.heading}>{name}</h2>
       <div className={styles.prose}>
         {text.length ? text.map((p) => <p key={p.slice(0, 24)}>{p}</p>) : <p className={styles.blank}>{blank}</p>}
@@ -161,6 +252,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
       <Words id="what" name={words.parts.what} text={page.what} blank="" />
 
       <section className={styles.part} aria-labelledby="how">
+        {thread}
         <h2 id="how" className={styles.heading}>{words.parts.how}</h2>
         <ol className={styles.steps}>
           {page.how.map((s, i) => (
@@ -177,6 +269,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
       </section>
 
       <section className={styles.part} aria-labelledby="built">
+        {thread}
         <h2 id="built" className={styles.heading}>{words.parts.built}</h2>
         <ul className={styles.stack}>
           {page.built.map(([group, items]) => <li key={group}><span className={styles.group}>{group}</span><Items items={items} /></li>)}
@@ -202,6 +295,7 @@ function Gallery({ page, item, prev, next }: Found & { page: GalleryPage }) {
       <Words id="note" name={words.parts.note} text={page.note} blank={words.note} />
       {page.built && (
         <section className={styles.part} aria-labelledby="built">
+          {thread}
           <h2 id="built" className={styles.heading}>{words.parts.built}</h2>
           <ul className={styles.stack}>
             <li data-plain="">{page.built.standIn && <span className={styles.pill}>{words.standIn}</span>}<Items items={page.built.items} /></li>

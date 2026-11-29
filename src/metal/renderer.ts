@@ -6,7 +6,7 @@ import { clock } from '../world/clock';
 import { handheld, webgl } from '../world/device';
 import { tiers } from '../world/tier';
 import { BAND, CONTROL_RING, FACE, FACE_LIT, FINISHES, GLOW, INK, RAMP } from './finishes';
-import { MASK_FONTS, paintMask, type Mask, type PlateSpec } from './mask';
+import { MASK_FONTS, PLATE_INSET, paintMask, type Mask, type PlateSpec } from './mask';
 import { distanceField } from './sdf';
 import { BAKE, LIGHT, LIGHT_CARD, VERT } from './shaders';
 
@@ -653,7 +653,7 @@ class PlateRenderer {
     gl.uniform2f(prog.u('uRes'), mask.w, mask.h);
     gl.uniform1f(prog.u('uS'), mask.S);
     gl.uniform1f(prog.u('uRad'), mask.radius);
-    gl.uniform1f(prog.u('uInset'), 1.5 * mask.S);
+    gl.uniform1f(prog.u('uInset'), PLATE_INSET * mask.S);
     const win = mask.win ?? [0, 0, 1, 1];
     gl.uniform4f(prog.u('uWin'), win[0], win[1], win[2], win[3]);
     gl.uniform1f(prog.u('uWinOn'), mask.win ? 1 : 0);
