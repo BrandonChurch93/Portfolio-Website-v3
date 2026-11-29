@@ -4,10 +4,10 @@ The third build of Brandon's portfolio. He calls it the most important thing he 
 
 ## Start here, every session, and again after a compaction
 
-1. Read `BRIEF.md`. The rules. It is the only source of them.
-2. Read `PLAN.md`. The order of the work and where it stands.
-3. Read `QUALITY.md`, and open the images it lists. The bar.
-4. Read the top entry of `LOG.md`. What the last session did and left unfinished.
+1. Read `RULES.md`, whole, and open the bar's pictures it lists. The rules in force, in short. `BRIEF.md` is the only source of them and `RULES.md` is its short form. Where they differ `BRIEF.md` stands, and `RULES.md` is mended.
+2. Read `PLAN.md`'s "Now" part. Where the work stands and what comes next.
+3. Read the top entry of `LOG.md`. What the last session did and left unfinished.
+4. Before touching a part of the site, read what stands under that part's headings in `BRIEF.md` and `QUALITY.md` (the archive), and open the bar's pictures again and the pictures `QUALITY.md` lists for that part.
 
 Do not work from what you remember of these. Read them from disk.
 
@@ -25,12 +25,12 @@ Do not work from what you remember of these. Read them from disk.
 4. Judge it against `QUALITY.md`. Assume your first verdict is too kind.
 5. Fix it and look again until it passes, or until you can say plainly where it falls short.
 6. Show Brandon: where to open it, what is at the bar, what is not, and exactly what he is approving.
-7. Write his verdict into `BRIEF.md` the moment he gives it.
+7. Write his verdict into `BRIEF.md` the moment he gives it, and into `RULES.md` in the same commit.
 8. Update `PLAN.md` and `LOG.md`, commit and push.
 
 ## Keeping the record
 
-- **`BRIEF.md`:** when Brandon makes a ruling, write it in straight away with the date. Move items between Settled, Open and Dropped as he decides them. If something is not in the brief it is not a rule. Do not invent one, and do not carry one over from the second build.
+- **`BRIEF.md`:** when Brandon makes a ruling, write it in straight away with the date, and into `RULES.md` in the same commit. Move items between Settled, Open and Dropped as he decides them, and mend `RULES.md` to match: it holds only what is in force. If something is not in the brief it is not a rule. Do not invent one, and do not carry one over from the second build.
 - **`PLAN.md`:** only Brandon's approval ticks a box. Keep the "Now" section true.
 - **`LOG.md`:** add an entry at the end of each piece of work, and before your context gets long. Say what was done, what he said, what is half finished, and anything the next session would otherwise have to rediscover.
 - **Git:** commit and push after each piece of work so every chat sees the same repo. End commit messages with the attribution lines your session gives you.
@@ -54,7 +54,7 @@ Do not work from what you remember of these. Read them from disk.
 - When he has to do something himself, give only the steps needed right now, as a numbered list. No "if this, then that" branches.
 - For a command, say it goes in VS Code's integrated terminal and give the exact text to paste. He prefers the Claude Code panel in VS Code to the terminal when either would do.
 - Do not bring up timelines or how long things will take.
-- Phones are designed in one pass after every section is finished (`BRIEF.md`, How we work, "The mobile pass"). Until then a narrow screen shows a plain stand in. Do not design it, polish it or show it to him section by section.
+- Phones and the iPad are designed, not stand ins. He called the mobile pass on Nov 16 (`BRIEF.md`, Hero, "After the hero: a pass over the whole site, then phones and the iPad, and a preloader"). That ended the wait in How we work, "The mobile pass".
 - When his own browser has to be checked or operated, give that to an Opus agent.
 - He rewrites the site's copy himself. Draft copy only when he asks.
 
@@ -142,7 +142,8 @@ npm run strip -- "/lab/piece/cpu?label=0&ui=0" --times 0.02,0.1,0.2,0.35,0.5,0.7
 
 | Path | What |
 |---|---|
-| `BRIEF.md`, `PLAN.md`, `QUALITY.md`, `LOG.md` | The record |
+| `RULES.md` | The rules in force, in short. The short form of `BRIEF.md`, read first |
+| `BRIEF.md`, `PLAN.md`, `QUALITY.md`, `LOG.md` | The record, and the archive behind `RULES.md` |
 | `reference/` | The portrait, the bar, the rejected second build, the pieces as carried, stills of each study, and photographs of the real things a study borrowed from, with credits |
 | `src/pieces/` | The 3D pieces, one folder each, behind the contract in `src/world/piece.ts`. `cpu`, `reflector` and `studio-light` are the small pieces the stream strikes on `/lab/skills`, each made from a kit in `reference/kits/` by an Opus builder with Fable judging. `watch` (an opened pocket watch, for Full-Stack Engineering) and `palette` (a painter's palette as a numbered scale of paint, for Design Systems & Craft) are the other two rows' things, remade on Nov 20 from `reference/kits/watch-r4.md` and `palette-r4.md`: they keep the CPU's contract word for word. Each also keeps `Struck` (`src/world/struck.ts`): `setStream(on, since)` is what the stream does to it, and the CPU's `setLife(way, age)` brings it onto the page one of three ways (`shards`, `band`, `flash`), worked out from the seconds since its strike alone. Each frames a fixed height of its world, draws on a clear ground, draws only when something changed, and exports where the stream meets it as an `Anchor`, across and down from its host's middle in host heights (`CPU.strike`, `REFLECTOR.strike`, `STUDIO.strike` and `STUDIO.lens`), which is what the page places its host by. `desk` is the frame of the real desk for Skills (`BRIEF.md`, Settled, items 27 to 30), at `/lab/piece/desk`: one stage, with each thing on it a part in its own file under `src/pieces/desk/parts/`, behind the contract in `part.ts` (a group in the desk's millimetres, and an `update` handed the time, each light's level, where the cursor is over the top, and the stream). `layout.ts` holds the sizes, the places and the view, with the drawers moved to make the PC's bay. Every part is made new, each in its own folder beside its entry (`parts/pc.ts` and `parts/pc/`), from `reference/kits/desk.md`, which also gives each part a budget of shader programs, triangles and first frame: `stats()` on the piece reports them. The PC is ported from his PC Builder's code. `?only=keyboard` shows one part alone and close, `?lights=0` the desk before the stream reaches it. It draws on a clear ground: its floor takes the desk's light and shadow and fades to nothing a little way out (`FLOOR` in `index.ts`). It stands in `/lab/skills`, which brings its lights on with `setLights`, tells its lamp about the stream with `setStream`, hangs the headphones at an angle with `setSwing`, and reads where its things are drawn with `where`. Two of its parts are his changes of Nov 14: `headphones` is the pair on a stand at the back right (`reference/kits/headphones.md`, written for the hook they used to hang on by the title), and `word` is the section's title lying on the floor under the drawers (`WORD` in `layout.ts`), paint that takes the cursor's light and the desk's shadow. `PC_TURN` in `layout.ts` is how far the PC is turned so its back is never seen, and the camera's part holds where the camera, the lens and the cap lie (`ARRANGE`). What keeps the desk at the screen's rate, none of which may be undone without measuring: its two shadow maps are drawn only when a light or the headphones move (`CAST`), the room's two wide lights are part of the reflected room and not lights (`ROOM`), the end of its chain is one pass (`finish` in `src/world/tone.ts`), and it takes turns with the small pieces on a fast screen (`src/world/turn.ts`) |
 | `reference/kits/` | The kits the three small pieces were built from: `README.md` holds what all three share (the bar, the contract, how a piece sits in the page, how to look at it), and each piece has its own. `desk.md` is what every builder of the desk shares: the frame, the parts contract, what each of the ten things is in his words. `world.md` is the kit for the hero's new world: picture 9 as the bar, the study as the layout only, each part with its own picture in `reference/concept/09-parts/`, and a slice that is built and shown to him before anything else. Write the next piece's kit the same way |
@@ -214,4 +215,4 @@ The second build is at https://github.com/BrandonChurch93/Portfolio-Website-v2. 
 
 ## When compacting
 
-Keep: the phase and item you are on, what is changed but not committed, what Brandon last said, and the rule that the first thing to do afterwards is read `BRIEF.md`, `PLAN.md`, `QUALITY.md` and the top of `LOG.md` again.
+Keep: the phase and item you are on, what is changed but not committed, what Brandon last said, and the rule that the first thing to do afterwards is read `RULES.md` whole, `PLAN.md`'s "Now" part and the top of `LOG.md` again, and open the bar's pictures again. Keep too the rule that before touching a part of the site you open them again and read what `BRIEF.md` and `QUALITY.md` say of that part, with the pictures it lists.
