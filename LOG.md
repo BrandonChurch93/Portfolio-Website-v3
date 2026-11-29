@@ -2,6 +2,17 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Solar System Fly-Through joins All Work, its film on its page (Fable, web chat)
+
+One project added, on `build/solar-film`. Nothing here is on `main`: it waits for his "merge N".
+
+- **What Brandon said.** Nov 28, 10:22 PM MT, typed in the web chat, to the question of which form the project should take: "For the solar system, yes, film on page". And for every newer project: "everything will follow that formula: screenshot, a looping video on hover, and then a film on the project page".
+- **What a visitor gets.** A card on All Work, first of the projects that follow the home page's four, so it stands before Cyberpunk Car Showcase: Saturn from above its rings as the picture, a short loop under the pointer, and the link "How it's made". Its page, `/work/solar-system-fly-through`, opens on the film (1920 by 1080, three minutes, thirty frames a second, with its sound and its subtitles), then five stills, four figures and the project's own account of how it was made. A shared link to the page has its own picture.
+- **The film file.** `public/media/work/solar-system-fly-through-video.mp4`, 92,369,545 bytes, sha256 beginning 1f0c3b61, from the release `local-render-4k60` of the project's own repository (the 1920 by 1080 portfolio cut). MEASURED here: 5,400 frames, 180 seconds, H.264 with AAC sound. It opens straight on the Sun's surface, and six frames looked at across its length show no prompt, so it is the cut without the prompt (BRIEF.md, Open 33). The other films on `main` run from 26,902,126 to 99,531,459 bytes, so it is in line with them.
+- **Where the words and figures come from.** The project's own session of Nov 28 (its portfolio entry in its repository), each figure with its source there. A draft of his to rewrite: by his word the words are parked to the very end.
+- **Checks.** `npm run typecheck` 0 and `npm test` 0 on the branch, and `npm run share -- --check` 0. No file under `src/stream` is touched. The card's builder MEASURED on its own machine that the film starts on one press.
+- **Not known.** What the ending `#review` of the card's link opens on. How the card and the page stand on his screens and in Safari's and Firefox's engines: the provers draw both on every screen before the merge question.
+
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
 - **His word, Nov 28, about 7:10 PM** (`BRIEF.md`, How we work, "He has read the list"): almost all of the list is to be built, from a plan, start to finish. The three open pull requests went onto `main` on it first (8, 10, then 9), so `main` is `ce61a55`.
