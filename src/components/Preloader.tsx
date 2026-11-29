@@ -117,17 +117,24 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // not kept by the rule made for it (scrollbar-gutter): under that rule the browser measures the screen's
     // width without the scrollbar, and everything sized by the screen's width, his name with it, moves at the
     // lift. Where the scrollbar lies over the page there is nothing to keep.
+    // The preloader's own ground is fixed to the window and has none of the page's padding: it is told the room
+    // kept (--scrollbar-room) and keeps it too (Preloader.module.css). Not told, the small block in its middle
+    // moved sideways by that same half as the page was held, and back at the lift.
     const lock = (): void => {
       const bar = innerWidth - doc.clientWidth;
       locked = true;
       doc.style.overflow = 'hidden';
-      if (bar > 0) doc.style.paddingRight = `${bar}px`;
+      if (bar > 0) {
+        doc.style.paddingRight = `${bar}px`;
+        doc.style.setProperty('--scrollbar-room', `${bar}px`);
+      }
     };
     const unlock = (): void => {
       if (!locked) return;
       locked = false;
       doc.style.overflow = was.overflow;
       doc.style.paddingRight = was.pad;
+      doc.style.removeProperty('--scrollbar-room');
     };
     const show = (v: number): void => {
       const n = String(Math.round(v * 100));

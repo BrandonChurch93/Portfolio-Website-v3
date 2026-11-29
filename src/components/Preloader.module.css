@@ -13,6 +13,11 @@
   z-index: 1000;
   display: grid;
   place-items: center;
+  /* The room of a scrollbar that stands beside the page, kept while the page is held (Preloader.tsx, lock): the
+     ground is as wide as the window, and the window is wider by that room for as long as the page does not
+     scroll. The ground still covers all of it, and what stands in its middle stays where it stood. Where no
+     scrollbar takes room this is nothing. */
+  padding-right: var(--scrollbar-room, 0px);
   background: var(--bg);
 }
 
