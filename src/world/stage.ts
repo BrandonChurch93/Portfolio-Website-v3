@@ -16,6 +16,7 @@ import { clock } from './clock';
 import { sweep } from './contexts';
 import { handheld } from './device';
 import { studioScene } from './env';
+import { keepOcclusion, type KeptOcclusion } from './occlusion';
 
 // What every piece shares: renderer, Neutral tone mapping, soft shadows, a studio environment, the post chain, the
 // lamp as a real light, and the "how this is made" view. One stage per piece, one WebGL context each.
@@ -41,6 +42,9 @@ export interface StageOptions {
   aoSamples?: number;
   aoScale?: number;
   bloomScale?: number;
+  // The occlusion is kept from frame to frame and worked out again only where something that takes part in it has
+  // moved (./occlusion.ts): for a piece most of which stands still, as the desk does.
+  aoKeep?: boolean;
   // The most pixels its canvas has on a handheld, in place of HANDHELD.piece: for a piece whose canvas is far larger
   // than the others'.
   pixels?: number;
@@ -115,6 +119,7 @@ export class Stage {
   renderPass: RenderPass;
   lamp: THREE.SpotLight;
   private ao: GTAOPass | null = null;
+  private aoKept: KeptOcclusion | null = null;
   bloom: UnrealBloomPass;
   private smaa: SMAAPass | null = null;
   private win: [number, number] | null = null;
@@ -199,6 +204,7 @@ export class Stage {
     this.ao?.dispose();
     this.smaa?.dispose();
     this.ao = null;
+    this.aoKept = null;
     this.smaa = null;
     const t = TIER_POST[this.tier];
     if (t.ao) {
@@ -224,6 +230,7 @@ export class Stage {
           if (o.userData.noAO || m.blending === THREE.AdditiveBlending || m instanceof THREE.MeshBasicMaterial || m instanceof THREE.ShaderMaterial) { o.visible = false; ao._visibilityCache.push(o); }
         });
       };
+      if (this.o.aoKeep) this.aoKept = keepOcclusion(this.ao, this.scene, this.camera);
       c.addPass(this.ao);
     }
     c.addPass(this.bloom);
@@ -278,6 +285,8 @@ export class Stage {
   // frame itself and wait on as each links. pace is called between the pieces of that work.
   async warm(pace?: () => Promise<void> | void): Promise<void> {
     this.leanShadows();
+    // What follows draws with everything shown, and once with nothing drawn: no occlusion is kept across it.
+    this.aoKept?.again();
     // Lights keep their state: three compiles for the number of lights in view, and that must match the first frame.
     const seen = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
     const dark = new Set<THREE.Object3D>();
@@ -306,6 +315,8 @@ export class Stage {
     for (const m of spare) m.dispose();
     for (const o of hidden) o.visible = false;
     for (const l of dark) l.visible = true;
+    // That frame had everything shown: the occlusion is not kept from it.
+    this.aoKept?.again();
     await pause();
   }
 
@@ -383,6 +394,8 @@ export class Stage {
       calls.push({ scene: s, material: drawn(s) ? s.material : undefined, camera: c, target: r.getRenderTarget(), override, shown });
     };
     try { this.composer.render(); } finally { r.render = real; }
+    // Nothing was drawn: there is no occlusion to keep from it.
+    this.aoKept?.again();
     if (this.composer.readBuffer !== read) this.composer.swapBuffers();
     for (const call of calls) {
       if (call.scene === scene && !call.override) continue;
@@ -490,6 +503,9 @@ export class Stage {
   }
 
   isMaking(): boolean { return this.making; }
+
+  // How many frames worked the kept occlusion out whole, in part and not at all: for measuring. Nothing where it is not kept.
+  occlusion(): ReturnType<KeptOcclusion['tally']> | null { return this.aoKept?.tally() ?? null; }
 
   setMaking(on: boolean, root: THREE.Object3D): void {
     if (on === this.making) return;
