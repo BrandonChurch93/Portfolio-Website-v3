@@ -61,11 +61,15 @@ export const FAR = {
   // Nov 28 on the list's pick 1). So each depth hides more of what is behind it and has less of the haze in front of
   // it, the nearest most, and a few more of its rooms are lit, a little brighter: the nearest row reads as dark
   // bodies and the furthest stays a pale shape, which is the depth. The haze itself is as it was.
+  // The nearest row is also shorter there: as first built it was the tallest of the three, so the far city stood the
+  // wrong way round, its dark near row over the pale rows behind it (the list's 18, built by the plan of Nov 28 on
+  // his word of that day on the list as a whole; how much shorter was set by trial, not by him). Each of its towers
+  // stands where it stood, with the rooms it had up to its new height (far() below deals a row the same in any look).
   deeper: {
     towers: [
       { hides: 0.3, front: 0.7, rooms: 0 },
       { hides: 0.5, front: 0.6, rooms: 0.8 },
-      { hides: 0.7, front: 0.5, rooms: 1 },
+      { hides: 0.7, front: 0.5, rooms: 1, tall: [44, 74] },
     ],
     lit: 0.1,
   },
@@ -120,10 +124,14 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
   // host that foot is, and which pixels are lit rooms.
   const depths = F.towers.map((kind, k) => {
     const R = seeded(71 + k * 13), between = (r: readonly [number, number], bent = 1) => r[0] + (r[1] - r[0]) * R() ** bent;
+    // A look may stand a row shorter (FAR.deeper). The row is dealt as FAR's own heights deal it, every draw in its
+    // order, so each tower is where it was and has the rooms it had, less those above its new height.
+    const dealt = FAR.towers[k].tall;
     const tops = new Float32Array(wide), feet = new Float32Array(wide), rooms = kind.rooms > 0 ? new Uint8Array(wide * tall) : null;
     for (let x = F.ends[0][0] - R() * 12; x < F.ends[1][1];) {
       const w = Math.round(between(kind.wide)), middle = x + w / 2, base = at(middle);
-      const h = between(kind.tall, 2.2) * (0.78 + 0.22 * (1 - ramp(120, 520, Math.abs(middle - F.at)))) * (1 - F.thins[1] * ramp(F.thins[0][0], F.thins[0][1], middle)), crown = R(), more = between([6, 18]), inset = between([0.2, 0.32]);
+      const share = R() ** 2.2, stood = (r: readonly [number, number]) => (r[0] + (r[1] - r[0]) * share) * (0.78 + 0.22 * (1 - ramp(120, 520, Math.abs(middle - F.at)))) * (1 - F.thins[1] * ramp(F.thins[0][0], F.thins[0][1], middle));
+      const h = stood(kind.tall), was = stood(dealt), crown = R(), more = between([6, 18]), inset = between([0.2, 0.32]);
       for (let c = Math.max(0, Math.round(x * dense)); c < Math.min(wide, Math.round((x + w) * dense)); c++) {
         const off = Math.abs((c + 0.5) / dense - middle) / (w / 2);
         let up = h;
@@ -136,8 +144,8 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
       if (rooms) {
         const [across, rise] = F.room;
         for (let i = 0; i < Math.floor((w - 2) / across); i++) {
-          for (let j = 0; j < Math.floor((h - 6) / rise); j++) {
-            if (R() >= F.lit) continue;
+          for (let j = 0; j < Math.floor((was - 6) / rise); j++) {
+            if (R() >= F.lit || j >= Math.floor((h - 6) / rise)) continue;
             const left = Math.round((x + 1.5 + i * across) * dense), high = base - (4 + j * rise) - top;
             for (let c = Math.max(0, left); c < Math.min(wide, left + dense); c++) for (let r = Math.round((high - 1.5) * dense); r < Math.round(high * dense); r++) if (r >= 0 && r < tall) rooms[r * wide + c] = 1;
           }
