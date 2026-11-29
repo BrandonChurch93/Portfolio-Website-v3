@@ -98,6 +98,8 @@ type Job = { density: number; rows: number; wide: number; next: number; pending:
 // How far round a still thing, in the picture's pixels, what is behind its edge is kept. And how far round a tree, in
 // the canvas's pixels, the still things are left as the canvas draws them.
 const RING = 3, KEPT = 2;
+// And how far under the rim of what the canvas keeps the picture runs, in the canvas's pixels.
+const UNDER = 1;
 
 export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): Sharp | null {
   const finish = stage.composer.passes.find((p) => (p as ShaderPass).material?.name === 'finish') as ShaderPass | undefined;
@@ -165,13 +167,14 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     return m;
   });
 
-  // Which of the picture's pixels a still thing is in front in: the still things white, the rest black.
+  // Which of the picture's pixels a still thing is in front in: the still things white, the rest black. And where the
+  // picture has nothing at all: there, and only there, the map has no cover.
   const flats = new Map<string, THREE.ShaderMaterial>();
   const flat = (side: THREE.Side, on: boolean) => {
     const key = `${side}${on}`;
     let m = flats.get(key);
     if (!m) {
-      m = new THREE.ShaderMaterial({ vertexShader: 'void main() { vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * mvPosition; }', fragmentShader: `void main() { gl_FragColor = vec4( ${on ? '1.0' : '0.0'} ); }`, side, toneMapped: false });
+      m = new THREE.ShaderMaterial({ vertexShader: 'void main() { vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * mvPosition; }', fragmentShader: `void main() { gl_FragColor = vec4( vec3( ${on ? '1.0' : '0.0'} ), 1.0 ); }`, side, toneMapped: false });
       flats.set(key, m);
     }
     return m;
@@ -194,11 +197,15 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   let parts: SharpParts | null = null, job: Job | null = null, shown = false;
   // Which of the canvas's pixels in the band clear nothing because a tree is near: where the trees' cover is, spread by
   // KEPT pixels so that the edges the canvas draws there, which may be brighter than their cover, lie over no picture.
-  // Under those the picture is left empty: a picture under such an edge is what WebKit wraps round.
-  let shut: { wide: number; top: number; tall: number; at: Uint8Array } | null = null, shutting: Promise<void> | null = null, made = 0;
+  // Under those the picture is left empty: a picture under such an edge is what WebKit wraps round. All but their
+  // outermost UNDER pixel (rim), which holds no tree's edge: the browser, fitting the canvas to the screen, mixes that
+  // pixel with the clear one beside it, and with no picture under it the page's dark ground showed through the mix, a
+  // thin dark seam round every patch. Under the rim the picture is left empty only where it ends within RING pixels:
+  // there the canvas's pixel may be a still thing's own edge against the sky, brighter than its cover.
+  let shut: { wide: number; top: number; tall: number; at: Uint8Array; rim: Uint8Array } | null = null, shutting: Promise<void> | null = null, made = 0;
   const spread = (px: Uint8Array, cw: number, ch: number) => {
     const read = stage.composer.readBuffer, W = read.width, H = read.height, k = H / stage.height, b = parts!.band;
-    const top = Math.floor(b[0] * k), tall = Math.ceil(b[1] * k) - top, at = new Uint8Array(W * tall);
+    const top = Math.floor(b[0] * k), tall = Math.ceil(b[1] * k) - top, at = new Uint8Array(W * tall), empty = new Uint8Array(W * tall), E = KEPT - UNDER;
     const texel = (u: number, v: number) => px[(Math.min(ch - 1, Math.max(0, v)) * cw + Math.min(cw - 1, Math.max(0, u))) * 4 + 3] / 255;
     const seen = new Uint8Array(W * tall);
     for (let y = 0; y < tall; y++) {
@@ -212,6 +219,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     for (let y = 0; y < tall; y++) for (let x = 0; x < W; x++) {
       if (!seen[y * W + x]) continue;
       for (let v = Math.max(0, y - KEPT); v <= Math.min(tall - 1, y + KEPT); v++) at.fill(1, v * W + Math.max(0, x - KEPT), v * W + Math.min(W, x + KEPT + 1));
+      for (let v = Math.max(0, y - E); v <= Math.min(tall - 1, y + E); v++) empty.fill(1, v * W + Math.max(0, x - E), v * W + Math.min(W, x + E + 1));
     }
     keep.dispose();
     keep = new THREE.DataTexture(at.map((v) => v * 255), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
@@ -221,7 +229,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     for (const m of clears.values()) m.uniforms.uSharpKeep.value = keep;
     keeps.value = keep;
     held.set(1 / W, H, top, 1 / tall);
-    shut = { wide: W, top, tall, at };
+    shut = { wide: W, top, tall, at: empty, rim: at };
   };
   const drawn = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine;
   const sideOf = (m: THREE.Mesh): THREE.Side => (Array.isArray(m.material) ? m.material[0] : m.material).side;
@@ -297,12 +305,17 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     const buf = new Uint8Array(j.wide * rows * 4), r0 = Math.max(0, over1 - RING), r1 = Math.min(tall, over1 + rows + RING), seen = new Uint8Array(j.wide * (r1 - r0) * 4);
     // Whether a pixel of the strip has a still thing within the ring, rows counted down from the strip's own top.
     const near = new Uint8Array(j.wide * rows);
+    // And whether the picture ends within the ring of one: nothing of it there, the empty sky.
+    const n = r1 - r0, skip = (r0 + n) - (over1 + rows), gap = new Uint8Array(j.wide * n);
+    const open = (x: number, y: number): boolean => {
+      for (let c = y + skip, v = Math.max(0, c - RING); v <= Math.min(n - 1, c + RING); v++) if (gap[v * j.wide + x]) return true;
+      return false;
+    };
     const ring = () => {
-      const n = r1 - r0, lit = (x: number, y: number) => seen[((n - 1 - y) * j.wide + x) * 4] > 127;
+      const lit = (x: number, y: number) => seen[((n - 1 - y) * j.wide + x) * 4] > 127, none = (x: number, y: number) => seen[((n - 1 - y) * j.wide + x) * 4 + 3] < 128;
       const across = new Uint8Array(j.wide * n);
-      for (let y = 0; y < n; y++) for (let x = 0, last = -1e9; x < j.wide; x++) { if (lit(x, y)) last = x; if (x - last <= RING) across[y * j.wide + x] = 1; }
-      for (let y = 0; y < n; y++) for (let x = j.wide - 1, last = 1e9; x >= 0; x--) { if (lit(x, y)) last = x; if (last - x <= RING) across[y * j.wide + x] = 1; }
-      const skip = (r0 + n) - (over1 + rows);
+      for (let y = 0; y < n; y++) for (let x = 0, last = -1e9, bare = -1e9; x < j.wide; x++) { if (lit(x, y)) last = x; if (x - last <= RING) across[y * j.wide + x] = 1; if (none(x, y)) bare = x; if (x - bare <= RING) gap[y * j.wide + x] = 1; }
+      for (let y = 0; y < n; y++) for (let x = j.wide - 1, last = 1e9, bare = 1e9; x >= 0; x--) { if (lit(x, y)) last = x; if (last - x <= RING) across[y * j.wide + x] = 1; if (none(x, y)) bare = x; if (bare - x <= RING) gap[y * j.wide + x] = 1; }
       for (let y = 0; y < rows; y++) for (let x = 0; x < j.wide; x++) {
         const c = y + skip;
         for (let v = Math.max(0, c - RING); v <= Math.min(n - 1, c + RING); v++) if (across[v * j.wide + x]) { near[y * j.wide + x] = 1; break; }
@@ -318,8 +331,8 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       for (let y = 0; y < rows; y++) {
         const from = (rows - 1 - y) * W, to = y * W, row = Math.min(sh.tall - 1, Math.max(0, Math.floor((p.band[0] + (at + y + 0.5) / j.density) * ky) - sh.top)) * sh.wide;
         for (let x = 0; x < W; x += 4) {
-          const a = buf[from + x + 3];
-          if (!a || !near[y * j.wide + x / 4] || sh.at[row + Math.min(sh.wide - 1, Math.floor((x / 4 + 0.5) * kx))]) continue;
+          const a = buf[from + x + 3], c = row + Math.min(sh.wide - 1, Math.floor((x / 4 + 0.5) * kx));
+          if (!a || !near[y * j.wide + x / 4] || sh.at[c] || (sh.rim[c] && open(x / 4, y))) continue;
           const k = 255 / a;
           d[to + x] = Math.min(255, Math.round(buf[from + x] * k));
           d[to + x + 1] = Math.min(255, Math.round(buf[from + x + 1] * k));
