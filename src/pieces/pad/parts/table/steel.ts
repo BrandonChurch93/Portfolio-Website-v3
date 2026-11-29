@@ -35,7 +35,7 @@ export const KIND = {
   heat: { color: 0x55514d, metal: 1, rough: 0.42, room: 2.2 },
   // A painted panel: dark steel with marks in a worn pale paint, from a picture of its own (MARKS).
   sign: { color: 0x1a1918, metal: 0.4, rough: 0.5, room: 1.6 },
-  // The beacon's lens, and the small marker lights.
+  // The beacon's lens, which is lit once the stone is full (SIGNAL), and the small marker lights.
   lens: { color: 0x2a2724, metal: 0, rough: 0.2, room: 1, glow: 1 },
   marker: { color: 0x1a1412, metal: 0, rough: 0.3, room: 1, glow: 2 },
 } satisfies Record<string, Kind>;
@@ -88,10 +88,16 @@ function marksPicture(): THREE.Texture {
   return t;
 }
 
+// The beacon is dark until the stone is full, and comes on as the signal to go: over the last of the stone's filling,
+// from this share of it. The small marker lights are lit from the start, as they were.
+const SIGNAL = { from: 0.95 };
+
 export const U = {
   // How far in from the stone's rim its light has come, in units, and how strong it is.
   uRin: { value: STONE.r as number },
   uStone: { value: 0 },
+  // How far on the beacon is.
+  uBeacon: { value: 0 },
   uMarks: { value: null as THREE.Texture | null },
 };
 
@@ -108,7 +114,7 @@ const f = (x: number) => x.toFixed(4);
 const HEAD = /* glsl */ `
 varying float vKind;
 varying vec3 vPad;
-uniform float uRin, uStone;
+uniform float uRin, uStone, uBeacon;
 uniform sampler2D uMarks;
 varying vec3 vSign;
 ${NOISE}
@@ -201,7 +207,7 @@ function material(name: string): THREE.MeshStandardMaterial {
     s = s.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = mix(KM[kk], 0.0, paint);');
     s = s.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (KG[kk] > 1.5) totalEmissiveRadiance += ${lin(hex('flame'))} * 0.9 + ${lin(hex('ember'))} * 2.0;
-  else if (KG[kk] > 0.5) totalEmissiveRadiance += mix(${lin(hex('hot'))}, ${lin(hex('pale'))}, 0.7) * 3.2;`);
+  else if (KG[kk] > 0.5) totalEmissiveRadiance += mix(${lin(hex('hot'))}, ${lin(hex('pale'))}, 0.7) * 3.2 * uBeacon;`);
     s = s.replace('#include <lights_fragment_begin>', L);
     s = s.replace('#include <lights_fragment_end>', `
   {
@@ -225,12 +231,14 @@ function material(name: string): THREE.MeshStandardMaterial {
   return m;
 }
 
-// The halo round the beacon: a soft disc of light, added, worked out in its own small shader.
+// The halo round the beacon: a soft disc of light, added, worked out in its own small shader. It is there as far as
+// the beacon is on.
 function halo(): THREE.ShaderMaterial {
   const c = new THREE.Color(hex('hot')).lerp(new THREE.Color(hex('pale')), 0.4).multiplyScalar(0.9);
   const m = new THREE.ShaderMaterial({
+    uniforms: { uBeacon: U.uBeacon },
     vertexShader: 'varying vec2 vQ; void main(){ vQ = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vQ; void main(){ float d = length(vQ); float a = exp(-d * d * 30.0) * 0.9 + exp(-d * d * 7.0) * 0.18; a *= 1.0 - smoothstep(0.8, 1.0, d); gl_FragColor = vec4(vec3(${f(c.r)}, ${f(c.g)}, ${f(c.b)}) * a, 0.0); }`,
+    fragmentShader: `uniform float uBeacon; varying vec2 vQ; void main(){ float d = length(vQ); float a = exp(-d * d * 30.0) * 0.9 + exp(-d * d * 7.0) * 0.18; a *= (1.0 - smoothstep(0.8, 1.0, d)) * uBeacon; gl_FragColor = vec4(vec3(${f(c.r)}, ${f(c.g)}, ${f(c.b)}) * a, 0.0); }`,
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
   });
   m.name = 'pad-halo';
@@ -243,10 +251,12 @@ export function steelMaterials(): Steel {
   return { cast: material('pad-steel'), fine: material('pad-steel-fine'), halo: halo() };
 }
 
-// Sets what the stone's light is: how far it is lit and how strongly.
+// Sets what the stone's light is: how far it is lit and how strongly. And the beacon, which follows from it.
 export function setStone(fill: number): void {
   U.uRin.value = litFrom(fill);
   U.uStone.value = fill > 0 ? 1 : 0;
+  const k = Math.min(1, Math.max(0, (fill - SIGNAL.from) / (1 - SIGNAL.from)));
+  U.uBeacon.value = k * k * (3 - 2 * k);
 }
 
 // Two builders, one for the large forms that cast the cursor light's shadows and one for the fine parts that do not,
