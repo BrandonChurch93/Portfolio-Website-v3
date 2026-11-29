@@ -10,6 +10,7 @@ import { clock } from '../world/clock';
 import type { Anchor, Way } from '../world/struck';
 import type { DeskLike, PropLike, ThingLike } from './pictures';
 import { tiers } from '../world/tier';
+import { stepKeys } from './keys';
 import { ABOUT, BOARD, CX, SKILLS, SWING, swingOf, throwLine } from './plan';
 
 // What the stream does to Skills and About. The page lays things out. This reads where they are, hands the stream's
@@ -331,6 +332,9 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   };
   addEventListener('pointermove', brush, { passive: true });
 
+  // Space and Page Down never carry a row the stream has not reached over the top of the screen (./keys.ts).
+  const keys = stepKeys(rows, (i) => !stream?.runs() || stream.since(`row${i}`) > 0);
+
   // Keyboard focus on anything in About brings the whole of About on at once.
   const focusIn = () => { focused = true; }, focusOut = (e: FocusEvent) => { if (!parts.about.contains(e.relatedTarget as Node | null)) focused = false; };
   parts.about.addEventListener('focusin', focusIn);
@@ -383,6 +387,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
       disposed = true;
       idle();
       removeEventListener('pointermove', brush);
+      keys();
       parts.about.removeEventListener('focusin', focusIn);
       parts.about.removeEventListener('focusout', focusOut);
       if (!host) stream?.dispose();

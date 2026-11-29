@@ -36,7 +36,7 @@ export const build: PartFactory = async ({ tier }) => {
   const b = new Builder(), put = at(...MID);
   for (const g of curvedSlab(PANEL.W, -PANEL.H / 2, PANEL.H / 2, PANEL.back, PANEL.face, 7, PANEL.edge)) b.add(g, M.body, put);
   // The chin stands flush with the glass, under it.
-  for (const g of curvedSlab(PANEL.W - 2 * PANEL.lip, -PANEL.H / 2 + 0.6, GLASS.y0 - 0.25, PANEL.face - 3, PANEL.glassFront, 6, 1.2)) b.add(g, M.body, put);
+  for (const g of curvedSlab(PANEL.W - 2 * PANEL.lip, -PANEL.H / 2 + 0.6, GLASS.y0 - 0.25, PANEL.face - 3, PANEL.glassFront, 6, 1.2, 96, PANEL.chinRound)) b.add(g, M.body, put);
   b.add(shell(), M.shell, put);
   stand(b, M);
   for (const g of curvedSlab(GLASS.x1 - GLASS.x0, GLASS.y0, GLASS.y1, PANEL.glassBack, PANEL.glassFront, 5.6, 0.45)) b.add(g, M.glass, put, { shadow: false });

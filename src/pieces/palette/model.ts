@@ -611,6 +611,10 @@ const AXIS = { apex: 108, rise: 0.15, shallow: 6, z: HOLE.z } as const;
 // The varnish's sheen: the sharpness and strength of the broad band and of the brighter middle inside it.
 // The lines the room's light draws down turned things (palLine): how sharp, and how bright.
 const FINISH = { blade: 1.0, metal: { sharp: 300, soft: 3, k: 3.2 }, lacquer: { sharp: 1400, k: 1.3 }, satin: { sharp: 90, k: 0.22 } } as const;
+// The knife's blade mirrors a pale band that slides along it with the pointer's light: this far toward its tip and
+// toward its heel. Toward the heel it stops with the band still whole on the blade, so the blade has something pale
+// to mirror at rest, where the light stands far to the right (at 1.5 the band slid off and the blade read as a hole).
+const BLADE_SLIDE = { tip: -1.5, heel: 0.2 } as const;
 // The wet paint's highlight: how sharp, and how bright.
 const PAINT_GLINT = { sharp: 90, cut: [0.035, 0.075], k: 1.8, softK: 1.2 } as const;
 // How the board falls off: the share of its own brown it keeps, how much darker it goes from z = from to z = to (its
@@ -1003,7 +1007,7 @@ function metalMaterial(u: Shared): THREE.MeshPhysicalMaterial {
       float along = dot(q, kd) / ${KNIFE.blade.len.toFixed(1)}, across = dot(q, vec2(-kd.y, kd.x));
       float bw = ${(KNIFE.blade.w / 2).toFixed(2)} * pow(sin(1.5708 * min(1.0, along / 0.68)), 0.62) * (along > 0.68 ? 1.0 - 0.78 * smoothstep(0.68, 1.0, along) : 1.0);
       vec3 Tm = 0.5 * (uTubeA + uTubeB) + vViewPosition;
-      float t = along + 0.12 * across / max(bw, 1.0) - 0.3 * clamp(Tm.x / 0.2, -1.5, 1.5);
+      float t = along + 0.12 * across / max(bw, 1.0) - 0.3 * clamp(Tm.x / 0.2, ${BLADE_SLIDE.tip.toFixed(1)}, ${BLADE_SLIDE.heel.toFixed(1)});
       vec3 sweep = mix(${L('bronze-deep', 0.12)}, ${L('bronze', 0.42)} * 0.85 + ${L('text-3', 0.3)} * 0.15, smoothstep(0.02, 0.5, t));
       sweep = mix(sweep, ${L('bronze', 0.3)}, smoothstep(0.75, 1.0, t));
       sweep += ${L('pale')} * (exp(-pow((t - 0.62) / 0.06, 2.0)) * 1.3 + exp(-pow((t - 0.62) / 0.16, 2.0)) * 0.25);
