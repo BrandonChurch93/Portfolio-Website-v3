@@ -6,6 +6,7 @@
 //   await finish({ made, win, around, file: 'towers-city', draft })
 import { pack } from '../../lib/pack.mjs';
 import { png } from '../../lib/png.mjs';
+import { webp } from '../../maps.mjs';
 import { bake } from '../../lib/bake.mjs';
 import { L, P, light, linear, storeBounce } from '../../lib/plan.mjs';
 import { FRONT, PALE_STONE, PLACE, STONES, WARM, WINDOW, stoneOf } from '../../../../src/pieces/world/parts/towers/windows.ts';
@@ -246,5 +247,6 @@ export async function finish({ made, win, around = [], file, draft, meta = {}, s
   const triangles = meshes.reduce((s, m) => s + m.indices.length / 3, 0);
   pack(`public/world/${file}.bin`, meshes, { windows: `${file}-windows.png`, triangles, draft, ...meta });
   png(`public/world/${file}-windows.png`, win.size, win.tall, win.data, 3);
+  await webp(`${file}-windows.png`);
   console.log(`${file}: ${triangles} triangles (${meshes.map((m) => `${m.name} ${m.indices.length / 3}`).join(', ')}), windows lit ${(100 * win.lit()).toFixed(0)}%, ${((performance.now() - began) / 1000).toFixed(1)} s`);
 }

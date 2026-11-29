@@ -14,6 +14,9 @@ import { live } from './towers/live';
 // alone, from its own make (step.mjs).
 
 const FILES = { city: 'towers-city.bin', step: 'tower-step.bin' } as const;
+// The file names its map of windows as its maker wrote it, a PNG. The page asks for the same numbers as a WebP
+// without loss, which scripts/world/maps.mjs makes from it and is the smaller file.
+const packed = (file: string): string => file.replace(/\.png$/, '.webp');
 
 function windows(file: string): Promise<THREE.Texture> {
   return new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).then((t) => {
@@ -29,7 +32,7 @@ function windows(file: string): Promise<THREE.Texture> {
 export const build: PartFactory = async ({ query, renderer, tier }) => {
   const group = new THREE.Group(), made: { dispose(): void }[] = [];
   const which = query.get('towers') === 'step' ? 'step' : 'city';
-  const file = await load(FILES[which]), map = await windows(String(file.meta.windows));
+  const file = await load(FILES[which]), map = await windows(packed(String(file.meta.windows)));
   const wake = wakes(query);
   const m = materials(map, wake?.uniform, isHazed(query), isNewLook(query));
   made.push(map, m);

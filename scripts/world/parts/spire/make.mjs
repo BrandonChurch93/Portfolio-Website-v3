@@ -18,6 +18,7 @@
 // round its inner one, and grooves round its faces. The podium and the court are round 1's, its lobby lit.
 import { pack } from '../../lib/pack.mjs';
 import { png } from '../../lib/png.mjs';
+import { webp } from '../../maps.mjs';
 import { bake } from '../../lib/bake.mjs';
 import { any as anyHit, build as buildBvh } from '../../lib/bvh.mjs';
 import * as THREE from 'three';
@@ -768,4 +769,5 @@ const { segs, ...section } = S.ring;
 const COURT = { top: S.court.top, front: S.podium.w / 2, steps: [S.court.nose[0]], doors: (({ main, side: [a, b] }) => [[0, main, 1], [(a + b) / 2, (b - a) / 2, 0.6], [-(a + b) / 2, (b - a) / 2, 0.6]])(S.podium.portals) };
 pack('public/world/spire.bin', meshes, { windows: 'spire-windows.png', triangles, draft, ledges: LEDGES, profile: PROFILE, ring: section, court: COURT });
 png('public/world/spire-windows.png', win.size, win.size, win.data, 3);
+await webp('spire-windows.png');
 console.log(`spire: ${triangles} triangles (${meshes.map((m) => `${m.name} ${m.indices.length / 3}`).join(', ')}), windows lit ${(100 * win.lit()).toFixed(0)}%, ${((performance.now() - began) / 1000).toFixed(1)} s`);

@@ -111,7 +111,7 @@ const COL = COLUMNS.split(' ');
 const ROWS = 6;
 
 export const build: PartFactory = async ({ query, renderer }) => {
-  const [file, maps] = await Promise.all([load('debris.bin'), stoneMaps(renderer)]);
+  const [file, maps] = await Promise.all([load('debris.bin', true), stoneMaps(renderer)]);
   const models = [...file.meshes.values()], col = Object.fromEntries(COL.map((c, i) => [c, i])) as Record<string, number>;
   let table = file.meta.pieces as number[][];
   if (query.get('debris') === 'models') {

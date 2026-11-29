@@ -91,7 +91,7 @@ function heights(renderer: THREE.WebGLRenderer, mapA: THREE.Texture, crest: THRE
 
 export const build: PartFactory = async ({ query, renderer }) => {
   if (query.get('landdebug') === 'off') return { group: new THREE.Group() };
-  const [file, a, b, lots, light] = await Promise.all([load('land.bin'), picture('land-a.png', false), picture('land-b.png', false), picture('land-lots.png', true), picture('land-light.png', false)]);
+  const [file, a, b, lots, light] = await Promise.all([load('land.bin'), picture('land-a.webp', false), picture('land-b.webp', false), picture('land-lots.webp', true), picture('land-light.webp', false)]);
   const ground = file.meshes.get('ground');
   if (!ground) throw new Error('land.bin holds no ground: make it again with scripts/world/parts/land/make.mjs');
   const crest = floats(crestTexels(), ROW, DUNES.length);
