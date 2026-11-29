@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { slice } from '../../../world/build';
-import { CORE, DEBRIS, LIGHT, MOONWARD, SCALE, SMALL, fromPicture } from '../layout';
+import { CORE, DEBRIS, LIGHT, MOONWARD, SCALE, SMALL, fromPicture, isNewLook } from '../layout';
 import { STONE, STONE_VERT_PARS, stoneMaps, stoneShader } from './rock/stone';
 import { color, lit, stone } from '../light';
 import { load } from '../files';
@@ -8,6 +8,7 @@ import type { PartFactory } from '../part';
 import { KIND } from './debris/motion';
 import { COLUMNS, LOOK as DRAWN, MOON_SHARE } from './debris/table';
 import * as S from './debris/shaders';
+import { CHIPS, apart, type Laid } from './debris/chipped';
 
 // What broke away: the pieces of the planet that hang under it, caught in its gravity, as one scene. The field is
 // the original plan's (scripts/world/debris-plan.json), made by scripts/world/parts/debris/make.mjs into
@@ -105,6 +106,13 @@ const LOOK = {
   facets: [9, 0.26, 3.2, 0.15] as const,
   // The pits of a broken face: the share of cells that hold one, how dark a pit is, and the cell in units.
   pits: [0.24, 0.25, 1.1] as const,
+  // In the new look whole, the largest pieces (CHIPS.big in ./debris/chipped.ts) take a finer grain over the stone
+  // they have (FINE in ./debris/shaders.ts; the list's 134, see ./debris/chipped.ts): a grain's size in units and
+  // the larger grain's against it, how far a place's tone swings to each side of what it has, and how much of its
+  // relief the light sees. It swings about the tone, so a piece is as dark as picture 9 set it. The rest of the
+  // grain's numbers are GRAIN, in ./debris/chipped.ts. Their sharp edges are chipped as well: the flakes' own
+  // numbers are CHIPS, in the same file.
+  fine: { cell: [1.25, 2.6] as const, tone: 0.7, relief: 3 },
 };
 // How each row of the table is laid into the texture: the columns of the file's table.
 const COL = COLUMNS.split(' ');
@@ -147,21 +155,48 @@ export const build: PartFactory = async ({ query, renderer }) => {
   pieces.magFilter = pieces.minFilter = THREE.NearestFilter;
   pieces.needsUpdate = true;
 
+  // In the new look whole the largest pieces' sharp edges are chipped and their grain is finer (the list's 134,
+  // ./debris/chipped.ts). Each such piece has a model of its own, laid here triangle by triangle, each vertex knowing
+  // its triangle's sharp edges. In every other look `fine` is empty and every piece is laid as it was.
+  const newLook = isNewLook(query) && query.get('debris') !== 'models', fine = new Map<number, Laid>();
+  if (newLook) {
+    for (const p of table) {
+      const k = p[col.model], m = models[k], g = m.geometry;
+      if (p[col.kind] !== KIND.plate || (p[col.big] ?? 0) < CHIPS.big || m.info.shared || fine.has(k) || !g.index) continue;
+      const q = g.attributes.position.array as Uint16Array, count = g.attributes.position.count, at = new Float32Array(count * 3);
+      for (let j = 0; j < count; j++) for (let a = 0; a < 3; a++) at[j * 3 + a] = m.at.getComponent(a) + (q[j * 3 + a] / 65535) * m.size;
+      fine.set(k, await apart({ pos: at, nor: (g.attributes.normal as THREE.InterleavedBufferAttribute).data.array as Int16Array, light: g.attributes.aLight.array as Uint8Array, bounce: g.attributes.aBounce.array as Uint8Array, index: Uint32Array.from(g.index.array) }));
+    }
+  }
+
   // Every piece laid into one mesh from its model, each vertex knowing its piece.
   let verts = 0, tris = 0;
   for (const p of table) {
-    const g = models[p[col.model]].geometry;
-    verts += g.attributes.position.count;
-    tris += (g.index?.count ?? 0) / 3;
+    const g = models[p[col.model]].geometry, f = fine.get(p[col.model]);
+    verts += f ? f.pos.length / 3 : g.attributes.position.count;
+    tris += f ? f.index.length / 3 : (g.index?.count ?? 0) / 3;
   }
   const pos = new Float32Array(verts * 3), nor = new Int16Array(verts * 4), light = new Uint8Array(verts * 4), bounce = new Uint8Array(verts * 4), id = new Uint16Array(verts), idx = new Uint32Array(tris * 3);
+  // Each vertex's sharp edges, in the new look whole: all noughts on a piece that has none.
+  const edge = newLook ? new Uint16Array(verts * 4) : null;
   let v = 0, t = 0;
   for (let i = 0; i < n; i++) {
     const p = table[i], core = Math.round(p[col.core] * 255), b = [p[col.br], p[col.bg], p[col.bb]].map((x) => Math.round(x * 255)), open = 1 - (p[col.shut] ?? 0);
     const moon = Math.round(255 * MOON_SHARE * (p[col.moon] ?? 1));
     const m = models[p[col.model]], g = m.geometry, k = g.attributes.position.count, q = g.attributes.position.array as Uint16Array;
     const nn = (g.attributes.normal as THREE.InterleavedBufferAttribute).data.array as Int16Array, ll = g.attributes.aLight.array as Uint8Array, bb = g.attributes.aBounce.array as Uint8Array;
-    const shared = Boolean(m.info.shared);
+    const shared = Boolean(m.info.shared), f = fine.get(p[col.model]);
+    if (f) {
+      // A model laid apart is laid as it is: its vertices are in units already.
+      const count = f.pos.length / 3;
+      pos.set(f.pos, v * 3); nor.set(f.nor, v * 4); light.set(f.light, v * 4); bounce.set(f.bounce, v * 4); edge?.set(f.edge, v * 4);
+      id.fill(i, v, v + count);
+      for (let j = 0; j < f.index.length; j++) idx[t + j] = f.index[j] + v;
+      v += count;
+      t += f.index.length;
+      if (i % 150 === 149) await slice();
+      continue;
+    }
     for (let j = 0; j < k; j++) {
       for (let a = 0; a < 3; a++) pos[(v + j) * 3 + a] = m.at.getComponent(a) + (q[j * 3 + a] / 65535) * m.size;
       nor.set(nn.subarray(j * 4, j * 4 + 4), (v + j) * 4);
@@ -182,6 +217,7 @@ export const build: PartFactory = async ({ query, renderer }) => {
   geometry.setAttribute('aLight', new THREE.BufferAttribute(light, 4, true));
   geometry.setAttribute('aBounce', new THREE.BufferAttribute(bounce, 4, true));
   geometry.setAttribute('aPiece', new THREE.BufferAttribute(id, 1));
+  if (edge) geometry.setAttribute('aEdge', new THREE.BufferAttribute(edge, 4));
   geometry.setIndex(new THREE.BufferAttribute(idx, 1));
   // Where the pieces can be, for the stage's reckoning of what is on the screen: they are moved in the shader.
   geometry.boundingBox = new THREE.Box3(new THREE.Vector3(-730, DEBRIS.low, -200), new THREE.Vector3(730, CORE.at[1] - 120, 760));
@@ -209,6 +245,7 @@ export const build: PartFactory = async ({ query, renderer }) => {
     uStreamLight: { value: new THREE.Vector4(pick(4, LOOK.stream.main[0]), ...LOOK.stream.main.slice(1), 0) }, uStreamColor: { value: LOOK.stream.color }, uCarried: { value: new THREE.Vector3(pick(9, LOOK.carried[0]), LOOK.carried[1], LOOK.carried[2]) },
     uDeep: { value: new THREE.Vector3(...LOOK.deep) }, uStudio: { value: query.get('debris') === 'models' ? 1 : 0 }, uShow: { value: Number(query.get('debrisshow') ?? 0) || 0 },
     uStoneAt: { value: new THREE.Vector3(...LOOK.stoneAt) }, uStoneSpread: { value: new THREE.Vector3(...LOOK.stoneSpread) }, uStoneRelief: { value: LOOK.relief }, uGreatRelief: { value: LOOK.greatRelief }, uFacet: { value: new THREE.Vector4(...LOOK.facets) }, uPits: { value: new THREE.Vector3(...LOOK.pits) },
+    ...(newLook ? { uFine: { value: new THREE.Vector4(CHIPS.big, LOOK.fine.tone, LOOK.fine.cell[0], LOOK.fine.relief) }, uFineWide: { value: LOOK.fine.cell[1] }, uChips: { value: new THREE.Vector4(CHIPS.cell, CHIPS.none, CHIPS.deep, CHIPS.corner) }, uChipsLight: { value: new THREE.Vector4(CHIPS.tilt, CHIPS.lean, CHIPS.tone, CHIPS.drift) }, uChipsShape: { value: new THREE.Vector4(CHIPS.wide[0], CHIPS.wide[1], CHIPS.least, CHIPS.battered) }, uChipsSmall: { value: new THREE.Vector3(CHIPS.small[0], CHIPS.small[1], CHIPS.side) } } : {}),
     uCracks: { value: at(...fromPicture(LOOK.cracks.at[0], LOOK.cracks.at[1], LOOK.cracks.at[2])) }, uCracksI: { value: new THREE.Vector3(pick(11, LOOK.cracks.power), LOOK.cracks.half, LOOK.cracks.reach) },
     uLineA: { value: lines.map((l) => l.a) }, uLineB: { value: lines.map((l) => l.b) }, uLineI: { value: lines.map(() => new THREE.Vector2(pick(6, LOOK.stream.small[0]), LOOK.stream.small[1])) },
   };
@@ -224,14 +261,14 @@ export const build: PartFactory = async ({ query, renderer }) => {
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\n${STONE_VERT_PARS}\n${S.VERT_PARS}`)
-        .replace('#include <beginnormal_vertex>', `${S.VERT_MOTION}\nvec3 objectNormal = dNor;`)
+        .replace('#include <common>', `#include <common>\n${STONE_VERT_PARS}\n${S.VERT_PARS}${newLook ? S.CHIP_VERT_PARS : ''}`)
+        .replace('#include <beginnormal_vertex>', `${S.VERT_MOTION}${newLook ? S.CHIP_VERT : ''}\nvec3 objectNormal = dNor;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${S.VERT_LIGHT}`);
       // What is laid after a chunk here runs after the stone's own, which is laid after it next.
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\n${S.FRAG_PARS}`)
+        .replace('#include <common>', `#include <common>\n${S.FRAG_PARS}${newLook ? S.FINE_PARS : ''}`)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>\n${S.MOON_PARS}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>\n${S.COLOR}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>${newLook ? S.FINE_SLOPES : ''}\n${S.COLOR[0]}${newLook ? S.FINE : ''}${S.COLOR[1]}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${S.NORMAL}`)
         .replace('#include <lights_fragment_begin>', `${S.MOON_SWAP}\n#include <lights_fragment_begin>\n${S.LIGHT}`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n${S.NIGHT}`)
@@ -241,7 +278,7 @@ export const build: PartFactory = async ({ query, renderer }) => {
       (sh.uniforms.uStoneStreamPower as { value: number }).value = 0;
       if (depth) sh.fragmentShader = sh.fragmentShader.replace(/void main\(\) \{[\s\S]*$/, 'void main() { gl_FragColor = vec4( 0.0 ); }');
     };
-    return lit(m, { key: depth ? 'debris-depth' : 'debris', baked: true });
+    return lit(m, { key: `${depth ? 'debris-depth' : 'debris'}${newLook ? '-fine' : ''}`, baked: true });
   };
   const material = make(false), deep = early ? make(true) : null;
   if (deep) {
