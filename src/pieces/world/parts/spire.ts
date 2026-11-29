@@ -13,7 +13,7 @@ import { wakes } from './towers/wake';
 // pixel, so its outline is given the share of each pixel it covers. ?spirering=0 leaves the ring out and
 // ?spireringlight=0 its light on the tower, to see each against its absence.
 
-const FILE = 'spire.bin', WINDOWS = 'spire-windows.png';
+const FILE = 'spire.bin', WINDOWS = 'spire-windows.webp';
 
 export const build: PartFactory = async (ctx) => {
   const group = new THREE.Group();

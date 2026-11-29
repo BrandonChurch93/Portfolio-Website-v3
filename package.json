@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start -p 5331 -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && node scripts/world/lib/check-bake.mjs --quick && node scripts/world/lib/check-surface.mjs --quick && node scripts/world/shade.mjs --check",
+    "test": "npm run typecheck && node scripts/world/lib/check-bake.mjs --quick && node scripts/world/lib/check-surface.mjs --quick && node scripts/world/shade.mjs --check && node scripts/world/maps.mjs --check",
     "shot": "node scripts/shot.mjs",
     "strip": "node scripts/strip.mjs",
     "live": "node scripts/live.mjs",
