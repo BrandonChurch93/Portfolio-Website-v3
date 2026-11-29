@@ -33,8 +33,8 @@ const MOV_N = new THREE.Vector3(Math.sin(STAND.deg * DEG), Math.cos(STAND.deg * 
 
 // It frames a fixed height of its world: the watch's silhouette is VIEW.wide of the host's height across or VIEW.tall down,
 // whichever binds, and centred on the host's middle. The stream meets it at the left most point of the silhouette
-// on the line across the host's middle.
-function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; at: THREE.Vector3; span: [number, number]; box: [number, number, number, number] } {
+// on the line across the host's middle. dial: where the dial's middle stands in the host, given as strike is.
+function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; dial: Anchor; at: THREE.Vector3; span: [number, number]; box: [number, number, number, number] } {
   const cam = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.01, 10);
   const put = { mov: (v: Vec3) => stand(...v), crown: (v: Vec3) => turned(...v, SPIN.crown) };
   const loops = silhouette().map((l) => l.pts.map((v) => toWorld(...(l.pose ? put[l.pose](v) : v))));
@@ -62,7 +62,7 @@ function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; at: T
     const t = ay / (ay - by), x = ax + (bx - ax) * t;
     if (x < best) { best = x; hit.copy(a).lerp(b, t); }
   }
-  return { target, dist, strike: [Number(best.toFixed(4)), 0], at: hit, span: [box[1], box[3]], box };
+  return { target, dist, strike: [Number(best.toFixed(4)), 0], dial: at(toWorld(DIAL.x, DIAL_FACE.y, DIAL.z)), at: hit, span: [box[1], box[3]], box };
 }
 const FRAME = framing();
 const STRIKE_W = FRAME.at;
@@ -99,6 +99,10 @@ const FILL = 0.06;
 const FLASH_KEY = { power: 18, at: [-0.4, 0.13, -0.32] as const, soft: 2.5, fill: 0 };
 const STRIKE_LIGHT = { base: 0.0012, flash: 0.014 } as const;
 const TURN = { yaw: 5, pitch: 3, omega: 6.5 } as const;
+// The numerals keep a little of the stream's light between its waves (run.ts) and give it up as the pointer's light
+// comes to the watch, so that under that light the dial is lit as it always has been. They keep all of it with the
+// pointer's light further than `clear` from the dial's middle and none of it within `near`, in heights of the host.
+const HELD = { near: 0.9, clear: 1.2 } as const;
 const MASK = 'linear-gradient(to right, transparent 2%, #000 12%, #000 88%, transparent 98%), linear-gradient(to bottom, transparent 5%, #000 11%, #000 89%, transparent 95%)';
 const SHARDS_MOST = 64;
 // The watch runs while this much of the stream is on it, and its balance swings with how much.
@@ -329,7 +333,9 @@ export function createWatch(): StruckPiece {
     const amp = quiet() ? 0 : smooth(on / 0.6) * (lit >= 0 ? smooth(lit / 0.25) : 0);
     const tau = still() ? Math.max(0, since - 0.3) : ran;
     const glow = on * (lit >= 0 ? smooth(lit / 0.05) : 0);
-    return runner!.at(tau, amp, lit, glow, quiet(), start);
+    // How far the pointer's light stands from the dial's middle, in host heights: the numerals keep their light by it.
+    const far = Math.hypot((lampUV.x - 0.5) * (stage!.width / Math.max(1, stage!.height)) - FRAME.dial[0], lampUV.y - 0.5 - FRAME.dial[1]);
+    return runner!.at(tau, amp, lit, glow, quiet(), start, smooth((far - HELD.near) / (HELD.clear - HELD.near)));
   };
 
   let held = false, owed = 0, heldLamp = lampUV;
