@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../../config/palette';
 import { LIGHT, MOONWARD, SCALE, SPIRE } from '../../layout';
-import { METAL, WARM, lit } from '../../light';
+import { METAL, WARM, lit, richer } from '../../light';
 import { WINDOW } from './windows';
 import { STONES } from './stones';
 import { WOKEN } from '../towers/materials';
@@ -1011,7 +1011,7 @@ vec3 goldFluted( const in vec3 viewDir, const in vec3 n, const in float rough ) 
 	vec3 near = gDetail > 0.0 ? goldIBL( viewDir, n, rough ) : far;
 	return mix( far, near, gDetail ) * ( 1.0 - ${f(GOLD.valley)} * gValley );
 }
-#endif
+#endif${richer.pars()}
 void main() {`).replace('#include <opaque_fragment>', `{
 	float lv = max( outgoingLight.r, 0.0 );
 	#ifdef SPIRE_RING
@@ -1023,7 +1023,7 @@ void main() {`).replace('#include <opaque_fragment>', `{
 	#endif
 	vec3 c = mix( mix( vec3( ${GRADE.deep.map(f).join(', ')} ), ${lin3(METAL.gold)}, smoothstep( ${f(GRADE.at[0])}, ${f(GRADE.at[1])}, lv ) ), ${lin('pale')}, smoothstep( ${f(GRADE.at[1])}, ${ring ? f(RING.pale) : f(GRADE.at[2])}, lv ) );
 	float most = ${f(GRADE.most[0])}, room = ${f(GRADE.most[1] - GRADE.most[0])};
-	if ( vGild.y < 2.5 ) outgoingLight = tKeep( c * ( lv < most ? lv : most + room * ( 1.0 - exp( - ( lv - most ) / room ) ) ) );
+	if ( vGild.y < 2.5 ) outgoingLight = tKeep( ${richer.of('c')} * ( lv < most ? lv : most + room * ( 1.0 - exp( - ( lv - most ) / room ) ) ) );
 	#ifdef SPIRE_RING
 		// The spark is laid on after the gold's grade, which eases every bright toward pale and would leave it no
 		// brighter than the band's own sheen: it is the cursor's light itself, pale, on the gold.
@@ -1043,7 +1043,7 @@ void main() {`).replace('#include <opaque_fragment>', `{
 #include <opaque_fragment>`);
   };
   if (ring) m.depthWrite = false;
-  return lit(m, { key: ring ? 'spire-ring' : 'spire-gold', baked: true, core: false, glint: true });
+  return lit(m, { key: `${ring ? 'spire-ring' : 'spire-gold'}${richer.key()}`, baked: true, core: false, glint: true });
 }
 
 export interface SpireMaterials { stone: THREE.MeshStandardMaterial; bay: THREE.MeshStandardMaterial; gold: THREE.MeshStandardMaterial; ring: THREE.MeshStandardMaterial; dispose(): void }

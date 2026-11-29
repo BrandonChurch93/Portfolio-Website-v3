@@ -3,7 +3,7 @@ import { hex } from '../../../../config/palette';
 import { DUST, FAR as HAZE, farOf } from '../../far';
 import { HOST, LAND, MOONWARD, SCALE, WORLD, ground } from '../../layout';
 import { STEP, TOWERS } from '../../placed';
-import { METAL, WARM as KEPT, lit } from '../../light';
+import { METAL, WARM as KEPT, lit, richer } from '../../light';
 import { FRONT, LANTERN_AT, PALE_STONE, PLACE, SLIVER, STONES, WARM, WINDOW } from './windows';
 import { OBELISK, SUN, discAt, obeliskPoint } from './marks';
 import { HOSTED, LAMPED } from '../rock/drawn';
@@ -788,6 +788,8 @@ const MOONXZ = (() => { const l = Math.hypot(MOONWARD[0], MOONWARD[2]); return [
 // of the three faces by its share, with nothing kept between one part of the shader and the next: the stage's own
 // sum of a reed's light, and globals carried from one part of the shader to the next, both came out wrong on this
 // machine's driver (the flank that mirrors the moon drew nearly black).
+// In the new look whole the gold is richer (GOLD.deeper and `richer` in ../../light.ts): what it shows is passed
+// through goldRicher at the end. In every other look `richer` adds nothing and the shader is what it was.
 function gold(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: METAL.gold, roughness: GOLD.rough, metalness: 1 }), moon = new THREE.Vector3(...MOONWARD).normalize();
   const a = GOLD.fillet * 0.5;
@@ -797,7 +799,7 @@ function gold(): THREE.MeshStandardMaterial {
       .replace('#include <common>', '#include <common>\nattribute vec3 flute;\nvarying vec3 vFlute;\nvarying vec3 vWPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlute = flute;\nvWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 uMoonward;
+uniform vec3 uMoonward;${richer.pars()}
 varying vec3 vFlute;
 varying vec3 vWPos;
 float tThin;
@@ -972,14 +974,14 @@ if ( vFlute.y > 0.5 && vFlute.y < 1.5 ) {
 		float ls = ${f(MARK.obelisk.hold)} * ( 1.0 - exp( - obStreak / ${f(MARK.obelisk.hold)} ) );
 		c = mix( ${v3(MARK.obelisk.body)}, ${lin3(METAL.gold)}, smoothstep( og.x, og.y, lv ) );
 		vec3 body = c * lv * ${f(MARK.obelisk.gain)};
-		outgoingLight = max( tKeep( body + mix( ${lin3(METAL.gold)}, ${lin('pale')}, smoothstep( og.z, og.w, ls ) ) * ls * ${f(MARK.obelisk.gain)} ), 0.0 );
-	} else outgoingLight = max( tKeep( c * lv ), 0.0 );
+		outgoingLight = max( tKeep( ${richer.of(`body + mix( ${lin3(METAL.gold)}, ${lin('pale')}, smoothstep( og.z, og.w, ls ) ) * ls * ${f(MARK.obelisk.gain)}`)} ), 0.0 );
+	} else outgoingLight = max( tKeep( ${richer.of('c')} * lv ), 0.0 );
 	// His lantern's room, seen through its slots: a light of its own (LANTERN.glow), brightest at its middle.
 	if ( vFlute.y > 2.5 ) outgoingLight = ${lin3(LANTERN_LIGHT)} * ${f(LANTERN.glow)} * ( 0.75 + 0.25 * sin( 3.14159265 * clamp( vFlute.x, 0.0, 1.0 ) ) );
 }
 #include <opaque_fragment>`);
   };
-  return lit(m, { key: 'towers-gold', baked: true, core: false, glint: true });
+  return lit(m, { key: `towers-gold${richer.key()}`, baked: true, core: false, glint: true });
 }
 
 export interface TowerMaterials { stone: THREE.MeshStandardMaterial; bay: THREE.MeshStandardMaterial; gold: THREE.MeshStandardMaterial; dispose(): void }
