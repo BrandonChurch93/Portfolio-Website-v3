@@ -4,11 +4,12 @@ import { MAT, PLACES } from '../layout';
 import type { DeskPart, PartFactory } from '../part';
 import { barrel, byFacing, cap, DEG, plate, roundedPath, stadium, sweep, turned, type Step } from './tablet/forms';
 import { tabletMaterials } from './tablet/materials';
-import { makeDisplay } from './tablet/display';
+import { DRAW, makeDisplay } from './tablet/display';
 
 // His tablet with its pencil beside it, on the mat at the left under the desk lamp. A large thin tablet in warm dark
 // steel and dark glass, no mark on it anywhere, propped at a drawing angle on a low bronze stand, the drawing he is
-// working on lit on its screen when the desk comes on. Nothing of it moves by itself.
+// working on lit on its screen when the desk comes on. As it lights, the drawing draws itself in, and then nothing
+// of it moves by itself.
 
 // The tablet, in its own frame: x across, y up the screen, z out of the screen from its back at z = 0.
 const T = { hw: 140.8, hh: 107.75, r: 18.5, thick: 5.1 } as const;
@@ -27,6 +28,10 @@ const PEN = { len: 166, r: 4.45, flat: 3.6, back: 1.5, dome: 0.4, cone: 13.3, sh
 const GLOW = 1.2, SHEEN = 0.05;
 // The screen's light on the mat: how wide and how far out it reaches, in millimetres, and how strong it is at full.
 const SPILL = { w: 380, d: 120, k: 0.95 } as const;
+// The drawing draws itself in from when the page lights the tablet, which is this many seconds after the stream
+// strikes the lamp (SHOW.tablet in src/skills/stage.ts). The desk is told the seconds since the strike only until
+// they pass `told` (setStream in ../index.ts), so from there the tablet counts on by the clock.
+const DRAWS = { from: 0.2, told: 2 } as const;
 
 const tan = Math.tan(STAND.tilt), cos = Math.cos(STAND.tilt);
 // The top of a cheek at a place along the stand: just under the tablet's back, by the rubber laid on it.
@@ -53,7 +58,7 @@ function shadowQuads(quads: Quad[], y: number): THREE.BufferGeometry {
 // millimetres, and how far they reach from it.
 const ALONE = { at: [-560, 30, 150] as [number, number, number], r: 225 };
 
-export const build: PartFactory = () => {
+export const build: PartFactory = ({ tier }) => {
   const m = tabletMaterials();
   // The part is in the desk's own frame: the tablet on its stand is placed and turned inside it, and the pencil lies
   // apart on the mat.
@@ -232,7 +237,12 @@ export const build: PartFactory = () => {
   const toTab = new THREE.Matrix4().multiplyMatrices(seat.matrix, tab).invert();
   const cur = new THREE.Vector3();
   const glassU = m.glass.userData.uniforms as { uCur: { value: THREE.Vector2 }; uSheen: { value: number } };
-  let last = -1;
+  // Where nothing plays the drawing is whole from the first: reduced motion, and the tier that draws only when asked.
+  const quiet = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || tier === 'static';
+  // The clock's time of the strike the drawing draws in from, or null when it is long past or was never told, and
+  // the seconds since the strike as the desk last gave them.
+  let struck: number | null = null, heard = -1;
+  let last = -1, drawn: number = DRAW.over;
   return {
     group,
     alone: { at: ALONE.at, r: ALONE.r },
@@ -242,11 +252,23 @@ export const build: PartFactory = () => {
       // A lit picture under the glass drowns what the glass reflects, as it does to the eye.
       glassU.uSheen.value = SHEEN * s.lights.room * (1 - 0.55 * s.lights.tablet);
       const k = s.lights.tablet;
-      if (k === last) return false;
-      last = k;
-      display.material.uniforms.uK.value = k * GLOW;
-      m.spill.uniforms.uK.value = alone ? 0 : k * SPILL.k;
-      return false;
+      // How long the drawing has been drawing itself in. A new figure for the seconds since the strike says when the
+      // strike was. Once the desk is told no more, the figure stands as it was and the drawing counts on by the clock
+      // to its end. It is whole where nothing plays, while the tablet is dark, and where the strike is long past or
+      // was never told: a held frame of the desk alone, a page with its lights already on, a tablet lit again with
+      // no new strike.
+      if (s.stream.since !== heard) {
+        heard = s.stream.since;
+        struck = heard <= DRAWS.told ? s.t - heard : null;
+      }
+      const d: number = quiet || k <= 0 || struck === null ? DRAW.over : Math.min(DRAW.over, Math.max(0, s.t - struck - DRAWS.from));
+      if (d !== drawn) { drawn = d; display.material.uniforms.uDraw.value = d; }
+      if (k !== last) {
+        last = k;
+        display.material.uniforms.uK.value = k * GLOW;
+        m.spill.uniforms.uK.value = alone ? 0 : k * SPILL.k;
+      }
+      return d < DRAW.over;
     },
     dispose() {
       display.dispose();
