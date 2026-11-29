@@ -76,7 +76,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
           ))}
         </div>
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
-        <div ref={grid} className={styles.grid}>
+        <div ref={grid} className={styles.grid} data-shades="">
           {ROWS.map((row) => (
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (

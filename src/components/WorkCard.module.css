@@ -47,6 +47,57 @@
   display: none;
 }
 
+/* While one card of a set is awake, the others step back a shade (number 98). Whoever lays the cards out marks the
+   set (data-shades: Work's grid on the home page, lab/WorkLab.tsx). A card steps back by its plate alone, which goes
+   one fifth of the way to the page's ground. Its words stay as they are, on a plate that is darker, so they read
+   as well as before or better. The stream is drawn over the cards and is not dimmed.
+   It is the ground's own color laid over the plate, and not a filter on it: a filter has the browser draw the plate
+   a second time on its way to the screen, and where this outline and the plate's differ by a part of a pixel, the
+   ground's color over the ground shows nothing.
+   Only where a pointer can hover, as with the card's growing above: a phone wakes the cards nearest the middle of
+   its screen by itself, and the others would dim and come back with every scroll. And not for a card that is
+   wholly asleep under a pointer the page was scrolled under, which was asked for nothing.
+   The shade comes in the time a card takes to wake and goes in the time one takes to rest (WAKE in
+   src/metal/renderer.ts). It waits a moment before it goes, so a pointer that crosses from one card to the next
+   does not let the other two go and take them again. A card that wakes drops its own at once. */
+.card .plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(100cqw / var(--card-w) * var(--radius));
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s linear 0.1s;
+}
+
+.card[data-awake='true'] .plate::after {
+  transition: opacity 0.3s linear;
+}
+
+@media (hover: hover) {
+  [data-shades]:has(.card[data-awake='true']:not([data-asleep])) .card:not([data-awake='true']) .plate::after {
+    opacity: 0.2;
+    transition: opacity 0.3s linear;
+  }
+}
+
+/* A visitor who has asked for less motion: the shade is there and gone at once, as the picture's colors are. */
+@media (prefers-reduced-motion: reduce) {
+  .card .plate::after,
+  .card[data-awake='true'] .plate::after,
+  [data-shades]:has(.card[data-awake='true']:not([data-asleep])) .card:not([data-awake='true']) .plate::after {
+    transition: none;
+  }
+}
+
+/* A forced palette would paint the shade in its own ground, which may be a light one. */
+@media (forced-colors: active) {
+  .card .plate::after {
+    display: none;
+  }
+}
+
 /* A card's words come with its plate and never before it. Shown first, they stood on a black box until the metal
    arrived under them, at every load and every change of category (his words, Nov 17). */
 .card:has(.plate[data-state='loading']) .inner {

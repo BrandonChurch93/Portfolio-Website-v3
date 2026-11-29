@@ -55,8 +55,9 @@ function trackPointer(): void {
 // a touch that turns into a scroll is called off, and never ends as a tap.
 const touchCards = new Map<HTMLElement, (on: boolean, at?: [number, number]) => void>();
 let watching = false;
-// On a phone: asks again which card is nearest when a card is shown or put away. A category shows and hides its
-// cards one by one with no scroll, each on the card itself (src/stream/surge.ts).
+// Watches each card for being shown or put away. A category shows and hides its cards one by one with no scroll,
+// each on the card itself (src/stream/surge.ts). On a phone it asks again which card is nearest. On anything larger
+// it lets go of a card that is put away.
 let shownWatch: MutationObserver | null = null;
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
@@ -79,6 +80,12 @@ function watchTouch(): void {
       waking = null;
       if (card && card.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); }
     }, { capture: true });
+    // A card that is put away is let go, as its plate is (setShown in src/metal/renderer.ts): a browser may not say
+    // the pointer has left a thing that was hidden under it until some time after. Left awake out of sight, it would
+    // keep the cards that took its place stepped back for it (number 98), and come back grown over a picture at rest.
+    shownWatch = new MutationObserver((changes) => {
+      for (const { target } of changes) if ((target as HTMLElement).style.visibility === 'hidden') touchCards.get(target as HTMLElement)?.(false);
+    });
     return;
   }
   let queued = false;
