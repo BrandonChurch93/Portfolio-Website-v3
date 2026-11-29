@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
 import { BOARD, CITY, CX, SKY, WORDS, WORK, WORLD } from '../../hero/board';
 import type { HeroStage } from '../../hero/stage';
-import { HOST } from '../../pieces/world/layout';
+import { HOST, isDrawn } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
 import { pictured, webgl } from '../../world/device';
 import { loading } from '../../world/loading';
@@ -57,10 +57,15 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   const [wide, setWide] = useState<boolean | null>(null);
   // ?words=third holds his words a third of the way down every screen, as they were before Nov 20 (WORDS.give).
   const [third, setThird] = useState(false);
+  // In ?look=d a screen held sideways that is too short for the city (a phone, an iPad in Safari) is laid out so
+  // that the city stands on its first screen (data-short, and the stylesheet's rules under it). It is that look's
+  // own layout. ?short=0 turns it off, to see the page as it was beside it. Without the look the page is as it was.
+  const [short, setShort] = useState(false);
 
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0' && !hub);
     setThird(new URLSearchParams(location.search).get('words') === 'third');
+    setShort(isDrawn(new URLSearchParams(location.search)) && new URLSearchParams(location.search).get('short') !== '0');
     const fits = matchMedia(`(min-width: ${BOARD.least}px)`), read = () => setWide(fits.matches);
     setFlat(pictured('world'));
     read();
@@ -130,7 +135,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   } as CSSProperties;
 
   return (
-    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined}>
+    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined}>
       <Preloader name={hero.name} word={hero.loading} />
       {ui && (
         <div className={styles.head}>
