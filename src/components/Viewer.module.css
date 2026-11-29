@@ -214,6 +214,29 @@
   object-fit: cover;
 }
 
+/* Six thumbnails in a row on a phone held upright are each shorter than the 44px a finger's target is to have: at
+   390px wide, 51px by 38px. There the target is the thumbnail and as much of the room around it as makes 44px
+   each way. Nothing is drawn in that room and nothing moves; a thumbnail that is 44px or more is its own target.
+   The thumbnail no longer cuts what stands past it, so its picture is laid over it and given the corners the cut
+   gave it, as on the rail. */
+@media (max-width: 699.98px) {
+  .thumb {
+    overflow: visible;
+  }
+
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--radius-1) - 1px);
+  }
+
+  .thumb::before {
+    content: '';
+    position: absolute;
+    inset: min(-1px, calc((100% - var(--touch)) / 2));
+  }
+}
+
 /* A video's place, on its thumbnail and on its still. */
 .play {
   position: absolute;
