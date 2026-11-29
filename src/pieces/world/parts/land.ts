@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { color, lit, stone } from '../light';
 import { load, mesh } from '../files';
 import type { PartFactory, PartState } from '../part';
+import { stamped } from '../stamp';
 import { HOST } from '../layout';
 import { GIVES_WAY, GROUNDED, HOSTED, LAMPED, isDrawn, lampOf } from './rock/drawn';
 import { TOWERS } from '../placed';
@@ -47,7 +48,7 @@ const after = (src: string, chunk: string, add: string): string => {
 };
 
 function picture(file: string, nearest: boolean): Promise<THREE.Texture> {
-  return new THREE.TextureLoader().loadAsync(`/world/${file}`).then((t) => {
+  return new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).then((t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.flipY = false;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

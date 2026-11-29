@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ground, isHazed, isNewLook } from '../layout';
 import { load, mesh } from '../files';
 import type { PartFactory } from '../part';
+import { stamped } from '../stamp';
 import { STEP, TOWERS } from '../placed';
 import { materials } from './towers/materials';
 import { wakes } from './towers/wake';
@@ -14,7 +15,7 @@ import { wakes } from './towers/wake';
 const FILES = { city: 'towers-city.bin', step: 'tower-step.bin' } as const;
 
 function windows(file: string): Promise<THREE.Texture> {
-  return new THREE.TextureLoader().loadAsync(`/world/${file}`).then((t) => {
+  return new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).then((t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;

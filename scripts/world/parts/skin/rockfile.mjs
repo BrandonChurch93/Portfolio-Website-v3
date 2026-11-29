@@ -1,12 +1,11 @@
 // Reads a world file back into plain meshes, for the skin to be lit with the torn rock round it and to place what it
 // builds against it: read(file) gives [{ name, positions, normals, indices, info }] in units.
 import fs from 'node:fs';
-import { inflateRawSync } from 'node:zlib';
+import { unpack } from '../../lib/pack.mjs';
 
 const VIEW = { f32: Float32Array, u8: Uint8Array, i8: Int8Array, u16: Uint16Array, i16: Int16Array, u32: Uint32Array };
 export function read(file) {
-  let buf = fs.readFileSync(file);
-  if (buf.readUInt32LE(0) === 0x5a4c5257) buf = inflateRawSync(buf.subarray(8));
+  const buf = unpack(fs.readFileSync(file));
   const long = buf.readUInt32LE(8), head = JSON.parse(buf.subarray(12, 12 + long).toString());
   const base = 12 + long, ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const view = (as, offset, count) => new VIEW[as](ab, base + offset, count);
