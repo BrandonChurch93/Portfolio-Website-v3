@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../config/palette';
-import { CORE, LIGHT, SCALE } from './layout';
+import { CORE, LIGHT, SCALE, isNewLook } from './layout';
 
 // The world's light, which every part shares so that the world is lit as one thing.
 //
@@ -23,11 +23,36 @@ export const color = (name: PaletteName, power = 1): THREE.Color => new THREE.Co
 // it stops, and there every reviewer read it as copper or peach. Under his standing permission of Nov 15 the
 // world's gold is turned GOLD.turn degrees toward true gold, well short of yellow. ?gold=spec puts it back at the
 // palette's hue, so he can choose.
-export const GOLD = { ease: 0.45, turn: 6 } as const;
+// In the new look whole (isNewLook in ./layout.ts) the city's gold, the towers' and the spire's, is richer: beside
+// picture 10's it read a little grey (the list's 16, built by the plan of Nov 28 on his word of that day on the list
+// as a whole; the amount was set by measure against picture 10, not by him). `deeper.rich` is how many times as far
+// from grey it is there, as the screen shows it, its hue and its brightest channel left alone (`richer` below).
+// METAL.gold itself is as it was, and so are the pyramid's gold and the watch's, which read it.
+export const GOLD = { ease: 0.45, turn: 6, deeper: { rich: 1.2 } } as const;
 const spec = typeof location !== 'undefined' && new URLSearchParams(location.search).get('gold') === 'spec';
 const gold = color('hot').lerp(color('pale'), GOLD.ease);
 if (!spec) gold.offsetHSL(GOLD.turn / 360, 0, 0);
 export const METAL = { gold, bronze: color('bronze'), copper: color('copper') } as const;
+// For a gold's shader. In the new look whole, which is read from the page's address as ?gold=spec is above, `pars()`
+// is a function, goldRicher, that gives a color GOLD.deeper.rich times as far from its own brightest channel in each
+// of the others; `of(c)` passes the color `c` through it and `key()` names the shader apart. In every other look
+// `pars()` and `key()` are empty and `of(c)` is `c` itself, so there a gold's shader is letter for letter what it
+// was. goldRicher works in the screen's encoding (a power of 2.2), so the saturation is lifted as the screen shows it
+// while the hue and the brightest channel stay, and it stops at a whole saturation, where more would turn the hue.
+const deeper = (): boolean => typeof location !== 'undefined' && isNewLook(new URLSearchParams(location.search));
+export const richer = {
+  pars: (): string => (deeper() ? /* glsl */ `
+vec3 goldRicher( vec3 c ) {
+	float top = max( c.r, max( c.g, c.b ) );
+	if ( top <= 1e-6 ) return c;
+	vec3 s = pow( max( c, vec3( 0.0 ) ) / top, vec3( 1.0 / 2.2 ) );
+	float k = min( ${GOLD.deeper.rich.toFixed(5)}, 1.0 / max( 1.0 - min( s.r, min( s.g, s.b ) ), 1e-4 ) );
+	return top * pow( max( 1.0 - k * ( 1.0 - s ), vec3( 0.0 ) ), vec3( 2.2 ) );
+}
+` : ''),
+  of: (c: string): string => (deeper() ? `goldRicher( ${c} )` : c),
+  key: (): string => (deeper() ? '-deeper' : ''),
+};
 // The planet's stone under white light (LIGHT.stone): what the torn rock and everything that broke away are made of.
 export const stone = (): THREE.Color => color(LIGHT.stone.of[0]).lerp(color(LIGHT.stone.of[1]), LIGHT.stone.ease).multiplyScalar(LIGHT.stone.power);
 

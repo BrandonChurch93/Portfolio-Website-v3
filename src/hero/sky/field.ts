@@ -59,7 +59,7 @@ export function weigh(p: SkyPlan, x: number, y: number): { dens: number; limit: 
   if (y < 0 || y > p.end || x < 0 || x > p.w) return { dens: 0, limit: Infinity, dim: 0, open: 0, moon: 0, glow: 0 };
   const e = Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry);
   const clear = smooth(1, 1.38, e);
-  const gd = Math.hypot((x - p.glow.x) / p.glow.rx, (y - p.glow.y) / p.glow.ry);
+  const f = p.fade ?? p.glow, gd = Math.hypot((x - f.x) / f.rx, (y - f.y) / f.ry);
   const g = Math.max(0, 1 - gd);
   const foot = smooth(p.end, p.end - 0.12 * p.h, y);
   const m = Math.hypot(x - p.moon.x, y - p.moon.y) / (p.moon.r * moonReach(p));
@@ -146,7 +146,7 @@ export const SPARK = 12;
 export function sparks(p: SkyPlan, s: number): { data: Float32Array; count: number; at: { x: number; y: number; big: boolean }[] } {
   const r = seeded(9157), out: number[] = [], at: { x: number; y: number; big: boolean }[] = [];
   for (let i = 0; i < 6000 && at.length < SPARKS.count; i++) {
-    const x = r() * p.w, y = r() * Math.min(p.end * 0.9, p.glow.y);
+    const x = r() * p.w, y = r() * Math.min(p.end * 0.9, (p.fade ?? p.glow).y);
     if (x < 24 * p.u || x > p.w - 24 * p.u || y < 22 * p.u) continue;
     if (weigh(p, x, y).dens < 0.7) continue;
     const bf = bandFrame(p, x, y);

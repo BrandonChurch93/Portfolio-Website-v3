@@ -144,7 +144,15 @@ const LIMB = { from: 0.62, dark: 0.5, moon: [-0.1, 0.55] } as const;
 // rest is its tree's own, so neighbours still differ. And the darkest are lifted by `lift` (a luminance added under
 // `under`), so the shade inside a crown is a deep rust and never a black hole. The lit tops are held down by up to `dim`,
 // from and to the luminances `high`: lit as the moon would light them they read paler than the picture's.
-const GRADE = { at: [0.004, 0.03, 0.12, 0.35], hue: [[1, 0.12, 0.02], [1, 0.25, 0.06], [1, 0.35, 0.11], [1, 0.43, 0.16]], most: 0.45, lift: 0.006, under: 0.03, dim: 0.32, high: [0.1, 0.45] } as const;
+// In the new look whole (isNewLook in ../../layout.ts) these take the place of the ones above, `deeper`: picture 10's
+// crowns are a deeper orange than picture 9's, with no rose in their lit tops. So the mids and the lit tops are a
+// deeper orange, a leaf is turned further toward them, and the lit tops are held down more (the list's 15, built on
+// his word of Nov 28 on the list as a whole, at the amounts of the trial he had seen; the trees' color was matched to
+// picture 9 on purpose, his ruling, and to every other visitor it still is).
+const GRADE = {
+  at: [0.004, 0.03, 0.12, 0.35], hue: [[1, 0.12, 0.02], [1, 0.25, 0.06], [1, 0.35, 0.11], [1, 0.43, 0.16]], most: 0.45, lift: 0.006, under: 0.03, dim: 0.32, high: [0.1, 0.45],
+  deeper: { hue: [[1, 0.12, 0.02], [1, 0.25, 0.06], [1, 0.29, 0.055], [1, 0.3, 0.055]], most: 0.72, dim: 0.45 },
+} as const;
 // The shade on the ground is drawn this much nearer the viewer along the line of sight, in units, so the land's
 // own small rises do not cut it into strips. At the world's low view that lifts it off the ground by a tenth of it.
 const NEARER = 6;
@@ -259,8 +267,10 @@ export function treeUniforms(): TreeUniforms {
   return { uTime: { value: 0 }, uAir: { value: 0 }, uJitter: { value: 0 }, uShade: { value: new THREE.Vector2(-1, 0) }, uCube: { value: 1 } };
 }
 
-// `lamp` is the cursor's light as lampOf gives it (../rock/drawn.ts): with it the trees take that light.
-export function treeMaterial(map: THREE.Texture, pass: 0 | 1, uniforms: TreeUniforms, look: string | null, lamp?: { value: THREE.Vector3 }): THREE.MeshStandardMaterial {
+// `lamp` is the cursor's light as lampOf gives it (../rock/drawn.ts): with it the trees take that light. `deeper` is
+// the new look whole, where the leaves are graded by GRADE.deeper.
+export function treeMaterial(map: THREE.Texture, pass: 0 | 1, uniforms: TreeUniforms, look: string | null, lamp?: { value: THREE.Vector3 }, deeper = false): THREE.MeshStandardMaterial {
+  const G = deeper ? { ...GRADE, ...GRADE.deeper } : GRADE;
   // Both passes are transparent, so both are one program; three draws a transparent card's back and its front in two
   // passes of their own, which drew every leaf twice and made a third program, unless it is told not to.
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: ROUGH.leaf, metalness: 0, side: THREE.DoubleSide, transparent: true, depthWrite: pass === 0, forceSinglePass: true });
@@ -476,11 +486,11 @@ if ( tLeafy > 0.5 && vCrown.w > 1e-5 ) {
 {
 	vec3 w = vec3( 0.2126, 0.7152, 0.0722 );
 	float Y = dot( outgoingLight, w );
-	vec3 h = mix( ${v(GRADE.hue[0])}, ${v(GRADE.hue[1])}, smoothstep( ${f(GRADE.at[0])}, ${f(GRADE.at[1])}, Y ) );
-	h = mix( h, ${v(GRADE.hue[2])}, smoothstep( ${f(GRADE.at[1])}, ${f(GRADE.at[2])}, Y ) );
-	h = mix( h, ${v(GRADE.hue[3])}, smoothstep( ${f(GRADE.at[2])}, ${f(GRADE.at[3])}, Y ) );
-	float Yl = ( Y + ${f(GRADE.lift)} * tLeafy * ( 1.0 - smoothstep( 0.0, ${f(GRADE.under)}, Y ) ) ) * ( 1.0 - ${f(GRADE.dim)} * tLeafy * smoothstep( ${f(GRADE.high[0])}, ${f(GRADE.high[1])}, Y ) );
-	outgoingLight = mix( outgoingLight * Yl / max( Y, 1e-5 ), h * Yl / max( dot( h, w ), 1e-4 ), ${f(GRADE.most)} * tLeafy );
+	vec3 h = mix( ${v(G.hue[0])}, ${v(G.hue[1])}, smoothstep( ${f(G.at[0])}, ${f(G.at[1])}, Y ) );
+	h = mix( h, ${v(G.hue[2])}, smoothstep( ${f(G.at[1])}, ${f(G.at[2])}, Y ) );
+	h = mix( h, ${v(G.hue[3])}, smoothstep( ${f(G.at[2])}, ${f(G.at[3])}, Y ) );
+	float Yl = ( Y + ${f(G.lift)} * tLeafy * ( 1.0 - smoothstep( 0.0, ${f(G.under)}, Y ) ) ) * ( 1.0 - ${f(G.dim)} * tLeafy * smoothstep( ${f(G.high[0])}, ${f(G.high[1])}, Y ) );
+	outgoingLight = mix( outgoingLight * Yl / max( Y, 1e-5 ), h * Yl / max( dot( h, w ), 1e-4 ), ${f(G.most)} * tLeafy );
 	float k = fract( vTree.x * 7.31 + 0.17 );
 	vec3 tint = k < ${f(AUTUMNS.shares[0])} ? ${v(AUTUMNS.tints[0])} : k < ${f(AUTUMNS.shares[0] + AUTUMNS.shares[1])} ? ${v(AUTUMNS.tints[1])} : k < ${f(AUTUMNS.shares[0] + AUTUMNS.shares[1] + AUTUMNS.shares[2])} ? ${v(AUTUMNS.tints[2])} : vec3( 1.0 );
 	outgoingLight *= mix( vec3( 1.0 ), tint, tLeafy * smoothstep( ${f(AUTUMNS.from)}, ${f(AUTUMNS.full)}, Y ) );

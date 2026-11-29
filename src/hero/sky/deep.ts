@@ -11,7 +11,8 @@ export const isDeep = (query: URLSearchParams): boolean => query.get(DEEP_PARAM)
 
 // Lengths are in units of the board and times in seconds. reach is how far from the pointer the sky deepens and soft
 // how gently a thing comes up once the reveal passes its own threshold. The reveal comes up in `enter` when the
-// pointer comes into the sky and deepens in `settle` once it slows under `fast` a second. The pointer leaves pools
+// pointer comes into the sky and deepens in `settle` once it slows under `fast` a second. A pointer that has not
+// moved for `wait` is taken to be at rest; until then the reveal waits for its next report. The pointer leaves pools
 // behind it, each gone `life` after it was dropped, no sooner than `every` and no nearer than `apart` to the last.
 // most and least are what the brightest and the least channel of anything revealed may reach, as shares of 255.
 export const DEEP = {
@@ -20,6 +21,7 @@ export const DEEP = {
   enter: 0.22,
   settle: 0.45,
   fast: 527,
+  wait: 0.04,
   life: 1.6,
   every: 0.1,
   apart: 36.5,
@@ -515,9 +517,14 @@ const NONE: Pool[] = [];
 
 // The pointer over the sky, as the few numbers the reveal is drawn from: itself and the pools it has left behind,
 // in CSS pixels of the host. Nothing is kept in a buffer.
+// The pointer's speed is read by the clock: how far it went over the time since it last moved. A mouse reports no
+// oftener than it reports, and a screen may draw two, three or four frames between two of its reports. Read by the
+// frame, each of those frames in between said "at rest", and the sky stayed open under a fast pointer on a screen
+// that draws faster than the mouse reports. So `rest` is settled once for each stretch between two moves, over
+// the whole of that stretch (`owed`), and a frame with no move in it waits, for no longer than `wait`.
 export function follow(host: HTMLElement): { step(t: number, p: SkyPlan): Pool[]; pin(at: Pool | null): void; dispose(): void } {
   let at: { x: number; y: number } | null = null, spot: { x: number; y: number } | null = null, pinned: Pool | null = null;
-  let presence = 0, rest = 0, last = -Infinity, dropped = -Infinity, trail: (Pool & { t: number })[] = [];
+  let presence = 0, rest = 0, owed = 0, idle = true, last = -Infinity, dropped = -Infinity, trail: (Pool & { t: number })[] = [];
   const move = (e: PointerEvent) => { if (e.pointerType !== 'touch') at = { x: e.clientX, y: e.clientY }; };
   const leave = () => { at = null; };
   addEventListener('pointermove', move, { passive: true });
@@ -528,15 +535,22 @@ export function follow(host: HTMLElement): { step(t: number, p: SkyPlan): Pool[]
       const dt = clamp(t - last, 0, 0.1);
       last = t;
       if (!at && presence < 0.003 && !trail.length) { presence = 0; return NONE; }
-      let goal = 0, speed = 0;
+      const settle = (speed: number) => {
+        rest += (1 - Math.min(1, speed / (DEEP.fast * p.u)) - rest) * (1 - Math.exp(-owed / DEEP.settle));
+        owed = 0;
+      };
+      let goal = 0;
+      owed += dt;
       if (at) {
         const r = host.getBoundingClientRect(), here = { x: at.x - r.left, y: at.y - r.top };
         goal = p.land ? smooth(0, LAND.over * p.u, over(p, p.land, here.x, here.y)) : smooth(0.12, 0.45, weigh(p, here.x, here.y).open);
-        if (spot && dt > 0) speed = Math.hypot(here.x - spot.x, here.y - spot.y) / dt;
+        const far = spot ? Math.hypot(here.x - spot.x, here.y - spot.y) : 0;
+        // The first move after a rest is read over its own frame, as every move once was.
+        if (far > 0 && dt > 0) { settle(far / (idle ? dt : owed)); idle = false; }
         spot = here;
       }
+      if (idle || owed >= DEEP.wait) { settle(0); idle = true; }
       presence += (goal - presence) * (1 - Math.exp(-dt / DEEP.enter));
-      rest += (1 - Math.min(1, speed / (DEEP.fast * p.u)) - rest) * (1 - Math.exp(-dt / DEEP.settle));
       trail = trail.filter((k) => t - k.t < DEEP.life);
       const depth = presence * (0.5 + 0.5 * rest), newest = trail[trail.length - 1];
       if (at && spot && depth > 0.02 && trail.length < DEEP.pools && (!newest || (t - dropped > DEEP.every && Math.hypot(spot.x - newest.x, spot.y - newest.y) > DEEP.apart * p.u))) {

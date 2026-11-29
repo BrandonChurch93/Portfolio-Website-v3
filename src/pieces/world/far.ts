@@ -33,6 +33,10 @@ export const FAR = {
   low: { most: 1.3, at: 630, wide: [240, 440], half: 91, soft: 12 },
   // How much of it is missing in its thinnest banks, and how many units across a bank is.
   banks: [0.14, 300],
+  // Wisps in it: how much brighter and dimmer than itself the dust is in its thickest and thinnest wisp (0: it has
+  // none), how many units across and up a wisp is, how much they rise toward the right (units up for one across), and
+  // the share of finer wisps among them, each 0.4 as long and half as tall.
+  wisps: { by: 0, wide: 140, tall: 30, rise: 0.06, fine: 0.35 },
   // The far towers, furthest first: how wide and how tall over the far edge they are, in units, how much of what is
   // behind one it hides, how much of the haze is in front of it, how bright its lit rooms are (0: it has none), and
   // over how many units its edges melt into the haze, since a far thing seen through dust has no hard edge.
@@ -60,14 +64,23 @@ export const FAR = {
   // is dark towers standing in bright dust, and as first built it was faint even shapes on one orange (his word of
   // Nov 28 on the list's pick 1). So each depth hides more of what is behind it and has less of the haze in front of
   // it, the nearest most, and a few more of its rooms are lit, a little brighter: the nearest row reads as dark
-  // bodies and the furthest stays a pale shape, which is the depth. The haze itself is as it was.
+  // bodies and the furthest stays a pale shape, which is the depth. The haze itself is as it was, but for its wisps (below).
+  // The nearest row is also shorter there: as first built it was the tallest of the three, so the far city stood the
+  // wrong way round, its dark near row over the pale rows behind it (the list's 18, built by the plan of Nov 28 on
+  // his word of that day on the list as a whole; how much shorter was set by trial, not by him). Each of its towers
+  // stands where it stood, with the rooms it had up to its new height (far() below deals a row the same in any look).
   deeper: {
     towers: [
       { hides: 0.3, front: 0.7, rooms: 0 },
       { hides: 0.5, front: 0.6, rooms: 0.8 },
-      { hides: 0.7, front: 0.5, rooms: 1 },
+      { hides: 0.7, front: 0.5, rooms: 1, tall: [44, 74] },
     ],
     lit: 0.1,
+    // Wisps in the dust (the list's 112, built by the plan of Nov 28 on his word of that day on the list as a whole).
+    // As first built this haze was one smooth fall of light. Picture 10's dust is uneven, in soft round patches; it
+    // has no long wisps, so these are not copied from it: their shape, strength and size were set by trial, not by
+    // him. They are drawn into the far picture, once, so they cost a frame nothing.
+    wisps: { by: 0.7, wide: 140, tall: 30, rise: 0.06, fine: 0.35 },
   },
 } as const;
 
@@ -120,10 +133,14 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
   // host that foot is, and which pixels are lit rooms.
   const depths = F.towers.map((kind, k) => {
     const R = seeded(71 + k * 13), between = (r: readonly [number, number], bent = 1) => r[0] + (r[1] - r[0]) * R() ** bent;
+    // A look may stand a row shorter (FAR.deeper). The row is dealt as FAR's own heights deal it, every draw in its
+    // order, so each tower is where it was and has the rooms it had, less those above its new height.
+    const dealt = FAR.towers[k].tall;
     const tops = new Float32Array(wide), feet = new Float32Array(wide), rooms = kind.rooms > 0 ? new Uint8Array(wide * tall) : null;
     for (let x = F.ends[0][0] - R() * 12; x < F.ends[1][1];) {
       const w = Math.round(between(kind.wide)), middle = x + w / 2, base = at(middle);
-      const h = between(kind.tall, 2.2) * (0.78 + 0.22 * (1 - ramp(120, 520, Math.abs(middle - F.at)))) * (1 - F.thins[1] * ramp(F.thins[0][0], F.thins[0][1], middle)), crown = R(), more = between([6, 18]), inset = between([0.2, 0.32]);
+      const share = R() ** 2.2, stood = (r: readonly [number, number]) => (r[0] + (r[1] - r[0]) * share) * (0.78 + 0.22 * (1 - ramp(120, 520, Math.abs(middle - F.at)))) * (1 - F.thins[1] * ramp(F.thins[0][0], F.thins[0][1], middle));
+      const h = stood(kind.tall), was = stood(dealt), crown = R(), more = between([6, 18]), inset = between([0.2, 0.32]);
       for (let c = Math.max(0, Math.round(x * dense)); c < Math.min(wide, Math.round((x + w) * dense)); c++) {
         const off = Math.abs((c + 0.5) / dense - middle) / (w / 2);
         let up = h;
@@ -136,8 +153,8 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
       if (rooms) {
         const [across, rise] = F.room;
         for (let i = 0; i < Math.floor((w - 2) / across); i++) {
-          for (let j = 0; j < Math.floor((h - 6) / rise); j++) {
-            if (R() >= F.lit) continue;
+          for (let j = 0; j < Math.floor((was - 6) / rise); j++) {
+            if (R() >= F.lit || j >= Math.floor((h - 6) / rise)) continue;
             const left = Math.round((x + 1.5 + i * across) * dense), high = base - (4 + j * rise) - top;
             for (let c = Math.max(0, left); c < Math.min(wide, left + dense); c++) for (let r = Math.round((high - 1.5) * dense); r < Math.round(high * dense); r++) if (r >= 0 && r < tall) rooms[r * wide + c] = 1;
           }
@@ -169,13 +186,17 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
   if (!pen) return null;
   const picture = pen.createImageData(wide, tall), data = picture.data, grain = seeded(907);
   const haze = DUST;
-  const dark = rgb('bg'), room = rgb('flame'), gone = Math.exp(-F.tall / F.falls);
+  const dark = rgb('bg'), room = rgb('flame'), gone = Math.exp(-F.tall / F.falls), W = F.wisps;
   for (let r = 0; r < tall; r++) {
     const y = top + (r + 0.5) / dense;
     for (let c = 0; c < wide; c++) {
       const h = line[c] - y;
       if (h < -F.under) continue;
-      const g = lit[c] * (h > 0 ? Math.max(0, (Math.exp(-h / F.falls) - gone) / (1 - gone)) : 1) + low[c] / (1 + Math.exp((h - F.low.half) / F.low.soft));
+      let g = lit[c] * (h > 0 ? Math.max(0, (Math.exp(-h / F.falls) - gone) / (1 - gone)) : 1) + low[c] / (1 + Math.exp((h - F.low.half) / F.low.soft));
+      if (W.by > 0) {
+        const wx = (c + 0.5) / dense, wy = y + W.rise * wx;
+        g *= 1 + W.by * (2 * ((1 - W.fine) * noise(wx / W.wide, wy / W.tall, 0.37, 31) + W.fine * noise(wx / (W.wide * 0.4), wy / (W.tall * 0.5), 0.71, 47)) - 1);
+      }
       let red = haze[0] * g, green = haze[1] * g, blue = haze[2] * g, a = Math.max(red, green, blue) / 255;
       for (const d of depths) {
         if (!d.most[c] || d.most[c] - (d.high[c] - y) <= 0) continue;

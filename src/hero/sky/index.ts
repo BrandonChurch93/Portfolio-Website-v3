@@ -25,6 +25,9 @@ export interface SkyPlan {
   words: Oval;
   // The city's glow, drawn as light, and what the stars fade into. strength 1 is as designed.
   glow: Oval & { strength: number };
+  // What the stars fade into, where that is not the glow as it is drawn. A look that draws the glow lower gives the
+  // glow as it was here, so that every star, the bright few and the meteors stay where they are. Left out: the glow.
+  fade?: Oval;
   // with: a thin ring round the moon, a small second moon beside it, or neither.
   moon: { x: number; y: number; r: number; with: 'none' | 'ring' | 'moon' };
   // turn: degrees, as an SVG rotate.
