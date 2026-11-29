@@ -50,8 +50,9 @@ export class Runner {
   }
 
   // tau: seconds it has run; amp: how far the balance swings, 0 to 1; lit: seconds since its lights came on; glow:
-  // how much of the stream's light is in it; still: reduced motion, where nothing moves and the light holds.
-  at(tau: number, amp: number, lit: number, glow: number, still: boolean): Running {
+  // how much of the stream's light is in it; still: reduced motion, where nothing moves and the light holds; from:
+  // where its hands stood before it ran, in seconds past twelve, or null for the time it was drawn at (TIME).
+  at(tau: number, amp: number, lit: number, glow: number, still: boolean, from: number | null = null): Running {
     const x = 2 * RUN.hz * tau;
     const beats = Math.floor(x) + smooth((x - Math.floor(x)) / 0.08);
     const swing = Math.sin(2 * Math.PI * RUN.hz * tau);
@@ -59,10 +60,15 @@ export class Runner {
     const esc = -beats * RUN.step * DEG;
     const fourth = -esc * (7 / 70), third = -fourth * (8 / 60), center = -third * (8 / 64), barrel = -center * (10 / 80);
     const sec = TIME.s + beats / 5, min = TIME.m + sec / 60, hr = TIME.h + min / 60;
+    // A time of the visitor's day is a large count of seconds: each hand's turn is taken within one turn of its
+    // dial, so nothing of it is lost on the way to the picture.
+    const own = from === null ? null : from + beats / 5, within = (turns: number) => -(turns - Math.floor(turns)) * Math.PI * 2;
     const turn: Partial<Record<Role, number>> = {
       barrel, center, third, fourth, escape: esc, balance: bal,
       fork: PALLET.bank * DEG * Math.max(-1, Math.min(1, swing * 3)),
-      second: -(sec / 60) * Math.PI * 2, minute: -(min / 60) * Math.PI * 2, hour: -(hr / 12) * Math.PI * 2,
+      second: own === null ? -(sec / 60) * Math.PI * 2 : within(own / 60),
+      minute: own === null ? -(min / 60) * Math.PI * 2 : within(own / 3600),
+      hour: own === null ? -(hr / 12) * Math.PI * 2 : within(own / 43200),
     };
     this.spin.fill(0);
     for (const [role, i] of this.byRole) this.spin[i] = turn[role] ?? 0;
