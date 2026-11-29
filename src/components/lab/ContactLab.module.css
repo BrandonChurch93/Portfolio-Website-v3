@@ -577,3 +577,50 @@
     padding-top: calc(var(--u) * 200);
   }
 }
+
+/* On the whole page, a window too short for the last screen (Nov 28). The highest thing on that screen is the
+   tower's lamp. As the page sees it, the lamp's top stands 705 units over the stone's ground line, which is 33
+   over the top of the title (counted on a still of the page 1728 px wide; the lamp is 616 units over the stone
+   in src/pieces/pad/layout.ts, and the pad is seen from a little above). The site's foot stands under the ground
+   line (SiteFoot.module.css). A window shorter than the two together, a browser window on a 1080p screen for
+   one, cut the lamp and the title off at the end of the page. There the board's unit is taken from the window's
+   height and not from its width, so that the tower with its lamp, the title, the plate, the rocket, the stone
+   and the foot are on the screen together with 8 px over the lamp (9 in the sum, as in the foot's own). The
+   board is then narrower than the window and stands in its middle, as it does past 2400 px. Everything on the
+   board is laid out in that unit, the pad draws itself by its host's width (src/pieces/pad/index.ts) and the
+   stream plans its way from where things stand (src/contact/stage.ts), so all of it follows. Where the window is
+   tall enough the unit is the width's, as before, and nothing moves. The unit is never smaller against the type
+   than it is in a window 1100 px wide, the narrowest the board is laid out for: in a window too short even for
+   that, the lamp is cut again, by less than it was. The room over the section keeps the width's unit, so nothing
+   over the title moves either. Each sum has the foot's own height at that width, and the same sums are in
+   SiteFoot.module.css and WholeLab.module.css. */
+@media (min-width: 1100px) {
+  .page[data-embed] .board {
+    --uw: calc(min(100vw, 2400px) / 1460);
+    --unit-least: calc(1rem * 1100 / 23360);
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 11rem - 9px) / 705)));
+    padding-top: calc(var(--uw) * 380);
+  }
+
+  :global(html[data-plain]) .page[data-embed] .board {
+    padding-top: calc(var(--uw) * 200);
+  }
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
+  }
+}
+
+@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
+  }
+}
+
+@media (min-width: 3600px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
+  }
+}
