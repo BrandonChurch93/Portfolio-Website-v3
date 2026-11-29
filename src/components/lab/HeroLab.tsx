@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
 import { BOARD, CITY, CX, SKY, WORDS, WORK, WORLD } from '../../hero/board';
 import type { HeroStage } from '../../hero/stage';
-import { HOST, isDrawn } from '../../pieces/world/layout';
+import { HOST, isDrawn, isNewLook } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
 import { pictured, webgl } from '../../world/device';
 import { loading } from '../../world/loading';
@@ -104,12 +104,16 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     if (!wide || !webgl() || !board.current || !city.current || !sky.current || !words.current) return;
     const b = board.current, c = city.current, w = words.current, host = sky.current;
     let made: { replan(): void; dispose(): void } | null = null, gone = false, outline: ((across: number) => number) | null = null;
+    // The glow as the look has it: in the new look whole its top is lower (SKY.deeper in ../../hero/board.ts). There
+    // the stars still fade into the glow as it was (`fade`), so every star and every meteor is where it was.
+    const deeper = isNewLook(new URLSearchParams(location.search)), glow = deeper ? { ...SKY.glow, ...SKY.deeper.glow } : SKY.glow;
     const plan = () => {
       const u = b.offsetWidth / BOARD.w, top = c.offsetTop, tip = top + CITY.over * u, end = tip + CITY.edge * u, line = outline;
       return {
         w: b.offsetWidth, h: end + SKY.tail * u, u,
         words: { x: CX * u, y: w.offsetTop + (WORDS.tall / 2) * u, rx: SKY.clear.rx * u, ry: SKY.clear.ry * u },
-        glow: { x: CX * u, y: tip + (CITY.pole + SKY.glow.down) * u, rx: SKY.glow.rx * u, ry: SKY.glow.ry * u, strength: 1 },
+        glow: { x: CX * u, y: tip + (CITY.pole + glow.down) * u, rx: glow.rx * u, ry: glow.ry * u, strength: 1 },
+        ...(deeper ? { fade: { x: CX * u, y: tip + (CITY.pole + SKY.glow.down) * u, rx: SKY.glow.rx * u, ry: SKY.glow.ry * u } } : {}),
         moon: { x: SKY.moon.x * u, y: SKY.moon.y * u, r: SKY.moon.r * u, with: 'none' as const },
         band: { x: SKY.band.x * u, y: SKY.band.y * u, rx: SKY.band.rx * u, ry: SKY.band.ry * u, turn: SKY.band.turn },
         end,

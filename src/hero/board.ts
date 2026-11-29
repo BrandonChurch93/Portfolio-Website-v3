@@ -37,10 +37,17 @@ export const CITY = {
 // edge, under which the world and what broke away fill the screen's width, and its canvas a little under that.
 // The ground kept clear round his words, the glow's reach and how far under the top of the dome its middle is, the
 // moon in one upper corner and the band of far stars across the other.
+// In the new look whole (isNewLook in src/pieces/world/layout.ts) `deeper` takes the place of the glow's own: picture
+// 10's dust is a low bank behind the city under a dark sky, and this glow climbed well over it, so there its top is
+// lower (the list's 14, built by the plan of Nov 28 on his word of that day on the list as a whole; the sky's glow is
+// his ruling, and to every other visitor it is as it was). Its height there was set by measure against picture 10,
+// not by him. The stars do not follow it: they fade into the glow as it was (`fade` in the sky's plan,
+// src/hero/sky/index.ts), so every star and every meteor is where it was.
 export const SKY = {
   tail: 60,
   clear: { rx: 560, ry: 250 },
   glow: { rx: 780, ry: 540, down: 60 },
+  deeper: { glow: { ry: 420 } },
   moon: { x: 1296, y: 132, r: 46 },
   band: { x: 210, y: 150, rx: 420, ry: 54, turn: -24 },
 } as const;
