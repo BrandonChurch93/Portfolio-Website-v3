@@ -122,7 +122,8 @@ export const TIER_PROBE = {
   phoneWidth: PHONE_SIDE,
 } as const;
 
-export const CLOCK = { maxStep: 1 / 20 } as const;
+// faults: a frame listener that has thrown this many times is taken off the clock (src/world/clock.ts).
+export const CLOCK = { maxStep: 1 / 20, faults: 3 } as const;
 
 export const LAMP = {
   // Easing toward the cursor, per second. Higher follows faster.
