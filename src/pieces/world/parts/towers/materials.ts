@@ -7,6 +7,7 @@ import { METAL, WARM as KEPT, lit } from '../../light';
 import { FRONT, LANTERN_AT, PALE_STONE, PLACE, SLIVER, STONES, WARM, WINDOW } from './windows';
 import { OBELISK, SUN, discAt, obeliskPoint } from './marks';
 import { HOSTED, LAMPED } from '../rock/drawn';
+import { LIVED, lived, uLive } from './live';
 
 const FOOT = PLACE.foot;
 // Where his stepped tower stands, so the gold's material lights his crown as its own (MARK.his, LANTERN).
@@ -514,6 +515,7 @@ function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, mists =
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWin = { value: map };
     sh.uniforms.uWinSize = { value: new THREE.Vector2(img.width, img.height) };
+    sh.uniforms.uLive = uLive;
     if (wake) sh.uniforms.uWake = wake;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 cell;\nattribute vec2 cellSize;\nuniform vec2 uWinSize;\nvarying vec4 vCell;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nvarying vec2 vFoot;')
@@ -531,7 +533,7 @@ float tRimFade;
 float tThin;
 float tPpu;
 vec3 tRimLight;
-${COMMON}
+${COMMON}${LIVED}
 vec3 tTint( float w ) {
 	float t = 2.0 * w;
 	return t < 1.0 ? mix( ${lin(c0)}, ${lin(c1)}, t ) : mix( ${lin(c1)}, ${lin(c2)}, t - 1.0 );
@@ -586,6 +588,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		// over the pixel's own height up it, so a lit run along a floor stays a bar of light a few pixels long and a
 		// floor's height, and never spreads up and down into a blot, as the map's smaller copies made it.
 		vec3 d = textureGrad( uWin, ( id + 0.5 ) / uWinSize, dFdx( c ) / uWinSize, dFdy( c ) / uWinSize ).rgb;
+		${lived('d', 'id')}
 		#ifdef WAKES
 			float woke = tNearLight( vWPos / ${f(SCALE)} );
 			d.r = tWoken( id, d.r, woke );
@@ -596,6 +599,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			for ( int i = 0; i < ${FAR.taps}; i ++ ) for ( int j = 0; j < 2; j ++ ) {
 				vec2 q = c + vec2( ( ( float( i ) + 0.5 ) / ${f(FAR.taps)} - 0.5 ) * across, ( float( j ) - 0.5 ) * 0.5 * fw.y );
 				vec3 one = texelFetch( uWin, ivec2( floor( q ) ), 0 ).rgb;
+				${lived('one', 'floor( q )')}
 				#ifdef WAKES
 					one.r = tWoken( floor( q ), one.r, woke );
 				#endif
