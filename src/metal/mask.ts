@@ -27,6 +27,10 @@ export const CARD = {
   },
 } as const;
 
+// How far inside its own box a plate's metal begins, in its design units (a card's are CARD.width across): what
+// stands against a plate's edge from outside it reads the number here.
+export const PLATE_INSET = 1.5;
+
 // Design units from the top of a card to the foot of its picture's rail, where the band begins.
 export function cardPicture(shape: CardShape): number {
   const pad = CARD.edges[shape.edge ?? 'thin'].pad;
