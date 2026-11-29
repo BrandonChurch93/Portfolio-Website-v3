@@ -15,8 +15,35 @@ export const STONE = { size: 1024, fill: 0.96 };
 // The most the stone stands, for storing a height in eight bits.
 export const STONE_TALL = 0.2;
 
-// Heights are in radii of the stone.
-const CARVE = `
+// The wall round a Work stone, which is what gives it an edge against the page. The carving is drawn a little
+// smaller inside the same circle, and the room that wins is the wall: a narrow bevel off the land, which takes the
+// room's light as a line, and below it a steep straight wall down to the page, which stands open to the room and is
+// not shut in.
+// inset: how much smaller the carving is drawn. bevel: how wide the bevel is, in radii of the stone, and its slope.
+// open: how open to the room the wall is taken to be at its top and at its foot, where the land beside it is 1.
+export const STONE_WALL = { inset: 0.97, bevel: [0.02, 0.27], open: [0.9, 0.55] };
+
+// The wall in the carving's own radii, which are the stone's over its inset: how wide the bevel is, its slope, and
+// the slope of the wall below it, which is whatever brings it to the page at the stone's rim.
+const WALL = (({ inset, bevel: [wide, slope] }) => {
+  const bevel = wide / inset, fall = slope * inset;
+  return { bevel, fall, steep: (0.086 - fall * bevel) / (1 / inset - 0.953 - bevel) };
+})(STONE_WALL);
+
+// The seat: the soft dark on the page where a Work stone meets it (seatFrag in shaders.ts), in the stone's own
+// radii: how far out it reaches, how dark it is where the two meet, and how far across and down the page it lies,
+// away from the room's light.
+// It gives way to the stream's light, all of it, two ways.
+// gives: the stream's light at which the dark begins to give way at a point of the page, and at which it is gone
+// there, in the amounts the last pass lights the page by. hug: what the glow that hugs the stream counts for
+// among them: the light pass shows it at 1.8 and the last pass shows the page's at 0.2 (GLOW in renderer.ts), so 9.
+// lit: how far a stone's face is lit from inside (Frame.lit) when its whole seat has gone. A stone the stream is
+// on stands in the stream's light on every side, and the page round it is then exactly as the stream lit it.
+export const STONE_SEAT = { reach: 0.3, dark: 0.75, lie: [0.02, 0.06], gives: [0.025, 0.04], hug: 9, lit: 0.5 };
+
+// Heights are in radii of the stone. wall: with the wall round it, as the Work stones are carved, or with the low
+// lip the carving had before it, which the launch pad's stone keeps (STONE_BAKE below).
+const carve = (wall: boolean) => `
 const float TAU = 6.2831853;
 // The floors and tops the stone is cut in, low to high, and how wide a wall between two of them is.
 const float FLOOR = 0.012, GROUND = 0.034, RAISED = 0.06, HIGH = 0.086, WALL = 0.0045;
@@ -124,12 +151,17 @@ float face(vec2 f, out float open){
 
 // How high the stone stands at a point, r being 1 at its rim. open: the eyes and the mouth.
 float relief(vec2 r, out float open){
-  float rho = length(r), th = atan(r.y, r.x), id;
+${wall ? `  r /= ${STONE_WALL.inset.toFixed(3)};
+` : ''}  float rho = length(r), th = atan(r.y, r.x), id;
   float h = FLOOR;
-  // The rim: a flat land with a line cut round it, a bevel down from it to a low lip, and the lip rounded over to
+${wall ? `  // The rim: a flat land with a line cut round it, then the wall: its bevel and its straight fall to the page. It
+  // goes on falling past the rim, so that drawn small the last of it is still wall and not a share of the page.
+  float over = max(rho - 0.953, 0.0);
+  float land = HIGH - ${WALL.fall.toFixed(4)} * min(over, ${WALL.bevel.toFixed(4)}) - ${WALL.steep.toFixed(4)} * max(over - ${WALL.bevel.toFixed(4)}, 0.0);
+` : `  // The rim: a flat land with a line cut round it, a bevel down from it to a low lip, and the lip rounded over to
   // the page. The bevel is what shows the stone has thickness.
   float land = rho > 0.978 ? 0.03 * sqrt(sat(1.0 - sq(sat((rho - 0.988) / 0.012)))) : mix(HIGH, 0.03, smoothstep(0.953, 0.978, rho));
-  h = mix(h, land, cut(0.925 - rho));
+`}  h = mix(h, land, cut(0.925 - rho));
   h -= 0.012 * bell((rho - 0.941) / 0.0035);
   // The outer ring: sixteen plates, a five spot cut in one and three strokes in the next.
   h = mix(h, GROUND, cut(max(0.705 - rho, rho - 0.905)));
@@ -179,11 +211,11 @@ float relief(vec2 r, out float open){
 
 // The carving. Two pictures: which way the surface faces (x, y), how high it stands, and how shut in it is. Then
 // how rubbed it is, how much patina it holds, whether it is an eye or the mouth, and how near one of those it is.
-export const STONE_BAKE = `
+const bake = (wall: boolean) => `
 in vec2 vUv;
 layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
-${CARVE}
+${carve(wall)}
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -214,14 +246,21 @@ void main(){
   }
   float ao = 1.0 / (1.0 + 0.55 * shut);
   float rho = length(r);
-  // Raised edges and the high points of the face are rubbed bright.
+${wall ? `  // What stands higher beside the wall is the stone itself, behind it: the wall is open to the room.
+  ao = mix(ao, mix(${STONE_WALL.open[0].toFixed(2)}, ${STONE_WALL.open[1].toFixed(2)}, sat((rho - ${(0.953 * STONE_WALL.inset + STONE_WALL.bevel[0]).toFixed(4)}) / ${(1 - 0.953 * STONE_WALL.inset - STONE_WALL.bevel[0]).toFixed(4)})), smoothstep(0.953, 0.96, rho / ${STONE_WALL.inset.toFixed(3)}));
+` : ''}  // Raised edges and the high points of the face are rubbed bright.
   float wear = sat(proud * 0.16 + 0.3 * smoothstep(0.1, 0.17, h)) * (1.0 - open);
   // Where it is rubbed it is polished smooth.
   vec3 N = normalize(vec3(-g - fine * (1.0 - 0.85 * wear), 1.0));
   // Patina keeps to the channels and the foot of every wall, to the rim where it turns down to the page, and lies
   // in thin clouds over the rest.
   float cloud = noise(r * 5.0 + 3.0) * 0.6 + noise(r * 13.0) * 0.4;
-  float grime = sat(1.7 * (1.0 - ao) + 0.55 * smoothstep(0.95, 1.0, rho) + 0.2 * cloud + 0.4 * pit - 0.3 * wear);
+  float grime = sat(1.7 * (1.0 - ao) + ${wall ? '' : '0.55 * smoothstep(0.95, 1.0, rho) + '}0.2 * cloud + 0.4 * pit - 0.3 * wear);
   o0 = vec4(N.xy * 0.5 + 0.5, sat(h / ${STONE_TALL.toFixed(2)}), ao);
   o1 = vec4(wear, grime, open, max(near, open));
 }`;
+// The carving with its low lip and no wall. The launch pad's stone is made from this one (src/pieces/pad/parts/stone):
+// it is laid flat and stood up as a real solid, with an edge of its own under the lip.
+export const STONE_BAKE = bake(false);
+// The carving of the Work stones, which are drawn flat on the page: with the wall.
+export const STONE_BAKE_WALL = bake(true);
