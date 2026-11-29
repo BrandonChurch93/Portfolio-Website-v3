@@ -58,7 +58,7 @@ export const projects: ProjectPage[] = [
     sub: 'Nineteen game-ready fantasy weapons in three sets, and the film of how they were made.',
     shots: [
       { src: '/media/work/fantasy-weapon-pack-1-poster.webp', alt: 'The film: a build time-lapse of the weapons, then each set revealed on a dark stage, cut to music.', caption: 'The film, 89.8 seconds, with its music.', slot: 'video', video: '/media/work/fantasy-weapon-pack-1-video.mp4' },
-      { src: '/media/work/fantasy-weapon-pack-1-1.webp', alt: 'The Primeval great sword at the end of the build time-lapse with its materials on, a stage label and a clock in the lower corners.', caption: 'The last step of the build time-lapse: materials.' },
+      { src: '/media/work/fantasy-weapon-pack-1-1.webp', alt: 'The Primeval great sword at the end of the build time-lapse with its materials on and a step label in the lower left corner.', caption: 'The last step of the build time-lapse: materials.' },
       { src: '/media/work/fantasy-weapon-pack-1-2.webp', alt: 'The Starfall battle axe on the dark stage with blue lights behind it.', caption: 'The Starfall battle axe in its reveal.' },
       { src: '/media/work/fantasy-weapon-pack-1-3.webp', alt: 'The seven Sanctum weapons stand in a line on the dark stage.', caption: 'The Sanctum set in a line.' },
       { src: '/media/work/fantasy-weapon-pack-1-4.webp', alt: 'The Primeval great sword on the dark stage with ember and green lights behind it.', caption: 'The Primeval great sword in its reveal.' },
