@@ -3,6 +3,7 @@ import { HANDHELD } from '../../config/site';
 import { clock } from '../../world/clock';
 import { sweep } from '../../world/contexts';
 import { handheld } from '../../world/device';
+import { loading } from '../../world/loading';
 import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
 import { CRATER, SECOND, SPARK, SPLAT, TILT, TINT, craters, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
@@ -630,12 +631,17 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     dirty = true;
   };
 
-  const meteorNow = (t: number): { m: Meteor; k: NonNullable<ReturnType<typeof meteorAt>> } | null => {
+  // The meteors are counted from the moment the page is shown (loading.shownAt) and none falls while the preloader
+  // covers it: they keep their order, their places and their gaps. A page that never had a preloader counts from
+  // the clock's start, as every page once did.
+  const meteorNow = (now: number): { m: Meteor; k: NonNullable<ReturnType<typeof meteorAt>> } | null => {
     if (still) return null;
     if (forced) {
-      const k = meteorAt({ ...forced.m, at: forced.at }, t);
+      const k = meteorAt({ ...forced.m, at: forced.at }, now);
       if (k) return { m: forced.m, k };
     }
+    if (loading.covered()) return null;
+    const t = now - (loading.shownAt() ?? 0);
     for (const m of falls) {
       if (m.at > t) break;
       const k = meteorAt(m, t);
@@ -780,7 +786,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       mark = 0;
       for (const k of pools) mark = (Math.imul(mark, 31) + Math.round(k.x * 2) * 7919 + Math.round(k.y * 2) * 104729 + Math.round(k.s * 512)) | 0;
     }
-    const k = key(t);
+    // A held clock that is given another moment the page was shown from is another picture, where meteors fall.
+    const k = still ? key(t) : `${key(t)}|${loading.covered() ? 'c' : loading.shownAt() ?? ''}`;
     if (k === last && !dirty) return;
     last = k;
     dirty = false;
