@@ -95,6 +95,74 @@
     inset 0 0 0 3px color-mix(in srgb, var(--bronze) 22%, transparent);
 }
 
+/* The window's picture with no WebGL, in the two states the lit card's picture has (his ruling of Nov 12: one tone at
+   rest, its true colors under the pointer). A filter is all plain CSS has for it, so at rest this is the lit card's
+   tone to within a few parts in 255 of each color, and not to the last one.
+   At rest, in order: the picture in grey. Times its gain (--gain, read from the picture in Plate.tsx: a light
+   picture is held down and a dark one lifted). Down to 0.55, which leaves the next three steps room to work
+   without leaving 0 to 1. Then the grey is colored: sepia, turned to the palette's hue and saturated to it, so
+   that white comes out as --copper and every grey lies on the line from black to it.
+   Awake, the same seven with nothing left in them: the picture as its file has it. But for a light picture, which
+   the lit card holds under the page's off white and shows by its lamp's warm light, so that a white page stands
+   as warm paper. Here that is the last step (--lit) and a little sepia (--warm), with room made for the sepia
+   first (--room), so that no step leaves 0 to 1 here either.
+   The seven are the same in both, so the picture fades from one to the other, in the time the lit card takes
+   (WAKE in src/metal/renderer.ts). With no number read yet, a picture is taken for a light one: nothing blooms.
+   The hairline round the window is the picture's own shadow, and a filter has that too. So here it is given the
+   color that the filter turns into its own (--bronze at 45%, in .plainPhoto below): at rest a grey, which the
+   gain brings to --bronze's place on the line from black to --copper, and awake --bronze, lighter by what a light
+   picture's hold takes out again. */
+.plain > .plainPhoto {
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 0 0 1px rgb(calc(191 / var(--gain, 0.728)) calc(191 / var(--gain, 0.728)) calc(191 / var(--gain, 0.728)) / 0.45);
+  filter: grayscale(1) brightness(var(--gain, 0.728)) brightness(0.55) sepia(1) hue-rotate(-12.7deg) saturate(2.82) brightness(0.814);
+  transition: filter 0.22s linear, background-color 0.22s linear, box-shadow 0.22s linear;
+}
+
+/* A lifted picture needs a ceiling: nothing in it may rest brighter than --copper. Chromium cuts a color off at 1
+   after each step of a filter, and that would do it. Safari hands the list to the system (WebKit's
+   PlatformCAFiltersCocoa.mm), and what the system does between steps is written nowhere, so the filter is not
+   trusted with it. The picture is held under a grey before the filter instead (--cap, and gain times cap is 1),
+   by the one way that is the same everywhere: it is drawn as its own background, darkened against that grey,
+   which is the smaller of the two in each color. So no step of the filter leaves 0 to 1 in any engine. The
+   picture proper would lie over its background, and is moved out of its box (the background's size is in the
+   rule above, so that it lies ready under the picture proper before the two change places). Awake the grey is
+   white, and holds nothing down. A forced palette would change the grey and a printer would leave a background
+   out, so both are told to leave it be. */
+.plain > .plainPhoto[data-capped] {
+  background-color: var(--cap);
+  background-blend-mode: darken;
+  object-position: 0 300vmax !important;
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+[data-plate-area][data-awake='true'] .plain > .plainPhoto {
+  box-shadow: 0 0 0 1px rgb(calc(150 + 462 * var(--warm, 0.12)) calc(96 + 242 * var(--warm, 0.12)) calc(47 + 64 * var(--warm, 0.12)) / 0.45);
+  filter: grayscale(0) brightness(1) brightness(var(--room, 0.9596)) sepia(var(--warm, 0.12)) hue-rotate(0deg) saturate(1) brightness(var(--lit, 0.7691));
+  transition-duration: 0.3s;
+}
+
+[data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped] {
+  background-color: #fff;
+}
+
+/* The lit card's picture changes at once there too. */
+@media (prefers-reduced-motion: reduce) {
+  .plain > .plainPhoto {
+    transition: none;
+  }
+}
+
+/* A forced palette takes the hairline away, and a picture told to leave the palette be would keep its own. */
+@media (forced-colors: active) {
+  .plain > .plainPhoto[data-capped],
+  [data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped] {
+    box-shadow: none;
+  }
+}
+
 .plainPhoto {
   position: absolute;
   top: calc(var(--pad) * 100cqw);
