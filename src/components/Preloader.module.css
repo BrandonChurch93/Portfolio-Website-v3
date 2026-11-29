@@ -70,6 +70,17 @@
   }
 }
 
+/* A visitor who scrolls down and back up while they still stand over the ground brings the bar back on its band,
+   and his name stood over that band until their time over the ground was up. While the bar stands on its band
+   (the bar's own state, src/components/SiteNav.tsx) that time is ended, and they are where the page has them,
+   under the bar. It is ended and not taken away: taken away, it would begin again from its start if the bar left
+   while the preloader is still in the page. This rule begins at the page's root, to read the bar, and still goes
+   by the preloader: when the preloader has gone it does not hold. A browser that cannot read :has() drops the
+   rule and is as it was. */
+:root:has(nav[data-state='shown']) .loader[data-state='lift'] ~ * .words {
+  animation-duration: 0s;
+}
+
 .loader ~ * .named {
   position: relative;
 }
