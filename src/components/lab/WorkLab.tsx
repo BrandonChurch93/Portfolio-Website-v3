@@ -81,7 +81,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (
                 <div key={cat.name} className={styles.layer} data-part="layer" data-current={index === 0}>
-                  {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} />)}
+                  {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} beside />)}
                 </div>
               ))}
               {row === 0 && <span className={styles.stone} data-part="stone" data-side="left" aria-hidden="true" />}

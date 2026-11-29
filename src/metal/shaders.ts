@@ -18,11 +18,12 @@ float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a *
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 `;
 
-// The window a picture sits in. A card's window may have other corners at its foot than at its head.
+// The window a picture sits in. A card's window may have other corners at its foot than at its head, and another
+// at its upper right where its picture stands beside its words.
 const WINDOW = `
 uniform vec4 uWin;           // center x, y, half w, half h (device px)
-uniform float uWinOn, uWinR, uWinRb, uWinDepth;
-float winD(vec2 p){ vec2 q = p - uWin.xy; return sdBox(q, uWin.zw, q.y > 0.0 ? uWinRb : uWinR); }
+uniform float uWinOn, uWinR, uWinRb, uWinRs, uWinDepth;
+float winD(vec2 p){ vec2 q = p - uWin.xy; return sdBox(q, uWin.zw, q.y > 0.0 ? uWinRb : q.x > 0.0 ? uWinRs : uWinR); }
 `;
 
 // ---- bake --------------------------------------------------------------------------------------

@@ -391,7 +391,7 @@ class PlateRenderer {
   bakeOf(host: Element, held: (key: string) => boolean): CardBake | null {
     const p = this.byHost.get(host), gl = this.gl;
     if (!p || !gl || !p.mask || !p.b0 || !p.b1 || !p.baked) return null;
-    const { w, h } = p.mask, key = `${w}:${h}:${p.mask.strip ? p.mask.strip[3] : 0}:${p.mask.deep ? 1 : 0}:${p.seed}`;
+    const { w, h } = p.mask, key = `${w}:${h}:${p.mask.strip ? p.mask.strip.join() : 0}:${p.mask.deep ? 1 : 0}:${p.seed}`;
     if (held(key)) return { key, w, h, b0: null, b1: null, mask: p.mask };
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -659,6 +659,7 @@ class PlateRenderer {
     gl.uniform1f(prog.u('uWinOn'), mask.win ? 1 : 0);
     gl.uniform1f(prog.u('uWinR'), mask.winR);
     gl.uniform1f(prog.u('uWinRb'), mask.winRb);
+    gl.uniform1f(prog.u('uWinRs'), mask.winRs);
     gl.uniform1f(prog.u('uWinDepth'), (mask.winDepth || DESIGN_MM.windowDepth) * mask.S);
     gl.uniform1f(prog.u('uBead'), mask.bead);
     gl.uniform1f(prog.u('uBezel'), mask.bezel);

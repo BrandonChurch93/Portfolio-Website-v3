@@ -54,7 +54,8 @@ export function AllWork({ look = null }: { look?: Look | null }) {
       <p className={styles.count} role="status">{now.name}{sub ? ` · ${sub}` : ''} · {n ? [said(n - standIns(shown), allWork.project, allWork.projects), said(standIns(shown), allWork.standIn, allWork.standIns)].filter(Boolean).join(' · ') : `0 ${allWork.projects}`}</p>
       <section key={now.name} className={styles.grid} aria-labelledby="work-shown">
         <h2 id="work-shown" className="visually-hidden">{now.name}{sub ? `, ${sub}` : ''}</h2>
-        {shown.map((item) => <WorkCard key={item.slug} item={item} />)}
+        {/* beside: on a phone held sideways the card lies on its side, so one is whole on the screen (WorkCard). */}
+        {shown.map((item) => <WorkCard key={item.slug} item={item} beside />)}
       </section>
       <section className={styles.close} aria-label={allWork.close.line}>
         <p className={styles.closeLine} data-casts="">{allWork.close.line}</p>

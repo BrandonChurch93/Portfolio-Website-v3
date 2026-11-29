@@ -25,6 +25,19 @@ html {
   text-size-adjust: 100%;
 }
 
+/* A scroll bar that takes room beside the page is part of the picture (BarMark.tsx marks html where one does). Its
+   thumb is bronze, 90 parts in 100 over the ground. The thumb is a control a visitor has to find and drag, so at rest
+   it stands at least 3 to 1 against what lies behind it (WCAG 2.1, 1.4.11): on the page's ground, and in the contact
+   form's message field, whose bar takes the same colour and whose ground is lighter towards its foot. 90 parts is
+   the least that does both, and it is no brighter than that: the browser itself makes the thumb brighter under the
+   pointer and while it is dragged. Its track is clear, so that the ground behind is what shows in it. Clear, and not
+   the ground's colour said again: given a dark track, Firefox draws the arrows at the bar's ends white, and on a
+   clear one it draws them in the thumb's colour. A bar that floats over the page carries no mark and stays the
+   system's own. */
+html[data-bar] {
+  scrollbar-color: color-mix(in srgb, var(--bronze) 90%, var(--bg)) transparent;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
