@@ -101,7 +101,16 @@ const INSIDE = { side: 0.42, head: 0.55, headIn: 0.32, jamb: 0.35, jambIn: 0.16,
 const GOLD = { rough: 0.16, sheen: [1.4, 9, 0.86], shade: 0.75, neutral: 1, deep: 1.4, city: 0.6, flank: 34, valley: 0.6, groove: 0.22 };
 // The mast: thin and round, it is mostly the edges of a cylinder turned to the moon, and with all of the moon's rim and
 // sheen it was a sliver of cream: it keeps this much of them.
-const MAST = { rim: 0.35 } as const;
+// least: how far out from the spire's axis it is drawn at the least, in pixels of what is being drawn into. Its needle
+// is a unit across, under a pixel wherever a canvas is under 1460 pixels wide, and the axis lies on the line between
+// two pixels wherever the canvas is an even number of them wide. There the middle of no pixel was inside the needle,
+// and it was not drawn at all: a window 1280 wide lost the top 11 of the mast's 24 rows of pixels, one 1366 wide the
+// top 9 of 25, at every grade. Held a little over half a pixel out, it covers the pixel on each side of the axis
+// whatever the canvas. Only where it is drawn moves: its light is worked out where it was made. Where it is already
+// that far out nothing is touched, and the picture is the one it was.
+// point: nearer the axis than this, in units, a vertex is the point of the tip or the middle of a cap. It stays where
+// it is: its file keeps its place to about 0.002 of a unit, and held out it would lean to whichever side that fell.
+const MAST = { rim: 0.35, least: 0.55, point: 0.02 } as const;
 // The ring is the most polished gold in the world: smoother than the rest (rough), and it mirrors the night, the
 // city and the tower. Its highlight is filtered: the moon's sheen on it spreads over as much as a pixel covers and is
 // lowered to keep its light, so a highlight finer than a pixel comes to its average and never beads (peak: how much of
@@ -612,13 +621,30 @@ function gold(profile: number[][], band: Band, ring: boolean): THREE.MeshStandar
   const m = new THREE.MeshStandardMaterial({ color: METAL.gold, roughness: GOLD.rough, metalness: 1, transparent: ring, ...(ring ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor } : {}) }), moon = new THREE.Vector3(...MOONWARD).normalize();
   const sa2 = Math.sin(GOLD.flank * 0.5 * THREE.MathUtils.DEG2RAD), ca2 = Math.cos(GOLD.flank * 0.5 * THREE.MathUtils.DEG2RAD), b = band;
   const axis = AXIS;
+  // How many pixels tall what is being drawn into is, for the mast (MAST.least).
+  const tall = { value: 1 }, into = new THREE.Vector4();
   if (ring) m.defines = { SPIRE_RING: '' };
+  else m.onBeforeRender = (renderer) => { tall.value = renderer.getCurrentViewport(into).w; };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMoonward = { value: moon };
+    sh.uniforms.uTall = tall;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 gild;\nvarying vec3 vGild;\nvarying vec3 vSpire;\n#ifdef SPIRE_RING\nvarying vec4 vClip;\n#endif')
+      .replace('#include <common>', '#include <common>\nattribute vec3 gild;\nvarying vec3 vGild;\nvarying vec3 vSpire;\n#ifdef SPIRE_RING\nvarying vec4 vClip;\n#else\nuniform float uTall;\n#endif')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGild = gild;\nvSpire = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ${f(SCALE)};`)
-      .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef SPIRE_RING\nvClip = gl_Position;\n#endif');
+      .replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef SPIRE_RING
+vClip = gl_Position;
+#else
+// The mast, held out from the axis, which is the world's own upright: a pixel is this wide where the vertex is.
+if ( gild.z > 0.5 ) {
+	vec4 held = modelMatrix * vec4( transformed, 1.0 );
+	float least = ${f(MAST.least)} * 2.0 * gl_Position.w / ( projectionMatrix[ 1 ][ 1 ] * uTall ), off = length( held.xz );
+	if ( off > ${f(MAST.point * SCALE)} && off < least ) {
+		held.xz *= least / off;
+		gl_Position = projectionMatrix * viewMatrix * held;
+	}
+}
+#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 uMoonward;
 uniform vec2 uPointer;
