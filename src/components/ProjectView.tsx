@@ -6,6 +6,7 @@ import { useRoom } from '../atmosphere/useRoom';
 import type { GalleryPage, ProjectPage, StudyPage } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
 import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
+import { lamp } from '../lamp/lamp';
 import { Framed } from './Framed';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
@@ -45,6 +46,30 @@ function Page({ children }: { children: ReactNode }) {
     if (asked === 'wall') setRoom({ look: 'wall', quiet: null });
   }, []);
   useRoom(page, room.look, room.quiet);
+  // The cursor's light on the thread, as the navigation's rule takes it (SiteNav.tsx): where the lamp stands from
+  // each length of the thread, written on that length alone. Where a length stands on the page is read when the
+  // page is laid out again and not in every frame.
+  useEffect(() => {
+    const main = page.current;
+    const lengths = [...(main?.querySelectorAll<HTMLElement>('[data-thread]') ?? [])];
+    if (!main || !lengths.length) return;
+    let at: { x: number; y: number; h: number }[] = [], y = scrollY;
+    const read = () => {
+      y = scrollY;
+      at = lengths.map((l) => { const r = l.getBoundingClientRect(); return { x: r.left, y: r.top + y, h: r.height }; });
+    };
+    const laid = new ResizeObserver(read);
+    laid.observe(main);
+    const scrolled = () => { y = scrollY; };
+    addEventListener('scroll', scrolled, { passive: true });
+    const off = lamp.subscribe((s) => lengths.forEach((l, i) => {
+      const a = at[i];
+      if (!a?.h) return;
+      const to = `${Math.round(s.px - a.x)}px ${Math.round(s.py + y - a.y)}px`;
+      if (l.style.getPropertyValue('--lamp') !== to) l.style.setProperty('--lamp', to);
+    }));
+    return () => { off(); laid.disconnect(); removeEventListener('scroll', scrolled); };
+  }, []);
   return (
     <>
       <SiteNav here="project" />
@@ -112,6 +137,11 @@ function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) 
   );
 }
 
+// The thread: a hair of copper down the left of the reading, one length to a part, each reaching up to the part
+// before it, so it runs unbroken from the rule the reading starts under to the rule over the way on. It is drawn by
+// the stylesheet, on a screen wide enough for the reading to stand in the middle with room beside it.
+const thread = <span className={styles.thread} data-thread="" aria-hidden="true" />;
+
 // Names in a row with a point between them. A name is kept whole unless it is longer than the line, and its
 // point stays with it, so no line begins with one.
 function Items({ items }: { items: string[] }) {
@@ -121,6 +151,7 @@ function Items({ items }: { items: string[] }) {
 function Words({ id, name, text, blank }: { id: string; name: string; text: string[]; blank: string }) {
   return (
     <section className={styles.part} aria-labelledby={id}>
+      {thread}
       <h2 id={id} className={styles.heading}>{name}</h2>
       <div className={styles.prose}>
         {text.length ? text.map((p) => <p key={p.slice(0, 24)}>{p}</p>) : <p className={styles.blank}>{blank}</p>}
@@ -161,6 +192,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
       <Words id="what" name={words.parts.what} text={page.what} blank="" />
 
       <section className={styles.part} aria-labelledby="how">
+        {thread}
         <h2 id="how" className={styles.heading}>{words.parts.how}</h2>
         <ol className={styles.steps}>
           {page.how.map((s, i) => (
@@ -177,6 +209,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
       </section>
 
       <section className={styles.part} aria-labelledby="built">
+        {thread}
         <h2 id="built" className={styles.heading}>{words.parts.built}</h2>
         <ul className={styles.stack}>
           {page.built.map(([group, items]) => <li key={group}><span className={styles.group}>{group}</span><Items items={items} /></li>)}
@@ -202,6 +235,7 @@ function Gallery({ page, item, prev, next }: Found & { page: GalleryPage }) {
       <Words id="note" name={words.parts.note} text={page.note} blank={words.note} />
       {page.built && (
         <section className={styles.part} aria-labelledby="built">
+          {thread}
           <h2 id="built" className={styles.heading}>{words.parts.built}</h2>
           <ul className={styles.stack}>
             <li data-plain="">{page.built.standIn && <span className={styles.pill}>{words.standIn}</span>}<Items items={page.built.items} /></li>
