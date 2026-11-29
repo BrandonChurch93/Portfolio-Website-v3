@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hex } from '../../config/palette';
 import type { Tier } from '../../config/site';
 import { clock } from '../../world/clock';
+import { handheld } from '../../world/device';
 import { studioScene } from '../../world/env';
 import type { Piece, PieceOptions } from '../../world/piece';
 import { Stage } from '../../world/stage';
@@ -43,6 +44,16 @@ const ROOM = {
     { power: 5, size: [2.6, 1.4], at: [-1.6, 1.3, 2.4], to: [0, 0.3, 0] },
   ] as { power: number; size: [number, number]; at: [number, number, number]; to: [number, number, number] }[],
 };
+// The stream's light on what stands on the pad. The stream comes straight down onto the stone at the pad's right, a
+// lit line as tall as the tower, and what shows a lit line is its reflection: a long warm streak down the rocket's
+// skin and on the steel that faces it. A light of the stage's cannot make that, being a point, and one more of them
+// is paid for by every pixel of the pad on every frame. So the stream is put into the room the pad reflects, as the
+// two pale lights are: its `line` and the lit `air` around it, each as bright as its first number and as wide as its
+// second, in metres, `tall` and `away` to the right. That is a second picture of the room, made once as the pad is
+// made and never drawn again. The pad reflects it from the first frame the stream touches the stone, whole, so a
+// landing draws nothing it did not draw before; and reflects the room's own picture, as it did before this was
+// here, once the stream has left and its warmth on the stone has fallen under `gone`.
+const FALL = { line: [30, 0.15], air: [1.5, 1.2], tall: 3, away: 2.4, gone: 0.5 };
 // The light the lit stone throws up onto the table, the tower and the rocket. It stands on the stone's middle and
 // shines up in a wide cone, so it lights what stands on the stone and never the stone itself, which lights its own
 // carving: a light close over a surface burns a white spot into it. How wide the cone is, in degrees, how far it
@@ -65,6 +76,23 @@ function room(): THREE.Scene {
     s.add(m);
   }
   return s;
+}
+
+// The room with the stream in it: what the pad reflects while the stream is on the stone. The stream's line and the
+// lit air around it stand to the right, on the ground, and are added to the room: they hide nothing of it and
+// nothing of it hides them. It is made the way the stage makes the room's own picture, and is the same kind.
+function streamRoom(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+  const s = room();
+  [FALL.line, FALL.air].forEach(([power, wide]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, FALL.tall), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex('flame')).multiplyScalar(power / ROOM.env), side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false }));
+    m.position.set(FALL.away, FALL.tall / 2, 0);
+    m.lookAt(0, FALL.tall / 2, 0);
+    s.add(m);
+  });
+  const pmrem = new THREE.PMREMGenerator(renderer), made = pmrem.fromScene(s, 0.04);
+  s.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); (x.material as THREE.Material).dispose(); } });
+  pmrem.dispose();
+  return made;
 }
 
 function floorMaterial(): THREE.MeshStandardMaterial {
@@ -108,6 +136,9 @@ export function createPad(): PadPiece {
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
   let glow: THREE.SpotLight | null = null, fire: THREE.PointLight | null = null;
+  // The room's own picture and the one with the stream in it, whether the pad reflects the second, and how much the
+  // stream was on the stone at the last frame.
+  let own: THREE.Texture | null = null, fall: THREE.WebGLRenderTarget | null = null, shone = false, was = 0;
   const built: Record<string, number> = {};
   let first = 0;
   const stream = { on: 0, since: 60 };
@@ -156,6 +187,14 @@ export function createPad(): PadPiece {
     urgent = false;
     stale = false;
     place();
+    if (fall) {
+      // On with the stream's first touch. Off once it has left: its warmth on the stone only falls from then.
+      if (stream.on <= 0) shone = false;
+      else if (stream.on > was) shone = true;
+      else if (stream.on < was && stream.on < FALL.gone) shone = false;
+      was = stream.on;
+      stage.scene.environment = shone ? fall.texture : own;
+    }
     const now = hold ?? clock.now(), b = burn(launch), climb = climbed(launch);
     const s: PartState = { t: now, fill, launch, burn: b, climb, stream, cursor, still: reduced || frozen || stage.tier === 'static' };
     if (glow) glow.intensity = GLOW.power * fill;
@@ -238,6 +277,16 @@ export function createPad(): PadPiece {
       const from = performance.now();
       await stage.warm();
       first = Math.round(performance.now() - from);
+      // The stream's light, made once here so that nothing is made or compiled in the frame the stream lands. It is
+      // made after the pad's own first frame: made before it, the table's painted code was drawn a little softer.
+      // An iPad and a phone do not make it and draw the pad as they did: what it adds to the memory they hold has
+      // not been measured on one.
+      own = s.environment;
+      if (own && !only && !handheld()) {
+        const at = performance.now();
+        fall = streamRoom(stage.renderer);
+        built.stream = Math.round(performance.now() - at);
+      }
       watch = new ResizeObserver(() => { stage?.resize(); stale = true; frame(); });
       watch.observe(h);
       near = new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen) { stale = true; frame(); } });
@@ -297,6 +346,11 @@ export function createPad(): PadPiece {
       near?.disconnect();
       for (const { part } of parts) part.dispose?.();
       parts = [];
+      fall?.dispose();
+      fall = null;
+      own = null;
+      shone = false;
+      was = 0;
       stage?.dispose();
       stage = null;
       glow = fire = null;
