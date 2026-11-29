@@ -9,6 +9,7 @@ import { paletteVars } from '../config/palette';
 import { COLORS, LAUNCHED, SITE_NAME, SITE_URL } from '../config/site';
 import { SHARE, TITLE } from '../config/share';
 import { hero } from '../content/hero';
+import { BarMark } from '../components/BarMark';
 import { Runtime } from '../components/Runtime';
 
 // What a shared link shows is in src/config/share.ts. Nothing is indexed until he says the site is launched
@@ -32,8 +33,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" style={paletteVars as CSSProperties}>
+    <html lang="en" style={paletteVars as CSSProperties} suppressHydrationWarning>
       <body>
+        <BarMark />
         {children}
         <Runtime />
       </body>
