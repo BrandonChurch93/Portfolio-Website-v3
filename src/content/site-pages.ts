@@ -36,6 +36,7 @@ export const projectPage = {
   next: 'Next',
   all: 'All work',
   open: 'Open large',
+  play: 'Play the film',
   close: 'Close',
   video: 'Video',
   picture: 'Picture',

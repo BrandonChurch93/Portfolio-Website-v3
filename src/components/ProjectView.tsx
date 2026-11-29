@@ -27,7 +27,8 @@ import styles from './ProjectView.module.css';
 // Both end on the project before and the project after, each with its picture. No stream runs here. A part with
 // nothing written for it yet says so in its own place.
 const SHOWN = 4;
-const STUDY_ASPECT = 2000 / 1230;
+// The shape of his films, every one of them: a frame of another shape stood the film in dark bands.
+const STUDY_ASPECT = 16 / 9;
 
 type Found = { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: WorkItem | null };
 
