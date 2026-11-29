@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { L, light, storeBounce } from '../../lib/plan.mjs';
 import { bake } from '../../lib/bake.mjs';
 import { pack } from '../../lib/pack.mjs';
+import { shade } from '../../shade.mjs';
 import { surface, simplify } from '../../lib/surface.mjs';
 import { creased } from '../../lib/mesh.mjs';
 import { build, any } from '../../lib/bvh.mjs';
@@ -133,4 +134,6 @@ for (let i = 0; i < n; i++) {
 }
 said('beds');
 pack('public/world/rock-s.bin', [{ name: 'break', positions: brk.positions, indices: brk.indices, attributes: { normal: { data: brk.normals, size: 3, as: 'i16' }, light: { data: lightOf, size: 4, as: 'u8' }, bounce: { data: bounceOf, size: 4, as: 'u8' } } }], { draft, sculpt: 's', round: 6, stones: stones.length, spare: 'bed', bed: 'light.w and bounce.w, folded onto an octahedron', cell: CELL });
+// In picture 10's look the moon's shadow is cast by this file's shape, kept apart: made again from it.
+shade();
 said('done');

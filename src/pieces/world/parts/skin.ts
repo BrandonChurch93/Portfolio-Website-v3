@@ -88,9 +88,17 @@ function crackTextures(lines: number[]): { seg: THREE.DataTexture; cell: THREE.D
 }
 
 export const build: PartFactory = async ({ query, renderer }) => {
-  // In picture 10's look this part also brings what casts the moon's shadow for the rock's picture (shade in
-  // ./rock/drawn.ts): without it the picture is still whole, so a fault there is said and passed over.
-  const cast = isDrawn(query) ? shade().catch((e) => { console.warn(String(e)); return null; }) : null;
+  const at = query.get('skinat')?.split(',').map(Number);
+  const alone = at && at.length === 4 && at.every(Number.isFinite) ? { at: [at[0], at[1], at[2]] as [number, number, number], r: at[3] } : ALONE;
+  // In picture 10's look the planet is the rock's picture and the skin is drawn nowhere. This part is then only what
+  // casts the moon's shadow for that picture, the skin's shape and the rock's (shade in ./rock/drawn.ts), and
+  // neither the skin's file nor its map is fetched. Without it the picture is still whole: a fault there is said
+  // by the world, which leaves the part out.
+  if (isDrawn(query)) {
+    const cast = await shade(), group = new THREE.Group();
+    for (const o of cast.meshes) { castsOnly(o); group.add(o); }
+    return { group, alone, dispose: cast.dispose };
+  }
   const [file, map] = await Promise.all([load('skin.bin'), readMap('skin-map.bin')]);
   const skin = file.meshes.get('skin');
   if (!skin) throw new Error('skin.bin holds no skin: make it again with scripts/world/parts/skin/make.mjs');
@@ -134,15 +142,7 @@ export const build: PartFactory = async ({ query, renderer }) => {
   // It lays the moon's shadow on itself (skin/shaders.ts, NIGHT), so the stage does not.
   o.castShadow = true;
   o.receiveShadow = false;
-  if (isDrawn(query)) castsOnly(o);
   const group = new THREE.Group();
   group.add(o);
-  const shadow = await cast;
-  if (shadow) group.add(shadow.mesh);
-  const at = query.get('skinat')?.split(',').map(Number);
-  return {
-    group,
-    alone: at && at.length === 4 && at.every(Number.isFinite) ? { at: [at[0], at[1], at[2]], r: at[3] } : ALONE,
-    dispose() { skin.geometry.dispose(); m.dispose(); map.dispose(); ck.seg.dispose(); ck.cell.dispose(); shadow?.dispose(); },
-  };
+  return { group, alone, dispose() { skin.geometry.dispose(); m.dispose(); map.dispose(); ck.seg.dispose(); ck.cell.dispose(); } };
 };
