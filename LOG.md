@@ -2,6 +2,16 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-29 · Pull request 12 is on `main` on his word, and his no to the desk that turns (Fable, web chat)
+
+- **His words, Nov 29, about 10:09 AM, typed in the web chat:** "merge 12, and no on 213". Pull request 12 was merged at 10:10 AM as a merge commit, `eed799b`: the Sun stones in Work with a wall, a seat and the page in their openings, three files under `src/stream`, with the package's note and its records. Before the merge the pull request read clean and its own build had finished. The site's build of `eed799b` finished at 10:10 AM.
+- **"No on 213".** Still 213 was the trial of number 95 of the list: the desk in Skills turning by up to a degree as the page is scrolled past. It is not built. Its patch was never on a branch and stays off them, so the Skills group's branch is as it was.
+- **Written with it:** `BRIEF.md`, How we work, "How the page looks changes only from a list he has picked from", has its "The Sun stones are on `main`" line, and Skills has "The desk does not turn as the page is scrolled past". `RULES.md` 2.8 and 5.28 say so, each in one sentence. `PLAN.md`'s line for the building has both.
+- **Every branch takes `main` in by merge, through `build/base`,** which is `main` with this record. This time `main` brings code: three files under `src/stream`. A group's branch holds no file under `src/stream`, so its merge may change those three, the package's note and the record files, and nothing else. Git checks that before each merge is committed. The two stream branches not yet merged change files under `src/stream` themselves: `stream/pick-9` two of the same three, `stream/pace` none of them. That check does not cover them. Where the two sides meet in code the join is the stream's builder's, and each branch's stream is proved again before it is shown to him.
+- **Pull request 11 reads as conflicting again,** in this file alone, and takes `main` in the same way.
+- **Before pull request 11's question could be answered with a merge, its film's link was opened with no account signed in** (`RULES.md` 5.51), Nov 29 at about 10:02 AM, in a browser on the web chat's own machine where the site's session held no user: the page opened, and the film, 180 s at 1280 by 720, loaded and played. The same was done for the link on the Fantasy Weapon Pack 1 page, which is on a branch: the page opened and its film, 89.8 s at 1920 by 1080, loaded and played.
+- **Half finished.** Twelve answers still wait on him: pull request 11, and eleven stills with a question each. The building goes on by the plan on the group branches.
+
 ## 2026-11-29 · Pull request 13 is on `main` on his word (Fable, web chat)
 
 - **His word, Nov 29, about 9:23 AM, typed in the web chat:** "Merge 13". Pull request 13 was merged at 9:25 AM as a merge commit, `e30c399`: `RULES.md` and the records that go with it, six `.md` files, and no file the site is built from. Before the merge the pull request read clean. The site's build of `e30c399` finished at 9:26 AM.
