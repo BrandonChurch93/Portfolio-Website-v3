@@ -88,7 +88,10 @@
   padding: 0 var(--space-2);
   border: 0;
   background: none;
-  color: var(--text-3);
+  /* A tone lighter than the quietest text, the one a card's foot has (.go in WorkCard.module.css): the stream lights
+     the two ends of the bar behind these words, and at that text's own color the letters nearest an end fell under
+     4 to 1 there. An unlit tab is still dimmer than the lit one and than one under the pointer. */
+  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
   font-family: var(--font-mono);
   font-size: var(--step--1);
   letter-spacing: var(--track-label);

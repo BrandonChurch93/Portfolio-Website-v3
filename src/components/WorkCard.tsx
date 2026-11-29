@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { PHONE_SIDE } from '../config/site';
-import type { WorkItem } from '../content/work';
+import { cardLinks, type WorkItem } from '../content/work';
 import { CARD, cardPicture, type CardEdge } from '../metal/mask';
 import { Plate } from './Plate';
 import styles from './WorkCard.module.css';
@@ -121,9 +121,9 @@ const extra = (label: string, i: number) => i > 0 && first(label) !== label;
 // nearest the middle of a phone's screen, its own colors come back and its loop plays, the bead and the rail catch
 // the light, and the card grows a little.
 // It also turns in depth with the pointer, words and all, and the light on its metal turns with it.
-// The whole card opens the case study, and says so at its foot. The links at its foot (View it live, Evals, Code and
-// the like) go elsewhere: with the pointer on one of them the case study's words go quiet and that link lights, so
-// it is always plain where a click leads.
+// The whole card opens the case study, and says so at its foot. The links at its foot (View it live, Code and the
+// like: `cardLinks` says which of a project's links a card shows) go elsewhere: with the pointer on one of them the
+// case study's words go quiet and that link lights, so it is always plain where a click leads.
 export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
   const el = useRef<HTMLElement>(null);
   const band = useRef<HTMLDivElement>(null);
@@ -225,7 +225,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
             </ul>
             <div className={styles.foot}>
               <ul className={styles.links}>
-                {item.links.map((l, i) => (
+                {cardLinks(item).map((l, i) => (
                   <li key={l.label} className={extra(l.label, i) ? styles.extra : undefined}>
                     <a href={l.href} target="_blank" rel="noopener noreferrer">
                       <span>{first(l.label)}{first(l.label) !== l.label && <span className={styles.rest}>{l.label.slice(first(l.label).length)}</span>}</span>

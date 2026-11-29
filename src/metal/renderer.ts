@@ -289,6 +289,9 @@ class PlateRenderer {
     if (gl) { if (p.b0) gl.deleteTexture(p.b0); if (p.b1) gl.deleteTexture(p.b1); if (p.photoTex) gl.deleteTexture(p.photoTex); if (p.loopTex) gl.deleteTexture(p.loopTex); }
     p.videoEl?.pause();
     p.loopEl?.pause();
+    // Its loop leaves the page with it, and the place the loops are kept in goes with the last of them.
+    p.loopEl?.remove();
+    if (this.den && !this.den.childElementCount) { this.den.remove(); this.den = null; }
     p.bakeGen++;
     // Safari keeps a canvas's pixels until the element is collected. Emptied, it lets them go now.
     p.canvas.width = 0;
@@ -479,6 +482,28 @@ class PlateRenderer {
     v.crossOrigin = 'anonymous';
     v.src = p.photo.loop;
     p.loopEl = v;
+    this.keep(v);
+  }
+
+  // Where the cards' loops are kept: in the page, so that every engine plays them, and where no one sees or reaches
+  // them. A film that is not in the page gave no frames at all in WebKit's build for Linux, and the card went dark
+  // while it was awake. Nor does one there that is not displayed, is hidden, has no size or lies outside the window:
+  // so this is one pixel at the window's corner, clear, and every film in it is that one pixel. A film is sent to the
+  // graphics card at its own size whatever size it is shown at. Nothing in here takes the pointer, the keyboard or a
+  // screen reader, and no film has the browser's controls.
+  private den: HTMLDivElement | null = null;
+
+  private keep(v: HTMLVideoElement): void {
+    let d = this.den;
+    if (!d) {
+      d = this.den = document.createElement('div');
+      d.setAttribute('aria-hidden', 'true');
+      d.inert = true;
+      d.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    }
+    if (!d.isConnected) document.body.appendChild(d);
+    v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px';
+    d.appendChild(v);
   }
 
   // Whether a plate on a handheld holds anything: while it is within HANDHELD.plates of the screen. On an iPad laid
