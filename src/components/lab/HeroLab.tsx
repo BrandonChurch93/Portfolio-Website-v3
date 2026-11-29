@@ -164,23 +164,24 @@ export function HeroLab({ hub }: { hub?: Hub }) {
         <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
         <div ref={sky} className={styles.sky} aria-hidden="true" />
         <Still name="sky" className={styles.night} />
-        <div ref={city} className={styles.city} style={{ width: u(HOST.wide) }}>
+        <div ref={city} className={`${styles.city} ${opens.city}`} style={{ width: u(HOST.wide) }}>
           {wide && WORLD.shown && flat === false && <PieceView name={WORLD.piece} early="quiet" className={styles.piece} onPiece={(p) => { world.current = p as unknown as { setStream(on: number, since: number, long: number): void; whole?(): boolean } | null; }} />}
           {wide && WORLD.shown && flat && <div ref={picture} className={styles.piece} data-part="world-picture" />}
         </div>
         {/* His words open with the preloader (src/components/Preloader.tsx): his name is its name, the preloader's
-            line stands under it inside the heading until the lift, and the rest arrive after. */}
+            line stands under it inside the heading until the lift, and the rest arrive after: in the order the
+            first screen has at the lift, the city, then his line and paragraph, then the buttons. */}
         <header ref={words} className={`${styles.words} ${opens.words}`} style={{ width: u(WORDS.w) }}>
           <p className={`${styles.role} ${opens.late}`}>{hero.role}</p>
           <h1 className={`${styles.name} ${opens.name}`}>{hero.name}<LoaderLine word={hero.loading} /></h1>
           <p className={`${styles.lead} ${opens.late}`}>{hero.lead}</p>
           <div className={styles.buttons}>
-            <MetalButton label={hero.work.label} href={hero.work.href} className={`${styles.button} ${opens.late}`} />
-            <MetalButton label={hero.resume.label} variant="accent" href={hero.resume.href} download className={`${styles.button} ${opens.late}`} />
+            <MetalButton label={hero.work.label} href={hero.work.href} className={`${styles.button} ${opens.late} ${opens.last}`} />
+            <MetalButton label={hero.resume.label} variant="accent" href={hero.resume.href} download className={`${styles.button} ${opens.late} ${opens.last}`} />
           </div>
         </header>
         {/* The world as one picture, under his words, on a screen too narrow for the live world. */}
-        <Still name="world" className={styles.still} style={{ '--still-x': STILLS.world.keep.x, '--still-w': STILLS.world.keep.w } as CSSProperties} />
+        <Still name="world" className={`${styles.still} ${opens.city}`} style={{ '--still-x': STILLS.world.keep.x, '--still-w': STILLS.world.keep.w } as CSSProperties} />
         {/* And under the picture, where its own stream falls on into Work, a few of the planet's pieces that move:
             the picture cannot. */}
         <Drift field={FALL} className={styles.fall} />

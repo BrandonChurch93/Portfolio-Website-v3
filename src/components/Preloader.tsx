@@ -29,16 +29,21 @@ import styles from './Preloader.module.css';
 // In milliseconds: the least it is shown, so it never flickers on and off. The longest it waits. How long the page
 // is given to say what it is waiting for before nothing awaited counts as ready. How long it takes to lift: the
 // ground gives way over 700, and his words, which begin 120 after it, have arrived by 820 (Preloader.module.css).
+// How long where the first screen arrives in its order: the buttons, which come last, have arrived by 1200.
+// The preloader goes when the buttons say they have arrived: those two, and `late` more, are the longest it stays
+// where they do not say.
 // The longest his name waits for its own letters before it is shown in whatever letters the browser has.
-const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, name: 3000 } as const;
+const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, late: 1500, name: 3000 } as const;
 // How far the line may creep past what is really done, and how fast, as shares of the whole a second.
 const CREEP = { most: 0.07, pace: 0.02 } as const;
 // The site's clock at the moment the lift began, on a page held for a still (seconds).
 const HELD_FROM = 2;
 
 // What the page gives its own words so that they open with the preloader: his words as a whole, his name, and
-// everything of them that arrives after it.
-export const opens = { words: styles.words, name: styles.named, late: styles.late } as const;
+// everything of them that arrives after it. And what it gives the rest of its first screen for the order it
+// arrives in at the lift (Preloader.module.css, its foot): the city, which is second after the sky, and of his
+// words the buttons, which are last.
+export const opens = { words: styles.words, name: styles.named, late: styles.late, city: styles.second, last: styles.last } as const;
 
 // The line under his name is in the page only while a preloader is up: it is in the page's own HTML, inside his
 // heading, and goes with the preloader. Its word and its count are not text in the page, so his heading reads as
@@ -128,6 +133,17 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       if (root.current && Number(n) % 10 === 0) root.current.setAttribute('aria-valuenow', n);
     };
     const done = (): void => { setGone(true); setLine(false); };
+    // The preloader goes when the last of the lift has arrived, and the last is the buttons, with the order and
+    // without it (Preloader.module.css). The buttons say so themselves, as the fade they arrive by ends. A timer
+    // set at the lift could not know: what plays in the lift counts from the first frame drawn after it began,
+    // and on a machine late with that frame the timer came first and cut the last of the order short. A timer
+    // still stands behind the buttons, for a page that draws nothing while it lifts: it calls this with no event.
+    const arrived = (e?: AnimationEvent): void => {
+      if (e && !(e.animationName === styles.arrive && e.target instanceof Element && e.target.classList.contains(styles.last))) return;
+      removeEventListener('animationend', arrived);
+      clearTimeout(timer);
+      done();
+    };
 
     // For a still (?hook=1): the page k seconds after its lift began, held there, with the site's clock held at
     // the same instant. null lets the page and the clock go. It answers with what the page then reads as its
@@ -135,6 +151,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     registry.tool('opening', (k: number | null, from: number = HELD_FROM): number | null => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
+      removeEventListener('animationend', arrived);
       lifted = true;
       unlock();
       if (k === null || still) {
@@ -165,6 +182,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       clearTimeout(late);
+      removeEventListener('animationend', arrived);
       unlock();
       doc.style.removeProperty('--open-at');
       doc.style.removeProperty('--open-run');
@@ -214,7 +232,9 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       loading.show();
       if (still) { done(); return; }
       setState('lift');
-      timer = window.setTimeout(done, WAIT.lift);
+      // The order plays where his name is on the screen. The preloader stays until the last step is in.
+      addEventListener('animationend', arrived);
+      timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : WAIT.order) + WAIT.late);
     };
     const tick = (): void => {
       const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), age = now - from, s = loading.state();

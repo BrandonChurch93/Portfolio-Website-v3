@@ -16,7 +16,8 @@
   background: var(--bg);
 }
 
-/* It lifts: the ground gives way to the page. */
+/* It lifts: the ground gives way to the page. Where his name is on the screen the page arrives in an order (the
+   foot of this file), and the ground goes first and faster. */
 .loader[data-state='lift'] {
   pointer-events: none;
   animation: leave 0.7s var(--ease-settle) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
@@ -46,9 +47,24 @@
   }
 }
 
-/* His words stand over the ground. Of them only his name is seen until the lift. */
-.loader ~ * .words {
+/* His words stand over the ground for as long as the ground is there: until the lift, and at the lift while the
+   ground gives way and 0.15 second more (a machine late with a frame counts the two a frame apart, and the
+   ground has to be gone first). Then they are where the page has them, under the bar at the top of the screen,
+   though the preloader is in the page until the last of the lift has arrived: a visitor who scrolls as the page
+   opens does not see his name pass over that bar. Of his words only his name is seen until the lift. */
+.loader[data-state='wait'] ~ * .words {
   z-index: 1001;
+}
+
+.loader[data-state='lift'] ~ * .words {
+  animation: over 0.85s linear calc(0s - var(--open-at, 0s)) var(--open-run, running);
+}
+
+@keyframes over {
+  from,
+  to {
+    z-index: 1001;
+  }
 }
 
 .loader ~ * .named {
@@ -182,6 +198,38 @@
 
 .count::before {
   content: attr(data-count) '%';
+}
+
+/* The order the first screen arrives in, over a little more than a second, where his name is on the screen at the
+   lift: the sky, then the city, then his line and his paragraph by his name, then the buttons. His name is there
+   from the first. The ground gives way to the sky. The city is held back and arrives over the sky, live or as its
+   picture (src/components/lab/HeroLab.tsx gives it the class). His line and his paragraph come third and the
+   buttons last. Each is seen to begin after the one before it: they lap, and none waits for the one before to end.
+   A page opened part way down has no order: it is shown as the ground goes, as above.
+   The preloader stays in the page until the last of them has arrived: the buttons say when (Preloader.tsx).
+   A visitor who asks for reduced motion has none of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .loader[data-state='lift']:not([data-away]) {
+    animation-duration: 0.45s;
+  }
+
+  .loader[data-state='lift']:not([data-away]) ~ * .words {
+    animation-duration: 0.6s;
+  }
+
+  .loader[data-state='lift']:not([data-away]) ~ * .second {
+    animation: arrive 0.5s var(--ease-settle) calc(0.25s - var(--open-at, 0s)) both var(--open-run, running);
+  }
+
+  .loader[data-state='lift']:not([data-away]) ~ * .late,
+  .loader[data-state='lift']:not([data-away]):not([data-name]) ~ * .named {
+    animation-duration: 0.4s;
+    animation-delay: calc(0.55s - var(--open-at, 0s));
+  }
+
+  .loader[data-state='lift']:not([data-away]) ~ * .last {
+    animation-delay: calc(0.8s - var(--open-at, 0s));
+  }
 }
 
 /* A visitor who asks for reduced motion: nothing moves and nothing fades. The preloader stands, and then the page
