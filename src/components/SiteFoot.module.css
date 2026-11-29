@@ -165,3 +165,140 @@
     letter-spacing: 0.04em;
   }
 }
+
+/* On the home page, on a screen wide enough for the board, the foot is one row 100 units tall (Nov 28), and
+   13.5 units more where the window has the room (below). As three blocks it stood 280 to 430 units tall there,
+   and the end of the page pushed Contact's title off the top of the screen, against what was agreed on Nov 14:
+   the title, the plate, the rocket and the stone are still on the screen at the end of the page. At 100 units
+   the page ends 22 units after the stream lands, and at 113.5 it ends 35.5 after, so the last screen is the
+   landing screen.
+
+   The row has three lines. At the left his name, what he does and where he is, one under another. At the right
+   the two groups of links, each on a line of its own, and under them the maker's line and the way back up.
+   Between the two nothing stands. The stream lands on the stone 536 units from the foot's left edge (236 units
+   right of the stone's middle, src/pieces/pad/layout.ts), and 190 units to each side of that are kept empty of
+   words, as the three blocks kept them: that far the landing's light lies on the ground under the stone, and
+   what it throws falls. It is measured on the board, so it holds at every width.
+
+   The three lines begin 26.5 units under the stone's ground line, and not 13. The rock at the stone's left end
+   hangs 9 units under that line, and the landing's light lies on the ground in a band 30 units deep under it:
+   13 units down, his name stood in that band, close under the rock. The 13.5 units are added to the foot's
+   height (--tall is its height without them). Contact's title begins 672 units over the ground line, so where
+   the window is short the room is given only as far as 8 px are left over the title at the end of the page (9
+   in the sum, for the page's height is rounded to a whole pixel), and none where the title has less already.
+
+   The words, and their order in the page for a keyboard and a screen reader, are as they were: only where they
+   stand changes. The rule over the foot lies where the stone's foot is. */
+@media (min-width: 1100px) {
+  .foot[data-here='home'] {
+    --land: calc(var(--k) * 536);
+    --clear: calc(var(--k) * 190);
+    --tall: 11rem;
+    --more: clamp(0px, calc(100vh - var(--k) * 672 - var(--tall) - 9px), calc(var(--k) * 13.5));
+    grid-template-columns: calc(var(--land) - var(--clear)) calc(2 * var(--clear)) minmax(0, 1fr) auto auto;
+    align-content: space-between;
+    align-items: baseline;
+    gap: 0;
+    min-height: 9rem;
+    padding: calc(max(var(--space-2), calc(var(--k) * 13)) + var(--more)) 0 max(var(--space-2), calc(var(--k) * 11), env(safe-area-inset-bottom, 0px));
+  }
+
+  /* His name, what he does and where he is, and each group's label and links, stand in the row themselves. */
+  .foot[data-here='home'] .who,
+  .foot[data-here='home'] .group {
+    display: contents;
+  }
+
+  .foot[data-here='home'] .name {
+    grid-area: 1 / 1;
+  }
+
+  .foot[data-here='home'] .role {
+    grid-area: 2 / 1;
+    margin-top: 0 !important;
+  }
+
+  .foot[data-here='home'] .based {
+    grid-area: 3 / 1;
+    margin-top: 0 !important;
+  }
+
+  .foot[data-here='home'] .label {
+    grid-column: 4;
+    margin: 0 calc(var(--k) * 18) 0 0 !important;
+  }
+
+  .foot[data-here='home'] .group ul {
+    display: flex;
+    grid-column: 5;
+    gap: 0 calc(var(--k) * 22);
+  }
+
+  .foot[data-here='home'] .who + .group > * {
+    grid-row: 1;
+  }
+
+  .foot[data-here='home'] .group + .group > * {
+    grid-row: 2;
+  }
+
+  /* No hairline over the maker's line here: it is the right end of the third line, and the way back up stands
+     under it. */
+  .foot[data-here='home'] .base {
+    display: grid;
+    grid-area: 3 / 3 / auto / -1;
+    grid-template-columns: auto;
+    justify-content: end;
+    justify-items: end;
+    align-items: baseline;
+    gap: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* Under a mouse a link in the row is as tall as its line of words, and the way back up takes no more of the
+   row's height than its words do and is still pressed a little way over and under them (28 px in all). The foot
+   is then 7.25 rem tall, and the room over its lines is added to that. Under a finger they keep their 44 px, and
+   the foot is as tall as that makes it (11 rem at the most, which is what the room over its lines is reckoned
+   from there). */
+@media (min-width: 1100px) and (pointer: fine) {
+  .foot[data-here='home'] {
+    --tall: 7.25rem;
+    min-height: calc(var(--tall) + var(--more));
+  }
+
+  .foot[data-here='home'] .group a {
+    min-height: 1.5rem;
+  }
+
+  .foot[data-here='home'] .top {
+    min-height: 1.75rem;
+    margin: -0.25rem 0;
+  }
+}
+
+/* From 1420 px wide the maker's line and the way back up stand side by side on the third line, as far apart as
+   two links are where there is room and never closer than 0.75 rem, and the foot is the 100 units (and never
+   under 6.25 rem, which its three lines take where the type is at its smallest). */
+@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+  .foot[data-here='home'] {
+    --tall: max(calc(var(--k) * 100), 6.25rem);
+  }
+
+  .foot[data-here='home'] .base {
+    grid-template-columns: max-content minmax(var(--space-3), calc(var(--k) * 22)) max-content;
+  }
+
+  .foot[data-here='home'] .top {
+    grid-column: 3;
+  }
+}
+
+/* From 3600 px wide they are one under the other again. The board stops growing at 2400 px and the type does
+   not, so there the two no longer fit side by side to the right of the span kept empty. The foot is 7.5 rem. */
+@media (min-width: 3600px) and (pointer: fine) {
+  .foot[data-here='home'] {
+    --tall: 7.5rem;
+  }
+}
