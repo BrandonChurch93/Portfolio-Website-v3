@@ -242,11 +242,22 @@
 }
 
 .send.send {
-  width: 100%;
+  /* What a visitor reads as its edge is its cut border, the bright line 5 of its 48 units in from its metal's edge
+     (src/metal/mask.ts), and a field's edge is its border, at its own edge. So it is that much wider than the
+     fields at each side, less half a field's border, and its line stands on theirs. */
+  --cut: calc(max(var(--touch), 3rem) * 5 / 48 - 0.5px);
+  width: calc(100% + 2 * var(--cut));
   min-width: 0;
   margin-top: calc(var(--u) * 16);
+  margin-inline: calc(-1 * var(--cut));
   /* A button this wide grows less under the pointer: at the others' share it would overhang the plate's edge. */
   --rise-scale: 1.015;
+}
+
+/* With no metal to draw it, it is in plain paint (Plate.module.css) and its border is at its own edge. */
+.send.send:has([data-state='failed']) {
+  width: 100%;
+  margin-inline: 0;
 }
 
 .send:disabled {
