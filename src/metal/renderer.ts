@@ -50,6 +50,11 @@ interface Plate extends PlateEntry {
   videoEl: HTMLVideoElement | null;
   loopEl: HTMLVideoElement | null;
   loopTex: WebGLTexture | null;
+  // The loop's clock as the page last read it playing, and when, with the film it was read from (EARLY). `from` is
+  // the earliest moment the film's present turn can have begun by every reading of it, `due` that it was seen to
+  // turn early and waits for its mend, `n` how many times that film has been mended, `parked` that it stands paused
+  // while the mend's own seek runs.
+  lap: { el: HTMLVideoElement | null; t: number; at: number; from: number; due: boolean; n: number; parked: boolean };
   // A card turns as one thing, words and all: the element that holds both is turned, not the plate's own canvas.
   area: HTMLElement | null;
   visible: boolean;
@@ -146,6 +151,16 @@ const PHOTO_IN = 0.2;
 const HOVER = { rise: 0.5, fall: 0.2 };
 // A card wakes quicker than a button's light comes up: its picture changing is a bigger event, and it must not drag.
 const WAKE = { rise: 0.3, fall: 0.22 };
+// A loop that turns back before its end. Safari's engine for Linux takes the end of its reading of a looping film
+// for the end of its showing and turns it then, so the film's last half second and more is never seen; the other
+// engines turn at the end. It is told by what the film does and not by the browser's name: while the film plays its
+// clock falls by more than `fall`, to within `margin` of the start, and by the page's own count the turn that ended
+// there had played more than `margin` less than the film's length. Seconds. The count takes the earliest start the
+// turn's readings allow, so a slow frame, a reading that lags and a page that was hidden can only make a turn look
+// longer, never shorter; a film that is paused, sought by the page or made again is not counted at all (frame,
+// seekVideos). `tries` is how often the mend is tried on one film; a film that turns early after that is left as
+// the browser plays it (mendLoop).
+const EARLY = { fall: 0.5, margin: 0.25, tries: 2 };
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
@@ -260,6 +275,7 @@ class PlateRenderer {
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
       ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null,
+      lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
@@ -304,7 +320,7 @@ class PlateRenderer {
     // And it can keep the last closure a piece of compiled code was run with, a bake's among them, long after: the
     // plate that closure holds must not hold the page it stood in.
     const gone = p as unknown as Record<string, unknown>;
-    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo']) gone[k] = null;
+    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'lap', 'photo']) gone[k] = null;
   }
 
   // Tilt toward the cursor, a few degrees, eased in frame().
@@ -499,6 +515,24 @@ class PlateRenderer {
     v.src = p.photo.loop;
     p.loopEl = v;
     this.keep(v);
+  }
+
+  // A loop that turned early (EARLY). The mend is what the page does anyway between a card's rest and its next
+  // wake, and after which that engine turns the film at its end: pause, the clock to the start, play again once
+  // that seek is done (frame). The loop stays the browser's own and plays on from what the browser holds, so
+  // nothing is fetched. It is done while the film plays and not while the browser's own turn is still in hand
+  // (frame): a seek that meets the browser's own mends nothing, and neither does one to where the clock already
+  // stands. A film that has had EARLY.tries of that is watched no more and plays as the browser plays it (frame).
+  // The page does not take its turning over: a film the page played again at its end was fetched whole again at
+  // every turn in that engine.
+  private mendLoop(p: Plate, v: HTMLVideoElement): void {
+    const k = p.lap;
+    k.t = -1;
+    k.due = false;
+    k.n++;
+    v.pause();
+    v.currentTime = 0;
+    k.parked = true;
   }
 
   // Where the cards' loops are kept: in the page, so that every engine plays them, and where no one sees or reaches
@@ -731,8 +765,27 @@ class PlateRenderer {
       // else. A card that is put away asks for none of it and does not play.
       const want = p.hover.goal > 0 && p.visible && p.shown && !this.still;
       if (want && v.preload !== 'auto') v.preload = 'auto';
+      const k = p.lap;
+      if (k.el !== v) { k.el = v; k.t = -1; k.due = false; k.n = 0; k.parked = false; }
+      // A film the mend has paused plays again when the mend's seek is done and not before (mendLoop). If its card
+      // has gone back to rest meanwhile, it stays as a card at rest has it.
+      if (k.parked) { k.parked = want && v.seeking; if (k.parked) continue; }
       if (want && v.paused) v.play().catch(() => undefined);
       else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
+      // The watch for an early turn (EARLY), on a film that is wanted and playing and has tries left.
+      if (!want || v.paused || k.n >= EARLY.tries) { k.t = -1; k.due = false; continue; }
+      const t = v.currentTime, d = v.duration, at = performance.now() / 1000, from = at - t;
+      if (!k.due) {
+        if (k.t < 0) k.from = from;
+        else if (t < k.t - EARLY.fall) {
+          // The clock fell back: a turn. By the page's count the turn that ended had played `from - k.from` seconds.
+          k.due = d < Infinity && t <= at - k.at + EARLY.margin && d - (from - k.from) > EARLY.margin;
+          k.from = from;
+        } else if (from < k.from) k.from = from;
+        k.t = t;
+        k.at = at;
+      }
+      if (k.due && !v.seeking && t > 0.01) this.mendLoop(p, v);
     }
     this.frameMs = performance.now() - t0;
   }
@@ -901,6 +954,8 @@ class PlateRenderer {
           continue;
         }
         v.pause();
+        p.lap.t = -1;
+        p.lap.due = false;
         const target = t % v.duration;
         if (Math.abs(v.currentTime - target) < 1e-3) continue;
         waits.push(new Promise((res) => { v.addEventListener('seeked', () => res(), { once: true }); v.currentTime = target; }));
