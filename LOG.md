@@ -2,6 +2,16 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Pull request 9's proof is whole, and it goes onto `main` (Fable, web chat)
+
+- **Merged on his word of about 7:10 PM** ("You can go ahead and emerge what you've already done": the entry below, which says it goes in once its proof sheet is in). At about 7:41 PM. This branch took `main` in by a merge first (`3a33157`). `LOG.md` was the one conflict, and both sides are kept.
+- **The proof.** By a helper agent on its own machine: one sheet, the branch beside `main`, read and looked at here whole. Chromium on Linux with a software renderer, not his screens. At 1440 by 900 nothing differs over the noise floor. Three cards that must not change (Modern Softworks, Hero Animation Builder and Meridian, on All Work): no pixel differs.
+- **An upright iPad** (820 by 1180 at 2, Chromium set up as one, not Safari on a real one). The four cropped card pictures are sent larger and read sharper: Design System Extractor 1024 by 576 to 1600 by 900, Generative UI for GitHub 1024 by 683 to 1331 by 888, Proactive UI for AI Glasses 1024 by 473 to 1109 by 512, Ask the Claude Docs 1024 by 412 to 1272 by 512.
+- **The Skills label, put right by what the proof found.** On his two Mac views nothing moves: at 1440 by 900 and at 1728 by 1117 none of the 50 items changes place or size. It is a margin there, not a change he can see. Swept over windows 1100 to 2600 wide, in steps of 4: "Frontend & Design" was in two lines up to 1364 wide and is now in two up to 1288. "Game Development" up to 1284, now up to 1212. "AI Engineering" up to 1124, now never. So at 1280 wide "Frontend & Design" is still in two lines. "AI Evaluation & Safety" is in two lines at every width, before and after. The entry of the fifth to eleventh mends says the label "keeps one line in Chrome on Linux": the break at wider windows that it was written for could not be made to happen on the helper's machine, so that case is UNKNOWN.
+- **A phone.** In Work the card that lights is the nearest one in view, as ruled. From the helper's reading of the page, not on the sheet.
+- **One of the eleven is words.** The home page's title follows the line above his name ("Brandon Church · Designer · AI Product Engineer"). He is told so with the merge, and one word from him takes it back out.
+- **Not checked.** A real iPad, a real phone, Chrome on Linux at the widths the label was said to break.
+
 ## 2026-11-28 · He has read the list: a plan, then the building, and pull requests 8 and 10 go onto `main` (Fable, web chat)
 
 - **His words (about 7:10 PM).** "Great work, very detailed! I think pretty much everything you said would be an improvement. Can you go ahead and put together a comprehensive plan to address all these and then work start to finish? You can go ahead and emerge what you've already done." Emerge is merge, dictated. In exact terms, and what is held: `BRIEF.md`, How we work, "He has read the list".
