@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { BLANK, DRAWN_STILLS, STILLS, STILLS_UNDER, type StillName } from '../config/stills';
 import { isDrawn } from '../pieces/world/layout';
 import { webgl } from '../world/device';
@@ -23,19 +23,41 @@ const swap = (file: string): string =>
 // WebGL (data-plain), when it is fetched at every width.
 // A piece that has a picture of itself as ?look=d has the world (DRAWN_STILLS) shows that one where the page is
 // asked for with that look, and is marked data-look="d" for its stylesheet. Its name stays the piece's own.
-export function Still({ name, className, style }: { name: StillName; className?: string; style?: CSSProperties }) {
+// `below` is a picture that stands under the first screen: it is fetched when the page comes near its place and not
+// with the first screen, which on a phone waited behind five of them. It is marked for the browser to hold back,
+// which each does by its own rule: Chromium fetches from 1250 pixels away, Safari from about a screen, Firefox from
+// 600 pixels, which on a phone is less than a screen. So it is also told to fetch once its place is within a screen
+// of the window: a screen ahead in every browser, and the browser's own rule where this script has not run.
+// Its room is kept by its width and height, so nothing moves when it comes. The sky and the world are of the first
+// screen and are fetched with it.
+// It holds no blank picture while it waits to hear whether the page is plain. The blank is one address, the sky's and
+// the world's stills fetch it at once, and Chromium takes a picture it holds back to be fetched as soon as any other
+// picture has fetched its address, and never holds that image back again: so on a wide screen with no WebGL the five
+// were given their files and fetched with the first screen all the same. With no address at all there is nothing to
+// take as fetched, and on a narrow screen the source beside it gives it its file as before.
+export function Still({ name, className, style, below = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean }) {
   const other = DRAWN_STILLS[name];
   const [drawn, setDrawn] = useState(false);
   const [plain, setPlain] = useState(false);
   useLayoutEffect(() => { if (other) setDrawn(isDrawn(new URLSearchParams(location.search))); }, [other]);
   useEffect(() => setPlain(!webgl()), []);
+  const img = useRef<HTMLImageElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = img.current;
+    if (!below || !el || typeof IntersectionObserver === 'undefined') return;
+    const watch = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setNear(true); watch.disconnect(); } }, { rootMargin: '100% 0px' });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [below]);
   const s = STILLS[drawn && other ? other : name];
   return (
     <div className={className} style={style} data-part="still" data-still={name} data-look={drawn ? 'd' : undefined} aria-hidden="true" suppressHydrationWarning={!!other}>
       <picture>
         <source media={`(max-width: ${STILLS_UNDER - 0.02}px)`} srcSet={s.file} suppressHydrationWarning={!!other} />
         {other && <span hidden dangerouslySetInnerHTML={{ __html: `<script>${swap(STILLS[other].file)}</script>` }} />}
-        <img src={plain ? s.file : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
+        {/* loading stands before src: a page made in the browser sets them in this order, and Firefox fetches at once where it meets src first. It is told to fetch by the word eager, not by taking the mark away: Chromium, until lately, fetched a picture it had held back only at that word. */}
+        <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
       </picture>
     </div>
   );

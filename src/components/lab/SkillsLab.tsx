@@ -176,7 +176,7 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
         <section ref={skills} className={styles.skills} aria-labelledby={`${id}-skills`}>
           <h2 id={`${id}-skills`} className={`${styles.title} ${styles.heading2}`}>Skills</h2>
           {/* The desk as one picture, with the section's title on its floor, on a screen too narrow for the live desk. */}
-          <Still name="desk" className={styles.still} style={{ '--still-x': SKILLS.desk.x + SKILLS.desk.w / 2 + DESK_STILL.x, '--still-y': SKILLS.desk.y + DESK_STILL.y, '--still-w': DESK_STILL.w } as CSSProperties} />
+          <Still name="desk" below className={styles.still} style={{ '--still-x': SKILLS.desk.x + SKILLS.desk.w / 2 + DESK_STILL.x, '--still-y': SKILLS.desk.y + DESK_STILL.y, '--still-w': DESK_STILL.w } as CSSProperties} />
           <div className={styles.desk} data-part="desk" aria-hidden="true" style={at(SKILLS.desk.x, SKILLS.desk.y, SKILLS.desk.w, SKILLS.desk.h)}>
             {wide && !deskPictured && <PieceView name="desk" reach={REACH} early className={styles.piece} onPiece={holdDesk} />}
           </div>
@@ -193,7 +193,7 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
               <article key={c.name} className={styles.row} data-part="row">
                 <div className={styles.thing} aria-hidden="true">
                   {/* The thing as a picture, on a screen too narrow for the live one. */}
-                  {THINGS[i] && <Still name={THINGS[i]!} className={styles.thingStill} />}
+                  {THINGS[i] && <Still name={THINGS[i]!} below className={styles.thingStill} />}
                   {THINGS[i] && wide && (
                     <div className={styles.thingHost} data-part="thing" data-row={i} style={i ? ({ '--rise': 0 } as CSSProperties) : undefined}>
                       {pictured(THINGS[i]!) ? (

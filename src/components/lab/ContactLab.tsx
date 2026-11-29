@@ -174,7 +174,7 @@ export function ContactLab({ hub }: { hub?: Hub }) {
               <p className={styles.based} data-failed={state === 'failed' || undefined} aria-hidden={state === 'failed' || undefined}>{state === 'failed' ? F.failed : contact.based}</p>
             </div>
           </div>
-          <Still name="pad" className={styles.still} style={{ '--still-x': PAD.l + PAD.w / 2 + PAD_STILL.x, '--still-y': PAD.b - PAD_STILL.tall + PAD_STILL.y, '--still-w': PAD_STILL.w } as CSSProperties} />
+          <Still name="pad" below className={styles.still} style={{ '--still-x': PAD.l + PAD.w / 2 + PAD_STILL.x, '--still-y': PAD.b - PAD_STILL.tall + PAD_STILL.y, '--still-w': PAD_STILL.w } as CSSProperties} />
         </section>
         {/* On the whole page the site's own foot stands under the page (SiteFoot). Alone, this page keeps a plain one. */}
         {!hub && (
