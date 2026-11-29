@@ -14,7 +14,7 @@ import type { Adrift } from '../../config/debris';
 import { Drift } from '../Drift';
 import { Still } from '../Still';
 import { STILLS } from '../../config/stills';
-import { Preloader } from '../Preloader';
+import { LoaderLine, Preloader, opens } from '../Preloader';
 import type { Hub } from '../../whole/hub';
 import { Shell } from './Shell';
 import styles from './HeroLab.module.css';
@@ -30,8 +30,8 @@ const u = (n: number) => `calc(var(--u) * ${Number(n.toFixed(2))})`;
 // of the core's underside and down to the bar.
 // Where the live world is too much for a device to hold (pictured in src/world/device.ts) it is its pictures
 // (src/hero/picture/), which the stage is told of as it tells the live world.
-// There is no opening: the world and the words are simply there. The night sky (src/hero/sky) is behind
-// everything, and draws the glow behind the world. ?ui=0 hides the label.
+// His name is the preloader's name, and at the lift the page arrives round it (src/components/Preloader.tsx).
+// The night sky (src/hero/sky) is behind everything, and draws the glow behind the world. ?ui=0 hides the label.
 // On a page with more sections than this one (hub), it hands the hub its plan, the hub mounts the one stream, and
 // the stream runs on from the core into Work.
 // What hangs round the stream's fall under the world's picture on a narrow screen (src/components/Drift.tsx): clear
@@ -44,6 +44,13 @@ const FALL: Adrift[] = [
   { rock: 'chip', x: 0.13, y: 0.78, w: 0.075, turn: 10, far: 0.55, flip: true },
   { rock: 'flake', x: 0.87, y: 0.84, w: 0.065, turn: -30, far: 0.7 },
 ];
+
+// What the address asks for that lays his words out otherwise (?look=d on a short screen held sideways, and
+// ?words=third): the server cannot know it, so the page arrives without it, and these few words put it on before
+// anything is drawn. They say what the component says when it wakes. His name is on the screen before the page's
+// own scripts have run (src/components/Preloader.tsx), and laid out when they did it was seen to move. They are
+// written as src/components/Still.tsx writes its own, and a page made in the browser never runs them and needs none.
+const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')==='d'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','')}catch(e){}})(document.currentScript)`;
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
@@ -135,27 +142,30 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   } as CSSProperties;
 
   return (
-    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined}>
+    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined} suppressHydrationWarning>
       <Preloader name={hero.name} word={hero.loading} />
       {ui && (
         <div className={styles.head}>
           <p className={styles.label}>Study 30 · The hero</p>
         </div>
       )}
-      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined}>
+      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} suppressHydrationWarning>
+        <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
         <div ref={sky} className={styles.sky} aria-hidden="true" />
         <Still name="sky" className={styles.night} />
         <div ref={city} className={styles.city} style={{ width: u(HOST.wide) }}>
           {wide && WORLD.shown && flat === false && <PieceView name={WORLD.piece} early="quiet" className={styles.piece} onPiece={(p) => { world.current = p as unknown as { setStream(on: number, since: number, long: number): void; whole?(): boolean } | null; }} />}
           {wide && WORLD.shown && flat && <div ref={picture} className={styles.piece} data-part="world-picture" />}
         </div>
-        <header ref={words} className={styles.words} style={{ width: u(WORDS.w) }}>
-          <p className={styles.role}>{hero.role}</p>
-          <h1 className={styles.name}>{hero.name}</h1>
-          <p className={styles.lead}>{hero.lead}</p>
+        {/* His words open with the preloader (src/components/Preloader.tsx): his name is its name, the preloader's
+            line stands under it inside the heading until the lift, and the rest arrive after. */}
+        <header ref={words} className={`${styles.words} ${opens.words}`} style={{ width: u(WORDS.w) }}>
+          <p className={`${styles.role} ${opens.late}`}>{hero.role}</p>
+          <h1 className={`${styles.name} ${opens.name}`}>{hero.name}<LoaderLine word={hero.loading} /></h1>
+          <p className={`${styles.lead} ${opens.late}`}>{hero.lead}</p>
           <div className={styles.buttons}>
-            <MetalButton label={hero.work.label} href={hero.work.href} className={styles.button} />
-            <MetalButton label={hero.resume.label} variant="accent" href={hero.resume.href} download className={styles.button} />
+            <MetalButton label={hero.work.label} href={hero.work.href} className={`${styles.button} ${opens.late}`} />
+            <MetalButton label={hero.resume.label} variant="accent" href={hero.resume.href} download className={`${styles.button} ${opens.late}`} />
           </div>
         </header>
         {/* The world as one picture, under his words, on a screen too narrow for the live world. */}

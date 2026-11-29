@@ -1,5 +1,12 @@
-/* The preloader: the page's own ground over everything, his name, one line that fills, and the word and the count
-   under it. Nothing in it glows: it is type and a hairline, as the labels of the site are. */
+/* The preloader: the page's own ground over everything, and over that ground his name, where and as large as the
+   page has it, with one line that fills and the word and the count under it. Nothing in it glows: it is type and
+   a hairline, as the labels of the site are.
+   His name is the page's own heading (src/components/lab/HeroLab.tsx gives his words the classes at the foot of
+   this file), lifted over the ground while the preloader is up. Every rule that touches the page's words begins
+   at the preloader itself (.loader ~ *): when the preloader has gone from the page, none of them holds, and the
+   page is as it is drawn without one.
+   A still can hold the lift at any moment: --open-at is how far into it, and --open-run stops it there
+   (Preloader.tsx, the 'opening' tool). */
 .loader {
   position: fixed;
   inset: 0;
@@ -7,35 +14,134 @@
   display: grid;
   place-items: center;
   background: var(--bg);
-  opacity: 1;
-  transition: opacity 0.7s var(--ease-settle);
 }
 
-.loader[data-lifting] {
+/* It lifts: the ground gives way to the page. */
+.loader[data-state='lift'] {
+  pointer-events: none;
+  animation: leave 0.7s var(--ease-settle) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ink {
+  from {
+    color: transparent;
+  }
+}
+
+@keyframes rise {
+  to {
+    translate: 0 -8vh;
+  }
+}
+
+/* His words stand over the ground. Of them only his name is seen until the lift. */
+.loader ~ * .words {
+  z-index: 1001;
+}
+
+.loader ~ * .named {
+  position: relative;
+}
+
+/* His name is not shown in letters that are not its own: it waits for them, and then it comes up where it stands. */
+.loader[data-state='wait'] ~ * .named {
+  transition: color 0.3s linear;
+}
+
+.loader[data-state='wait']:not([data-name]) ~ * .named,
+.loader[data-state='wait'][data-away] ~ * .named {
+  color: transparent;
+}
+
+.loader[data-state='wait'] ~ * .late {
+  visibility: hidden;
   opacity: 0;
+}
+
+/* At the lift the rest of his words arrive with the page, as the ground gives way: a moment after it begins to,
+   when the preloader's line has gone from where his paragraph stands. */
+.loader[data-state='lift'] ~ * .late {
+  animation: arrive 0.7s var(--ease-settle) calc(0.12s - var(--open-at, 0s)) both var(--open-run, running);
+}
+
+/* A name that was not shown before the lift (its letters never came, or the page was opened part way down)
+   arrives with them. */
+.loader[data-state='lift']:not([data-name]) ~ * .named,
+.loader[data-state='lift'][data-away] ~ * .named {
+  animation: ink 0.7s var(--ease-settle) calc(0.12s - var(--open-at, 0s)) both var(--open-run, running);
+}
+
+/* The line, the word and the count, under his name: inside his heading, and so always in the middle of it, a set
+   way under it, whatever the screen has made of the layout. It has its own type, not his name's. */
+.under {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  width: clamp(13rem, 24vw, 22rem);
+  margin-top: calc(var(--u, 1px) * 24);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 400;
+  line-height: var(--lead-body);
+  letter-spacing: 0.16em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-3);
   pointer-events: none;
 }
 
-.block {
-  width: clamp(13rem, 24vw, 22rem);
-  /* It sits where his name will be when it lifts, a little over the middle of the screen. */
-  translate: 0 -6vh;
-  transition: translate 0.7s var(--ease-settle), opacity 0.4s linear;
+/* It has done its work at the lift, and goes before the paragraph that arrives where it stood. */
+.loader[data-state='lift'] ~ * .under {
+  animation: leave 0.14s linear calc(0s - var(--open-at, 0s)) both var(--open-run, running);
 }
 
-.loader[data-lifting] .block {
-  translate: 0 -8vh;
-  opacity: 0;
+.loader[data-away] ~ * .under {
+  visibility: hidden;
+}
+
+/* A page opened part way down: his name is not on the screen, and the preloader has its own block in the middle
+   of the screen, his name in small letters over the line. It is in the page always and shown only there. */
+.block {
+  display: none;
+  width: clamp(13rem, 24vw, 22rem);
+  translate: 0 -6vh;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.loader[data-away] .block {
+  display: block;
+}
+
+.loader[data-state='lift'] .block {
+  animation:
+    rise 0.7s var(--ease-settle) calc(0s - var(--open-at, 0s)) both var(--open-run, running),
+    leave 0.4s linear calc(0s - var(--open-at, 0s)) both var(--open-run, running);
 }
 
 .name {
   margin: 0 0 var(--space-5);
-  font-family: var(--font-mono);
   font-size: var(--step--1);
   letter-spacing: 0.28em;
   /* The tracking after the last letter would push the name off the line's middle. */
   margin-right: -0.28em;
-  text-transform: uppercase;
   text-align: center;
   color: var(--text-2);
 }
@@ -61,11 +167,12 @@
   display: flex;
   justify-content: space-between;
   margin: var(--space-3) 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-3);
+}
+
+/* The word and the count are drawn from the page's own content and are not text in the page: his heading holds
+   his name alone. */
+.word::before {
+  content: attr(data-word);
 }
 
 .count {
@@ -73,9 +180,19 @@
   color: var(--copper-light);
 }
 
+.count::before {
+  content: attr(data-count) '%';
+}
+
+/* A visitor who asks for reduced motion: nothing moves and nothing fades. The preloader stands, and then the page
+   is there. */
 @media (prefers-reduced-motion: reduce) {
-  .loader,
-  .block {
+  .loader[data-state],
+  .loader[data-state] .block,
+  .loader[data-state] ~ * .under,
+  .loader[data-state] ~ * .late,
+  .loader[data-state][data-state] ~ * .named {
+    animation: none;
     transition: none;
   }
 }

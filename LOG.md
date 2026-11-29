@@ -2,6 +2,18 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · Group B, the first screen at rest and how the page opens (Fable, web chat)
+
+One entry for the whole group, a line added for each piece as it lands on `build/b-first-screen`. Nothing here is on `main`.
+
+- **Number 90: his name is the loader, with number 13 taken in.** (Package B-090; `records/packages/B-090-name-is-the-loader.md`.) `src/components/Preloader.tsx`, `Preloader.module.css`, `src/components/lab/HeroLab.tsx` and `src/world/loading.ts`. The loader shows his name at the place and size the page has it, with the loading line, the word and the count under it, inside his heading. At the lift the line goes first, his name stays where it is, and the rest of his words arrive with the page. Before, a small block in the middle of the screen showed his name in small letters, faded, and the page stood under it with his name somewhere else.
+- **90 touches a ruling.** "No opening in this pass." It is the first of three parts of one opening (138 and 85 follow), as the plan he read has it, and the merge question names the ruling. It is for every visitor, in both looks.
+- **90, the cases it keeps.** A page opened part way down, where his name is not on the screen, keeps today's small block. A visitor who asks for reduced motion gets the loader standing and then the page, with nothing moving. His name waits for its own letters, three seconds at most. With scripts off the page shows whole. Where a scroll bar takes room, that room is kept while the page is held, so his name does not step sideways at the lift.
+- **90 and his words.** None changed. The loader's word and count are drawn by the stylesheet and are no longer text in the page, so his heading reads as his name alone (search_share_reviewer MEASURED it: the home page's words lose "Loading 0 %", and the title, description, link picture tags, structured data and site map are the same).
+- **90 and the stream.** No file under `src/stream`. Its route and landings, read in the page at his MacBook's size, waiting and at rest, are the same today and new (route step 4.0875, 2771 and 1116 points a side, 7 boxes, 19 landings), and the same on a phone (MEASURED by the helper).
+- **90, what it gives the pieces after it.** `loading.show()` marks the instant the page is shown and `loading.opening(t)` counts seconds from it. Numbers 85 and 22 count from it (agreed with court_homes_builder and motion_reviewer, STATED by both).
+- **90, drawn and not.** Drawn in the new look on the production build at the top grade: his MacBook's screen and a phone at eight instants, today above new; reduced motion on the phone; the waiting loader on an iPad, an iPad on its side, a phone on its side, his monitor from his Mac at 1440p and his monitor from his PC at 4K at Scale 100%. On those five the lift and the page at rest were read in the page's layout and not drawn. Not drawn: today's look, Safari's engine and Firefox's engine, which the group's proof draws. Not known: his PC's Scale. Typecheck 0, test 0 and build 0 by the helper; typecheck 0 here. His still for it is Still 131, read here whole before it went to him.
+
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
 
 - **His word, Nov 28, about 7:10 PM** (`BRIEF.md`, How we work, "He has read the list"): almost all of the list is to be built, from a plan, start to finish. The three open pull requests went onto `main` on it first (8, 10, then 9), so `main` is `ce61a55`.
