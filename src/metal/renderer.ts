@@ -421,17 +421,7 @@ class PlateRenderer {
       v.play().catch(() => undefined);
       return;
     }
-    if (photo.loop && !p.loopEl) {
-      // Only its size and length are fetched until the card first wakes.
-      const v = document.createElement('video');
-      v.muted = true;
-      v.loop = true;
-      v.playsInline = true;
-      v.preload = 'metadata';
-      v.crossOrigin = 'anonymous';
-      v.src = photo.loop;
-      p.loopEl = v;
-    }
+    this.loadLoop(p);
     const im = new Image();
     im.decoding = 'async';
     im.src = photo.src;
@@ -473,6 +463,22 @@ class PlateRenderer {
       p.photoAspect = im.naturalWidth / im.naturalHeight;
       p.sig = '';
     }).catch(() => undefined));
+  }
+
+  // A card's loop. Only its size and length are fetched until the card is on screen (frame). A card that is put away
+  // asks for none of it until it is shown: twelve of Work's sixteen cards are put away at any time, the browser
+  // takes each of them to be on screen behind the one that shows, and their loops were fetched whole and played
+  // there. The page's own layer says a card is put away before setShown has: it is asked too.
+  private loadLoop(p: Plate): void {
+    if (!p.photo?.loop || p.loopEl || p.away || !p.shown || getComputedStyle(p.host).visibility === 'hidden') return;
+    const v = document.createElement('video');
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = 'metadata';
+    v.crossOrigin = 'anonymous';
+    v.src = p.photo.loop;
+    p.loopEl = v;
   }
 
   // Whether a plate on a handheld holds anything: while it is within HANDHELD.plates of the screen. On an iPad laid
@@ -669,11 +675,14 @@ class PlateRenderer {
     // A card's loop plays while the card is awake, and goes back to its first frame once the card is at rest again.
     // A frozen clock seeks it instead (seekVideos).
     if (!frozen) for (const p of this.plates) {
+      // A card that was put away when it was made has no loop until it is shown.
+      if (!p.loopEl) this.loadLoop(p);
       const v = p.loopEl;
       if (!v) continue;
       // Once the card is on screen the rest of the loop may be fetched, so it starts at once when the card wakes.
-      if (p.visible && v.preload !== 'auto' && !this.still) v.preload = 'auto';
-      const want = p.hover.goal > 0 && p.visible && !this.still;
+      // A card that is put away fetches no more of it and does not play.
+      if (p.visible && p.shown && v.preload !== 'auto' && !this.still) v.preload = 'auto';
+      const want = p.hover.goal > 0 && p.visible && p.shown && !this.still;
       if (want && v.paused) v.play().catch(() => undefined);
       else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
     }
@@ -818,6 +827,7 @@ class PlateRenderer {
   async seekVideos(t: number): Promise<void> {
     const waits: Promise<void>[] = [];
     for (const p of this.plates) {
+      if (p.hover.goal > 0 && !p.loopEl) this.loadLoop(p);
       for (const v of [p.videoEl, p.hover.goal > 0 ? p.loopEl : null]) {
         if (!v) continue;
         if (!v.duration) {

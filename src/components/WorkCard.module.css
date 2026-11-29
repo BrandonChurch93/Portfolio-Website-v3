@@ -28,8 +28,11 @@
   }
 }
 
+/* The awake card's own rule above names its transition again, and outranked a plain .turn here: the grow was eased
+   for a visitor who had asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .turn {
+  .turn,
+  .card[data-awake='true']:not([data-asleep]) .turn {
     transition: none;
   }
 }
