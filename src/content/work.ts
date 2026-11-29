@@ -154,6 +154,22 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
+  // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
+  // its source there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects
+  // in, and no download link or word of one until he chooses a licence. Its link opens the page that shows how the
+  // pack and its film were made.
+  {
+    slug: 'fantasy-weapon-pack-1',
+    name: 'Fantasy Weapon Pack 1',
+    kind: 'Game Asset Pack',
+    year: '2026',
+    line: 'Nineteen fantasy weapons in three sets, built as game-ready assets from approved design masters: real lengths, three levels of detail and 4K textures. A short film shows them built from plain boxes, then revealed on a dark stage.',
+    tags: ['3D Assets', 'Game Art', 'Short Film'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
+    page: `${ALL_WORK}/fantasy-weapon-pack-1`,
+    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/fantasy-weapon-pack-1-review-p-4mJ75z6pQgqxE.AcdjfIaQ' }],
+  },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
   // opens the page that shows how the film was made.
@@ -381,6 +397,7 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
+  'fantasy-weapon-pack-1': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],
