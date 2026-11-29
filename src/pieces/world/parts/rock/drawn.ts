@@ -4,6 +4,7 @@ import { CORE, DRAWN, HOST, SCALE, SOURCE, SPIRE, VIEW, drawn, isDrawn } from '.
 import { load } from '../../files';
 import { WARM, color, world } from '../../light';
 import type { PartFactory, PartState } from '../../part';
+import { stamped } from '../../stamp';
 import { embers } from './embers';
 import { CHANCE, GLINTS, SAND_EDGE, falls } from './falls';
 import { CE, EYE, MOST, SE, SWING_GLSL, letGo, picture, seen, sheet as laid, texture } from './sheet';
@@ -235,7 +236,7 @@ void main() {
 const MADE_BY = 'node scripts/world/drawn.mjs';
 
 async function shown(file: string): Promise<THREE.Texture> {
-  const t = await new THREE.TextureLoader().loadAsync(`/world/${file}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
+  const t = await new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
   t.colorSpace = THREE.NoColorSpace;
   t.flipY = false;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

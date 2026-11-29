@@ -3,6 +3,7 @@ import { CORE, RIM, SOURCE, WORLD, skinAt } from '../layout';
 import { load, mesh, type Loaded } from '../files';
 import { lit } from '../light';
 import type { PartFactory } from '../part';
+import { stamped } from '../stamp';
 import { STREAM, stoneMaps, stoneMaterial } from './rock/stone';
 import { LIGHTMAP } from './rock/light-map';
 import { build as drawnRock, isDrawn } from './rock/drawn';
@@ -31,7 +32,7 @@ const ROCK = 's';
 const DARK = 0x16110d, CLAY = 0x96897b;
 
 function lightMap(): Promise<THREE.Texture | null> {
-  return new THREE.TextureLoader().loadAsync(`/world/${LIGHTMAP.file}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`).then((t) => {
+  return new THREE.TextureLoader().loadAsync(stamped(`/world/${LIGHTMAP.file}`)).then((t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.flipY = false;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

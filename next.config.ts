@@ -1,7 +1,20 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import type { NextConfig } from 'next';
 
-// A name for this build, which the world's files are asked for by (src/pieces/world/files.ts): a file asked for by
-// a build's name can be kept by the browser for good, since the next build asks for it by another.
+// A name for each of the world's files, made from the file's own bytes, which it is asked for by
+// (src/pieces/world/stamp.ts). A file keeps its name from build to build until the file itself changes, so the
+// browser may keep it for good and a visitor who comes back after a new build downloads only what did change. The
+// folders are the ones the hero reads: the live world's files and its two sets of pictures.
+const STAMPS: Record<string, string> = {};
+for (const dir of ['world', 'media/world', 'media/world-d']) {
+  const at = join(process.cwd(), 'public', dir);
+  if (!existsSync(at)) continue;
+  for (const f of readdirSync(at, { withFileTypes: true })) if (f.isFile()) STAMPS[`/${dir}/${f.name}`] = createHash('sha256').update(readFileSync(join(at, f.name))).digest('hex').slice(0, 12);
+}
+// A name for this build, which a file with no name of its own is asked for by: a file asked for by a build's name
+// can be kept by the browser for good too, since the next build asks for it by another.
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12);
 const live = process.env.NODE_ENV === 'production';
 // The eight project pages in the older portfolio's sitemap (read on Nov 28). Each has a page here under /work.
@@ -12,7 +25,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
   devIndicators: false,
-  env: { NEXT_PUBLIC_BUILD: BUILD },
+  env: { NEXT_PUBLIC_BUILD: BUILD, NEXT_PUBLIC_STAMPS: JSON.stringify(STAMPS) },
   // On his own domain the studies are not for visitors: they go to the home page. On the vercel.app address, where
   // he reviews the work, they stay open.
   async redirects() {
@@ -50,7 +63,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
       },
       {
-        // The world's files, when asked for by this build's name.
+        // The world's files, when asked for by a name: their own, or this build's.
         source: '/world/:file*',
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

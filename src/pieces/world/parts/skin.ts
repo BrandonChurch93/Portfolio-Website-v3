@@ -3,6 +3,7 @@ import { hex, type PaletteName } from '../../../config/palette';
 import { load, mesh } from '../files';
 import { lit, stone as planetStone } from '../light';
 import type { PartFactory } from '../part';
+import { stamped } from '../stamp';
 import { castsOnly, isDrawn, shade } from './rock/drawn';
 import { CRACK_CELL, DARK_LIGHT, GLOW, KNOT_POOL, STONE, UNDER } from './skin/look';
 import * as S from './skin/shaders';
@@ -28,7 +29,7 @@ const tried = (q: URLSearchParams, name: string): number[] | null => { const v =
 const ALONE = { at: [0, -260, 0] as [number, number, number], r: 700 };
 
 async function readMap(file: string): Promise<THREE.DataTexture> {
-  const res = await fetch(`/world/${file}`);
+  const res = await fetch(stamped(`/world/${file}`));
   if (!res.ok) throw new Error(`The skin's map ${file} is missing (${res.status}). Make it with: node scripts/world/parts/skin/make.mjs`);
   const buf = await res.arrayBuffer(), head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x4d4e4b53) throw new Error(`${file} is not the skin's map`);
