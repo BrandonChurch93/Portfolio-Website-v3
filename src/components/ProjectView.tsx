@@ -13,6 +13,7 @@ import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
 import { Viewer } from './Viewer';
 import { PICTURE_ASPECT } from './WorkCard';
+import { POINTER, restPicture, restSize } from './restPicture';
 import styles from './ProjectView.module.css';
 
 // A project's own page (BRIEF.md, Open 33), in two kinds.
@@ -113,13 +114,70 @@ const kept = (to: WorkItem, shape: number): CSSProperties => {
 function WayPicture({ to }: { to: WorkItem }) {
   const img = useRef<HTMLImageElement>(null);
   const [shape, setShape] = useState(0);
+  // The rest picture: its address once it is made, and whether the page has it ready to draw.
+  const [rest, setRest] = useState<string | null>(null);
+  const [rested, setRested] = useState(false);
   const read = () => {
     const i = img.current;
     if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
   };
   // A picture that had loaded before the page woke says nothing more, so it is asked.
   useEffect(read, []);
-  return <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={kept(to, shape)} />;
+  // The rest picture: made once the picture is here, where there is a pointer, and made again when its window has
+  // changed size or the window has gone to a finer screen. While the size is still changing it waits.
+  useEffect(() => {
+    const i = img.current;
+    if (!shape || !i) return;
+    const pointer = matchMedia(POINTER), zoom = Math.max(to.picture.zoom ?? 1, 1);
+    let wait = 0, made = false, live = true, of = '', held: string | null = null, fine: MediaQueryList | null = null;
+    // The page is given the next rest picture, or none, and the one before it is let go.
+    const show = (next: string | null) => {
+      if (held) URL.revokeObjectURL(held);
+      held = next;
+      setRest(next);
+      if (!next) setRested(false);
+    };
+    const make = async () => {
+      made = true;
+      if (!pointer.matches) { of = ''; show(null); return; }
+      if (!i.clientWidth || !i.clientHeight) return;
+      const [w, h] = restSize(i, zoom), key = `${i.currentSrc} ${w} ${h}`;
+      if (key === of) return;
+      of = key;
+      const next = restPicture(i, w, h);
+      // Where one is shown already the next is read first, so that it takes its place with nothing drawn between them.
+      if (next && held) { const ready = new Image(); ready.src = next; await ready.decode().catch(() => undefined); }
+      if (live && of === key) show(next);
+      else if (next) URL.revokeObjectURL(next);
+    };
+    const later = () => { clearTimeout(wait); wait = window.setTimeout(make, made ? 160 : 0); };
+    // A question about the screen's fineness answers one change only, so it is asked again after each.
+    const finer = () => { later(); watch(); };
+    const watch = () => {
+      fine?.removeEventListener('change', finer);
+      fine = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+      fine.addEventListener('change', finer);
+    };
+    const sized = new ResizeObserver(later);
+    sized.observe(i);
+    pointer.addEventListener('change', later);
+    watch();
+    return () => {
+      live = false;
+      clearTimeout(wait);
+      sized.disconnect();
+      pointer.removeEventListener('change', later);
+      fine?.removeEventListener('change', finer);
+      show(null);
+    };
+  }, [shape, to]);
+  const cut = kept(to, shape);
+  return (
+    <>
+      <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={cut} />
+      {rest && <img className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
+    </>
+  );
 }
 
 function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) {

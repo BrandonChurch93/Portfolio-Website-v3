@@ -577,6 +577,41 @@
   object-fit: cover;
 }
 
+/* The rest picture (restPicture.ts): over the picture and cut as it is cut, there only where there is a pointer.
+   It goes when the pointer or the keyboard's focus comes, and comes back, in a card's own times (WAKE in
+   src/metal/renderer.ts). On a touch screen it is never shown: the picture stands in colour. */
+.wayPicture .wayRest {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wayPicture .wayRest {
+    display: block;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.22s linear;
+  }
+
+  .wayPicture .wayRest[data-rested] {
+    opacity: 1;
+  }
+
+  .way:hover .wayPicture .wayRest,
+  .way:focus-visible .wayPicture .wayRest {
+    opacity: 0;
+    transition: opacity 0.3s linear;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wayPicture .wayRest,
+  .way:hover .wayPicture .wayRest,
+  .way:focus-visible .wayPicture .wayRest {
+    transition: none;
+  }
+}
+
 .wayLabel {
   font-family: var(--font-mono);
   font-size: var(--step--2);
