@@ -92,6 +92,15 @@
   transition: color var(--dur-1) var(--ease-settle);
 }
 
+/* Narrower than 320 px (a folded phone's cover) the four words are wider than their bar, and the last ran over its
+   rim. They close up until they fit. */
+@media (max-width: 319.98px) {
+  .category {
+    padding: 0 var(--space-1);
+    letter-spacing: 0.04em;
+  }
+}
+
 .category:hover {
   color: var(--text-2);
 }

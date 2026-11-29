@@ -2,6 +2,52 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-28 · He has read the list: a plan, then the building, and pull requests 8 and 10 go onto `main` (Fable, web chat)
+
+- **His words (about 7:10 PM).** "Great work, very detailed! I think pretty much everything you said would be an improvement. Can you go ahead and put together a comprehensive plan to address all these and then work start to finish? You can go ahead and emerge what you've already done." Emerge is merge, dictated. In exact terms, and what is held: `BRIEF.md`, How we work, "He has read the list".
+- **Merged on it.** Pull request 8 at 7:12 PM (`7ed7096`): a phone held sideways in the new look. Pull request 10 after it: this branch, with `main` taken in by a merge first. `LOG.md` was the one conflict, and both sides are kept.
+- **Not merged yet.** Pull request 9, eleven small mends. It goes in on the same word once its proof sheet is in.
+- **Next.** The plan, as one document, to him. It places every number of the list, and the numbers the audit found since (134 to 147). Then the building, group by group, each to `main` only on his word.
+- **For the next session.** His word covers building. It does not cover a merge of anything new, the stream on `main`, or the hero every visitor gets. The words stay parked for the end.
+
+## 2026-11-28 · Skills: on the narrowest phones the three names break onto two lines together (Fable, web chat)
+
+- **What it is.** One rule in `src/components/lab/SkillsLab.module.css`, inside the block for windows under 1100 px wide. There each name stands on one line beside its piece, and under 344 px wide it ran off the side of the screen: at 280 wide (a narrow folding phone closed) each of the three names lost its last 36 to 43 px, and at 320 wide the longest ended up to 3 px past the edge. Under 344 px wide the second half of each name now goes under the first, as it stands on a wide screen. All three break together, by the window's width. A page zoomed to 400% in a window 1280 wide is laid out the same way and is mended the same way.
+- **Why by the window's width and not by each name's fit.** A first form let each name break when it did not fit. The three names are of three lengths, so on some widths one stood on two lines beside others on one. It was dropped for this one.
+- **Checked:** `npm run typecheck` and the production build pass here with all five of the branch's mends, and the built CSS holds the rule. By the helper, on production builds of `9d612f8` with the patch and without, each in two builds of Chromium 158 (full Chromium, and Playwright's headless shell, which sets every letter on a whole pixel): at 280, 320 and 343 wide all three stand on two lines and nothing passes the screen. At 344, 360, 375, 390, 412, 430, 673, 820, 1024 and 1099 wide they stay on one line with every measure equal to today's, and at 390 the three names are equal pixel for pixel. From 1100 wide the wide layout is equal to today's. At 400% zoom there is no sideways scroll and nothing is cut. By me on the dev server, the patch laid on and taken off again, at 280, 320, 343, 344 and 390: two lines under 344 with each name ending at its column's edge, one line and every figure unchanged from 344.
+- **Not checked:** Safari and Firefox, and a real phone. How a real phone sets its letters no longer decides the break: the window's width does.
+- **One thing to remember when measuring text.** Playwright's headless shell sets letters on whole pixels, so a line reads up to about 1.5% wider there than in full Chromium or on a Mac. A fit that close must be measured in full Chromium.
+- **Half finished:** not on `main`. It rides this branch's pull request, which merges only on his word. Its still for him is Still 102, sent with the list's fourth sending. This is the branch's fifth mend and its last: a later mend of layout or access gets a new branch.
+
+## 2026-11-28 · Project pages: on a phone held sideways the large picture's frame fits the screen (Fable, web chat)
+
+- **What it is.** One rule in `src/components/Viewer.module.css`. Under 960 px wide a project page stands in one column and the large picture was as wide as the column, so on a phone held sideways its copper frame was taller than the screen: 479 px in the 322 the screen has under the bar at 844 by 390. However the page was scrolled, a part of it was off the screen. There the viewer now keeps to the width whose frame fits that height. The frame is 1.584 wide to 1 tall on all 14 pages with the rail at the side, whatever stands in it. An upright screen is never that short, and a window 960 wide and over is not touched. A layout mend, from the project pages reviewer's patch 6 (sha256 `92142a49…`), which goes ahead by his word of Nov 28, about 2:18 PM.
+- **Checked:** `npm run typecheck` passes here. By the helper, on the same two production builds: of nine sizes under 960 wide the frame is whole on the screen at four today and at all nine with the patch. Only the five sideways sizes change (844 by 390, 932 by 430, 740 by 360, 667 by 375, 900 by 500). Nothing changes at 960 by 700, at 1728 by 1117 or on an upright screen. All 14 pages with the rail at the side at 844 by 390: none whole today, all 14 with the patch. The two gallery pages are not named by the rule and do not change. Counted again here on the dev server: the frame is 305.9, 345.9 and 290.9 px tall at 844 by 390, 932 by 430 and 667 by 375, in 322, 362 and 307 px of room, and nothing moves at 280, 320, 390, 820 by 1180, 960 by 700 and 1728 by 1117.
+- **What it does not do.** "Whole" is said of the copper frame. The viewer with its caption, its row of small pictures and its links is still taller than a sideways screen: 473 px at 844 by 390, against 655 today. The frame stands at the column's left, where the name stands, and the column's rest beside it is empty.
+- **One number to remember.** If he later picks the frame that takes a film's own shape (a held patch, 1.72 for a film), the 1.584 here changes with it, or a film's frame would stand about 8% less tall on a sideways phone than it could.
+- **Not checked:** Safari on a real phone (the rule is written twice, with `vh` first for a browser that lacks `svh`), and Firefox.
+- **Half finished:** not on `main`. It rides this branch's pull request, which merges only on his word.
+
+## 2026-11-28 · The narrowest screens: a project's kind and year break as one line, and All Work's four tabs stay in their bar (Fable, web chat)
+
+- **What it is.** Two rules. In `src/components/ProjectView.module.css` the small line above a project's name (its kind, a dot, its year) was two boxes in a row. Where it did not fit, the kind broke in two inside its own box and the year stood alone at the far end of the first line. It is now one line of words, and where it does not fit it breaks as a sentence does, with the dot and the year after the last word. In `src/components/AllWork.module.css`, under 320 px wide (a folding phone closed), the four tabs close up, so the last no longer runs past the bar's rim. A layout mend, from the project pages reviewer's patch 5 (sha256 `563df175…`), which goes ahead by his word of Nov 28, about 2:18 PM.
+- **Checked:** `npm run typecheck` passes here. By the helper, measured in Chromium 158 on production builds of `9d612f8` with the patch and without, all 16 project pages at 10 sizes (160 cases): 154 stand on one line in both builds, and in all 154 the words, the dot, the line's box and the name under it are equal to the hundredth of a pixel. 6 wrap, in both builds (Cyberpunk, Kestrel, Sunflower and Halation at 280 by 653, Meridian at 320 by 700 and 280 by 653), and only there do the dot and the year move. In all 160 the line's box and the name under it do not move, so nothing below is pushed. The tabs at eight widths: today the last tab's box runs 12.63 px past the bar at 280 wide and nowhere else, with the patch none does, the tabs keep one row at every width, and boxes change only under 320. No console error on any of 62 loads a build. Counted again here on the dev server, the patch laid on and taken off again: the same 12.63 px at 280 and none after, nothing moves at 320 and at 390, Meridian and Kestrel break as described, the name's box does not move, and the page is never wider than the screen.
+- **Not checked:** Safari and Firefox, and a real folding phone.
+- **Half finished:** not on `main`. It rides this branch's pull request, which merges only on his word.
+
+## 2026-11-28 · Contact: a wrong field that holds the focus shows the site's ring (Fable, web chat)
+
+- **What it is.** Seven lines in `src/components/lab/ContactLab.module.css`. After an empty send the form puts the focus back on Name, but the rule for a wrong field came after the focus rule with the same weight and took its sign away. The three wrong fields looked alike, and a keyboard user could not tell which one held the focus. A wrong field that holds the focus now wears the site's own ring (`--focus`: 2 px of the palette's flame, 3 px off), as the links and buttons do. Nothing changes at rest, on a right field or on the button. An access mend, from the access reviewer's patch (sha256 `2294fd4e…`).
+- **Checked:** `npm run typecheck` passes here. By the helper, measured on a production build of `9d612f8` with the patch, 390 by 844 at 3: the ring is on Name after the empty send, moves to Email and to Message with Tab, and is gone once the field is right. At rest, with a right field focused and with the button focused, the form is the same pixel for pixel as today. Its stills of today beside new were looked at here.
+- **Not checked:** other window sizes (the rule sits in no media query), Safari and Firefox.
+- **Half finished:** not on `main`. It rides this branch's pull request, which merges only on his word.
+
+## 2026-11-28 · Project pages: the last of three figures keeps the list's full width (Fable, web chat)
+
+- **What it is.** One rule in `src/components/ProjectView.module.css`. Where a project page stands in two columns (a window 1100 px wide and over, or 960 wide and over and no taller than 820), a page with an odd number of figures left its last figure to the rule for narrower windows: it kept to the first column, its words fell under its number, its rule stopped short, and its width set the number column for every row. It now takes the list's full width like the rows above it. He was shown the fault and this fix as Still 57, part 1. A layout mend, which goes ahead by his word of Nov 28, about 2:18 PM.
+- **Checked:** `npm run typecheck` and the production build pass. Measured in Chromium, `main` (`9d612f8`) beside this branch, all 16 project pages at 8 window sizes. The three pages with three figures (Modern Softworks, Hero Animation Builder, Micro Interactions Library) change at the six sizes that stand in two columns, and no other page changes at any size. A phone (390 by 844) and an iPad upright (820 by 1180) are the same on all 16. On Modern Softworks at his MacBook's size the last figure goes from 218 to 517 px wide and the number column from 218 to 85 px. Looked at on stills at 1728 by 1117 at 2.
+- **Half finished:** not on `main`. It goes there only by a pull request, on his word. Other layout mends may join this branch first.
+
 ## 2026-11-28 · One monitor, two machines: 1440p from his Mac, 4K from his PC (Fable, web chat)
 
 - **His words (2:32 PM, in the chat he keeps his projects in).** "Yeah, macOS has horrible scaling so what I'm on my MacBook it's just sent to 1440 P so I'm only viewing 4K when I'm on my PC computer". Dictated, read as "when I'm on my MacBook it's just set to 1440p". The two views are named as they are in `BRIEF.md` (Reference, "His screens"): the monitor from his Mac at 1440p, the monitor from his PC at 4K.
@@ -942,7 +988,6 @@ Newest first. One entry per piece of work. Say what was done, what Brandon said,
 - **Left as they were:** the four figures that read "Live" over a caption of their own on project pages (`src/content/projects.ts`). The caption says what opens.
 - **Half finished:** the five repositories are made private only once this is live. Sunflower's link goes back in, reading How it's made, when the address of its review page arrives: one line in `src/content/work.ts`. A card for one more film of his is next, when its files and words arrive: How it's made, its link the film's review page, no Code link.
 - `npm run typecheck` and `npm run build` pass.
-
 
 ## 2026-11-26 · Meridian and Halation v2 onto main, for the other session's merge (Opus, Claude Code)
 
@@ -2805,7 +2850,6 @@ Show me the city as soon as it stands in the hero, and say plainly what is at th
 - Fresh reviewers on the hero and on the desk as it now stands. A second round on the city aimed at what every reviewer said: rooms behind the windows, bevelled edges, future silhouettes, weathered rock.
 - The hero's tests 1 and 6 to 9, Contact's remaining tests, the whole page's tests 1 to 4.
 
-
 ## 2026-11-14 · Contact can be scrolled, the desk's fourth reviews, and the hero joins the list (Fable, Claude Code)
 
 **What Brandon said**
@@ -4524,7 +4568,6 @@ Do not change the sleeping cards. That is being decided separately.
 - The other things the reviewers failed in the third pass are as they were: the entry below.
 - Reference still: `reference/studies/32-sleeping-blank.jpg`. The stills `31-third-pass-sleeping-cards.jpg` and the sleeping cards in the other `31-` stills show the dropped relief.
 
-
 ## 2026-11-13 · The third pass on the Work page, built at `/lab/work` (Fable, Claude Code on Brandon's Mac)
 
 **All seven changes are on the page. He has not seen it. Four rounds of fresh Opus reviewers still fail parts of it, listed below.**
@@ -4579,7 +4622,6 @@ Do not change the sleeping cards. That is being decided separately.
 - The long frame with the pointer moving. The last sleeping card, the 0.07 s waking and the narrowed end burst have not been before a reviewer.
 - Stand in descriptions leave about two empty lines at 1100 wide. His own words will be written to fit.
 - Reference stills: `reference/studies/31-third-pass-*`.
-
 
 ## 2026-11-13 · Handoff to Claude Code: the third pass on the Work page (Fable, web chat)
 

@@ -636,6 +636,15 @@
     display: inline;
   }
 
+  /* Under 344 px it has not: the name ran off the side of the screen (a small phone, a page zoomed to 400%). There
+     all three names break together, the second half under the first as on a wide screen, by the screen's width and
+     not by each name's own fit. */
+  @media (max-width: 343.98px) {
+    .name span {
+      display: block;
+    }
+  }
+
   .groups {
     margin-top: var(--space-3);
     gap: var(--space-3);

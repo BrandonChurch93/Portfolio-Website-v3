@@ -16,6 +16,17 @@
   --thumb: clamp(3.4rem, 8vw, 6.4rem);
 }
 
+/* On one column the large one is as wide as the column, and on a phone held sideways that made it taller than the
+   screen: however the page was scrolled, a part of it was off the screen. There it keeps to the height the screen
+   has under the head, and what stands under it keeps to its width. An upright screen is never that short, and the
+   two columns of a wide one are not touched. */
+@media (max-width: 959.98px) {
+  .viewer[data-rail='side'] {
+    max-width: max(16rem, calc((100vh - var(--nav) - var(--space-4)) * 1.584));
+    max-width: max(16rem, calc((100svh - var(--nav) - var(--space-4)) * 1.584));
+  }
+}
+
 .thumbs {
   grid-area: thumbs;
   display: grid;
