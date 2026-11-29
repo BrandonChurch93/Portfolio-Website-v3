@@ -4,6 +4,12 @@
   position: relative;
   display: grid;
   justify-items: center;
+  /* The page is at least as tall as the window (below). Where its parts are shorter than that, each keeps its own
+     height and the room that is left lies under the closing line (number 225). Left to itself a grid shares that
+     room out among its rows: in a window 1440 by 2560 the bar of categories stood about three times its height,
+     and the head, the row under the bar, the count, the cards and the closing line each stood taller too. A lone
+     card's page (number 208) is shorter than an upright tablet's window, and this holds it as it holds the rest. */
+  align-content: start;
   min-height: 100vh;
   min-height: 100svh;
   background: var(--bg);
@@ -215,15 +221,6 @@
   width: clamp(var(--one), calc(var(--one) + (21.25rem - var(--one)) * 9999), 100%);
 }
 
-/* At a card's size the lone card's page is short, and on an upright tablet shorter than the window. The page is a
-   grid at least as tall as the window, and where its parts are shorter than that it stretches every row to fill
-   it: the bar, its words, the row under it and the button would each stand taller there than in the next sub
-   category. So on a lone card's page the rows keep their own heights, and what room is left lies under the
-   closing line. The rule does not say how deep in the page the cards are: they may stand in a box of their own. */
-.page:has(.grid > article:only-of-type) {
-  align-content: start;
-}
-
 .closeLine {
   max-width: 30rem;
   margin: 0;
@@ -239,8 +236,7 @@
    the same place behind them: out of sight, out of reach, and moving nothing on the page. */
 .cell {
   position: relative;
-  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page: where the page is shorter
-     than the window, it is stretched down as before. */
+  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page. */
   display: grid;
   /* The next category may be taller than the one that shows. Contained, what hangs past the foot of this box is
      not counted into the page's height, so the page is no longer to scroll while it waits. */
