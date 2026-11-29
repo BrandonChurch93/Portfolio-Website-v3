@@ -66,6 +66,9 @@ const moonTried = (name: string, usual: number): number => {
 // The cursor's glint: how far in front of the world it stands, in metres, how far it ranges as a share of what the
 // host shows, and how strong it is.
 export { GLINT };
+// A light in the page's sky (a meteor): how far behind the world it stands, in metres, on the line of sight through
+// its place in the host.
+const SKYLAMP = { back: 1.5 } as const;
 // The glow: how strong, how far it spreads, and how bright a thing has to be to have one (pale is about 1).
 const GLOW = { strength: 0.14, radius: 0.08, threshold: 1.7 };
 // The canvas fades to nothing over this share of its rim, so nothing can end at its edge.
@@ -91,6 +94,9 @@ export interface WorldExtras {
   // What the page's stream is doing where it leaves the core: how much of it is there, 0 to 1, and the seconds
   // since it set off.
   setStream(on: number, since: number, long?: number): void;
+  // A light in the page's sky (a meteor): where it is, as shares of the host's width and height from its top left
+  // (above the host, under 0), and its strength as a share of the cursor's light, 0 to 1. At 0 there is none.
+  setSkyLamp(x: number, y: number, k: number): void;
   // Whether every part is made and drawn: what is on the first screen is shown before what is under it.
   whole(): boolean;
   // What it costs: the milliseconds each part took to make ready, what the first frame took, what the last frame
@@ -127,6 +133,8 @@ export function createWorld(): WorldPiece {
   let sharp: Sharp | null = null, sharpFor = '', full = false, hazed: Far | null = null;
   let seen = true, stale = true, moving = false, warming = false, cast = 3, hold: number | null = null, only: PartName | null = null, close: readonly [number, number, number] | null = null, zoom = 3;
   let lampUV = { x: 0.6, y: 0.3, led: 0 }, reach = 1, first = 0;
+  // The sky's light: where it is in the host, as the cursor's is told, and its strength as a share of the cursor's.
+  let skyUV = { x: 0.5, y: -0.3, k: 0 };
   // The held moment the last frame was drawn for: a moment held since then is owed a frame of its own.
   let heldAt: number | null = null;
   // Which way the page last moved (1 down it), when, and where the host's top was. was: everything as before this
@@ -137,7 +145,7 @@ export function createWorld(): WorldPiece {
   let log: TraceRow[] | null = null;
   const mark = (what: string, more?: Omit<TraceRow, 'at' | 'what'>) => { log?.push({ at: performance.now(), what, ...more }); };
   const built: Record<string, number> = {};
-  const aim = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3(), glint = new THREE.Vector3();
+  const aim = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3(), glint = new THREE.Vector3(), skyAt = new THREE.Vector3();
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // No occlusion pass: how shut in a place is was worked out ahead and is stored with the meshes. And no bloom
@@ -176,6 +184,10 @@ export function createWorld(): WorldPiece {
     glint.copy(aim).addScaledVector(right, (lampUV.x - 0.5) * span * GLINT.range).addScaledVector(up, (0.5 - lampUV.y) * span * GLINT.range).addScaledVector(back, GLINT.back).applyMatrix4(cam.matrixWorldInverse);
     world.setGlint(glint, GLINT.power);
     world.setPointer(lampUV.x, lampUV.y);
+    // The sky's light stands behind the world where the host shows it: further from the eye, so further from the middle.
+    const out = (d + SKYLAMP.back) / d, across = only ? span : HOST.wide * M;
+    skyAt.copy(aim).addScaledVector(right, (skyUV.x - 0.5) * across * out).addScaledVector(up, (0.5 - skyUV.y) * span * out).addScaledVector(back, -SKYLAMP.back).applyMatrix4(cam.matrixWorldInverse);
+    world.setSky(skyAt, GLINT.power * skyUV.k);
   };
 
   // What of the host is on the screen, as places down it in units, and so which parts are.
@@ -308,7 +320,7 @@ export function createWorld(): WorldPiece {
     // The city at the screen's density: taken once the whole world is made and its shadows drawn, and in a frozen
     // frame again for each moment and place of the cursor, so a still is always the same picture.
     const sharpens = !!sharp && first > 0 && only === null && close === null && left.size === 0 && !stage.isMaking() && sharp.wanted();
-    const sharpKey = frozen ? `${now}|${lampUV.x}|${lampUV.y}` : 'live';
+    const sharpKey = frozen ? `${now}|${lampUV.x}|${lampUV.y}|${skyUV.k > 0 ? `${skyUV.x}|${skyUV.y}|${skyUV.k}` : ''}` : 'live';
     if (sharp && (!sharpens || sharpKey !== sharpFor || (cast > 0 && !frozen))) { unsharp(); sharpFor = sharpKey; }
     sharp?.holes(sharpens);
     // The moon's shadows are drawn into their own map whatever is drawn of the canvas, so a frame that draws them
@@ -501,6 +513,12 @@ export function createWorld(): WorldPiece {
     setLamp(x: number, y: number, led = 0) {
       if (Math.abs(x - lampUV.x) + Math.abs(y - lampUV.y) + Math.abs(led - lampUV.led) < 0.003) return;
       lampUV = { x, y, led };
+      stale = true;
+    },
+    setSkyLamp(x: number, y: number, k: number) {
+      const to = k > 0 && Number.isFinite(x) && Number.isFinite(y) ? { x, y, k: Math.min(1, k) } : { ...skyUV, k: 0 };
+      if (to.k === skyUV.k && Math.abs(to.x - skyUV.x) + Math.abs(to.y - skyUV.y) < 0.0005) return;
+      skyUV = to;
       stale = true;
     },
     whole: () => first > 0,

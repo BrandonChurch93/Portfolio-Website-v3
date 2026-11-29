@@ -929,6 +929,12 @@ if ( vFlute.y > 0.5 && vFlute.y < 1.5 ) {
 			// A broad sheen of the same light, so polished gold shows a soft bright band that slides over it with the cursor.
 			// His crown takes none: it washed his tiers to one pale cone.
 			seen += uGlint * ( ${f(GOLD.sheen[0])} * ( 1.0 - his ) * goldSpot( n, g / max( length( g ), 1e-5 ), v, ${f(GOLD.sheen[1])} ) ) * ( 1.0 - ${f(DISC.glint)} * disc );
+			// A light in the sky (a meteor), by the same two rules and by a branch: with none, the sum is what it was.
+			if ( uSky.r > 0.0 ) {
+				vec3 gs = uSkyAt - geometryPosition;
+				gs /= max( length( gs ), 1e-5 );
+				seen += uSky * ( goldSpot( n, gs, v, rough ) + ${f(GOLD.sheen[0])} * ( 1.0 - his ) * goldSpot( n, gs, v, ${f(GOLD.sheen[1])} ) ) * ( 1.0 - ${f(DISC.glint)} * disc );
+			}
 		#endif
 		if ( his > 0.5 ) {
 			// His lantern, lit from within, on the gold round it.
