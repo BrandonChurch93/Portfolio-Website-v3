@@ -3,10 +3,11 @@ import { HANDHELD } from '../../config/site';
 import { clock } from '../../world/clock';
 import { sweep } from '../../world/contexts';
 import { handheld } from '../../world/device';
+import { loading } from '../../world/loading';
 import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
-import { CRATER, SECOND, SPARK, SPLAT, TILT, TINT, craters, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
-import { BAND_FS, BLIT_FS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
+import { CRATER, LONG, METEORS, SECOND, SPARK, SPLAT, TILT, TINT, craters, longMeteor, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
+import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
 
 // The night sky of the hero, on its own canvas: the stars, the bright few with four points, a moon, a band of far
 // stars, the city's glow, and now and then a meteor. What never changes is drawn once into a texture when the plan
@@ -44,8 +45,19 @@ export { isDeep };
 
 const MAX_DPR = 2;
 const TWINKLE = { hz: 20, amp: 0.22 } as const;
+// The fine stars breathe: each brightens a little and comes back, slowly and in its own time, in a small square
+// drawn over it once the sky's picture is copied to the canvas, as often as the bright few twinkle already. None is
+// ever dimmer than it is drawn, and none is taken over the sky's ceiling. lift is how far a star may brighten, as a
+// share of its own light. swell is how many times a second a star brightens and comes back, from the slowest to the
+// quickest: the time the bright few keep. spell is the same for how often its swells come and go. A star that a
+// moon or one of the bright few stands over takes no part. A sky that is still (reduced motion, a handheld's
+// picture) does not breathe, and nor does one under a held clock, so that a picture taken of it (npm run still) is
+// what it was, star for star, unless the page's tool skyBreath asks for the breath.
+const BREATH = { lift: 0.9, swell: [0.13, 0.49], spell: [0.06, 0.21] } as const;
 // How bright anything in the sky may get: a share of pale gold.
 const CEIL = 0.8;
+// What a share of light is on the screen, by the curve the sky's own shaders use.
+const shownAs = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
 const BAND = { bright: 0.056 } as const;
 const GLOW = { peak: 0.13, down: 0.42 } as const;
 const MOON = {
@@ -107,6 +119,19 @@ export function mountSky(host: HTMLElement, plan: () => SkyPlan): Sky {
   };
 }
 
+// The long meteor (LONG) falls once a visit, as the rocket's launch plays once: the tab keeps that it has. A browser
+// that refuses storage sees it once for as long as the page's script lives.
+const LONG_FLAG = 'played:long-meteor';
+let longSeen: boolean | null = null;
+const longDone = (): boolean => {
+  if (longSeen === null) { try { longSeen = sessionStorage.getItem(LONG_FLAG) === '1'; } catch { longSeen = false; } }
+  return longSeen;
+};
+const longMark = (): void => {
+  longSeen = true;
+  try { sessionStorage.setItem(LONG_FLAG, '1'); } catch { /* storage may be off: it has still fallen here */ }
+};
+
 function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
@@ -121,9 +146,13 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   if (!glOr) return { replan() {}, dispose() { canvas.remove(); }, meteor() {} };
   const gl = glOr;
 
-  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'spark' | 'meteor', Prog>;
+  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'breath' | 'spark' | 'meteor', Prog>;
   let quad: WebGLBuffer, splatVao: WebGLVertexArrayObject, sparkVao: WebGLVertexArrayObject, rectVao: WebGLVertexArrayObject, bareVao: WebGLVertexArrayObject;
   let splatBuf: WebGLBuffer, sparkBuf: WebGLBuffer;
+  // The fine stars' breath: their places, how many corners that is, whether a held clock is to show it, and half
+  // the side of a star's square in the canvas's pixels, less the middle one: five pixels across at a scale of 2.
+  let breathBuf: WebGLBuffer, breathVao: WebGLVertexArrayObject, breathCount = 0, breathe = false;
+  const breathHalf = () => Math.max(1, Math.round(s));
   let floatOk = false;
   let sky: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null;
   let W = 1, H = 1, s = 1, sparkCount = 0, alive = true, dirty = true, visible = true, last = '';
@@ -138,6 +167,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   let forced: { at: number; m: Meteor } | null = null;
   let current: SkyPlan | null = null;
   const white = scale3(TINT.pale, CEIL);
+  // The sky's ceiling as the screen shows it, channel by channel: what the fine stars' breath is held under.
+  const top: V3 = [shownAs(white[0]), shownAs(white[1]), shownAs(white[2])];
 
   const init = () => {
     floatOk = !!gl.getExtension('EXT_color_buffer_float');
@@ -149,6 +180,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       moon: program(gl, RECT_VS, MOON_FS),
       resolve: program(gl, RECT_VS, RESOLVE_FS),
       blit: program(gl, RECT_VS, BLIT_FS),
+      breath: program(gl, BREATH_VS, BREATH_FS),
       spark: program(gl, SPARK_VS, SPARK_FS),
       meteor: program(gl, RECT_VS, METEOR_FS),
     };
@@ -187,6 +219,12 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       gl.vertexAttribPointer(loc, n, gl.FLOAT, false, ss, off * 4);
       gl.vertexAttribDivisor(loc, 1);
     }
+    breathBuf = gl.createBuffer()!;
+    breathVao = gl.createVertexArray()!;
+    gl.bindVertexArray(breathVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, breathBuf);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     bareVao = gl.createVertexArray()!;
     gl.bindVertexArray(null);
   };
@@ -295,6 +333,27 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     gl.bufferData(gl.ARRAY_BUFFER, field.data, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, sparkBuf);
     gl.bufferData(gl.ARRAY_BUFFER, bright.data, gl.STATIC_DRAW);
+    // Where the fine stars are, kept for their breath, each six times over for its square's two triangles. Left out:
+    // a star a moon stands over, and one inside the square that one of the bright few is drawn in, whose light goes
+    // on over the sky's. So no square holds any of a moon's face, and no star is lifted under a bright one's light.
+    // A sky that is still keeps none.
+    const room = 2 * breathHalf() + 1;
+    const moons = [[p.moon.x * s, p.moon.y * s, p.moon.r * s * (p.moon.with === 'ring' ? MOON.ring.r[1] : 1)]];
+    if (p.moon.with === 'moon') moons.push([(p.moon.x + SECOND.dx * p.moon.r) * s, (p.moon.y + SECOND.dy * p.moon.r) * s, p.moon.r * s * SECOND.r]);
+    const places: number[] = [];
+    for (let i = 0; !still && i < field.count; i++) {
+      const x = field.data[i * SPLAT], y = field.data[i * SPLAT + 1];
+      if (moons.some(([mx, my, mr]) => Math.hypot(x - mx, y - my) <= mr + room)) continue;
+      let lit = false;
+      for (let j = 0; j < bright.count && !lit; j++) {
+        const reach = bright.data[j * SPARK + 6] * 1.01 + 3 + room;
+        lit = Math.abs(x - bright.data[j * SPARK]) <= reach && Math.abs(y - bright.data[j * SPARK + 1]) <= reach;
+      }
+      if (!lit) for (let k = 0; k < 6; k++) places.push(x, y);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, breathBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(places), gl.STATIC_DRAW);
+    breathCount = places.length / 2;
     const cpu = performance.now() - t0;
 
     const acc = target(gl, W, H, floatOk);
@@ -588,18 +647,62 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     dirty = true;
   };
 
-  const meteorNow = (t: number): { m: Meteor; k: NonNullable<ReturnType<typeof meteorAt>> } | null => {
+  // The meteors are counted from the moment the page is shown (loading.shownAt) and none falls while the preloader
+  // covers it: they keep their order, their places and their gaps. A page that never had a preloader counts from
+  // the clock's start, as every page once did.
+  const meteorNow = (now: number): { m: Meteor; k: NonNullable<ReturnType<typeof meteorAt>> } | null => {
     if (still) return null;
     if (forced) {
-      const k = meteorAt({ ...forced.m, at: forced.at }, t);
+      const k = meteorAt({ ...forced.m, at: forced.at }, now);
       if (k) return { m: forced.m, k };
     }
+    if (loading.covered()) return null;
+    const t = now - (loading.shownAt() ?? 0);
     for (const m of falls) {
       if (m.at > t) break;
       const k = meteorAt(m, t);
       if (k) return { m, k };
     }
     return null;
+  };
+
+  // One long meteor, once a visit (LONG): when the page has been shown and the visitor has been at rest for long
+  // enough, with the window in front, its whole path on the screen and a gap in the meteors' plan wide enough for
+  // it, so that none of the plan's is lost. At rest: no pointer moved, nothing pressed, no key, no scroll. Never for
+  // a visitor who asks for reduced motion, and never while the clock is held: a still of the first screen is what
+  // it was. Its path is worked out a second before it is due, and not at all on a visit that has had it.
+  let stirred = clock.now(), away = false, longFor: SkyPlan | null = null, longIs: Meteor | null = null;
+  const stir = (): void => { stirred = clock.now(); };
+  const left = (): void => { away = true; };
+  const back = (): void => { away = false; stir(); };
+  const STIRS = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'scroll'] as const;
+  if (!still) {
+    for (const e of STIRS) addEventListener(e, stir, { passive: true });
+    addEventListener('blur', left);
+    addEventListener('focus', back);
+  }
+  const longPath = (): Meteor | null => {
+    if (longFor !== current) { longFor = current; longIs = current ? longMeteor(current, brightest) : null; }
+    return longIs;
+  };
+  const longFall = (now: number): void => {
+    if (still || away || clock.isFrozen() || loading.covered() || longDone()) return;
+    const from = loading.shownAt() ?? 0, t = now - from, rested = now - Math.max(stirred, from);
+    if (rested < LONG.rest - 1) return;
+    const m = longPath();
+    if (!m || rested < LONG.rest) return;
+    if (forced && meteorAt({ ...forced.m, at: forced.at }, now)) return;
+    for (const q of falls) {
+      if (q.at + q.dur + METEORS.after + LONG.room < t) continue;
+      if (q.at > t + m.dur + METEORS.after + LONG.room) break;
+      return;
+    }
+    // Not while the top of the sky is scrolled away: it waits for the next rest.
+    const top = host.getBoundingClientRect().top;
+    if (top + m.y0 < 0 || top + m.y1 > innerHeight) { stirred = now; return; }
+    longMark();
+    forced = { at: now, m };
+    dirty = true;
   };
 
   let draws = 0;
@@ -616,8 +719,23 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     gl.uniform1i(bl.u('uTex'), 0);
     rect(bl, 0, 0, W, H);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const tw = Math.floor(t * TWINKLE.hz) / TWINKLE.hz;
+    if (breathCount && !still && (breathe || !clock.isFrozen())) {
+      // The greater of the picture and the square is kept, so a star is only ever lifted.
+      const br = progs.breath;
+      gl.useProgram(br.p);
+      gl.uniform1i(br.u('uTex'), 0);
+      gl.uniform2f(br.u('uSize'), W, H);
+      gl.uniform3f(br.u('uShim'), BREATH.lift, tw, breathHalf());
+      gl.uniform4f(br.u('uRate'), BREATH.swell[0], BREATH.swell[1], BREATH.spell[0], BREATH.spell[1]);
+      gl.uniform1i(br.u('uFar'), Math.max(2, Math.round(3 * s)));
+      gl.uniform3fv(br.u('uTop'), top);
+      gl.blendEquation(gl.MAX);
+      gl.bindVertexArray(breathVao);
+      gl.drawArrays(gl.TRIANGLES, 0, breathCount);
+      gl.blendEquation(gl.FUNC_ADD);
+    }
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // The pointer's pools, as the bright few and the deep sky are both told them, and the part of the sky they reach.
     const reach = current ? DEEP.reach * current.u : 0;
     let n = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -723,7 +841,9 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       mark = 0;
       for (const k of pools) mark = (Math.imul(mark, 31) + Math.round(k.x * 2) * 7919 + Math.round(k.y * 2) * 104729 + Math.round(k.s * 512)) | 0;
     }
-    const k = key(t);
+    longFall(t);
+    // A held clock that is given another moment the page was shown from is another picture, where meteors fall.
+    const k = still ? key(t) : `${key(t)}|${loading.covered() ? 'c' : loading.shownAt() ?? ''}`;
     if (k === last && !dirty) return;
     last = k;
     dirty = false;
@@ -755,6 +875,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const fire = () => { if (falls.length) forced = { at: clock.now(), m: falls[fired++ % falls.length] }; dirty = true; };
   registry.tool('skyMeteor', fire);
   registry.tool('skyMeteors', () => falls.slice(0, 20));
+  // The long meteor, begun now whatever the visitor is doing, for a still. Answers with its path.
+  registry.tool('skyLong', () => { const m = longPath(); if (m) { forced = { at: clock.now(), m }; dirty = true; } return m; });
   registry.tool('skyPlan', () => current);
   // Where the cluster and the far galaxies are, in CSS pixels of the host.
   registry.tool('skyFinds', () => current && { cluster: clusterAt(current), far: farGalaxies(current, 1).map((m) => ({ at: m.at, long: m.long, flat: m.flat, turn: m.turn, tone: m.tone })) });
@@ -762,6 +884,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   registry.tool('skyBright', () => brightest.map((q, i) => ({ ...q, answers: answers[i] ?? 0 })));
   // Holds the reveal at one place of the host, in CSS pixels, as deep as given. With nothing, lets it go.
   registry.tool('skyDeep', (x?: number, y?: number, depth = 1) => { pointer?.pin(x === undefined || y === undefined ? null : { x, y, s: depth }); dirty = true; });
+  // The fine stars' breath under a held clock: drawn when asked for, and not otherwise.
+  registry.tool('skyBreath', (on = true) => { breathe = Boolean(on); dirty = true; });
   // Frame times, each made to wait for the graphics card: n frames with the bright few only, and n with a meteor.
   registry.tool('skyBench', (n = 60) => {
     const time = (fn: (i: number) => void) => { sync(); const t0 = performance.now(); for (let i = 0; i < n; i++) { fn(i); sync(); } return (performance.now() - t0) / n; };
@@ -787,6 +911,9 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       off();
       seen.disconnect();
       pointer?.dispose();
+      for (const e of STIRS) removeEventListener(e, stir);
+      removeEventListener('blur', left);
+      removeEventListener('focus', back);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
       sweep(gl);

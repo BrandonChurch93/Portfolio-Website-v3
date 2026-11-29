@@ -5,6 +5,7 @@ import { METAL, WARM, lit, richer } from '../../light';
 import { WINDOW } from './windows';
 import { STONES } from './stones';
 import { WOKEN } from '../towers/materials';
+import { LIVED, lived, uLive } from '../towers/live';
 
 // The spire's three materials, after the towers' (./towers/materials.ts), whose ideas they share so the spire is
 // plainly of the same city: stone (warm polished granite in courses, its fronts fluted, the podium's channelled
@@ -464,6 +465,7 @@ function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>): THREE.
   const m = new THREE.MeshStandardMaterial({ color: METAL.bronze.clone().multiplyScalar(BAY.bronze), roughness: BAY.rough, metalness: BAY.metal });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWin = { value: map };
+    sh.uniforms.uLive = uLive;
     if (wake) sh.uniforms.uWake = wake;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 cell;\nvarying vec4 vCell;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;')
@@ -478,7 +480,7 @@ ${COMMON}
 vec3 tTint( float w ) {
 	float t = 2.0 * w;
 	return t < 1.0 ? mix( ${lin(c0)}, ${lin(c1)}, t ) : mix( ${lin(c1)}, ${lin(c2)}, t - 1.0 );
-}${WOKEN}`)
+}${LIVED}${WOKEN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float bGlass = 0.0;
 vec3 bEmit = vec3( 0.0 );
@@ -505,6 +507,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			float w = tBox( c.x, k.x + a.x, k.x + b.x, fw.x ) * tBox( c.y, k.y + a.y, k.y + b.y, fw.y );
 			if ( w <= 0.0 ) continue;
 			vec3 e = texelFetch( uWin, ivec2( k ), 0 ).rgb;
+			${lived('e', 'k')}
 			#ifdef WAKES
 				e.r = tWoken( k, e.r, woke );
 			#endif
@@ -512,6 +515,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			bFar += w * lk * tTint( e.g * smoothstep( ${f(WINDOW.dim[0])}, ${f(WINDOW.dim[1])}, lk ) ) * ${f(WINDOW.mean)} * ( 1.0 - ${f(WINDOW.blind)} * e.b );
 		}
 		vec3 d = texelFetch( uWin, ivec2( id ), 0 ).rgb;
+		${lived('d', 'id')}
 		#ifdef WAKES
 			d.r = tWoken( id, d.r, woke );
 		#endif

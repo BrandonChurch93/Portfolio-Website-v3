@@ -6,6 +6,11 @@ export const SITE_NAME = 'Brandon Church';
 // Settled, Hero, "His résumé, the domain and the striped ground"). He sets up its DNS himself.
 export const SITE_URL = 'https://brandonchurchportfolio.com';
 
+// How far down a page is still at its top, in CSS pixels. Above it the navigation has no band of its own
+// (src/components/SiteNav.tsx), and his name can be the preloader's name (src/components/Preloader.tsx): from it
+// down the navigation stands on its band, and his words stay under it.
+export const PAGE_TOP = 24;
+
 // The names the carried 3D pieces use for the palette. waterAmber3d is the stream's color as a number.
 export const COLORS = { bg: palette.bg, amber: palette.flame, accent: palette['copper-light'], text: palette.text, waterAmber3d: hex('flame') } as const;
 

@@ -459,6 +459,51 @@ uniform sampler2D uTex;
 out vec4 o;
 void main() { o = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0); }`;
 
+// The fine stars breathe. Once the sky's picture is copied to the canvas a small square is drawn over each of them
+// (aPos, six times over: two triangles), and in it a point of light brightens a little and comes back, in the
+// star's own time. uShim: how far a star may brighten, the time, and half the square's side in pixels. uRate: how
+// many times a second a star brightens and comes back, from the slowest to the quickest, and the same for how
+// often its swells come and go. uFar: how far to each side, in pixels, the sky is read that a point must stand
+// above: a haze does not, so a haze takes no part. uTop: the sky's own ceiling, which no channel is taken over.
+// Of what is there and what is drawn the greater is kept (index.ts), so nothing is ever dimmer than the picture.
+export const BREATH_VS = HEAD + /* glsl */ `
+layout(location = 0) in vec2 aPos;
+uniform vec2 uSize;
+uniform vec3 uShim;
+uniform vec4 uRate;
+flat out float vLift;
+float breathHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main() {
+  vec2 at = floor(aPos);
+  float a = breathHash(at), b = breathHash(at + 37.0);
+  float swell = 0.5 + 0.5 * sin(6.2831853 * (mix(uRate.x, uRate.y, a) * uShim.y + b));
+  float spell = 0.5 + 0.5 * sin(6.2831853 * (mix(uRate.z, uRate.w, b) * uShim.y + a));
+  vLift = uShim.x * swell * swell * spell;
+  int k = gl_VertexID % 6;
+  vec2 p = at + 0.5 + vec2(k == 1 || k == 2 || k == 4 ? 1.0 : -1.0, k == 2 || k == 4 || k == 5 ? 1.0 : -1.0) * (uShim.z + 0.5);
+  gl_Position = vec4(p.x / uSize.x * 2.0 - 1.0, 1.0 - p.y / uSize.y * 2.0, 0.0, 1.0);
+}`;
+
+export const BREATH_FS = HEAD + /* glsl */ `
+uniform sampler2D uTex;
+uniform vec3 uTop;
+uniform int uFar;
+flat in float vLift;
+out vec4 o;
+float breathLight(ivec2 at) { vec3 c = texelFetch(uTex, clamp(at, ivec2(0), textureSize(uTex, 0) - 1), 0).rgb; return max(c.r, max(c.g, c.b)); }
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  vec4 c = texelFetch(uTex, at, 0);
+  float l = max(c.r, max(c.g, c.b));
+  if (l > 0.07) {
+    float nearby = max(max(breathLight(at + ivec2(uFar, 0)), breathLight(at - ivec2(uFar, 0))), max(breathLight(at + ivec2(0, uFar)), breathLight(at - ivec2(0, uFar))));
+    vec3 room = uTop / max(c.rgb, vec3(1e-4));
+    float m = max(1.0, min(1.0 + vLift * smoothstep(0.03, 0.12, l - nearby), min(room.r, min(room.g, room.b))));
+    c = vec4(c.rgb * m, max(c.a, l * m));
+  }
+  o = c;
+}`;
+
 // A hidden star of the deep sky (deep.ts), drawn once into its own picture in display levels: its light is added,
 // and where it is plain the picture's fourth channel keeps how early the reveal shows it, the earliest of any there.
 export const DEEP_STAR_FS = HEAD + COMMON + /* glsl */ `

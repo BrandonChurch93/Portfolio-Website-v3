@@ -33,6 +33,22 @@ export const CITY = {
   source: r1(drawn(...SOURCE)[1] - tip),
   low: r1(drawn(0, DEBRIS.low, 0)[1] - tip),
 } as const;
+// A trial behind a switch (?fit=1). The board is as wide as the screen, so on a screen that is short for its width
+// the world is too tall for what is left under his words, and the first screen ends partway down the city: in a
+// window of 1920 by 970 the land's front edge is 61 px under the foot of the screen, which cuts the pyramid and
+// the neighbourhood's front row through their walls, and on a laptop that gives the browser 1366 by 650 it is
+// 77 px under, which leaves little more of the neighbourhood than its roofs. With the switch the board is never
+// wider than `k` times the screen's height. On such a screen the whole of it, his words and the world alike, is a
+// little smaller and stands centered, and the first screen ends where it ends on every taller screen: at the
+// land's front edge (CITY.show). `k` is the widest a screen can be for its height and still end there, by the
+// stylesheet's own sums: about 1.8085. A screen no wider for its height than that is not touched, 1920 by 1080
+// and 1440 by 900 among them, and the hero in a window of 1920 by 970 is 8.6% smaller. The board is never
+// narrower than `least` pixels on a screen that wide or wider: his words are not to be smaller than they are on a
+// screen 1280 wide today, so a screen 1280 by 620 is left as it is, and one of 1366 by 650 is brought to 1280 and
+// no further, where the land's front edge is still 39 px under the foot. ?fit=1.9794 tries another `k` (that one
+// keeps a short screen to what a window of 1920 by 970 shows today), and ?fit=1,0 another `least`. Without the
+// switch nothing is changed (the stylesheet has the rest).
+export const FIT = { k: (BOARD.w * (1 - WORDS.third)) / (WORDS.tall + WORDS.gap + CITY.pole + CITY.show - WORDS.rise), least: 1280 } as const;
 // The night sky (src/hero/sky), which also draws the glow behind and above the world. It ends at the world's torn
 // edge, under which the world and what broke away fill the screen's width, and its canvas a little under that.
 // The ground kept clear round his words, the glow's reach and how far under the top of the dome its middle is, the
