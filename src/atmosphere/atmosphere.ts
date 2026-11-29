@@ -78,7 +78,12 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);
     let n = 0;
     for (const el of cards()) {
-      if (n >= MOST) break;
+      // A card made ready out of sight (his number 144) has no place on the wall yet, and has arrived when it is shown.
+      if (el.closest('[data-waits]')) {
+        if (el.querySelector<HTMLElement>('[data-kind="card"]')?.dataset.state === 'ready') since.set(el, -Infinity);
+        continue;
+      }
+      if (n >= MOST) continue;
       const r = el.getBoundingClientRect();
       if (r.bottom < -400 || r.top > h + 400 || r.width < 2) continue;
       const plate = el.querySelector<HTMLElement>('[data-kind="card"]');

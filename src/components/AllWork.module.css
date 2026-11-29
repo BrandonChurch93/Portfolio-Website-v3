@@ -212,3 +212,28 @@
   line-height: 1.2;
   color: var(--text);
 }
+
+/* A change of category (AllWork.tsx). The cards that show keep their place, and the next category's are made in
+   the same place behind them: out of sight, out of reach, and moving nothing on the page. */
+.cell {
+  position: relative;
+  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page: where the page is shorter
+     than the window, it is stretched down as before. */
+  display: grid;
+  /* The next category may be taller than the one that shows. Contained, what hangs past the foot of this box is
+     not counted into the page's height, so the page is no longer to scroll while it waits. */
+  contain: layout;
+}
+
+.made {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+/* A card fades in as it is made (Plate.module.css, WorkCard.module.css). One made out of sight is whole when it
+   is shown. */
+.made * {
+  transition: none !important;
+}
