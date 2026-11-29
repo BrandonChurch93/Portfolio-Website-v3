@@ -231,7 +231,7 @@ float cpuLines(){ float px = length(fwidth(vObj.xz)); float a = 1.0 - smoothstep
   const parts: PartDef[] = [];
   const part = (d: Omit<PartDef, 'lo' | 'hi'>) => { parts.push({ ...d, lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] }); return parts.length - 1; };
   const inked = new Set<THREE.Material>([can, ferrite, epoxy]);
-  const add = (i: number, geo: THREE.BufferGeometry, mat: THREE.Material, m?: THREE.Matrix4) => {
+  const add = (i: number, geo: THREE.BufferGeometry, mat: THREE.Material, m?: THREE.Matrix4, across?: (g: THREE.BufferGeometry) => Float32Array) => {
     const hasInk = !!geo.userData.printed;
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (m) g.applyMatrix4(m);
@@ -239,18 +239,19 @@ float cpuLines(){ float px = length(fwidth(vObj.xz)); float a = 1.0 - smoothstep
     const bb = g.boundingBox!, pd = parts[i];
     for (let k = 0; k < 3; k++) { pd.lo[k] = Math.min(pd.lo[k], bb.min.getComponent(k)); pd.hi[k] = Math.max(pd.hi[k], bb.max.getComponent(k)); }
     if (inked.has(mat) && !hasInk) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
-    const n = g.getAttribute('position').count, cell = new Float32Array(n * 4);
-    for (let k = 0; k < n; k++) cell[k * 4 + 3] = i;
+    const n = g.getAttribute('position').count, cell = new Float32Array(n * 4), over = across?.(g);
+    for (let k = 0; k < n; k++) { cell[k * 4] = over ? over[k] : 0; cell[k * 4 + 3] = i; }
     g.setAttribute('cell', new THREE.Float32BufferAttribute(cell, 4));
     b.add(g, mat);
   };
   const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 
   // The board, as the jagged tiles it is struck from, with its plated holes.
-  for (const tile of boardTiles()) {
+  const tiles = boardTiles(), firstTile = parts.length;
+  for (const [t, tile] of tiles.entries()) {
     const i = part({ kind: 'board', c: [tile.c[0], -0.8, tile.c[1]], r: tile.r });
     const holes = HOLES.filter((h) => inside(h, tile.outline));
-    add(i, flat(flip(tile.outline.map(([x, z]) => new THREE.Vector2(x, z))), holes.map(([x, z]) => flip(circle(x, z, HOLE.r, 48))), -BOARD.thick, 0, 0), board);
+    add(i, flat(flip(tile.outline.map(([x, z]) => new THREE.Vector2(x, z))), holes.map(([x, z]) => flip(circle(x, z, HOLE.r, 48))), -BOARD.thick, 0, 0), board, undefined, (g) => tileSides(g, t, tiles, firstTile));
     // The plating stands a hair proud of the mask round each hole, and its edge catches the light.
     for (const [hx, hz] of holes) add(i, flat(flip(circle(hx, hz, HOLE.ring, 64)), [flip(circle(hx, hz, HOLE.r, 48))], 0, 0.05, 0.02, 1), copper);
   }
@@ -583,6 +584,28 @@ function boardTiles(): { outline: P2[]; c: P2; r: number }[] {
   });
 }
 
+// For each corner of a tile's faces, what its face is: 0 the top, the underside or the board's own edge; -1 a hole's
+// wall; otherwise the part across the cut the face stands on, counted from 1 (SIDES reads it). A cut side stands on
+// a run of its tile's outline that the tile across has too, point for point, so the middle of the face is on that
+// tile's outline and no other's. The shader is told by the face, not by where a point of it lies: drawn with several
+// samples a pixel, a face seen edge on is shaded at a place far outside itself.
+function tileSides(g: THREE.BufferGeometry, own: number, tiles: { outline: P2[] }[], first: number): Float32Array {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), out = new Float32Array(p.count);
+  const on = (x: number, z: number, o: P2[]) => o.some((a, i) => {
+    const b = o[(i + 1) % o.length], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+    const k = l2 > 0 ? THREE.MathUtils.clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1) : 0;
+    return Math.hypot(x - a[0] - dx * k, z - a[1] - dz * k) < 1e-3;
+  });
+  for (let i = 0; i + 2 < p.count; i += 3) {
+    if (Math.abs(n.getY(i)) > 0.5) continue;
+    const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+    if (HOLES.some((h) => Math.hypot(x - h[0], z - h[1]) < HOLE.r + 0.01)) { out[i] = out[i + 1] = out[i + 2] = -1; continue; }
+    const k = tiles.findIndex((t, j) => j !== own && on(x, z, t.outline));
+    if (k >= 0) out[i] = out[i + 1] = out[i + 2] = first + k + 1;
+  }
+  return out;
+}
+
 function inside(p: P2, poly: P2[]): boolean {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -605,7 +628,8 @@ function boardMaterial(u: Shared, art: THREE.Texture): THREE.MeshPhysicalMateria
 uniform sampler2D uArt;
 vec2 cpuBuv(vec2 o){ return (vObj.xz + o + 55.0) / 110.0; }
 float cpuTop(){ return step(0.5, vObjN.y); }
-float cpuHole(){ const vec2 H[4] = vec2[4](${holes}); float d = 1e3; for (int i = 0; i < 4; i++) d = min(d, length(vObj.xz - H[i])); return step(d, ${(HOLE.r + 0.25).toFixed(2)}) * (1.0 - cpuTop()); }
+// A hole's wall, known by its place and, where its place cannot be trusted, by its face (vCpuWall).
+float cpuHole(){ const vec2 H[4] = vec2[4](${holes}); float d = 1e3; for (int i = 0; i < 4; i++) d = min(d, length(vObj.xz - H[i])); return max(step(d, ${(HOLE.r + 0.25).toFixed(2)}), step(0.5, vCpuWall)) * (1.0 - cpuTop()); }
 // The cut edge: mask, then the board's core of glass and resin with four copper layers through it, then mask.
 float cpuLayer(){ float y = -vObj.y; float w = max(fwidth(y) * 0.8, 0.018);
   float k = 0.0; for (int i = 0; i < 4; i++){ float c = 0.12 + float(i) * 0.45; k = max(k, 1.0 - smoothstep(0.03, 0.03 + w, abs(y - c))); } return k; }
@@ -666,14 +690,44 @@ float cpuEdgeMask(){ float y = -vObj.y; return 1.0 - smoothstep(0.03, 0.06, y) *
   return out;
 }
 
+// The sides the board's tiles were cut along, in the vertex shader, before a tile is moved (tileSides() tells a side
+// and the tile across it).
+//
+// Where two tiles stand together, a cut side is face to face with the other tile's, inside the board, and its top
+// edge is the top's seam itself. Drawn with several samples a pixel (uFine), a renderer that works a sample's depth
+// out less exactly than its place lets the hidden side through all along the seam, and the arris on it draws the cut
+// as a pale dotted line. So there a side is drawn only as far as it shows. Both tiles whole and unturned, and no
+// further apart sideways than FLUSH, the tile across covers the side from that tile's foot to its top: if it stands
+// lower (a tile knocks down as it stops), the side shows from its own top down to the other's top; if it stands
+// level or higher, from its own foot up to the other's foot, which is nothing at all when they are level. The side's
+// far row of corners is moved to where the showing ends. Anywhere else (a tile in flight, opening, or still sliding
+// in across a gap) the side is drawn whole, as it is with one sample a pixel.
+const FLUSH = 0.02;
+const SIDES = /* glsl */ `
+  vCpuWall = step(cell.x, -0.5);
+  if (uFine > 0.5 && cell.x > 0.5) {
+    int cpuA = int(cell.w + 0.5), cpuB = int(cell.x - 0.5);
+    vec4 cpuA0 = texelFetch(uParts, ivec2(0, cpuA), 0), cpuA1 = texelFetch(uParts, ivec2(1, cpuA), 0), cpuA2 = texelFetch(uParts, ivec2(2, cpuA), 0);
+    vec4 cpuB0 = texelFetch(uParts, ivec2(0, cpuB), 0), cpuB1 = texelFetch(uParts, ivec2(1, cpuB), 0), cpuB2 = texelFetch(uParts, ivec2(2, cpuB), 0);
+    float cpuWhole = min(texelFetch(uParts, ivec2(3, cpuA), 0).y, texelFetch(uParts, ivec2(3, cpuB), 0).y);
+    float cpuUnturned = min(min(min(cpuA0.x, cpuA1.y), cpuA2.z), min(min(cpuB0.x, cpuB1.y), cpuB2.z));
+    vec2 cpuApart = vec2(cpuB0.w - cpuA0.w, cpuB2.w - cpuA2.w);
+    if (cpuWhole > 0.999 && cpuUnturned > 0.99999 && dot(cpuApart, cpuApart) < ${(FLUSH * FLUSH).toFixed(6)}) {
+      float cpuUp = cpuB1.w - cpuA1.w;
+      if (transformed.y > ${(-BOARD.thick / 2).toFixed(2)}) { if (cpuUp >= 0.0) transformed.y = min(0.0, cpuUp - ${BOARD.thick.toFixed(2)}); }
+      else if (cpuUp < 0.0) transformed.y = max(${(-BOARD.thick).toFixed(2)}, cpuUp);
+      vObj.y = transformed.y;
+    }
+  }`;
+
 // The board is not a metal() or dielectric(), so it is wired to the same chunks by hand.
 function shadeBoard(m: THREE.MeshPhysicalMaterial, c: ReturnType<typeof partChunks>): THREE.MeshPhysicalMaterial {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.uniforms ?? {});
-    const pre = 'varying vec3 vObj;\nvarying vec3 vObjN;\nvarying vec3 vAxX;\nvarying vec3 vAxY;';
+    const pre = 'varying vec3 vObj;\nvarying vec3 vObjN;\nvarying vec3 vAxX;\nvarying vec3 vAxY;\nvarying float vCpuWall;';
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\n${pre}\n${c.vhead}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvObj = position;\nvObjN = normal;\nvAxX = normalize(mat3(modelViewMatrix) * vec3(1.0, 0.0, 0.0));\nvAxY = normalize(mat3(modelViewMatrix) * vec3(0.0, 1.0, 0.0));\n${c.vert}`);
+      .replace('#include <common>', `#include <common>\n${pre}\nuniform float uFine;\n${c.vhead}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvObj = position;\nvObjN = normal;\nvAxX = normalize(mat3(modelViewMatrix) * vec3(1.0, 0.0, 0.0));\nvAxY = normalize(mat3(modelViewMatrix) * vec3(0.0, 1.0, 0.0));\n${SIDES}\n${c.vert}`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${pre}\n${c.head}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${c.color}`)
