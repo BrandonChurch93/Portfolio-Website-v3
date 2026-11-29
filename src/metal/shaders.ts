@@ -312,6 +312,13 @@ vec3 ramp(float l){
   return mix(c, uRamp[4], smoothstep(0.86, 1.0, l));
 }
 
+// A light picture under the pointer: the most of the lamp's light it is shown in, and how light a picture's average
+// has to be, 0 to 1 as its file has it, for the hold to begin and to be whole. A white page then stands as paper,
+// under the page's own off white and well under the stream's light.
+const float CEILING = 0.65;
+const float LIGHT_FROM = 0.45;
+const float LIGHT_WHOLE = 0.85;
+
 vec3 rotX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z); }
 vec3 rotY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }
 
@@ -591,7 +598,13 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
           // The lights of the picture come back first and its darks last.
           shown = smoothstep(0.0, 0.35, uHover * 1.35 - (1.0 - l));
         }
-        under = mix(rest, under, shown);
+        // Its own colors come back under a ceiling of brightness (his ruling of Nov 12: true colors under the
+        // pointer). On a light picture the lamp's light is held to CEILING: every color of it by one share, so its
+        // hues are its own and only its brightness is less, and a white page reads as warm paper and not as a lamp.
+        // How light a picture is comes from its average, as its resting weight does: none of the hold under
+        // LIGHT_FROM, all of it over LIGHT_WHOLE. A picture under LIGHT_FROM is drawn exactly as it was.
+        float hold = mean > LIGHT_FROM ? mix(1.0, min(1.0, CEILING / (0.42 + 0.95 * onPrint)), smoothstep(LIGHT_FROM, LIGHT_WHOLE, mean)) : 1.0;
+        under = mix(rest, under * hold, shown);
       }
       // The wall: brass, facing into the window, lit by the lamp when it faces it.
       vec2 wn = normalize(p - uWin.xy + 1e-3);
