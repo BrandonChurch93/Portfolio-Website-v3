@@ -15,6 +15,12 @@ import { DRAW, makeDisplay } from './tablet/display';
 const T = { hw: 140.8, hh: 107.75, r: 18.5, thick: 5.1 } as const;
 // Heights through the edge, from the back up: the back's chamfer, the band, the front's chamfer, the glass.
 const Z = { chamferBack: 0.85, bandTop: 3.95, metalTop: 4.55, ink: 4.7, picture: 4.82, glass: 5.1 } as const;
+// The front edge is cut round from the band's top to the metal's top, and this is how far in the round reaches. It is
+// wider than it is high, so the part of it that faces up is wide enough to draw as a line from across the desk: one
+// of the screen's own pixels along the far edge, where the page has two to a pixel. As a quarter circle of 0.6 it
+// showed a third of one there, and that edge's pale line drew as dots. The seam and the glass stand that much
+// further in.
+const ROUND = 1.5, IN = ROUND - 0.6;
 // The stand, in its own frame: y up from the floor of the channel the tablet's edge stands in, z toward the visitor.
 // The tablet leans back at this angle; the stand's cheeks stand at ±cheek and are this thick.
 const STAND = { tilt: 24 * DEG, liner: 0.8, rubber: 1.0, base: 4, cheek: 118, cheekT: 8, back: -168, lipZ: 3.6, lipTop: 7.8, front: 10, behind: -12, at: 95 } as const;
@@ -78,28 +84,30 @@ export const build: PartFactory = ({ tier }) => {
   const inT = (mm?: THREE.Matrix4) => (mm ? tab.clone().multiply(mm) : tab.clone());
 
   // ---- the tablet's body: the shell, its chamfers, the seam, the glass's edge --------------------------------------
-  const glassRound: Step[] = [{ d: -0.84, z: Z.metalTop, a: 0 }, { d: -0.84, z: 4.78, a: 0 }, { d: -0.88, z: 4.94, a: 28 }, { d: -0.98, z: 5.04, a: 55 }, { d: -1.12, z: 5.093, a: 76 }, { d: -1.3, z: Z.glass, a: 90 }];
+  const glassRound: Step[] = [{ d: -0.84, z: Z.metalTop, a: 0 }, { d: -0.84, z: 4.78, a: 0 }, { d: -0.88, z: 4.94, a: 28 }, { d: -0.98, z: 5.04, a: 55 }, { d: -1.12, z: 5.093, a: 76 }, { d: -1.3, z: Z.glass, a: 90 }].map((s) => ({ ...s, d: s.d - IN }));
   const body = sweep(T.hw, T.hh, T.r, [
     { key: 'chamfer', steps: [{ d: -Z.chamferBack, z: 0 }, { d: 0, z: Z.chamferBack }] },
     { key: 'shell', steps: [{ d: 0, z: Z.chamferBack }, { d: 0, z: Z.bandTop }] },
     // The front edge is cut round, so some part of it always faces the light and carries a pale line all the way round.
-    { key: 'chamfer', steps: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((a) => ({ d: -0.6 * (1 - Math.cos(a * DEG)), z: Z.bandTop + 0.6 * Math.sin(a * DEG), a })) },
-    { key: 'seam', steps: [{ d: -0.6, z: Z.metalTop }, { d: -0.84, z: Z.metalTop }] },
+    { key: 'rim', steps: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((t) => ({ d: -ROUND * (1 - Math.cos(t * DEG)), z: Z.bandTop + 0.6 * Math.sin(t * DEG), a: Math.atan2(ROUND * Math.sin(t * DEG), 0.6 * Math.cos(t * DEG)) / DEG })) },
+    { key: 'seam', steps: [{ d: -ROUND, z: Z.metalTop }, { d: -0.84 - IN, z: Z.metalTop }] },
     { key: 'glassEdge', steps: glassRound },
   ]);
   b.add(body.get('chamfer')!, m.chamfer, inT());
+  // It casts no shadow, as it did not while it was one mesh with the chamfers.
+  b.add(body.get('rim')!, m.rim, inT(), { shadow: false });
   b.add(body.get('shell')!, m.shell, inT());
   b.add(body.get('seam')!, m.band, inT(), { shadow: false });
   b.add(body.get('glassEdge')!, m.glassEdge, inT());
   b.add(cap(T.hw - Z.chamferBack, T.hh - Z.chamferBack, T.r - Z.chamferBack, 0, true), m.shell, inT());
   // Under the glass: the border's black, then the picture a hair above it, then the glass over both.
-  b.add(cap(T.hw - 0.84, T.hh - 0.84, T.r - 0.84, Z.ink), m.ink, inT(), { shadow: false });
+  b.add(cap(T.hw - 0.84 - IN, T.hh - 0.84 - IN, T.r - 0.84 - IN, Z.ink), m.ink, inT(), { shadow: false });
   const ax = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as [THREE.Vector3, THREE.Vector3, THREE.Vector3];
   tab.extractBasis(...ax);
   for (const v of ax) v.normalize();
   const display = makeDisplay(Z.picture, ax);
   b.add(display.geometry, display.material, inT(), { shadow: false });
-  b.add(cap(T.hw - 1.3, T.hh - 1.3, T.r - 1.3, Z.glass + 0.004), m.glass, inT(), { shadow: false });
+  b.add(cap(T.hw - 1.3 - IN, T.hh - 1.3 - IN, T.r - 1.3 - IN, Z.glass + 0.004), m.glass, inT(), { shadow: false });
   // The camera in the border, at the middle of the top edge.
   const camY = T.hh - 4.25;
   b.add(new THREE.CircleGeometry(2.1, 40).translate(0, camY, Z.ink + 0.12), m.screw, inT(), { shadow: false });

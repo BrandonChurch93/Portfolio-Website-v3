@@ -61,26 +61,28 @@ export function sweep(xs: number[], at: (x: number) => Loop, caps = true): THREE
   return out;
 }
 
-// A rounded rectangle in (y, z): its middle, its half sizes, the radius of its corners, k points to a corner.
-export function roundRect(cy: number, cz: number, hy: number, hz: number, r: number, k = 5): Loop {
-  const rr = Math.max(0.01, Math.min(r, hy, hz)), out: Loop = [];
-  const corners: [number, number, number][] = [[hy - rr, hz - rr, 0], [-(hy - rr), hz - rr, 0.5 * Math.PI], [-(hy - rr), -(hz - rr), Math.PI], [hy - rr, -(hz - rr), 1.5 * Math.PI]];
-  for (const [y, z, a0] of corners) for (let i = 0; i <= k; i++) {
+// A rounded rectangle in (y, z): its middle, its half sizes, the radius of its corners, k points to a corner. The
+// corner at the top of the front may have its own radius.
+export function roundRect(cy: number, cz: number, hy: number, hz: number, r: number, k = 5, rTop = r): Loop {
+  const rr = Math.max(0.01, Math.min(r, hy, hz)), rt = Math.max(0.01, Math.min(rTop, hy, hz)), out: Loop = [];
+  const corners: [number, number, number, number][] = [[hy - rt, hz - rt, 0, rt], [-(hy - rr), hz - rr, 0.5 * Math.PI, rr], [-(hy - rr), -(hz - rr), Math.PI, rr], [hy - rr, -(hz - rr), 1.5 * Math.PI, rr]];
+  for (const [y, z, a0, q] of corners) for (let i = 0; i <= k; i++) {
     const a = a0 + (i / k) * 0.5 * Math.PI;
-    out.push([cy + y + rr * Math.cos(a), cz + z + rr * Math.sin(a)]);
+    out.push([cy + y + q * Math.cos(a), cz + z + q * Math.sin(a)]);
   }
   return out;
 }
 
 // A slab of the panel's width: a rounded section of (y0..y1, z0..z1) swept along x, its corners rounded seen from the
-// front by rFront and its edges by rEdge, and bent round the curve.
-export function curvedSlab(w: number, y0: number, y1: number, z0: number, z1: number, rFront: number, rEdge: number, n = 96): THREE.BufferGeometry[] {
+// front by rFront and its edges by rEdge (the edge along the top of its front by rTop, when that is given), and bent
+// round the curve.
+export function curvedSlab(w: number, y0: number, y1: number, z0: number, z1: number, rFront: number, rEdge: number, n = 96, rTop = rEdge): THREE.BufferGeometry[] {
   const hy = (y1 - y0) / 2, hz = (z1 - z0) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
   const ends = [0, 0.08, 0.3, 0.7, 1.2, 1.9, 2.8, 3.9, 5.2, 6.8, 8.6, 10.8, 13.5];
   const xs = stations(w, n, ends.filter((d) => d < rFront * 1.6));
   return sweep(xs, (x) => {
     const d = w / 2 - Math.abs(x), e = corner(d, rEdge), f = corner(d, rFront);
-    return roundRect(cy, cz, hy - f - e * 0.4, hz - e, rEdge);
+    return roundRect(cy, cz, hy - f - e * 0.4, hz - e, rEdge, 5, rTop);
   }).map((g) => bend(g));
 }
 

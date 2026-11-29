@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputShader } from 'three/addons/shaders/OutputShader.js';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HANDHELD, type Tier } from '../config/site';
@@ -51,13 +53,20 @@ export interface StageOptions {
   // On a handheld, its pictures and its lights' shadow maps are kept at their own size, and not held to
   // HANDHELD.texture and HANDHELD.shadow.piece: the hero's world, which is the first thing seen.
   full?: boolean;
+  // How many samples a pixel the scene is drawn with, for a small canvas of hard edges. The edge smoothing at the
+  // chain's end only sees the finished picture and has to guess where an edge ran; with this the edge is drawn, and
+  // that step is left the little this cannot reach. The tier may give fewer (TIER_POST); a handheld gets none, nor
+  // does a browser where three does not keep them (keepsSamples()). For a piece with no bloom and no occlusion: see
+  // lift().
+  samples?: number;
 }
 
-const TIER_POST: Record<Tier, { ao: boolean; aoScale: number; shadow: number; smaa: boolean }> = {
-  high: { ao: true, aoScale: 0.6, shadow: 2048, smaa: true },
-  mid: { ao: true, aoScale: 0.5, shadow: 1024, smaa: true },
-  low: { ao: false, aoScale: 0, shadow: 1024, smaa: false },
-  static: { ao: true, aoScale: 0.5, shadow: 2048, smaa: true },
+// samples: the most a stage that asks for them (StageOptions.samples) is given at the tier.
+const TIER_POST: Record<Tier, { ao: boolean; aoScale: number; shadow: number; smaa: boolean; samples: number }> = {
+  high: { ao: true, aoScale: 0.6, shadow: 2048, smaa: true, samples: 4 },
+  mid: { ao: true, aoScale: 0.5, shadow: 1024, smaa: true, samples: 2 },
+  low: { ao: false, aoScale: 0, shadow: 1024, smaa: false, samples: 0 },
+  static: { ao: true, aoScale: 0.5, shadow: 2048, smaa: true, samples: 4 },
 };
 
 // Seeded so the occlusion denoise draws the same pixels on every load: a frozen frame is always the same image.
@@ -92,6 +101,82 @@ function ditherPass(): ShaderPass {
   return pass;
 }
 
+// A scene drawn with several samples a pixel leaves, on a thing's outline against the clear ground, the thing's color
+// times the share of the pixel it covers, with that share as the pixel's cover. The white balance and the tone curve
+// are not straight lines: given that, they make the outline paler and brighter than the thing, and brighter than its
+// cover, which WebKit throws away. So lift() hands the scene on as the color alone, and shown() puts the cover back
+// once the color is the screen's. A pixel with no cover, or with all of it, is exactly what it was.
+const COVER = 'float cover( float a ) { return a > 0.0 && a < 0.996 ? a : 1.0; }';
+const QUAD = { vertexShader: 'precision highp float; uniform mat4 modelViewMatrix; uniform mat4 projectionMatrix; attribute vec3 position; attribute vec2 uv; varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }', depthTest: false, depthWrite: false } as const;
+function lift(): FullScreenQuad {
+  return new FullScreenQuad(new THREE.RawShaderMaterial({
+    ...QUAD,
+    name: 'lift',
+    uniforms: { tDiffuse: { value: null } },
+    fragmentShader: `precision highp float; uniform sampler2D tDiffuse; varying vec2 vUv; ${COVER} void main() { vec4 c = texture2D( tDiffuse, vUv ); gl_FragColor = vec4( c.rgb / cover( c.a ), c.a ); }`,
+  }));
+}
+// three's own output step with one line more. It is three's text with its main() renamed and called from a new one,
+// so it leans on that text holding "void main()" once and its color in gl_FragColor: scripts/check-three.mjs, which
+// npm test runs, fails when a later three no longer does.
+function shown(): OutputPass {
+  const pass = new OutputPass();
+  pass.material.fragmentShader = `${OutputShader.fragmentShader.replace('void main()', `${COVER}\nvoid screen()`)}\nvoid main() { screen(); gl_FragColor.rgb *= cover( gl_FragColor.a ); }`;
+  return pass;
+}
+
+// The samples of a pixel are averaged as light, and the screen cannot show light past its white. So one sample of
+// bright metal in a pixel of dark dial leaves the pixel nearly as bright as the metal, and a bright edge on a dark
+// ground steps as if it had been drawn with one sample. The pixel should be as bright as its samples are once each is
+// shown. So the scene is averaged twice: as it is, and with every sample held to KNEE by knee(), which is about where
+// the tone curve runs out of room. even() keeps the first average's hue and gives it the brightness that, held the
+// same way, comes to the second average. TAIL is the little of what lies past KNEE that still counts, so a pixel
+// whose samples are all past it keeps its own brightness. A pixel with no sample past KNEE is exactly what it was.
+const KNEE = 0.875, TAIL = 1 / 128;
+function knee(): FullScreenQuad {
+  return new FullScreenQuad(new THREE.RawShaderMaterial({
+    ...QUAD,
+    name: 'knee',
+    fragmentShader: `precision highp float; void main() { gl_FragColor = vec4( vec3( ${KNEE.toFixed(4)} ), 0.0 ); }`,
+    blending: THREE.CustomBlending, blendEquation: THREE.MinEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    blendEquationAlpha: THREE.AddEquation, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  }));
+}
+// even() takes both averages by the pixel's own number and not through a target's smoothing: the composer's targets
+// are read smoothed, and a smoothed read at a pixel's middle is not exact on every renderer.
+function even(): FullScreenQuad {
+  return new FullScreenQuad(new THREE.RawShaderMaterial({
+    name: 'even',
+    glslVersion: THREE.GLSL3,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { tLit: { value: null }, tHeld: { value: null } },
+    vertexShader: 'in vec3 position; void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
+    fragmentShader: `precision highp float; precision highp sampler2D; uniform sampler2D tLit; uniform sampler2D tHeld; out vec4 shown; ${COVER}
+void main() {
+	ivec2 at = ivec2( gl_FragCoord.xy );
+	vec4 lit = texelFetch( tLit, at, 0 );
+	vec3 held = texelFetch( tHeld, at, 0 ).rgb / cover( lit.a );
+	float peak = max( lit.r, max( lit.g, lit.b ) );
+	float under = lit.r >= peak ? held.r : ( lit.g >= peak ? held.g : held.b );
+	float k = 1.0;
+	if ( peak > 0.0 && under < min( peak, ${KNEE.toFixed(4)} ) * 0.998 ) {
+		float y = under + ${TAIL.toFixed(8)} * peak;
+		k = ( y <= ${(KNEE * (1 + TAIL)).toFixed(8)} ? y / ${(1 + TAIL).toFixed(8)} : ( y - ${KNEE.toFixed(4)} ) / ${TAIL.toFixed(8)} ) / peak;
+	}
+	shown = vec4( lit.rgb * k, lit.a );
+}`,
+  }));
+}
+
+// knee() reads a target's samples after three has averaged them. three keeps them, except where it draws straight
+// into the picture and never holds samples of its own (the extension below), and on a headset's browser, where it
+// throws them away once averaged: three 0.187, WebGLTextures.js, useMultisampledRTT() and supportsInvalidateFramebuffer.
+// These are three's own two tests. Such a browser is given no samples and draws as it does today.
+function keepsSamples(r: THREE.WebGLRenderer): boolean {
+  return !r.extensions.has('WEBGL_multisampled_render_to_texture') && !/OculusBrowser/.test(navigator.userAgent);
+}
+
 // three says so each time it makes a picture smaller to fit the most a renderer takes, which a handheld's pieces are
 // held to on purpose (HANDHELD.texture), and that a picture made of numbers is larger than that and is sent as it is.
 // Everything else it says is passed on as it was.
@@ -122,6 +207,13 @@ export class Stage {
   private aoKept: KeptOcclusion | null = null;
   bloom: UnrealBloomPass;
   private smaa: SMAAPass | null = null;
+  // Where the scene is drawn when it has several samples a pixel (StageOptions.samples), and what brings it from
+  // there into the composer's own target (lift(), knee(), even()): only the scene pays for the samples, and every
+  // pass after it finds the picture where it always has.
+  private fine: THREE.WebGLRenderTarget | null = null;
+  private lifted: FullScreenQuad | null = null;
+  private kneed: FullScreenQuad | null = null;
+  private evened: FullScreenQuad | null = null;
   private win: [number, number] | null = null;
   private wasCut = false;
   private envRT: THREE.WebGLRenderTarget;
@@ -183,6 +275,32 @@ export class Stage {
 
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
+    const draw = this.renderPass.render.bind(this.renderPass);
+    this.renderPass.render = (r, write, read, dt, mask) => {
+      const fine = this.fine;
+      if (!fine) { draw(r, write, read, dt, mask); return; }
+      // The scene into its own target, and its average, as the color alone, into the composer's spare one.
+      draw(r, write, fine, dt, mask);
+      this.lifted ??= lift();
+      (this.lifted.material as THREE.RawShaderMaterial).uniforms.tDiffuse.value = fine.texture;
+      r.setRenderTarget(write);
+      this.lifted.render(r);
+      // Every sample held to KNEE where it lies, which three then averages again: the samples are still there
+      // (keepsSamples()).
+      this.kneed ??= knee();
+      const auto = r.autoClear;
+      r.autoClear = false;
+      r.setRenderTarget(fine);
+      this.kneed.render(r);
+      r.autoClear = auto;
+      // Both averages into the target the next pass reads.
+      this.evened ??= even();
+      const u = (this.evened.material as THREE.RawShaderMaterial).uniforms;
+      u.tLit.value = write.texture;
+      u.tHeld.value = fine.texture;
+      r.setRenderTarget(read);
+      this.evened.render(r);
+    };
     this.composer.addPass(this.renderPass);
     const b = o.bloom ?? { strength: 0.22, threshold: 1.1, radius: 0.4 };
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), b.strength, b.radius, b.threshold);
@@ -234,7 +352,13 @@ export class Stage {
       c.addPass(this.ao);
     }
     c.addPass(this.bloom);
-    c.addPass(new OutputPass());
+    const samples = handheld() || !keepsSamples(this.renderer) ? 0 : Math.min(this.o.samples ?? 0, t.samples);
+    if ((this.fine?.samples ?? 0) !== samples) {
+      this.fine?.dispose();
+      // Nearest: lift() reads it pixel for pixel. Its depth is the scene's alone and is never averaged.
+      this.fine = samples > 0 ? new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, samples, resolveDepthBuffer: false }) : null;
+    }
+    c.addPass(this.fine ? shown() : new OutputPass());
     if (t.smaa) { this.smaa = new SMAAPass(); c.addPass(this.smaa); }
     c.addPass(ditherPass());
     const side = handheld() ? Math.min(t.shadow, HANDHELD.shadow.lamp) : t.shadow;
@@ -338,7 +462,7 @@ export class Stage {
   // Hands back what puts the shadows as they were, to be called after that frame, which then has no shadow to draw.
   private async drawAhead(pace: () => Promise<void> | void): Promise<() => void> {
     const r = this.renderer, scene = this.scene, prev = r.getRenderTarget(), read = this.composer.readBuffer;
-    const tiny = new THREE.WebGLRenderTarget(1, 1, { type: read.texture.type, format: read.texture.format as THREE.PixelFormat, colorSpace: read.texture.colorSpace as THREE.ColorSpace, depthBuffer: read.depthBuffer, stencilBuffer: read.stencilBuffer, samples: read.samples });
+    const tiny = new THREE.WebGLRenderTarget(1, 1, { type: read.texture.type, format: read.texture.format as THREE.PixelFormat, colorSpace: read.texture.colorSpace as THREE.ColorSpace, depthBuffer: read.depthBuffer, stencilBuffer: read.stencilBuffer, samples: (this.fine ?? read).samples });
     const casters: { shadow: THREE.LightShadow }[] = [];
     scene.traverse((o) => { const shadow = (o as THREE.Object3D & { shadow?: THREE.LightShadow }).shadow; if (o instanceof THREE.Light && o.castShadow && shadow) casters.push({ shadow }); });
     const was = casters.map(({ shadow }) => [shadow.autoUpdate, shadow.needsUpdate] as const);
@@ -476,6 +600,7 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(w, h);
+    this.fine?.setSize(this.composer.renderTarget1.width, this.composer.renderTarget1.height);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -564,7 +689,7 @@ export class Stage {
     this.renderer.setScissor(0, y, this.width, h);
     this.renderer.setScissorTest(on);
     const smaa = this.smaa as unknown as { _edgesRT?: THREE.WebGLRenderTarget; _weightsRT?: THREE.WebGLRenderTarget } | null;
-    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2, smaa?._edgesRT, smaa?._weightsRT]) {
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2, this.fine, smaa?._edgesRT, smaa?._weightsRT]) {
       if (!rt) continue;
       rt.scissorTest = on;
       rt.scissor.set(0, Math.floor((y / H) * rt.height), rt.width, Math.ceil((h / H) * rt.height));
@@ -591,6 +716,8 @@ export class Stage {
   dispose(): void {
     this.composer.dispose();
     this.ao?.dispose();
+    this.fine?.dispose();
+    for (const q of [this.lifted, this.kneed, this.evened]) { q?.material.dispose(); q?.dispose(); }
     this.envRT.dispose();
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {

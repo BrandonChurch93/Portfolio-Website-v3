@@ -391,7 +391,7 @@ export function createWatch(): StruckPiece {
       canvas.style.setProperty('-webkit-mask-composite', 'source-in');
       h.appendChild(canvas);
       if (!areaLib) { RectAreaLightUniformsLib.init(); areaLib = true; }
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15, samples: 4 });
       trueDarks(stage.renderer);
       balance(stage);
       noAO();
