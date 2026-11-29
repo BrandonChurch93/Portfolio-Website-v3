@@ -110,6 +110,49 @@
   color: var(--copper-light);
 }
 
+/* The lit tab is told by more than its color: a copper hairline under its word, the mark All Work draws under a
+   picked word (.sub in AllWork.module.css). It is the page's own line and stands over the stream's canvas as the
+   words do, so the stream draws the bar as it did. */
+.word {
+  position: relative;
+  display: inline-block;
+}
+
+.word::after {
+  content: '';
+  position: absolute;
+  /* As wide as the letters: the spacing after the last one is left out. */
+  inset: auto var(--track-label) -0.3em 0;
+  /* A border and not a ground: CSS snaps a border's width to whole screen pixels, never under one, in every
+     browser. Measured in Chrome's engine: one row at a scale of 1 to 1.75, two at 2 and 2.625, three at 3. */
+  border-top: 1px solid var(--copper-light);
+  scale: 0 1;
+  transition: scale var(--dur-2) var(--ease-settle);
+}
+
+.category[aria-pressed='true'] .word::after {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::after {
+    transition: none;
+  }
+}
+
+/* A forced palette gives no tab a color of its own. It sets a plate of its ground behind each word and none behind
+   the hairline, which would stand in the palette's ink on the stream's dark bar. There the lit word is underlined,
+   on its plate. */
+@media (forced-colors: active) {
+  .word::after {
+    display: none;
+  }
+
+  .category[aria-pressed='true'] .word {
+    text-decoration: underline;
+  }
+}
+
 .category:focus-visible {
   outline: var(--focus);
   outline-offset: -4px;

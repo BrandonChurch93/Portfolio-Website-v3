@@ -72,7 +72,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
         <h2 ref={title} id="work-title" className={styles.title}>Work</h2>
         <div ref={bar} className={styles.bar} role="group" aria-label="Categories">
           {categories.map((cat, index) => (
-            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}>{cat.name}</button>
+            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}><span className={styles.word}>{cat.name}</span></button>
           ))}
         </div>
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
