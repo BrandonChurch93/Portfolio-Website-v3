@@ -16,6 +16,7 @@ export interface WorkLink {
   // of the chat he keeps his projects in, his to overturn.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
+  // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
   label: 'Play it' | 'View it live' | 'Try it out' | 'How it’s made' | 'App' | 'Site' | 'Evals' | 'Code';
   href: string;
 }
@@ -64,6 +65,12 @@ export const sharePicture = (item: WorkItem): string | null => (item.standIn || 
 // that says it leaves this site (his word, Nov 27: "we only need to put it on the primary", and of Kestrel "both
 // the main links should probably have the arrow").
 export const mainLinks = (item: WorkItem): number => (item.links[0]?.label === 'App' && item.links[1]?.label === 'Site' ? 2 : Math.min(1, item.links.length));
+
+// The links a card shows at its foot, in the project's own order: every one but Evals (his words, Nov 28: "We can
+// remove the eval link off the project cards. People can still access it from the project page or by visiting the
+// link directly, so it's not needed"). The project's page shows the whole list, and mainLinks counts from it. A
+// card takes its links from here and nowhere else, so its rules for a narrow foot count the links it shows.
+export const cardLinks = (item: WorkItem): WorkLink[] => item.links.filter((l) => l.label !== 'Evals');
 
 export const software: WorkItem[] = [
   {
