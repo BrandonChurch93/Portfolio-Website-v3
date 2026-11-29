@@ -9,3 +9,35 @@
   padding-bottom: var(--spill);
   background: var(--bg);
 }
+
+/* On a screen wide enough for the board, under a mouse, the foot is one row (SiteFoot.module.css), shorter than
+   that stretch, so there the page runs on only as far as the foot is tall and ends where the foot ends (Nov 28).
+   The three heights and the room over the foot's lines are the foot's own, at the same widths and worked out the
+   same way. The stretch is cut down by whole steps of 4 px and never by a part of one. At the end of the page the
+   stream's canvas is held to the foot of this block, and a whole 4 px keeps it on the same pixels of the screen
+   as before at every scale a screen is set to (1, 1.25, 1.5, 2). The stream lands on the same spot, and only
+   its dither, which rides with the canvas, and a few pixels on shards' edges differ. Under a finger the foot is
+   taller than the stretch, which stays 9 rem. So it does in a browser too old to round a length (before 2024). */
+@supports (width: round(up, 1px, 4px)) {
+  @media (min-width: 1100px) and (pointer: fine) {
+    .page {
+      --unit: calc(min(100vw, 2400px) / 1460);
+      --tall: 7.25rem;
+      --more: clamp(0px, calc(100vh - var(--unit) * 672 - var(--tall) - 9px), calc(var(--unit) * 13.5));
+      --foot: calc(var(--tall) + var(--more));
+      --spill: calc(9rem - round(up, 9rem - var(--foot), 4px));
+    }
+  }
+
+  @media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+    .page {
+      --tall: max(var(--unit) * 100, 6.25rem);
+    }
+  }
+
+  @media (min-width: 3600px) and (pointer: fine) {
+    .page {
+      --tall: 7.5rem;
+    }
+  }
+}
