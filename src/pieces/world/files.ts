@@ -5,7 +5,8 @@ import { stamped } from './stamp';
 // The world's meshes are made ahead by scripts/world/ and shipped as files in public/world/. This reads one: the
 // page loads the world and never builds it. scripts/world/lib/pack.mjs writes the format and describes it.
 
-interface Stored { as: 'f32' | 'u8' | 'i8' | 'u16' | 'i16' | 'u32'; offset: number }
+// `kept` is the way pack.mjs wrote a block so that it packs smaller, if it did: back() below undoes it.
+interface Stored { as: 'f32' | 'u8' | 'i8' | 'u16' | 'i16' | 'u32'; offset: number; kept?: 'steps' | 'climb' }
 interface Header {
   version: number;
   meta: Record<string, unknown>;
@@ -24,6 +25,41 @@ export interface WorldFile { meta: Record<string, unknown>; meshes: Map<string, 
 const VIEW = { f32: Float32Array, u8: Uint8Array, i8: Int8Array, u16: Uint16Array, i16: Int16Array, u32: Uint32Array } as const;
 // The names a part's shader reads its stored light by (./light.ts).
 const NAMES: Record<string, string> = { light: 'aLight', bounce: 'aBounce' };
+// The newest file this reads: pack.mjs counts its versions.
+const VERSION = 2;
+// How many numbers are put back before the page is given the chance of a frame.
+const SHARE = 1 << 16;
+
+// Puts a block back as it was before pack.mjs kept it some way to pack smaller, where it lies in the file's bytes:
+// pack.mjs says what the ways are, and its own back() is this, for the scripts. Exact: no number comes back changed.
+// A share at a time, since the largest block holds over a million numbers and the page may be scrolling.
+async function back(buf: ArrayBuffer, base: number, b: Stored, count: number, across: number): Promise<void> {
+  if (!b.kept) return;
+  const wide = VIEW[b.as].BYTES_PER_ELEMENT, long = wide * across, n = count / across, at = base + b.offset;
+  // Byte by byte: each row of bytes back to its place in every vertex.
+  const bytes = new Uint8Array(buf, at, count * wide), rows = bytes.slice();
+  for (let c = 0; c < long; c++) { row(bytes, rows, c, long, n); await slice(); }
+  // The numbers as the whole numbers their bytes spell, which wrap round as the steps and the climbs did.
+  const v = wide === 1 ? bytes : wide === 2 ? new Uint16Array(buf, at, count) : new Uint32Array(buf, at, count);
+  for (let from = b.kept === 'steps' ? across : 0, high = 0; from < count; from += SHARE) {
+    const to = Math.min(count, from + SHARE);
+    if (b.kept === 'steps') steps(v, across, from, to);
+    else high = climb(v, from, to, high);
+    await slice();
+  }
+}
+// The three loops of it, each a plain function: written inside one that waits, they run at half the speed.
+type Whole = Uint8Array | Uint16Array | Uint32Array;
+function row(bytes: Uint8Array, rows: Uint8Array, c: number, long: number, n: number): void {
+  for (let i = 0, o = c * n, at = c; i < n; i++, at += long) bytes[at] = rows[o + i];
+}
+function steps(v: Whole, across: number, from: number, to: number): void {
+  for (let i = from; i < to; i++) { const z = v[i]; v[i] = v[i - across] + ((z >>> 1) ^ -(z & 1)); }
+}
+function climb(v: Whole, from: number, to: number, high: number): number {
+  for (let i = from; i < to; i++) { const z = v[i]; v[i] = high - ((z >>> 1) ^ -(z & 1)); if (v[i] >= high) high = v[i] + 1; }
+  return high;
+}
 
 export async function load(file: string): Promise<WorldFile> {
   // Asked for by a name made from its own bytes (./stamp.ts), so the browser may keep it for good: a visitor who
@@ -35,10 +71,14 @@ export async function load(file: string): Promise<WorldFile> {
   if (new DataView(buf).getUint32(0, true) === 0x5a4c5257) buf = await new Response(new Blob([buf.slice(8)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
   const head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x444c5257) throw new Error(`${file} is not a world file`);
+  if (head.getUint32(4, true) > VERSION) throw new Error(`${file} is a world file of version ${head.getUint32(4, true)}, and this page reads up to ${VERSION}`);
   const long = head.getUint32(8, true), header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, long))) as Header, base = 12 + long;
   const meshes = new Map<string, Loaded>();
   for (const m of header.meshes) {
     const g = new THREE.BufferGeometry(), n = m.vertices;
+    await back(buf, base, m.position, n * 3, 3);
+    for (const a of Object.values(m.attributes)) await back(buf, base, a, n * a.width, a.width);
+    if (m.index) await back(buf, base, m.index, m.index.count, 1);
     const view = <K extends keyof typeof VIEW>(as: K, offset: number, count: number) => new VIEW[as](buf, base + offset, count);
     if (m.position.as === 'f32') g.setAttribute('position', new THREE.BufferAttribute(view('f32', m.position.offset, n * 3), 3));
     else g.setAttribute('position', new THREE.BufferAttribute(view('u16', m.position.offset, n * 3), 3, true));
