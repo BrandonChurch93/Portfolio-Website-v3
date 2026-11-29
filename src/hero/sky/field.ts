@@ -49,6 +49,11 @@ export const METEORS = { count: 700, first: 2.5, every: [4, 11], dur: [0.38, 0.7
 // the two stand, with room to spare, in units and never under so many pixels, and `clear` is the room kept beside
 // them. A path that is drawn again keeps out from behind both.
 export const HEAD = { bar: 1160, tall: [66, 68], name: [136, 128], link: [96, 90], clear: 10 } as const;
+// Whether a place in a plan's sky is behind the head's name or its link, with the room kept beside them.
+const behindHead = (p: SkyPlan): ((x: number, y: number) => boolean) => {
+  const most = (v: readonly [number, number]) => Math.max(v[0] * p.u, v[1]), l = (p.w - HEAD.bar * p.u) / 2, c = HEAD.clear * p.u;
+  return (x, y) => y < most(HEAD.tall) && ((x > l - c && x < l + most(HEAD.name) + c) || (x > p.w - l - most(HEAD.link) - c && x < p.w - l + c));
+};
 
 export const smooth = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -181,9 +186,7 @@ export function meteors(p: SkyPlan, avoid: { x: number; y: number }[]): Meteor[]
   const low = Math.min(p.end * 0.6, p.words.y + p.words.ry), foot = Math.min(p.end * 0.75, p.words.y + p.words.ry);
   const ok = (x: number, y: number) =>
     y < foot && Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry) > 1.3 && weigh(p, x, y).dens > 0.35 && avoid.every((q) => Math.hypot(q.x - x, q.y - y) > 40 * p.u);
-  // Behind the head's name or its link, with the room kept beside them.
-  const most = (v: readonly [number, number]) => Math.max(v[0] * p.u, v[1]), l = (p.w - HEAD.bar * p.u) / 2, c = HEAD.clear * p.u;
-  const words = (x: number, y: number) => y < most(HEAD.tall) && ((x > l - c && x < l + most(HEAD.name) + c) || (x > p.w - l - most(HEAD.link) - c && x < p.w - l + c));
+  const words = behindHead(p);
   // One try at a path from a start, kept `far` in from both sides: a slope and a length, clear at every point. A
   // `shy` one keeps out from behind the head's words as well.
   const path = (r: () => number, x0: number, y0: number, far: number, shy = false): { x0: number; y0: number; x1: number; y1: number } | null => {
@@ -242,6 +245,50 @@ export function meteorAt(m: Meteor, t: number): { tail: number; head: number; li
   }
   const k = (x - 1) / (METEORS.after / m.dur);
   return { tail: Math.max(0, 1 - trail) + trail * k, head: 1, light: 0.62 * (1 - k) ** 2, spark: 0 };
+}
+
+// One long meteor, once a visit, when the visitor has been at rest for `rest` seconds. It is as bright as the
+// plan's meteors can be and no brighter, crosses `speed` units a second, is at most `most` units long, and keeps
+// `room` seconds from the plan's own meteors, so that none of them is lost. It falls from the top of the sky away
+// from the moon's side, nearer level than upright (`low`, in half turns), on the longest path the upper sky
+// leaves: above the words and outside their own area by `far`, clear of the moon and of the bright few, as far in
+// from the sides as every meteor, and out from behind the head's name and its link. It is looked for from places
+// `step` apart along a few rows near the top (`rows`, in units down from it), `walk` at a time, in `turns`
+// directions. Of two as long the more level is taken, then the lower, then the one whose middle is nearer the
+// middle of the sky: the same path on every visit to a window of one size.
+export const LONG = { rest: 8, speed: 430, bright: 1, most: 800, far: 1.04, room: 0.3, step: 48, walk: 12, turns: 8, low: [0.03, 0.25], rows: [132, 108, 84, 60, 36, 12] } as const;
+
+export function longMeteor(p: SkyPlan, avoid: { x: number; y: number }[]): Meteor | null {
+  const side = METEORS.side * p.u, walk = LONG.walk * p.u, step = LONG.step * p.u, head = behindHead(p), away = p.moon.x < p.w / 2 ? 1 : -1;
+  const ok = (x: number, y: number) => {
+    if (x < side || x > p.w - side || y < 0 || y > p.words.y || head(x, y)) return false;
+    const w = weigh(p, x, y), e = Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry);
+    return e > LONG.far && w.open * w.moon > 0.35 && avoid.every((q) => Math.hypot(q.x - x, q.y - y) > 40 * p.u);
+  };
+  let best: Meteor | null = null, most = 0, turn = 0, off = 0;
+  for (let i = 0; i < LONG.turns; i++) {
+    const ang = (LONG.low[0] + ((LONG.low[1] - LONG.low[0]) * (i + 0.5)) / LONG.turns) * Math.PI, cx = away * Math.cos(ang), sy = Math.sin(ang);
+    for (const row of LONG.rows) {
+      const y = row * p.u;
+      for (let x = step / 2; x < p.w; x += step) {
+        if (!ok(x, y)) continue;
+        let n = 0;
+        while ((n + 1) * LONG.walk <= LONG.most && ok(x + cx * walk * (n + 1), y + sy * walk * (n + 1))) n++;
+        // Whole steps, so two paths as long have the same count. The turns go from the most level on, and the rows
+        // from the lowest up.
+        const len = n * walk, d = Math.abs(x + (cx * len) / 2 - p.w / 2);
+        if (n < most || (n === most && (i > turn || (best !== null && (y < best.y0 || d >= off))))) continue;
+        most = n;
+        turn = i;
+        off = d;
+        best = { at: 0, dur: (n * LONG.walk) / LONG.speed, x0: x, y0: y, x1: x + cx * len, y1: y + sy * len, bright: LONG.bright };
+      }
+      // As long as any may be: nothing looked at after this row is longer, more level or lower.
+      if ((most + 1) * LONG.walk > LONG.most) return best;
+    }
+  }
+  // Where the sky leaves no path half as long again as the plan's longest, there is no long one.
+  return most * LONG.walk > 1.5 * METEORS.len[1] ? best : null;
 }
 
 // The moons' craters, two texels each: where on the sphere, how wide, how deep, and what kind.

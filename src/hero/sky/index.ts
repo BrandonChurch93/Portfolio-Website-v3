@@ -6,7 +6,7 @@ import { handheld } from '../../world/device';
 import { loading } from '../../world/loading';
 import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
-import { CRATER, SECOND, SPARK, SPLAT, TILT, TINT, craters, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
+import { CRATER, LONG, METEORS, SECOND, SPARK, SPLAT, TILT, TINT, craters, longMeteor, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
 import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
 
 // The night sky of the hero, on its own canvas: the stars, the bright few with four points, a moon, a band of far
@@ -115,6 +115,19 @@ export function mountSky(host: HTMLElement, plan: () => SkyPlan): Sky {
     dispose() { now.dispose(); },
   };
 }
+
+// The long meteor (LONG) falls once a visit, as the rocket's launch plays once: the tab keeps that it has. A browser
+// that refuses storage sees it once for as long as the page's script lives.
+const LONG_FLAG = 'played:long-meteor';
+let longSeen: boolean | null = null;
+const longDone = (): boolean => {
+  if (longSeen === null) { try { longSeen = sessionStorage.getItem(LONG_FLAG) === '1'; } catch { longSeen = false; } }
+  return longSeen;
+};
+const longMark = (): void => {
+  longSeen = true;
+  try { sessionStorage.setItem(LONG_FLAG, '1'); } catch { /* storage may be off: it has still fallen here */ }
+};
 
 function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const canvas = document.createElement('canvas');
@@ -650,6 +663,45 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
     return null;
   };
 
+  // One long meteor, once a visit (LONG): when the page has been shown and the visitor has been at rest for long
+  // enough, with the window in front, its whole path on the screen and a gap in the meteors' plan wide enough for
+  // it, so that none of the plan's is lost. At rest: no pointer moved, nothing pressed, no key, no scroll. Never for
+  // a visitor who asks for reduced motion, and never while the clock is held: a still of the first screen is what
+  // it was. Its path is worked out a second before it is due, and not at all on a visit that has had it.
+  let stirred = clock.now(), away = false, longFor: SkyPlan | null = null, longIs: Meteor | null = null;
+  const stir = (): void => { stirred = clock.now(); };
+  const left = (): void => { away = true; };
+  const back = (): void => { away = false; stir(); };
+  const STIRS = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart', 'scroll'] as const;
+  if (!still) {
+    for (const e of STIRS) addEventListener(e, stir, { passive: true });
+    addEventListener('blur', left);
+    addEventListener('focus', back);
+  }
+  const longPath = (): Meteor | null => {
+    if (longFor !== current) { longFor = current; longIs = current ? longMeteor(current, brightest) : null; }
+    return longIs;
+  };
+  const longFall = (now: number): void => {
+    if (still || away || clock.isFrozen() || loading.covered() || longDone()) return;
+    const from = loading.shownAt() ?? 0, t = now - from, rested = now - Math.max(stirred, from);
+    if (rested < LONG.rest - 1) return;
+    const m = longPath();
+    if (!m || rested < LONG.rest) return;
+    if (forced && meteorAt({ ...forced.m, at: forced.at }, now)) return;
+    for (const q of falls) {
+      if (q.at + q.dur + METEORS.after + LONG.room < t) continue;
+      if (q.at > t + m.dur + METEORS.after + LONG.room) break;
+      return;
+    }
+    // Not while the top of the sky is scrolled away: it waits for the next rest.
+    const top = host.getBoundingClientRect().top;
+    if (top + m.y0 < 0 || top + m.y1 > innerHeight) { stirred = now; return; }
+    longMark();
+    forced = { at: now, m };
+    dirty = true;
+  };
+
   let draws = 0;
   const draw = (t: number) => {
     if (!sky) return;
@@ -786,6 +838,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       mark = 0;
       for (const k of pools) mark = (Math.imul(mark, 31) + Math.round(k.x * 2) * 7919 + Math.round(k.y * 2) * 104729 + Math.round(k.s * 512)) | 0;
     }
+    longFall(t);
     // A held clock that is given another moment the page was shown from is another picture, where meteors fall.
     const k = still ? key(t) : `${key(t)}|${loading.covered() ? 'c' : loading.shownAt() ?? ''}`;
     if (k === last && !dirty) return;
@@ -819,6 +872,8 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const fire = () => { if (falls.length) forced = { at: clock.now(), m: falls[fired++ % falls.length] }; dirty = true; };
   registry.tool('skyMeteor', fire);
   registry.tool('skyMeteors', () => falls.slice(0, 20));
+  // The long meteor, begun now whatever the visitor is doing, for a still. Answers with its path.
+  registry.tool('skyLong', () => { const m = longPath(); if (m) { forced = { at: clock.now(), m }; dirty = true; } return m; });
   registry.tool('skyPlan', () => current);
   // Where the cluster and the far galaxies are, in CSS pixels of the host.
   registry.tool('skyFinds', () => current && { cluster: clusterAt(current), far: farGalaxies(current, 1).map((m) => ({ at: m.at, long: m.long, flat: m.flat, turn: m.turn, tone: m.tone })) });
@@ -853,6 +908,9 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       off();
       seen.disconnect();
       pointer?.dispose();
+      for (const e of STIRS) removeEventListener(e, stir);
+      removeEventListener('blur', left);
+      removeEventListener('focus', back);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', restored);
       sweep(gl);
