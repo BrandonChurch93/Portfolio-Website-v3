@@ -33,6 +33,29 @@
   background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
 }
 
+/* The cursor's light on that rule, as the rule under the navigation has it (SiteNav.module.css): a pool that follows
+   the cursor along the rule and dies as it moves away, and dies with the rule toward each of its ends.
+   src/components/FootLight.tsx writes where the lamp is, counted from the rule's left end and its top. Under a
+   finger nothing points: there the rule is plain, and nothing is written. */
+.light {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .light {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: block;
+    height: 1px;
+    pointer-events: none;
+    background: radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), var(--pale), color-mix(in srgb, var(--copper-light) 78%, transparent) 30%, transparent 70%);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  }
+}
+
 .foot p {
   margin: 0;
 }

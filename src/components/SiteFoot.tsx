@@ -6,6 +6,7 @@ import { contact } from '../content/contact';
 import { hero } from '../content/hero';
 import { foot as words, nav } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
+import { FootLight } from './FootLight';
 import styles from './SiteFoot.module.css';
 
 // The foot of every page (BRIEF.md, Open 35): who he is at the left, where the site goes and where else he can be
@@ -22,6 +23,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
   const up = () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return (
     <footer className={styles.foot} data-here={here}>
+      <FootLight />
       <div className={styles.who}>
         <p className={styles.name}>{hero.name}</p>
         <p className={styles.role}>{hero.role}</p>
