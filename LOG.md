@@ -17,6 +17,7 @@ One entry for the whole group, a line added for each piece as it lands on `build
 - **Pick 4, for every visitor** whose browser draws the cards in 3D, on the home page and on All Work, on a phone and an iPad too. The merge question names the ruling.
 - **Pick 4 and the stream.** No file under `src/stream`. Its route and landings in Work, at rest and with the pointer on a card: 15,968 numbers each time on his MacBook's screen, none differs (MEASURED by the helper).
 - **Pick 4, not known, and how it read here.** Whether 193, 186, 177 reads as warm paper or as too dim on his own screens. Read on the still here: at the card's size it sits in the page without glare; pixel for pixel beside today's it reads greyer than paper. His eye decides. At 0.75 the paper's red would be about 201, at 0.55 about 182 (STATED by the helper from the curve, not drawn). His still for it is Still 118.
+- **81's film part, counted again with the browser's cache on.** (page_design_reviewer, one run, 1440 by 900 at 1, a mouse, on the first form.) The two Games films are each asked for twice in a visit; with the cache on, the second askings come from the cache: 9,456,418 bytes of film cross the network, not the 15,570,500 first written, which was counted with the cache off. On the real host this depends on the host's cache headers for the films: not read there, UNKNOWN.
 - **Half finished.** 142 with 164, and the rest of group C, are still on the helpers' machines.
 
 ## 2026-11-28 · The plan is with him, and the building starts (Fable, web chat)
