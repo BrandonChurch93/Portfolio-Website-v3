@@ -106,6 +106,14 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--bronze) 45%, transparent);
 }
 
+/* Beside the card's words (a phone held sideways): the window the lit plate would cut, as wide as the band under it
+   and down to the rail between the two. */
+.plainPhoto[data-beside] {
+  width: calc(var(--end) - var(--pad) * 100cqw);
+  height: calc(var(--top) - (var(--pad) + var(--bezel)) * 100cqw);
+  border-radius: clamp(0.5rem, 2.3cqw, 1rem) 2px 2px;
+}
+
 /* A button with no WebGL: polished copper with its words cut in, or dark bronze with its words in copper. */
 .plate[data-kind='control'] .plain {
   place-content: center;

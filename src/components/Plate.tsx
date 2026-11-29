@@ -57,7 +57,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
     return off;
     // The spec is fixed for a plate's life; a new photo or new words make a new plate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finish, kind, label, out, big, facts, photoKey, card?.aspect, card?.stripH, card?.edge, card?.plain, look?.reveal, look?.push]);
+  }, [finish, kind, label, out, big, facts, photoKey, card?.aspect, card?.stripH, card?.edge, card?.plain, card?.beside?.join(), look?.reveal, look?.push]);
 
   useEffect(() => {
     const h = host.current;
@@ -113,7 +113,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
       <div className={state === 'failed' ? styles.plain : 'visually-hidden'} data-plate-text="">
         {state === 'failed' && photo && !photo.video && card && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.src} alt="" decoding="async" className={styles.plainPhoto} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, aspectRatio: String(card.aspect), objectPosition: `${(photo.focus?.[0] ?? 0.5) * 100}% ${(photo.focus?.[1] ?? 0.3) * 100}%` } as CSSProperties} />
+          <img src={photo.src} alt="" decoding="async" className={styles.plainPhoto} data-beside={card.beside ? '' : undefined} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, '--bezel': CARD.bezel / CARD.width, '--end': card.beside ? `${card.beside[0]}px` : undefined, '--top': card.beside ? `${card.beside[1]}px` : undefined, aspectRatio: card.beside ? undefined : String(card.aspect), objectPosition: `${(photo.focus?.[0] ?? 0.5) * 100}% ${(photo.focus?.[1] ?? 0.3) * 100}%` } as CSSProperties} />
         )}
         {children ?? (
           <>
