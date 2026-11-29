@@ -202,6 +202,28 @@
   text-align: center;
 }
 
+/* A sub category with one card (number 208). The grid above fits its columns to the count, so one card
+   was as wide as two and the room between them, and taller than the screen. It stands at a card's size in the
+   middle of the page wherever two cards would stand side by side, and is as wide as the column where they would
+   not (a phone). --one is a card's width in two columns. The clamp is a switch on the grid's own figure: where
+   --one is under the 21.25rem a card must have for two columns, its middle term is far over 100% and the card is
+   100% wide, as it was; where it is not, the middle term is far under --one and the card is --one wide. Should
+   the cards stand three across (number 51), the card's place is a card wide already and this leaves it so. */
+.grid > article:only-of-type {
+  --one: calc((100% - var(--gap)) / 2);
+  justify-self: center;
+  width: clamp(var(--one), calc(var(--one) + (21.25rem - var(--one)) * 9999), 100%);
+}
+
+/* At a card's size the lone card's page is short, and on an upright tablet shorter than the window. The page is a
+   grid at least as tall as the window, and where its parts are shorter than that it stretches every row to fill
+   it: the bar, its words, the row under it and the button would each stand taller there than in the next sub
+   category. So on a lone card's page the rows keep their own heights, and what room is left lies under the
+   closing line. The rule does not say how deep in the page the cards are: they may stand in a box of their own. */
+.page:has(.grid > article:only-of-type) {
+  align-content: start;
+}
+
 .closeLine {
   max-width: 30rem;
   margin: 0;
