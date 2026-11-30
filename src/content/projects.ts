@@ -48,6 +48,51 @@ const video = (src: string, alt: string): Shot => ({ src, alt, caption: 'A video
 // its text, its stack grouped here, and its figures. The opening paragraph above an overview is kept only where the
 // overview does not already say it.
 export const projects: ProjectPage[] = [
+  // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
+  // its source there. A draft of his to rewrite. The entry's words are kept. The film's place carries the film's own
+  // alt text and caption, as on the other films' pages. What it is built with is given there as sentences, not as
+  // names, so each group shows its sentences whole.
+  {
+    kind: 'study',
+    slug: 'fantasy-weapon-pack-1',
+    sub: 'Nineteen game-ready fantasy weapons in three sets, and the film of how they were made.',
+    shots: [
+      { src: '/media/work/fantasy-weapon-pack-1-poster.webp', alt: 'The film: a build time-lapse of the weapons, then each set revealed on a dark stage, cut to music.', caption: 'The film, 89.8 seconds, with its music.', slot: 'video', video: '/media/work/fantasy-weapon-pack-1-video.mp4' },
+      { src: '/media/work/fantasy-weapon-pack-1-1.webp', alt: 'The Primeval great sword at the end of the build time-lapse with its materials on and a step label in the lower left corner.', caption: 'The last step of the build time-lapse: materials.' },
+      { src: '/media/work/fantasy-weapon-pack-1-2.webp', alt: 'The Starfall battle axe on the dark stage with blue lights behind it.', caption: 'The Starfall battle axe in its reveal.' },
+      { src: '/media/work/fantasy-weapon-pack-1-3.webp', alt: 'The seven Sanctum weapons stand in a line on the dark stage.', caption: 'The Sanctum set in a line.' },
+      { src: '/media/work/fantasy-weapon-pack-1-4.webp', alt: 'The Primeval great sword on the dark stage with ember and green lights behind it.', caption: 'The Primeval great sword in its reveal.' },
+      { src: '/media/work/fantasy-weapon-pack-1-5.webp', alt: 'All nineteen weapons fanned out on the dark stage above the pack name and a line of facts.', caption: 'The end card: the whole pack fanned out.' },
+    ],
+    proved: [
+      { value: '19', label: 'weapons in 3 sets' },
+      { value: '3', label: 'levels of detail for every weapon' },
+      { value: '4096 px', label: 'texture maps' },
+      { value: '39', label: 'shots in 89.8 seconds, every cut on a beat' },
+    ],
+    why: [
+      'A weapon pack for a role-playing game has to work twice. In a store picture it has to read as one designed world. In an engine it has to behave: the right scale, sensible triangle counts, clean maps, and a bow whose string can draw.',
+      'The brief asked for three sets with different materials, the same six weapon types in each, and a film that shows how they were made, the way a commercial shows how a product is made.',
+    ],
+    what: [
+      'Nineteen weapons in three sets. Starfall is dark meteoric iron holding cosmos crystal. Sanctum is white steel, pale gold and ivory, and gives off light. Primeval is bone, antler, rootwood and obsidian, with venom in the cracks. Each set has a sword, a great sword, a battle axe, a huge hammer, a bow with its arrow and a staff. Sanctum keeps two staff designs, which makes nineteen.',
+      'Every weapon was drawn first as a design master, then built to its real length, with one unit as one metre and the origin at the grip. Each one comes as Blend, FBX and GLB files at three levels of detail, with 4096 px maps for base colour, normal, a packed occlusion, roughness and metallic map, and emissive. The glowing part of each weapon sits in its own material slot. The three bows carry eight bones each so the string can draw.',
+      'The film runs 89.8 seconds in 39 shots, and every cut sits on a beat of the music. The first half is a build time-lapse, from plain boxes to finished materials. The second half reveals each set on one dark stage with its own lights, then fans the whole pack out for the end card.',
+    ],
+    how: [
+      { title: 'Real lengths first', text: 'Every weapon is built at a real length with one unit as one metre and the origin at the grip, so it drops into a hand without rescaling.' },
+      { title: 'The master is the bar', text: 'Each build is judged beside its approved master in the same framing, not against a description.' },
+      { title: 'One sample before nineteen', text: 'The Starfall battle axe was finished first. Its materials were locked and then spread to the other eighteen, which keeps the sets consistent.' },
+      { title: 'Glow in its own slot', text: 'Cosmos crystal, light and venom each sit in a separate material slot, so the glow can be driven on its own in an engine.' },
+      { title: 'Whole bars only', text: 'The music is cut on whole bars with no stretching, and every picture cut sits on a beat.' },
+      { title: 'One stage, three lights', text: 'All reveals share one dark stage. Each set brings its own lights: blue and violet for Starfall, warm gold for Sanctum, ember and green for Primeval.' },
+    ],
+    built: [
+      ['Modelling, baking and export', ['Blender 5.3.0, driven by one Python build script and one written recipe per weapon. Exports are FBX and GLB, checked with the glTF validator.']],
+      ['Film', ['Cycles, each frame rendered alone with a fixed seed at 1920x1080, 30 frames a second. ffmpeg assembles the frames and the sound.']],
+      ['Review page', ['Plain HTML, CSS and JavaScript.']],
+    ],
+  },
   // From the project's own session, Nov 28 (Solar System Fly-Through - Portfolio Entry.md in the portfolio folder of
   // its repository), each figure with its source there. A draft of his to rewrite. The entry's words are kept.
   {
