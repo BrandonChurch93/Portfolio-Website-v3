@@ -16,7 +16,7 @@ import { pixelRatioFor } from './tier-choice';
 import { pause, seeded } from './build';
 import { clock } from './clock';
 import { hideLost, sweep } from './contexts';
-import { handheld } from './device';
+import { handheld, software } from './device';
 import { studioScene } from './env';
 import { keepOcclusion, type KeptOcclusion } from './occlusion';
 
@@ -56,8 +56,8 @@ export interface StageOptions {
   // How many samples a pixel the scene is drawn with, for a small canvas of hard edges. The edge smoothing at the
   // chain's end only sees the finished picture and has to guess where an edge ran; with this the edge is drawn, and
   // that step is left the little this cannot reach. The tier may give fewer (TIER_POST); a handheld gets none, nor
-  // does a browser where three does not keep them (keepsSamples()). For a piece with no bloom and no occlusion: see
-  // lift().
+  // does a browser that draws in software (software() in ./device.ts), nor one where three does not keep them
+  // (keepsSamples()). For a piece with no bloom and no occlusion: see lift().
   samples?: number;
 }
 
@@ -384,7 +384,7 @@ export class Stage {
       c.addPass(this.ao);
     }
     c.addPass(this.bloom);
-    const samples = handheld() || !keepsSamples(this.renderer) ? 0 : Math.min(this.o.samples ?? 0, t.samples);
+    const samples = handheld() || software() || !keepsSamples(this.renderer) ? 0 : Math.min(this.o.samples ?? 0, t.samples);
     if ((this.fine?.samples ?? 0) !== samples) {
       this.fine?.dispose();
       // Nearest: lift() reads it pixel for pixel. Its depth is the scene's alone and is never averaged.

@@ -28,11 +28,43 @@ export function webgl(): boolean {
     let gl: WebGL2RenderingContext | null = null;
     try { gl = document.createElement('canvas').getContext('webgl2'); } catch { gl = null; }
     drawn = !!gl;
+    if (gl) soft = named(gl);
     sweep(gl);
   }
   document.documentElement.toggleAttribute('data-plain', !drawn);
   if (drawn && handheld()) beat();
   return drawn;
+}
+
+// Whether the browser draws in software: it has WebGL2 and no graphics card behind it, as a remote desktop or a test
+// machine has none. A scene drawn with several samples a pixel (StageOptions.samples in ./stage.ts) costs such a
+// browser seconds at a page's opening where a card pays little. Measured on a test machine in WebKit on Nov 29: a
+// piece's first picture came at 19 seconds where it had come at 4. So it is given one sample, which is what every
+// browser had before any piece asked for more. It is known by the renderer's name, read once in webgl()'s context.
+// Safari's engine says "Apple GPU" whatever draws, and a browser may be set to hide the name: on one of Apple's
+// machines that is a card, since none of them draws in software. Anywhere else it is taken for software: off
+// Apple's machines that engine is a test machine's far more often than a visitor's, and such a visitor sees what
+// the site drew before the samples. A name that is not listed is a card's. ?software=1 or 0 says which a page is
+// opened as, for measuring: a test machine draws the samples only with ?software=0.
+const SOFT = /swiftshader|llvmpipe|softpipe|software|basic render driver/i;
+const HIDDEN = /^(apple gpu|mozilla|webkit webgl)?$/i;
+let soft: boolean | null = null;
+
+export function software(): boolean {
+  if (soft === null) webgl();
+  return soft === true;
+}
+
+function named(gl: WebGL2RenderingContext): boolean {
+  const asked = new URLSearchParams(location.search).get('software');
+  if (asked !== null) return asked === '1';
+  // Firefox gives the name here. Chrome's engine and Safari's give a word that stands for every renderer, and the
+  // name itself by an extension, which Firefox warns against.
+  let name = String(gl.getParameter(gl.RENDERER) ?? '').trim();
+  const more = HIDDEN.test(name) ? gl.getExtension('WEBGL_debug_renderer_info') : null;
+  if (more) name = String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL) ?? '').trim();
+  if (SOFT.test(name)) return true;
+  return HIDDEN.test(name) && !/Mac|iP(ad|hone|od)/.test(navigator.platform);
 }
 
 // What the site keeps on a device, and in a tab. A browser that refuses storage keeps nothing and is never held
