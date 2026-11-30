@@ -260,6 +260,9 @@
   align-items: center;
   gap: 0.4em;
   min-height: var(--touch);
+  /* As wide as a finger too (number 274): on a card under 290 px "App" and its arrow came to 40 px. The letters
+     keep their place and the link's box grows to its right, so the link after it starts that much later. */
+  min-width: var(--touch);
   padding: 0 0.7em;
   color: var(--copper-light);
   text-decoration: none;
