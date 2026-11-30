@@ -4,6 +4,7 @@ import type { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { SMAABlendShader } from 'three/addons/shaders/SMAAShader.js';
 import { registry } from '../../hooks/registry';
+import { handheld } from '../../world/device';
 import type { Stage } from '../../world/stage';
 
 // The city at the screen's own density, where the world's canvas has fewer pixels than the screen: an iPad, whose
@@ -105,9 +106,21 @@ const COVER = 0.25;
 type Job = { density: number; rows: number; wide: number; next: number; pending: number; done: boolean; gone: boolean; scene?: THREE.WebGLRenderTarget; toned?: THREE.WebGLRenderTarget; out?: THREE.WebGLRenderTarget; which?: THREE.WebGLRenderTarget; smaa?: SMAAPass };
 // How far round a still thing, in the picture's pixels, what is behind its edge is kept. And how far round a tree, in
 // the canvas's pixels, the still things are left as the canvas draws them.
-const RING = 3, KEPT = 2;
-// And how far under the rim of what the canvas keeps the picture runs, in the canvas's pixels.
-const UNDER = 1;
+const RING = 3, KEPT = 3;
+// And how far under the rim of what the canvas keeps the picture runs, in the canvas's pixels. Two and not one: beside
+// a cleared pixel the edge smoothing lowers the cover of the outermost kept one, and the browser, fitting the canvas
+// to the screen, mixes that into the next one in. Under one pixel only, the next had no picture under it and the
+// page's ground showed there, a dark dash at a patch's edge (number 191). KEPT went from 2 to 3 with it, so round a
+// tree the picture is left empty where it was, within KEPT less UNDER of the tree's cover. The rim is two pixels wide
+// and no longer one, and beside the open sky the picture is left empty under the inner one alone, where it was.
+const UNDER = 2;
+// On a handheld nothing is kept round a tree (number 273): the trees' cover is not drawn there, so the map below is
+// empty and the picture lies under every tree's edge. The map has one reason, an edge brighter than its cover over a
+// picture, and number 192 meets it everywhere: what still leaves the canvas brighter than its cover is a pixel or
+// three, by one level of 255. A patch there would mend those and no more, and be city drawn at the canvas's density,
+// soft beside the picture. Before this rule a slip in the map's arithmetic emptied the map wherever a handheld's
+// buffer was a part of a pixel over in its width, and where it was whole (an iPad 1180 wide at the low grade, its
+// canvas's ratio 1) patches were kept.
 
 export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): Sharp | null {
   const finish = stage.composer.passes.find((p) => (p as ShaderPass).material?.name === 'finish') as ShaderPass | undefined;
@@ -145,7 +158,25 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     return m;
   };
   // A still material clears itself at the very start of its own shader, so its depth and what stands on the same face
-  // are as they always were, and its own light is not worked out where the picture shows instead.
+  // are as they always were, and its own light is not worked out where the picture shows instead. All but a cleared
+  // pixel that touches a kept one (the map's middle value): that one works its light out like a kept one and is
+  // cleared at the end. A drawer shades in blocks of 2 by 2, and a kept pixel takes its differences (fwidth, dFdx,
+  // dFdy, which level of a texture) from the others of its block. Beside one that had left at the start they are
+  // undefined: on one software drawer a row of a wall along a patch's edge came out near black (number 191).
+  const MAIN = 'void main() {';
+  const OWN = `uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;
+void sharpMain() {`;
+  const CLEARS = `
+void main() {
+	float sharpKeep = uSharpOn > 0.5 ? texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r : 1.0;
+	if ( sharpKeep < 0.125 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 ); return; }
+	sharpMain();
+	if ( sharpKeep < 0.5 ) gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 );
+}`;
+  // On a handheld the shader's own lines are as they were: nothing is kept there (number 273), so no cleared pixel
+  // touches a kept one.
+  const hand = handheld();
+  const WAS_MAIN = 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nvoid main() {\n\tif ( uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 ); return; }';
   const on = { value: 0 }, keeps = { value: keep };
   const owned = new WeakSet<THREE.Material>();
   const own = (mesh: THREE.Mesh) => {
@@ -156,7 +187,9 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       m.onBeforeCompile = (sh, renderer) => {
         was.call(m, sh, renderer);
         Object.assign(sh.uniforms, { uSharpKeep: keeps, uSharpHeld: { value: held }, uSharpOn: on });
-        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nvoid main() {\n\tif ( uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 ); return; }');
+        // Its own main becomes a function, called by a main that reads the map. Only a shader with the one main.
+        if (hand) sh.fragmentShader = sh.fragmentShader.replace(MAIN, WAS_MAIN);
+        else if (sh.fragmentShader.split(MAIN).length === 2) sh.fragmentShader = sh.fragmentShader.replace(MAIN, OWN) + CLEARS;
       };
       m.customProgramCacheKey = () => `${key.call(m)}:sharp`;
       m.needsUpdate = true;
@@ -225,14 +258,24 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   // Which of the canvas's pixels in the band clear nothing because a tree is near: where the trees' cover is, spread by
   // KEPT pixels so that the edges the canvas draws there, which may be brighter than their cover, lie over no picture.
   // Under those the picture is left empty: a picture under such an edge is what WebKit wraps round. All but their
-  // outermost UNDER pixel (rim), which holds no tree's edge: the browser, fitting the canvas to the screen, mixes that
-  // pixel with the clear one beside it, and with no picture under it the page's dark ground showed through the mix, a
-  // thin dark seam round every patch. Under the rim the picture is left empty only where it ends within RING pixels:
-  // there the canvas's pixel may be a still thing's own edge against the sky, brighter than its cover.
+  // outermost UNDER pixels (rim), which hold no tree's edge: the browser, fitting the canvas to the screen, mixes the
+  // outermost with the clear one beside it, and with no picture under it the page's dark ground showed through the
+  // mix, a thin dark seam round every patch. Under the rim the picture is left empty only where it ends within RING
+  // pixels: there the canvas's pixel may be a still thing's own edge against the sky, brighter than its cover. All but
+  // under the rim's outermost pixel: that one the edge smoothing lowers, and with no picture under it the ground
+  // showed through it there too, a dark thread under a dome's rim. It is held to its cover like every other pixel the
+  // canvas leaves (number 192), so with the picture under it it sums to no more than white.
   let shut: { wide: number; top: number; tall: number; at: Uint8Array; rim: Uint8Array } | null = null, shutting: Promise<void> | null = null, made = 0;
   const spread = (px: Uint8Array, cw: number, ch: number) => {
-    const read = stage.composer.readBuffer, W = read.width, H = read.height, k = H / stage.height, b = parts!.band;
-    const top = Math.floor(b[0] * k), tall = Math.ceil(b[1] * k) - top, at = new Uint8Array(W * tall), empty = new Uint8Array(W * tall), E = KEPT - UNDER;
+    // The canvas has whole rows and whole columns, and the buffer's size may be a part of a pixel over (a stage 1799
+    // tall at 1.5 is 2698.5): the map is laid out, and read, by the whole ones.
+    const read = stage.composer.readBuffer, W = Math.floor(read.width), H = read.height, k = H / stage.height, b = parts!.band;
+    const far = KEPT, E = far - UNDER;
+    const top = Math.floor(b[0] * k), tall = Math.ceil(b[1] * k) - top, at = new Uint8Array(W * tall), empty = new Uint8Array(W * tall);
+    // The cleared pixels that touch a kept one: what is within one more pixel of a tree's cover than the kept are.
+    const beside = new Uint8Array(W * tall), B = far + 1;
+    // The kept pixels but their outermost: where the picture is left empty if it ends near.
+    const inner = new Uint8Array(W * tall), I = far - 1;
     const texel = (u: number, v: number) => px[(Math.min(ch - 1, Math.max(0, v)) * cw + Math.min(cw - 1, Math.max(0, u))) * 4 + 3] / 255;
     const seen = new Uint8Array(W * tall);
     for (let y = 0; y < tall; y++) {
@@ -245,18 +288,23 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     }
     for (let y = 0; y < tall; y++) for (let x = 0; x < W; x++) {
       if (!seen[y * W + x]) continue;
-      for (let v = Math.max(0, y - KEPT); v <= Math.min(tall - 1, y + KEPT); v++) at.fill(1, v * W + Math.max(0, x - KEPT), v * W + Math.min(W, x + KEPT + 1));
+      for (let v = Math.max(0, y - far); v <= Math.min(tall - 1, y + far); v++) at.fill(1, v * W + Math.max(0, x - far), v * W + Math.min(W, x + far + 1));
       for (let v = Math.max(0, y - E); v <= Math.min(tall - 1, y + E); v++) empty.fill(1, v * W + Math.max(0, x - E), v * W + Math.min(W, x + E + 1));
+      for (let v = Math.max(0, y - B); v <= Math.min(tall - 1, y + B); v++) beside.fill(64, v * W + Math.max(0, x - B), v * W + Math.min(W, x + B + 1));
+      for (let v = Math.max(0, y - I); v <= Math.min(tall - 1, y + I); v++) inner.fill(1, v * W + Math.max(0, x - I), v * W + Math.min(W, x + I + 1));
     }
     keep.dispose();
-    keep = new THREE.DataTexture(at.map((v) => v * 255), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
+    // Kept 255, cleared beside a kept one 64, cleared 0: a twin clears under a half, a still thing leaves at once under an eighth.
+    keep = new THREE.DataTexture(at.map((v, i) => (v ? 255 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
     keep.magFilter = keep.minFilter = THREE.NearestFilter;
     keep.unpackAlignment = 1;
     keep.needsUpdate = true;
     for (const m of clears.values()) m.uniforms.uSharpKeep.value = keep;
     keeps.value = keep;
-    held.set(1 / W, H, top, 1 / tall);
-    shut = { wide: W, top, tall, at: empty, rim: at };
+    // Half a row over, the lookup fell on the line between two rows of the map and a drawer took either. Half a column
+    // over, each row of the map lay half a pixel further along than the one above it.
+    held.set(1 / W, Math.floor(H), top, 1 / tall);
+    shut = { wide: W, top, tall, at: empty, rim: inner };
   };
   const drawn = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine;
   const sideOf = (m: THREE.Mesh): THREE.Side => (Array.isArray(m.material) ? m.material[0] : m.material).side;
@@ -412,7 +460,8 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       canvas.after(under);
       under.style.top = `${(100 * p.band[0]) / stage.height}%`;
       under.style.height = `${(100 * rows) / d / stage.height}%`;
-      // The twins that clear, and the trees' cover in the band, at a quarter of the canvas's density.
+      // The twins that clear, and the trees' cover in the band, at a quarter of the canvas's density. On a handheld
+      // no cover is drawn: the map keeps nothing there (number 273).
       for (const m of p.laid) {
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, clearer(sideOf(m)));
@@ -423,9 +472,9 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
         t.renderOrder = 1e6;
         twins.add(t);
       }
-      const read = stage.composer.readBuffer, W = read.width, H = read.height, k = H / stage.height;
+      const read = stage.composer.readBuffer, W = Math.floor(read.width), H = read.height, k = H / stage.height;
       cover.setSize(Math.max(1, Math.ceil(W * COVER)), Math.max(1, Math.ceil((p.band[1] - p.band[0]) * k * COVER)));
-      if (p.over.length) alone(p.over, cover, p.band[0], p.band[1] - p.band[0]);
+      if (p.over.length && !hand) alone(p.over, cover, p.band[0], p.band[1] - p.band[0]);
       else { const prev = r.getRenderTarget(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(); r.setRenderTarget(cover); r.setClearColor(0x000000, 0); r.clear(); r.setClearColor(clear, alpha); r.setRenderTarget(prev); }
       const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4);
       shut = null;

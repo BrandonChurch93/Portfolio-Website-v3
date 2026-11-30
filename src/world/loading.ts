@@ -15,6 +15,8 @@ const tell = (): void => { for (const s of subs) s(); };
 // Whether the preloader is over the page now, the clock's time when it began to lift, and whether an opening
 // plays from then.
 const page: { covered: boolean; at: number | null; opens: boolean } = { covered: false, at: null, opens: false };
+// Whether the first screen is shown: the preloader says so once it has gone, and takes it back when its page is left.
+let shown = false;
 
 export const loading = {
   // Something has begun that the first screen waits for. weight is how much of the whole wait it is, against the
@@ -41,11 +43,17 @@ export const loading = {
     it.done = true;
     tell();
   },
-  // The whole wait: how far along it is, and whether anything is still awaited.
-  state(): { share: number; busy: boolean; begun: number } {
+  // The first screen is shown, or is no longer. Whatever was put off until it is hears of it as of any change.
+  show(is: boolean): void {
+    if (shown === is) return;
+    shown = is;
+    tell();
+  },
+  // The whole wait: how far along it is, whether anything is still awaited, and whether the first screen is shown.
+  state(): { share: number; busy: boolean; begun: number; shown: boolean } {
     let got = 0, of = 0, busy = false;
     for (const it of items.values()) { got += it.share * it.weight; of += it.weight; if (!it.done) busy = true; }
-    return { share: of > 0 ? got / of : 0, busy, begun: items.size };
+    return { share: of > 0 ? got / of : 0, busy, begun: items.size, shown };
   },
   subscribe(fn: () => void): () => void {
     subs.add(fn);

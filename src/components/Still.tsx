@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { BLANK, DRAWN_STILLS, STILLS, STILLS_UNDER, type StillName } from '../config/stills';
 import { isDrawn } from '../pieces/world/layout';
 import { webgl } from '../world/device';
+import { loading } from '../world/loading';
 
 // What puts the other picture in the first one's place while the page is still being read: the server cannot know
 // what the address asked for, so the page arrives holding the first, and these few words run before anything is
@@ -30,11 +31,39 @@ const swap = (file: string): string =>
 // of the window: a screen ahead in every browser, and the browser's own rule where this script has not run.
 // Its room is kept by its width and height, so nothing moves when it comes. The sky and the world are of the first
 // screen and are fetched with it.
+// Once the first screen is shown (the preloader has left the page and says so, src/world/loading.ts, and a frame has
+// been drawn without it) and the page is next idle, the ones still held back are fetched all the same, one after
+// another in the page's order: a visitor sent far down the page (a find in the page, a dragged scroll bar) lands on a
+// picture and not on its empty room. None is fetched before the first screen for it, which waits behind none of them
+// as before.
 // It holds no blank picture while it waits to hear whether the page is plain. The blank is one address, the sky's and
 // the world's stills fetch it at once, and Chromium takes a picture it holds back to be fetched as soon as any other
 // picture has fetched its address, and never holds that image back again: so on a wide screen with no WebGL the five
 // were given their files and fetched with the first screen all the same. With no address at all there is nothing to
 // take as fetched, and on a narrow screen the source beside it gives it its file as before.
+// The longest they wait for the page to be idle before the first is fetched anyway, in milliseconds: as long as a put
+// away plate waits (src/metal/renderer.ts). Safari has no word for idle and goes on at once.
+const IDLE_MS = 1200;
+// The one being fetched, and the next: the first in the page that is still held back, has a place in the page (a wide
+// screen that draws the live pieces lays none of them out and has no file for them) and holds nothing yet. One whose
+// file never comes is not passed, and those after it are left to the page coming near them, as they were.
+let coming: HTMLImageElement | null = null;
+function rest(): void {
+  if (!loading.state().shown || coming?.isConnected) return;
+  coming = Array.from(document.querySelectorAll<HTMLImageElement>('[data-part="still"] img[loading="lazy"]')).find((i) => !i.naturalWidth && i.getClientRects().length > 0) ?? null;
+  if (!coming) return;
+  const on = (): void => { coming = null; rest(); };
+  coming.addEventListener('load', on, { once: true });
+  coming.addEventListener('error', on, { once: true });
+  coming.loading = 'eager';
+}
+let shown = false;
+if (typeof window !== 'undefined') loading.subscribe(() => {
+  const is = loading.state().shown;
+  if (is && !shown) requestAnimationFrame(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: IDLE_MS }); else setTimeout(rest, 0); });
+  shown = is;
+});
+
 export function Still({ name, className, style, below = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean }) {
   const other = DRAWN_STILLS[name];
   const [drawn, setDrawn] = useState(false);
@@ -43,6 +72,15 @@ export function Still({ name, className, style, below = false }: { name: StillNa
   useEffect(() => setPlain(!webgl()), []);
   const img = useRef<HTMLImageElement>(null);
   const [near, setNear] = useState(false);
+  // A page that is sent to a part further down (the address names the part: a link to Contact from another page) has
+  // not come near that part's pictures: it is at them. They are told to fetch as they are put in the page, and not a
+  // moment after the window has landed on their room. Told on the image itself: a change of state here makes React
+  // run every waiting effect of the page first, and the file was asked for no sooner and came later (measured).
+  // The page's main block is no part of it: a page sent there (the link that skips to it) is at its top.
+  useLayoutEffect(() => {
+    const el = img.current, part = below && el ? document.getElementById(location.hash.slice(1)) : null;
+    if (el && part && part.tagName !== 'MAIN' && part.contains(el)) el.loading = 'eager';
+  }, [below]);
   useEffect(() => {
     const el = img.current;
     if (!below || !el || typeof IntersectionObserver === 'undefined') return;

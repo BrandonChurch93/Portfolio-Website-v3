@@ -236,7 +236,7 @@ export function createWorld(): WorldPiece {
   const unsharp = () => { if (sharp && (sharp.ready() || sharp.busy())) { sharp.drop(); full = true; } };
   // What of the world never changes on the screen, what stands round it and over it, and the rows it covers.
   const STILL: readonly PartName[] = ['land', 'towers', 'spire', 'pyramid', 'rest'];
-  const solid = (m: THREE.Mesh) => m.isMesh && m.visible && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
+  const solid = (m: THREE.Mesh, shown = m.visible) => m.isMesh && shown && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
   const glints = (m: THREE.Mesh) => [m.material].flat().some((x) => !!x.defines && 'WORLD_GLINT' in x.defines);
   // The still things' materials clear themselves once the picture is up: set before their programs are made.
   const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); }); };
@@ -246,7 +246,12 @@ export function createWorld(): WorldPiece {
     let lo = Infinity, hi = -Infinity;
     for (const p of parts) {
       if (p.name === 'trees') over.push(p.part.group);
-      if (p.name === 'rock' || p.name === 'skin') p.part.group.traverse((o) => { if (solid(o as THREE.Mesh)) behind.push(o as THREE.Mesh); });
+      // The rock's body is hidden in a frame that lays the rock in from its kept picture and draws only what the stream
+      // lights of it (its twins) over that. A picture of the city begun in such a frame (after the window changes size,
+      // after a hold is let go) left the body out, and with it the ring of rock behind the land's lower rim. So the
+      // body is taken shown or hidden, and the twins never: the one list at every making (number 264).
+      const twins = p.name === 'rock' ? (p.part.group.userData.near as THREE.Object3D[] | undefined) : undefined;
+      if (p.name === 'rock' || p.name === 'skin') p.part.group.traverse((o) => { if (twins ? !twins.includes(o) && solid(o as THREE.Mesh, true) : solid(o as THREE.Mesh)) behind.push(o as THREE.Mesh); });
       if (!STILL.includes(p.name)) {
         if (p.name !== 'trees') p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && [m.material].flat().some((x) => x.transparent)) over.push(m); });
         continue;
