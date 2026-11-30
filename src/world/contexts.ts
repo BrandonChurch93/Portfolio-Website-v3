@@ -57,6 +57,41 @@ export function others(canvas: HTMLCanvasElement): (() => boolean) | null {
   };
 }
 
+// What a lost context held: Chrome's engine gives it back at the loss, and Firefox's does. Safari's keeps it until the
+// context is collected, handed back or pushed out by its own limit of 16, among which the lost ones count. A piece
+// made again there stands beside all its lost one held: with every context of the home page taken at once by a tool
+// and asked back a second after, six pieces were made again and the browser went from 5.2 GB to 5.8 in 13 seconds on
+// a machine of 8, where the tool's watch ended it. So a piece is made again by itself only where that was drawn and
+// ended whole: in Chrome's engine, and in Firefox's, where the same taking three times running made the eight pieces
+// again each time and left the browser at 2.6 GB, no more than before the first (all measured Nov 30). Chrome's
+// engine is known by navigator.userAgentData, as src/metal/renderer.ts knows it, and Firefox's by
+// window.mozInnerScreenX: each is in that engine alone, and no word of the user agent is read. A copy opened over
+// plain http by another machine's address has no userAgentData in Chrome's engine either: there a lost piece stays
+// away, as in Safari's.
+export const remakes = (): boolean =>
+  typeof navigator !== 'undefined' && ('userAgentData' in navigator || (typeof window !== 'undefined' && 'mozInnerScreenX' in window));
+
+// For a piece that is let go at its loss and not made again (remakes): the loss is held open, so that the browser may
+// hand the old context back, and when it does the context is made small and lost again, empty, as sweep() does with
+// one the site lets go itself. That is the one thing that gives its memory back in Safari (the top of this file).
+// e: the loss, as it is heard. The second loss is the site's own (letGo), and is not held open.
+export function emptied(e: Event): void {
+  const canvas = e.target;
+  if (!(canvas instanceof HTMLCanvasElement)) return;
+  let gl: GL | undefined;
+  for (const k of known.keys()) if (k.canvas === canvas) gl = k;
+  if (!gl) return;
+  const own = gl;
+  e.preventDefault();
+  canvas.addEventListener('webglcontextrestored', (back) => {
+    back.stopImmediatePropagation();
+    done.add(canvas);
+    canvas.width = 1;
+    canvas.height = 1;
+    own.getExtension('WEBGL_lose_context')?.loseContext();
+  }, { once: true, capture: true });
+}
+
 function watch(gl: GL): void {
   if (known.has(gl)) return;
   const sets = new Map<string, Set<object>>();

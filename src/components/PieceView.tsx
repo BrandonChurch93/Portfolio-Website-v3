@@ -7,7 +7,7 @@ import { registry, type PieceHandle } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
 import { loaderFor } from '../pieces/load';
 import { budget, distanceOf } from '../world/budget';
-import { letGo, others } from '../world/contexts';
+import { emptied, letGo, others, remakes } from '../world/contexts';
 import { handheld, webgl } from '../world/device';
 import { loading as wait } from '../world/loading';
 import { tiers } from '../world/tier';
@@ -159,8 +159,8 @@ export function PieceView({ name, entrance = false, once, making = false, classN
     // threw and the piece stayed empty. A piece is made again instead, by the road it is made by after a jump down
     // the page: at once the first time, then after PIECE_LOST's waits if its graphics go again or it cannot be made,
     // and not at all once those are used up. Never in a hidden tab, which draws nothing: it is made as the tab is
-    // seen again. And never by itself on a phone or an iPad, nor where the browser took it to stay within its limit
-    // while the rest of the page kept its graphics (retry).
+    // seen again. And never by itself on a phone or an iPad, nor outside Chrome's engine and Firefox's, nor where the
+    // browser took it to stay within its limit while the rest of the page kept its graphics (retry).
     const wake = () => {
       timer = undefined;
       if (!alive) return;
@@ -179,6 +179,9 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       // any piece there is, when the visitor has left it and comes back (check). What a making takes there while the
       // rest of the page is handed its graphics back has not been measured in Safari's engine.
       if (handheld()) return;
+      // Nor is it made again by itself outside Chrome's engine and Firefox's (remakes in src/world/contexts.ts):
+      // Safari's keeps all a lost context held, and the piece made again stood beside it. It stays away for the visit.
+      if (!remakes()) return;
       // Where the rest of the page kept its graphics, the browser took this piece's to stay within its limit on live
       // contexts, and one more made would take the next: the stream's in its turn (measured). The piece stays away.
       // Where every one went together the graphics process ended, and the piece is made again as it always was.
@@ -194,13 +197,16 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       tries++;
     };
     // Heard on the way down to the canvas (the loss does not come back up from it), so before three hears it: the
-    // piece is let go here and now, three no longer listens, nobody asks the browser to hand the old graphics back,
-    // and the new piece has a canvas of its own. A context the site has let go itself is not a loss.
+    // piece is let go here and now, three no longer listens, nobody asks the browser to hand the old graphics back
+    // to be drawn with, and the new piece has a canvas of its own. A context the site has let go itself is not a loss.
     const went = (e: Event) => {
       const c = e.target;
       if (!alive || !(c instanceof HTMLCanvasElement) || c.parentElement !== h || letGo(c)) return;
       lost = true;
-      if ((mounted || loading) && !away && !beside && !handheld()) beside = others(c);
+      // Where it is not made again by itself on a computer, the loss is held open only so that its old graphics
+      // can be emptied when the browser hands them back (emptied in src/world/contexts.ts).
+      if (!handheld() && !remakes()) emptied(e);
+      if ((mounted || loading) && !away && !beside && !handheld() && remakes()) beside = others(c);
       if (mounted) {
         if (performance.now() - madeAt > PIECE_LOST.calm * 1000) tries = 0;
         stop();
