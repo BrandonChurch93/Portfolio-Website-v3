@@ -39,6 +39,44 @@
   display: none;
 }
 
+/* The film's light on the rim's inner slope (his number 100): one plain sheet the frame's size, inside the
+   turning part, over the metal and under the window, so it turns and grows with them. Nothing is blended and
+   nothing is masked: Framed.tsx draws the slope's shape into the sheet itself. It is on the page only where the
+   metal is drawn, and it is drawn only while it shows: at rest the page is as it was. */
+.glow {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  /* A browser clips a canvas to its own box, and for a turned one that costs a picture of the frame's size at
+     each drawing of the page. This sheet has nothing outside its box, so the clip is let go. */
+  overflow: visible;
+}
+
+.metal[data-state='ready']:not(:has(> canvas[width='0'])) ~ .glow {
+  display: block;
+}
+
+.glow[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* It comes and goes slowly, and at once for a visitor who asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    transition: opacity var(--dur-3) var(--ease-settle), visibility 0s linear var(--dur-3);
+  }
+
+  .glow[data-on='true'] {
+    transition-delay: 0s;
+  }
+}
+
 /* What it holds sits inside the plate's bead, as a card's picture does. */
 .window {
   position: absolute;
