@@ -163,8 +163,9 @@ export const software: WorkItem[] = [
 export const more: WorkItem[] = [
   // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
   // its source there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects
-  // in, and no download link or word of one until he chooses a licence. Its link opens the page that shows how the
-  // pack and its film were made.
+  // in, and its repository is to be made private (his words, Nov 29). It is planned for sale on Fab (his words,
+  // Nov 29: "Let's plan to sell this on Fab"): no download and no buy link here until the listing is live, when its
+  // address is added. Its link opens the page that shows how the pack and its film were made.
   {
     slug: 'fantasy-weapon-pack-1',
     name: 'Fantasy Weapon Pack 1',
