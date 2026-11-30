@@ -27,6 +27,12 @@ const TYPE = { share: 0.035, most: 22 };
 export interface Quiet { fall: number; lamp: number; film: number }
 // How fast the room's light falls for a film and comes back, per second: most of the way in a second.
 const HOUSE = 2.5;
+// Chrome on a machine with no graphics card (his number 204) cuts a canvas that lies flat under a whole film into
+// pieces and lays the pieces of one WebGL has drawn upside down, which leaves a black block the film's size where
+// the film is not. A canvas a hair off the page's plane is not cut, as the frame's copper is not. These are the
+// programs that draw WebGL where there is no card, by the names they give: a visitor with a card gets the canvas
+// as it was.
+const NO_CARD = /swiftshader|basic render/i;
 
 // corner says how round the corner of each thing on the wall is, in CSS pixels, from the thing and its width: the
 // dark line where it meets the wall and both of its shadows are drawn on that corner (his number 150).
@@ -36,6 +42,12 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl) return null;
+  // Chrome and Safari say nothing by the plain name and give the true one through an extension. Firefox gives the
+  // true one by the plain name, and warns when the extension is asked for.
+  let drawer = String(gl.getParameter(gl.RENDERER));
+  const more = /^webkit/i.test(drawer) ? gl.getExtension('WEBGL_debug_renderer_info') : null;
+  if (more) drawer = String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL));
+  if (NO_CARD.test(drawer)) canvas.style.transform = 'translateZ(1px)';
   const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getShaderInfoLog(s)}`); return s; };
   const prog = gl.createProgram()!;
   gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT));
