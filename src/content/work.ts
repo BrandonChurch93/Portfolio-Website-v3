@@ -154,6 +154,21 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
+  // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
+  // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
+  // opens the page that shows how the film was made.
+  {
+    slug: 'solar-system-fly-through',
+    name: 'Solar System Fly-Through',
+    kind: 'Cinematic 3D Film',
+    year: '2026',
+    line: 'A three minute flight past nine worlds, from the surface of the Sun to the far side of Neptune. Nothing was filmed. A program draws every frame in a web browser, one at a time, and can draw any frame again exactly the same.',
+    tags: ['Three.js', 'WebGL Shaders', 'Short Film'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'Saturn and its rings seen from above the ring plane, with the shadow of the planet across the rings and stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
+    page: `${ALL_WORK}/solar-system-fly-through`,
+    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/solar-system-fly-through-revie-JcnDqi9ISLC3WVLFqVx59w#review' }],
+  },
   // From the project's own session, Nov 26 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. Its repository is private, so it has no Code link. Its link opens the page that
   // shows how the film was made.
@@ -366,6 +381,7 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
+  'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],
   meridian: ['Sites'],
