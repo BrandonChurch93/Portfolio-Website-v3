@@ -49,7 +49,7 @@ const IDLE_MS = 1200;
 // file never comes is not passed, and those after it are left to the page coming near them, as they were.
 let coming: HTMLImageElement | null = null;
 function rest(): void {
-  if (!loading.state().shown || coming?.isConnected) return;
+  if (!loading.state().gone || coming?.isConnected) return;
   coming = Array.from(document.querySelectorAll<HTMLImageElement>('[data-part="still"] img[loading="lazy"]')).find((i) => !i.naturalWidth && i.getClientRects().length > 0) ?? null;
   if (!coming) return;
   const on = (): void => { coming = null; rest(); };
@@ -57,11 +57,11 @@ function rest(): void {
   coming.addEventListener('error', on, { once: true });
   coming.loading = 'eager';
 }
-let shown = false;
+let gone = false;
 if (typeof window !== 'undefined') loading.subscribe(() => {
-  const is = loading.state().shown;
-  if (is && !shown) requestAnimationFrame(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: IDLE_MS }); else setTimeout(rest, 0); });
-  shown = is;
+  const is = loading.state().gone;
+  if (is && !gone) requestAnimationFrame(() => { if (typeof requestIdleCallback === 'function') requestIdleCallback(rest, { timeout: IDLE_MS }); else setTimeout(rest, 0); });
+  gone = is;
 });
 
 export function Still({ name, className, style, below = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean }) {

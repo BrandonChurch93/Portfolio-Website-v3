@@ -104,7 +104,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
   // The page was opened where his name is not on the screen.
   const [away, setAway] = useState(false);
   const root = useRef<HTMLDivElement>(null), fill = useRef<HTMLSpanElement>(null), count = useRef<HTMLSpanElement>(null);
-  // It was up and it lifted, which a page whose script asked for no preloader never does.
+  // It was up and it lifted, which a page whose script asked for no preloader never does. The opening tool below
+  // never sets it: a page it holds is a script's page.
   const lifts = useRef(false);
 
   useEffect(() => {
