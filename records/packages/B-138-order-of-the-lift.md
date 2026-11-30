@@ -8,3 +8,43 @@
 8. Drawn, in the new look (/?look=d&sky=deep&sharp=0), production build, top grade: his MacBook's screen and a phone (today, 90 alone, 90 with 138, eight instants each) and reduced motion on the phone. Drawn with the 3D picture off: the five other screens 0.6 second after the lift, and the top of his MacBook's screen on a page opened again 225 page pixels down (today; 90 and 138 held 0.7 second after the lift).
 9. Not drawn: the five other screens with the live sky and city; today's look with no switch; reduced motion on the MacBook; a page opened part way down (no order, the loader gone in about 0.85 second). Each was run and read in the page's layout, MEASURED. Safari's and Firefox's engines are left to the group's proof. UNKNOWN: how late the lift's first frame is on his own machines (a trace taken on his Mac would say); his PC's Scale (Settings, Display, Scale on the PC would say).
 10. sheet_checker, its line: PASS: B-138-order-of-the-lift.jpg, 1472 by 12801, 3,510,023 bytes, sha256 dd92e0b6902010596bfa216f80ad65ba3569086cfb147ed3536ff5338d7364c9, checked against the rules for the stills (MEASURED: file, size and sha256; "225 page pixels down (a page pixel is 2 by 2 of your MacBook's pixels)" is in, and "page pixels" stands in the foot's two lines; the table's line and the head's last line read as you say; head, the table's line, the bar's part and the foot read at reading size, nothing cut off or overlapping; the rest laid over the first file, moved down 34 or 68 rows, agrees but for JPEG noise).
+11. Measured after the piece was taken, Nov 30, by first_visit_reviewer: the city's kept picture on a slowed line. 138 did not make the picture late. Closed as measured, and neither mend that was named is built: Fable's ruling of Nov 30, and not his words. Nothing built, no file of the site touched. The lines and the table below are the reviewer's own.
+   - What was asked: at a phone's size on build/b-first-screen 3f147d8 beside main bb1e645, the line slowed to three speeds, three loads each: does the city's kept picture arrive in its step, or after it and at once. And repo_code_reviewer's second case, a plain page (a browser with no 3D) at a wide screen.
+   - The answer. MEASURED. 138 did not make the picture late. A phone: the picture arrives in its step at all three speeds, never empty and never at once, 9 loads of 9. A plain page at a wide screen: the step arrives empty and the picture then appears whole at once. Main shows the same picture at the same moments.
+   - How it was taken. Production builds (next build, next start) of 3f147d8 and bb1e645, git status read empty in both trees before each build. The new look, ?look=d&sky=deep&sharp=0, both sides. Chrome's engine, started by the test driver. A phone: 390 by 844 at 3, touch, no pointer. The plain page: 1728 by 1117 at 2, the pointer parked in the bottom right corner. Each load in a browser that had kept nothing.
+   - Switches, as typed. Phone rows: none of mine; the driver itself sets --no-sandbox and --enable-unsafe-swiftshader. Plain page rows: --disable-3d-apis added (the row wants no graphics). The browser opened this site's two builds and pages of my own making from this machine, with no network.
+   - The three speeds are Chrome's own slow-line settings: slow 0.4 megabit a second with 2 s added to each request; middle 1.44 megabits a second with 0.56 s added; quick 8.1 megabits a second with 0.165 s added.
+   - The file: world-d-still.webp, 395,104 bytes, 2760 by 2000, the same file in both trees. A phone's first screen shows its top 42.0%, whole with 215,000 bytes in. A phone at 3 draws it 1620 wide.
+   - The step (STATED from 3f147d8's code): half a second, from 0.25 to 0.75 s after the lift.
+
+   ```
+   Table. MEASURED, three loads a row. Seconds are from the lift (the loader going up); minus is before it.
+                                           3f147d8                       main bb1e645
+   A PHONE
+   slow    lift, s into the load           21.72, 21.17, 21.15           21.76, 21.02, 21.11
+           bytes in at the lift            189,100; 184,600; 183,100     190,600; 184,600; 186,100
+           of the first screen's share     90%, 88%, 88%                 90%, 88%, 88%
+           that share all in               +1.94, +2.97, +2.30           +1.91, +2.97, +2.37
+           file whole                      +8.57, +11.43, +11.75         +8.58, +10.81, +11.66
+   middle  lift, s into the load           7.93, 8.29, 8.40              8.08, 8.08, 7.97
+           that share all in               -1.21, -1.43, -1.35           -1.24, -1.21, -1.33
+           file whole                      +1.15, +0.60, +0.57           +0.60, +0.59, +0.66
+   quick   lift, s into the load           4.55, 4.31, 4.43              4.36, 4.49, 4.39
+           file whole                      -2.56, -2.39, -2.39           -2.41, -2.49, -2.42
+   A PLAIN PAGE AT A WIDE SCREEN
+   slow    lift, s into the load           17.66, 17.52, 17.57           17.54, 17.55, 17.44
+           bytes in at the lift            0, 0, 0                       0, 0, 0
+           whole, and the picture appears  +30.49, +30.51, +30.49        +30.49, +30.51, +30.49
+   middle  lift, s into the load           5.71, 5.71, 5.69              5.67, 5.71, 5.67
+           bytes in at the lift            15,245; 15,245; 15,245        13,745; 15,245; 15,245
+           whole, and the picture appears  +7.72, +7.73, +7.73           +7.74, +7.72, +7.72
+   quick   lift, s into the load           2.11, 2.17, 2.13              2.12, 2.17, 2.11
+           whole, and the picture appears  +0.54, +0.54, +0.54           +0.54, +0.53, +0.53
+   ```
+
+   - A phone, slow line, what is seen. MEASURED in 3f147d8's page with the file held at 189,100 bytes: a flat near black strip along the bottom edge of the first screen, 47 of the phone's pixels tall (15.7 of its points). Held at 198,100: 28. Held at 215,000: none. The strip is gone 3 to 4 s after the lift. Main: the same bytes in at its lift and the same box (MEASURED), so the same strip (STATED, not held there).
+   - A plain page, why at once. MEASURED: with the file held part way the picture's place is empty, dot for dot the same at 54,245 and at 300,000 bytes in, on both builds. The page asks for the file only when its code wakes, 1.04 to 1.06 s before the lift, and an engine keeps the blank picture it has until the next is whole. The page does not jump when it comes.
+   - The three engines on a bare page, the file held part way. MEASURED. Named from the first (a phone's way), rows painted of 1000 with 189,100 bytes in: Chrome's 380, Firefox's 377, WebKit's 380. Blank first and then the file (a plain page's way): 0 until whole, 1000 when whole, all three.
+   - UNKNOWN. His host (it may order the files otherwise: the same loads against a preview there would say). An iPhone's Safari (an iPhone on a slowed line would say). A quicker phone on the slow line (STATED from the bytes kept: a strip 76 to 86 of the phone's pixels tall if the lift comes 1.05 s after the code wakes). How many visitors get a plain page (a count on his host would say). A phone with no 3D: not loaded.
+   - The full account and its three pictures: 138-picture-on-a-slow-line.txt, 138-phone-part-in-beside-whole.png, 138-phone-bottom-edge.png, 138-plain-page-part-in-beside-whole.png.
+   - Two ideas that came of it are kept for the proposals he is shown at the end, neither built and neither drawn: on a plain page at a wide screen the picture coming up over half a second from the moment its file is whole (a few lines in src/components/Still.tsx and the step's stylesheet, STATED); and a lighter file of the city's picture for a phone (a new picture file, his to ask for). Nothing under src/stream in either.
