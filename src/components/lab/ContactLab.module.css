@@ -527,16 +527,18 @@
   }
 }
 
-/* A phone held sideways. Laid out as on an upright phone the plate was taller than the screen, with the message
-   and the button that sends it off the screen's foot, and so was the pad under it.
-   Here the form is in two halves, the name and the address beside the message and its button, so the whole plate is
-   on one screen, and the pad is no taller than the screen, so the stone and the rocket are seen together as the
-   stream lands. The stream is laid from where these stand (src/contact/stage.ts): it falls beside the plate and
+/* A phone held sideways, and any small window that lies on its side. Laid out as on an upright phone the plate
+   was taller than the screen there, or too tall to stand on it under its title and the head of the page: the
+   button that sends was off the screen's foot. And on a phone so was the pad under it.
+   Here the form is in two halves, the name and the address beside the message and its button, so the title and
+   the whole plate are on one screen, and the pad is no taller than the screen, so the stone and the rocket are seen
+   together as the stream lands. A screen tall enough for the pad keeps it as large as it was: every one from
+   512 px tall is. The stream is laid from where these stand (src/contact/stage.ts): it falls beside the plate and
    turns in to the stone as before.
-   Only a touch screen this wide and this short (the same rule as the card's, in WorkCard.module.css): an upright
-   phone, an iPad held either way and every desktop window keep what they had. Nothing under a finger is less than
-   44 px tall, and no size of type is changed. */
-@media (pointer: coarse) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+   Only a screen this wide that lies on its side and is under 640 px tall (the same rule as the card's, in
+   WorkCard.module.css): under a finger or under a mouse, the same window has the same layout. An upright phone,
+   an iPad held either way and a taller window keep what they had. No size of type is changed. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   /* The pad's picture is 700 by 820, and the stream lands 83.9% of the way down it. What its landing throws under
      the stone is as large as on any screen, so a smaller pad left it less room over the foot of the page: the room
      under the pad makes that up, and the landing is as far above the foot's hairline as under the pad at its full
@@ -547,14 +549,6 @@
     padding-bottom: calc((26rem - var(--pad)) * 0.161 * 820 / 700);
   }
 
-  /* A link to this section brings the plate up under the head of the page, and not the title. The page keeps room
-     for its head over whatever a link brings up (global.css), which here left the title in view and the plate's
-     foot, with the button that sends, off the screen. With that room taken back the head lies over the title and
-     the whole plate is on the screen under it, wherever the screen is tall enough for the two. */
-  .contact {
-    scroll-margin-top: calc(-1 * (var(--nav) + var(--space-4)));
-  }
-
   .pad {
     --w: var(--pad);
     width: calc(var(--pad) * 1.143) !important;
@@ -563,18 +557,6 @@
 
   .still {
     max-width: var(--pad);
-  }
-
-  .plate {
-    margin-top: var(--space-5);
-  }
-
-  .content {
-    padding: 1.125rem var(--space-5) var(--space-4) !important;
-  }
-
-  .rule {
-    margin: 0.875rem 0 0.625rem;
   }
 
   .form {
@@ -606,10 +588,30 @@
     grid-area: 2 / 2;
     margin-top: 0.875rem;
   }
+}
 
+/* Nothing under a finger there is less than 44 px tall. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   .field :is(input, textarea),
   .again {
     min-height: var(--touch);
+  }
+}
+
+/* A window as short as a phone held sideways, under 520 px tall: the plate keeps less room round its parts, so all
+   of it is on a screen that short. From 520 px tall the title and the whole plate are on one screen as they stand
+   above. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+  .plate {
+    margin-top: var(--space-5);
+  }
+
+  .content {
+    padding: 1.125rem var(--space-5) var(--space-4) !important;
+  }
+
+  .rule {
+    margin: 0.875rem 0 0.625rem;
   }
 
   .based {
@@ -617,10 +619,22 @@
   }
 }
 
+/* Under 480 px tall, a phone held sideways among them, a link to this section brings the plate up under the head
+   of the page, and not the title. The page keeps room for its head over whatever a link brings up (global.css),
+   which here left the title in view and the plate's foot, with the button that sends, off the screen. With that
+   room taken back the head lies over the title and the whole plate is on the screen under it, wherever the screen
+   is tall enough for the plate. From 480 px tall the title and the whole plate are on the screen together under
+   the head, so a link brings up the title as it does everywhere. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+  .contact {
+    scroll-margin-top: calc(-1 * (var(--nav) + var(--space-4)));
+  }
+}
+
 /* From 700 px wide the plate is as wide as the column again, and on the narrowest phone held sideways (712 px) the
    column's own margin left the stream too little room: the plate's right border lay under it, as it did on an
    upright phone before the rule for that above. The plate keeps 4rem clear at its right on these screens too. */
-@media (pointer: coarse) and (min-width: 700px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+@media (orientation: landscape) and (min-width: 700px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   .plate {
     margin-right: max(0px, calc(4rem - (100vw - var(--narrow)) / 2));
   }
