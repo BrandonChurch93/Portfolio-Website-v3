@@ -21,6 +21,10 @@ import type { Stage } from '../../world/stage';
 // over a clear pixel it would be mixed after it, a brighter fringe. There they stay as the canvas draws them.
 // The picture is drawn in strips, one a frame, each read back without waiting, and shown whole once all are in. Both
 // canvases cover the same box and map the same view onto it.
+// A picture may be made over one that is up (begin's `over`): the world has more in it than the picture that is up
+// was taken of, the rest of it made after the first screen. The one that is up stays up, and the canvas goes on
+// clearing what it cleared, until the new one is whole. Then they change places in one frame (change), so the city
+// is never seen soft between the two.
 
 export interface SharpParts {
   // What never changes: drawn into the picture, and cleared in the world's canvas, each by its own material
@@ -42,20 +46,25 @@ export interface SharpParts {
 export interface Sharp {
   // Sets the canvas's own edge smoothing to mix a cleared pixel as the canvas holds it: again after its passes are made new.
   edges(): void;
-  // What it holds, for a script: whether it is shown, the picture's size, and whether the canvas's passes are set for it.
-  state(): { shown: boolean; size: [number, number]; marked: boolean; held: boolean };
+  // What it holds, for a script: whether it is shown, the picture's size, whether the canvas's passes are set for it,
+  // and whether an older picture is still up under a newer one.
+  state(): { shown: boolean; size: [number, number]; marked: boolean; held: boolean; old: boolean };
   // The screen has more pixels than the canvas.
   wanted(): boolean;
-  // The picture is shown, and the canvas is to clear in front of it.
+  // A picture is shown, and the canvas is to clear in front of it.
   ready(): boolean;
+  // A picture is in the making.
   busy(): boolean;
-  begin(parts: SharpParts): void;
+  // Begins a picture. over: the one that is up stays up, and what the canvas clears stays as it is, until the new
+  // one is whole.
+  begin(parts: SharpParts, over?: boolean): void;
   // Lets a still thing's own material clear itself where the canvas clears: called before its program is made. Drawn
   // by a twin over it, a thing gilded on the same face (the spire's gold on its stone) was cleared with it.
   own(m: THREE.Mesh): void;
   // One strip of the picture, after a frame. Or all of them, waited for.
   step(all?: boolean): void;
-  // The clearing on or off, for the frame about to be drawn.
+  // The clearing on or off, for the frame about to be drawn. Turned on, a new picture that waited takes the old
+  // one's place first.
   holes(on: boolean): void;
   drop(): void;
   dispose(): void;
@@ -103,7 +112,7 @@ const STRIP = { rows: 160, over: 24 };
 // sways a little.
 const COVER = 0.25;
 
-type Job = { density: number; rows: number; wide: number; next: number; pending: number; done: boolean; gone: boolean; scene?: THREE.WebGLRenderTarget; toned?: THREE.WebGLRenderTarget; out?: THREE.WebGLRenderTarget; which?: THREE.WebGLRenderTarget; smaa?: SMAAPass };
+type Job = { no: number; density: number; rows: number; wide: number; next: number; pending: number; done: boolean; whole: boolean; gone: boolean; scene?: THREE.WebGLRenderTarget; toned?: THREE.WebGLRenderTarget; out?: THREE.WebGLRenderTarget; which?: THREE.WebGLRenderTarget; smaa?: SMAAPass };
 // How far round a still thing, in the picture's pixels, what is behind its edge is kept. And how far round a tree, in
 // the canvas's pixels, the still things are left as the canvas draws them.
 const RING = 3, KEPT = 3;
@@ -136,7 +145,12 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   // The picture's canvas is in the page only while there is a picture: on a screen that needs none (a desktop at its
   // own density) nothing is added to the page at all.
   let under: HTMLCanvasElement | null = null, pen: CanvasRenderingContext2D | null = null;
-  const unhang = () => { if (under) { under.width = under.height = 0; under.remove(); } under = null; pen = null; };
+  // While a picture is made over one that is up: the one that is up, what the canvas is to clear once the new one
+  // has its place (next, and the land's twins put aside), and whether the new one is whole and waits for the next
+  // frame (swap).
+  let up: HTMLCanvasElement | null = null, next: { keep: THREE.DataTexture; held: [number, number, number, number] } | null = null, aside: THREE.Mesh[] = [], swap = false;
+  const away = (c: HTMLCanvasElement | null) => { if (c) { c.width = c.height = 0; c.remove(); } };
+  const unhang = () => { away(under); away(up); under = up = null; pen = null; };
 
   // The clearing: each still thing drawn again over itself, a hair nearer, clear and where no tree is.
   const cover = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
@@ -177,16 +191,22 @@ void main() {
   // touches a kept one.
   const hand = handheld();
   const WAS_MAIN = 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nvoid main() {\n\tif ( uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 ); return; }';
-  const on = { value: 0 }, keeps = { value: keep };
+  // A thing owned while a picture is up or in the making is in neither (the stand ins, made with the rest of the
+  // world): it clears itself by a flag of its own (late), which is on only under a picture begun after it was owned.
+  // Until then the canvas draws it, over the picture that is up.
+  const on = { value: 0 }, late = { value: 0 }, keeps = { value: keep };
+  let need = 0, since = 0;
   const owned = new WeakSet<THREE.Material>();
   const own = (mesh: THREE.Mesh) => {
     for (const m of [mesh.material].flat()) {
       if (owned.has(m)) continue;
       owned.add(m);
+      const waits = shown || !!job;
+      if (waits) need = made + 1;
       const was = m.onBeforeCompile, key = m.customProgramCacheKey;
       m.onBeforeCompile = (sh, renderer) => {
         was.call(m, sh, renderer);
-        Object.assign(sh.uniforms, { uSharpKeep: keeps, uSharpHeld: { value: held }, uSharpOn: on });
+        Object.assign(sh.uniforms, { uSharpKeep: keeps, uSharpHeld: { value: held }, uSharpOn: waits ? late : on });
         // Its own main becomes a function, called by a main that reads the map. Only a shader with the one main.
         if (hand) sh.fragmentShader = sh.fragmentShader.replace(MAIN, WAS_MAIN);
         else if (sh.fragmentShader.split(MAIN).length === 2) sh.fragmentShader = sh.fragmentShader.replace(MAIN, OWN) + CLEARS;
@@ -266,6 +286,16 @@ void main() {
   // showed through it there too, a dark thread under a dome's rim. It is held to its cover like every other pixel the
   // canvas leaves (number 192), so with the picture under it it sums to no more than white.
   let shut: { wide: number; top: number; tall: number; at: Uint8Array; rim: Uint8Array } | null = null, shutting: Promise<void> | null = null, made = 0;
+  // What the canvas clears from now on: by the newest picture's map.
+  const clearBy = () => {
+    if (!next) return;
+    keep.dispose();
+    keep = next.keep;
+    for (const m of clears.values()) m.uniforms.uSharpKeep.value = keep;
+    keeps.value = keep;
+    held.set(...next.held);
+    next = null;
+  };
   const spread = (px: Uint8Array, cw: number, ch: number) => {
     // The canvas has whole rows and whole columns, and the buffer's size may be a part of a pixel over (a stage 1799
     // tall at 1.5 is 2698.5): the map is laid out, and read, by the whole ones.
@@ -293,17 +323,17 @@ void main() {
       for (let v = Math.max(0, y - B); v <= Math.min(tall - 1, y + B); v++) beside.fill(64, v * W + Math.max(0, x - B), v * W + Math.min(W, x + B + 1));
       for (let v = Math.max(0, y - I); v <= Math.min(tall - 1, y + I); v++) inner.fill(1, v * W + Math.max(0, x - I), v * W + Math.min(W, x + I + 1));
     }
-    keep.dispose();
     // Kept 255, cleared beside a kept one 64, cleared 0: a twin clears under a half, a still thing leaves at once under an eighth.
-    keep = new THREE.DataTexture(at.map((v, i) => (v ? 255 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
-    keep.magFilter = keep.minFilter = THREE.NearestFilter;
-    keep.unpackAlignment = 1;
-    keep.needsUpdate = true;
-    for (const m of clears.values()) m.uniforms.uSharpKeep.value = keep;
-    keeps.value = keep;
+    const kept = new THREE.DataTexture(at.map((v, i) => (v ? 255 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
+    kept.magFilter = kept.minFilter = THREE.NearestFilter;
+    kept.unpackAlignment = 1;
+    kept.needsUpdate = true;
+    // Under a picture that is up the canvas goes on clearing by that picture's own map, until the new one has its place.
+    next?.keep.dispose();
     // Half a row over, the lookup fell on the line between two rows of the map and a drawer took either. Half a column
     // over, each row of the map lay half a pixel further along than the one above it.
-    held.set(1 / W, Math.floor(H), top, 1 / tall);
+    next = { keep: kept, held: [1 / W, Math.floor(H), top, 1 / tall] };
+    if (!up) clearBy();
     shut = { wide: W, top, tall, at: empty, rim: inner };
   };
   const drawn = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine;
@@ -311,8 +341,8 @@ void main() {
 
   // Draws only these, into a target, with the camera on this much of the stage, and puts everything back.
   const alone = (what: THREE.Object3D[], target: THREE.WebGLRenderTarget, top: number, tall: number) => {
-    const was = new Map<THREE.Object3D, boolean>(), clearing = on.value;
-    on.value = 0;
+    const was = new Map<THREE.Object3D, boolean>(), clearing = on.value, clearingLate = late.value;
+    on.value = late.value = 0;
     stage.scene.traverse((o) => { if (o !== stage.scene) was.set(o, o.visible); });
     stage.scene.traverse((o) => { if (drawn(o)) o.visible = false; });
     for (const o of what) {
@@ -332,6 +362,7 @@ void main() {
     r.setRenderTarget(prev);
     for (const [o, v] of was) o.visible = v;
     on.value = clearing;
+    late.value = clearingLate;
   };
 
   const density = (): number => {
@@ -429,7 +460,26 @@ void main() {
     }
   };
 
-  const holes = (yes: boolean) => { twins.visible = yes && shown; on.value = twins.visible ? 1 : 0; };
+  // The new picture takes the old one's place: the old canvas leaves the page, the new one is shown, and the canvas
+  // clears by the new one's map from the frame about to be drawn. All in one frame, before it is drawn.
+  const change = () => {
+    if (!swap) return;
+    swap = false;
+    away(up);
+    up = null;
+    if (under) under.style.visibility = 'visible';
+    clearBy();
+    for (const t of [...twins.children]) twins.remove(t);
+    for (const t of aside) twins.add(t);
+    aside = [];
+    since = job?.no ?? since;
+  };
+  const holes = (yes: boolean) => {
+    if (yes) change();
+    twins.visible = yes && shown;
+    on.value = twins.visible ? 1 : 0;
+    late.value = twins.visible && since >= need ? 1 : 0;
+  };
 
   return {
     own,
@@ -439,15 +489,23 @@ void main() {
       size: [under?.width ?? 0, under?.height ?? 0],
       marked: stage.composer.passes.some((p) => (p as ShaderPass).material?.fragmentShader?.includes(MARKED)),
       held: stage.composer.passes.some((p) => p instanceof SMAAPass && (p as unknown as { _materialBlend: THREE.ShaderMaterial })._materialBlend.fragmentShader.includes(HELD)),
+      old: !!up,
     }),
     wanted: () => (devicePixelRatio || 1) > r.getPixelRatio() * 1.02,
     ready: () => shown,
-    busy: () => !!job && !shown,
-    begin(p) {
-      this.drop();
+    busy: () => !!job && !job.whole,
+    begin(p, over = false) {
+      if (over && shown && under) {
+        // The picture that is up stays up (one that waited to take its place takes it first), and its job is done with.
+        change();
+        free();
+        up = under;
+        under = null;
+        pen = null;
+      } else this.drop();
       parts = p;
       const d = density();
-      if (d <= r.getPixelRatio() * 1.02) { parts = null; return; }
+      if (d <= r.getPixelRatio() * 1.02) { this.drop(); return; }
       edges();
       const rows = Math.max(1, Math.round((p.band[1] - p.band[0]) * d)), wide = Math.max(1, Math.round(stage.width * d));
       under = document.createElement('canvas');
@@ -456,7 +514,7 @@ void main() {
       under.width = wide;
       under.height = rows;
       pen = under.getContext('2d');
-      if (!pen) { unhang(); parts = null; return; }
+      if (!pen) { this.drop(); return; }
       canvas.after(under);
       under.style.top = `${(100 * p.band[0]) / stage.height}%`;
       under.style.height = `${(100 * rows) / d / stage.height}%`;
@@ -470,7 +528,8 @@ void main() {
         t.matrixWorld.copy(m.matrixWorld);
         t.frustumCulled = m.frustumCulled;
         t.renderOrder = 1e6;
-        twins.add(t);
+        if (up) aside.push(t);
+        else twins.add(t);
       }
       const read = stage.composer.readBuffer, W = Math.floor(read.width), H = read.height, k = H / stage.height;
       cover.setSize(Math.max(1, Math.ceil(W * COVER)), Math.max(1, Math.ceil((p.band[1] - p.band[0]) * k * COVER)));
@@ -481,11 +540,11 @@ void main() {
       const one = ++made;
       shutting = r.readRenderTargetPixelsAsync(cover, 0, 0, cw, ch, px).then(() => { if (one === made && !shut && parts) spread(px, cw, ch); }, () => { if (one === made && job) job.gone = true; });
       band.set(1 / W, H - p.band[1] * k, 1 / ((p.band[1] - p.band[0]) * k), 0);
-      job = { density: d, rows, wide, next: 0, pending: 0, done: false, gone: false };
+      job = { no: one, density: d, rows, wide, next: 0, pending: 0, done: false, whole: false, gone: false };
     },
     step(all = false) {
       const j = job;
-      if (!j || shown || !parts) return;
+      if (!j || j.whole || !parts) return;
       if (j.gone) { this.drop(); return; }
       // No strip before the smoothing pass has its two lookup pictures: it would be drawn with hard edges.
       if (lookups > 0) return;
@@ -496,16 +555,24 @@ void main() {
       j.scene?.dispose(); j.toned?.dispose(); j.out?.dispose(); j.which?.dispose();
       j.scene = j.toned = j.out = j.which = j.smaa = undefined;
       smooth.setSize(1, 1);
+      j.whole = true;
+      // Over a picture that is up, the new one waits for the next frame, which is drawn for it (holes).
+      if (up) { swap = true; return; }
       shown = true;
+      since = j.no;
       if (under) under.style.visibility = 'visible';
     },
     holes,
     drop() {
       free();
-      shown = false;
+      shown = swap = false;
+      since = 0;
       holes(false);
       parts = null;
       for (const t of [...twins.children]) twins.remove(t);
+      aside = [];
+      next?.keep.dispose();
+      next = null;
       unhang();
     },
     dispose() {

@@ -132,6 +132,12 @@ export function createWorld(): WorldPiece {
   // The city at the screen's density where the canvas has less (./sharp.ts), and for a frozen frame what it was taken
   // for. full: the next frame draws the whole canvas, after the clearing in it was put away.
   let sharp: Sharp | null = null, sharpFor = '', full = false, hazed: Far | null = null;
+  // soon: the first screen's own parts are drawn, and the city's picture may be taken of them without waiting for
+  // the rest of the world. Until now it was taken only once the whole world was made, so where the canvas has fewer
+  // pixels than the screen (the middle and low grades on a desktop) the city came soft and turned sharp seconds
+  // later. retake: the rest is made, and a new picture is being taken of the world as it is now while the first
+  // stays up.
+  let soon = false, retake = false;
   let seen = true, stale = true, moving = false, warming = false, cast = 3, hold: number | null = null, only: PartName | null = null, close: readonly [number, number, number] | null = null, zoom = 3;
   let lampUV = { x: 0.6, y: 0.3, led: 0 }, reach = 1, first = 0;
   // The sky's light: where it is in the host, as the cursor's is told, and its strength as a share of the cursor's.
@@ -233,7 +239,7 @@ export function createWorld(): WorldPiece {
     unsharp();
   };
 
-  const unsharp = () => { if (sharp && (sharp.ready() || sharp.busy())) { sharp.drop(); full = true; } };
+  const unsharp = () => { retake = false; if (sharp && (sharp.ready() || sharp.busy())) { sharp.drop(); full = true; } };
   // What of the world never changes on the screen, what stands round it and over it, and the rows it covers.
   const STILL: readonly PartName[] = ['land', 'towers', 'spire', 'pyramid', 'rest'];
   const solid = (m: THREE.Mesh, shown = m.visible) => m.isMesh && shown && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
@@ -326,11 +332,13 @@ export function createWorld(): WorldPiece {
       if (p.on && p.part.update?.(s) && !still) moving = true;
     }
     if (moon && casting) { moon.shadow.needsUpdate = true; if (cast > 0) { cast--; stale = true; } }
-    // The city at the screen's density: taken once the whole world is made and its shadows drawn, and in a frozen
-    // frame again for each moment and place of the cursor, so a still is always the same picture.
-    const sharpens = !!sharp && first > 0 && only === null && close === null && left.size === 0 && !stage.isMaking() && sharp.wanted();
+    // The city at the screen's density: taken once the first screen's own parts are made and their shadows drawn
+    // (soon), again once the whole world is (retake: the first stays up until the second is whole, shadows drawn
+    // again and all), and in a frozen frame again for each moment and place of the cursor, so a still is always the
+    // same picture.
+    const sharpens = !!sharp && (first > 0 || soon) && only === null && close === null && left.size === 0 && !stage.isMaking() && sharp.wanted();
     const sharpKey = frozen ? `${now}|${lampUV.x}|${lampUV.y}|${skyUV.k > 0 ? `${skyUV.x}|${skyUV.y}|${skyUV.k}` : ''}` : 'live';
-    if (sharp && (!sharpens || sharpKey !== sharpFor || (cast > 0 && !frozen))) { unsharp(); sharpFor = sharpKey; }
+    if (sharp && (!sharpens || sharpKey !== sharpFor || (cast > 0 && !frozen && !retake))) { unsharp(); sharpFor = sharpKey; }
     sharp?.holes(sharpens);
     // The moon's shadows are drawn into their own map whatever is drawn of the canvas, so a frame that draws them
     // draws only what is on the screen. What lies outside is drawn again when the screen comes to it.
@@ -339,16 +347,23 @@ export function createWorld(): WorldPiece {
     stage.setWindow(all ? null : view![0], all ? 0 : view![1]);
     drew = all ? [-Infinity, Infinity] : [Math.max(0, view![0]), Math.min(stage.height, view![1])];
     stage.render();
-    if (sharp && sharpens && !sharp.ready() && (frozen || cast === 0)) {
-      if (!sharp.busy()) { ownStill(); const p = sharpParts(); if (p) { mark('sharp begin', { rows: p.band[1] - p.band[0] }); sharp.begin(p); } }
+    if (sharp && sharpens && (retake || !sharp.ready()) && (frozen || cast === 0)) {
+      if (!sharp.busy()) { ownStill(); const p = sharpParts(); if (p) { mark('sharp begin', { rows: p.band[1] - p.band[0] }); sharp.begin(p, retake); } }
       if (sharp.busy()) {
         sharp.step(frozen);
-        if (sharp.ready()) {
+        if (sharp.ready() && !sharp.busy()) {
           mark('sharp ready');
+          // The second picture is whole: the next frame gives it the first one's place (holes).
+          retake = false;
           // A frozen frame is drawn again at once with the city cleared over its picture. A live one is next frame.
           if (frozen) { sharp.holes(true); if (moon) moon.shadow.needsUpdate = false; stage.render(); }
         }
         stale = true;
+      } else if (retake) {
+        // No second picture can be made: the first is not of the world as it is, and goes.
+        retake = false;
+        sharp.drop();
+        full = stale = true;
       }
     }
     if (log) mark(casting ? 'cast' : 'frame', { ms: stage.frameMs, rows: all ? stage.height : drew[1] - drew[0], on: parts.filter((p) => p.on).map((p) => p.name).join(' ') });
@@ -494,6 +509,10 @@ export function createWorld(): WorldPiece {
       watch.observe(h);
       near = new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen) { stale = true; frame(); } });
       near.observe(h);
+      // Not on a phone or an iPad: there the second picture and the buffers it is made in would be held while the
+      // rest of the world is made, when such a device has the least memory to spare. They keep the one picture,
+      // taken once the whole world is made.
+      soon = under.length > 0 && !handheld();
       off = clock.onFrame(frame);
       stale = true;
       frame();
@@ -526,7 +545,10 @@ export function createWorld(): WorldPiece {
         if (stage !== live) return;
         if (later) { const tier = later; later = null; retier(tier); }
         cast = 3;
-        unsharp();
+        // A picture of the first screen's own parts that is up stays up, while the moon's shadows are drawn again
+        // and a second is taken. Under a held clock, and with no picture up, as before: it is taken anew.
+        if (sharp?.ready() && !clock.isFrozen() && hold === null) retake = true;
+        else unsharp();
         stale = true;
         frame();
         early?.drawn();
