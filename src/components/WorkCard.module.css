@@ -250,7 +250,11 @@
   padding-bottom: calc(var(--u) * 4);
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: max(10.5px, calc(var(--u) * 11));
+  /* 12.84 units is 14 px on a MacBook's card (501 px wide), where 11 units was 12 (number 25). The fullest foot
+     there is, Kestrel's on All Work (three links and Case study, 29 em and the gap), takes 384 of the foot's 416
+     units at this size, so the foot is one row on every card wide enough to leave the floor, 376 px and over. A
+     narrower card keeps 10.5 px, and 10 under 290, to the pixel. */
+  font-size: max(10.5px, calc(var(--u) * 12.84));
   letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
@@ -320,6 +324,10 @@
 .arrow {
   display: inline-block;
   font-family: var(--font-body);
+  /* Heavier than the words beside it: at 400 the shaft of Inter's arrow is 0.081 of the type's size, thinner than
+     the stems of the capitals it follows (0.09). At 600 it is 0.105. Where a machine's own typeface draws the
+     arrow, it is asked for the same weight. */
+  font-weight: 600;
   letter-spacing: 0;
   transition: translate var(--dur-2) var(--ease-settle);
 }
