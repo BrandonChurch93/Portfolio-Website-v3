@@ -13,7 +13,8 @@ import { BELL } from './form';
 // What it is drawn from: photographs of kerosene engines at lift off and in flight (the list is in the package's
 // note). Close under the bell the fire is narrow, orderly and its palest; further down it tears into rolling heads
 // with darker, sooty pockets between them; it necks in under the bell on the ground and spreads as the air thins;
-// and on the ground it turns sideways and rolls out as a low bank of lit dust that outlasts it.
+// it narrows down its length and ends in a point; and on the ground it turns sideways and rolls out as a low bank of
+// lit dust that outlasts it.
 // It is drawn in layers of the stream's colors, flame at its edge, hot inside it, pale only in its core. Ember is
 // left out: added dimly over the dark ground it reads as brown smoke.
 
@@ -25,8 +26,15 @@ import { BELL } from './form';
 // Nothing of it is drawn further than `long` under the mouth: at the launch's end the mouth stands 316 units over the
 // top of his MacBook's screen, and the pad hides the rocket once its mouth is `long` and 30 more over what the host shows.
 export const PLUME = { full: 280, first: 60, r0: 16.5, widen: 0.07, neck: 2.5, bulge: 8, thin: 900, half: 126, long: 316, flicker: 0.07 } as const;
+// Its end. It narrows to a point: its outline closes in down its length to nothing at its end, and nothing of it is
+// drawn past its end or outside its outline. `point` is how late the narrowing comes: at 1 its width falls away
+// evenly from the bell to its end, a long thin point; at 2 it keeps its body past the middle and closes in over its
+// last part, a shorter point. `body` is the share of its fire it keeps to its very end, so its point is closed by
+// its width and is not torn open.
+export const TAIL = { point: 2, body: 0.15 } as const;
 // How it tears: the share of its length where the rolling begins and where it is whole, how far the rolling moves its
-// edge, how dark the sooty pockets are, how much it deepens by its tail, and the share of its length past which pieces of it may come away.
+// edge, how dark the sooty pockets are, how much it deepens by its tail, and how much of the stir is let work on its
+// last part, where little of it is left.
 export const TEAR = { from: 0.1, whole: 0.6, edge: 0.5, soot: 0.75, deep: 0.5, loose: 0.4 } as const;
 // The plume's core: its half width at the mouth, how far down its first shock diamond stands and how far apart they
 // are, in units from where the plume begins inside the bell, how long the core is as a share of the plume, and the
@@ -113,13 +121,17 @@ void main(){
       // under the bell it is stirred only by fine streaks that run down it fast, so it is orderly there. Further down
       // it is rolled by slower, larger heads, which carry its edge in and out, and the fire is where the field is over
       // a threshold, so it ends in crisp tongues and stays bright to its edge.
+      // It narrows to a point at its end.
+      w = max(w * (1.0 - pow(t, ${n(TAIL.point)})), 0.25);
       float x = u / w, roll = smoothstep(${n(TEAR.from)}, ${n(TEAR.whole)}, t);
       float n1 = ff(vec2(x * 2.4, s * 0.016 - uTime * 11.0)), n2 = ff(vec2(x * 6.0 + 3.0, s * 0.045 - uTime * 19.0));
       float nb = ff(vec2(u * 0.045 + 17.0, s * 0.03 - uTime * 4.5)), ns = ff(vec2(u * 0.075 + 31.0, s * 0.024 - uTime * 3.6));
       // Fine streaks down its length, plain where it is orderly and lost where it rolls.
       float st = ff(vec2(x * 9.0 + 1.3, s * 0.009 - uTime * 15.0));
-      float shape = (1.0 - x * x) * (1.0 - pow(t, 1.5));
-      // The stir is held to the body, so a tongue stays joined to the flame; only in its last part may pieces come away.
+      // Inside its outline the fire thins toward its tail. Outside its outline there is none, and past its end none.
+      float inside = 1.0 - x * x;
+      float shape = (inside > 0.0 ? inside * (1.0 - ${n(1 - TAIL.body)} * pow(t, 1.5)) : inside) - 2.0 * smoothstep(0.97, 1.03, s / L);
+      // The stir is held to the body, so a tongue stays joined to the flame; in its last part more of it is let work.
       float held = mix(clamp(shape * 3.0, 0.0, 1.0), 1.0, ${n(TEAR.loose)} * smoothstep(0.6, 0.95, t)) * (1.0 - 0.35 * smoothstep(0.75, 1.0, t));
       float field = shape + (0.42 * (n1 - 0.5) * smoothstep(0.0, 60.0, s) + 0.18 * (n2 - 0.5) + roll * (${n(TEAR.edge)} * (nb - 0.5) + 0.12 * (fn(vec2(u * 0.23 + 5.0, s * 0.17 - uTime * 7.0)) - 0.5))) * held;
       // Its edge is soft where it is orderly and sharper where it rolls.
