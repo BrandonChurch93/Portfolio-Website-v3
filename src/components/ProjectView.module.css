@@ -57,6 +57,13 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* While the page is still being read, the block is not whole and stands shorter than it will. Its rule was drawn
+   at that early foot, above its place, and then came down (number 246). It waits until something follows the
+   block, which is when the block has been read to its end. */
+.first:not(:has(+ *)) {
+  border-bottom-color: transparent;
+}
+
 .head {
   grid-area: head;
   min-width: 0;
