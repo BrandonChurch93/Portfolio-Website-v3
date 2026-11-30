@@ -61,6 +61,9 @@ export interface Sharp {
   // Lets a still thing's own material clear itself where the canvas clears: called before its program is made. Drawn
   // by a twin over it, a thing gilded on the same face (the spire's gold on its stone) was cleared with it.
   own(m: THREE.Mesh): void;
+  // Lets a thing with a cover of its own (the spire's ring) be laid by the canvas over a cleared pixel: called before
+  // its program is made (TRIAL 126).
+  rides(m: THREE.Mesh): void;
   // One strip of the picture, after a frame. Or all of them, waited for.
   step(all?: boolean): void;
   // The clearing on or off, for the frame about to be drawn. Turned on, a new picture that waited takes the old
@@ -212,6 +215,28 @@ void main() {
         else if (sh.fragmentShader.split(MAIN).length === 2) sh.fragmentShader = sh.fragmentShader.replace(MAIN, OWN) + CLEARS;
       };
       m.customProgramCacheKey = () => `${key.call(m)}:sharp`;
+      m.needsUpdate = true;
+    }
+  };
+  // A thing laid over the still things with a cover of its own. A cleared pixel is marked by a cover of minus 1, and
+  // laid on it as on anything else (its cover, plus what is there times the rest) a half covered edge came out at
+  // twice its cover less 1: under nothing below half, and with more light than cover above it. So while the clearing
+  // is on the larger of the two covers is taken (holes): its own over a mark or over the night, 1 over anything the
+  // canvas draws. And its material is told where the canvas clears (sharpCleared): there the page lays it on the
+  // picture after the screen's encoding, as it lays it on the night.
+  const riding = new Set<THREE.Material>();
+  const rides = (mesh: THREE.Mesh) => {
+    for (const m of [mesh.material].flat()) {
+      if (riding.has(m)) continue;
+      riding.add(m);
+      const was = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, renderer) => {
+        was.call(m, sh, renderer);
+        Object.assign(sh.uniforms, { uSharpKeep: keeps, uSharpHeld: { value: held }, uSharpOn: on });
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nfloat sharpCleared() { return uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ? 1.0 : 0.0; }\nvoid main() {');
+      };
+      m.customProgramCacheKey = () => `${key.call(m)}:rides`;
+      m.defines = { ...m.defines, SHARP_RIDES: '' };
       m.needsUpdate = true;
     }
   };
@@ -479,10 +504,12 @@ void main() {
     twins.visible = yes && shown;
     on.value = twins.visible ? 1 : 0;
     late.value = twins.visible && since >= need ? 1 : 0;
+    for (const m of riding) m.blendEquationAlpha = twins.visible ? THREE.MaxEquation : null;
   };
 
   return {
     own,
+    rides,
     edges,
     state: () => ({
       shown,
