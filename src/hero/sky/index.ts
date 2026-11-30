@@ -479,25 +479,49 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
         gl.activeTexture(gl.TEXTURE0);
         return tex;
       };
-      // A soft oval drawn into a picture w by h that begins at (ox, oy) of the hidden stars'.
-      const smudge = (m: Smudge, w: number, h: number, ox: number, oy: number) => {
-        const sp = deep!.smudge;
-        gl.useProgram(sp.p);
+      // A soft oval told to a shader that draws it, or that works its light out again (SMUDGE in shaders.ts).
+      const tell = (pr: Prog, m: Smudge) => {
+        gl.useProgram(pr.p);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, maskTex);
         gl.activeTexture(gl.TEXTURE0);
-        gl.uniform1i(sp.u('uMask'), 1);
-        gl.uniform3f(sp.u('uGrid'), mask.cols, mask.rows, GAS.mask);
-        gl.uniform1f(sp.u('uS'), s);
+        gl.uniform1i(pr.u('uMask'), 1);
+        gl.uniform3f(pr.u('uGrid'), mask.cols, mask.rows, GAS.mask);
+        gl.uniform1f(pr.u('uS'), s);
+        gl.uniform4f(pr.u('uAt'), m.at[0], m.at[1], Math.cos(m.turn), Math.sin(m.turn));
+        gl.uniform2f(pr.u('uLong'), m.long, m.flat);
+        gl.uniform3fv(pr.u('uTone'), m.tone);
+        gl.uniform4fv(pr.u('uFalls'), m.falls);
+        gl.uniform4f(pr.u('uWide'), m.wide[0], m.wide[1], m.show[0], m.show[1]);
+        gl.uniform1f(pr.u('uGrain'), m.grain);
+      };
+      // A soft oval drawn into a picture w by h that begins at (ox, oy) of the hidden stars'. For a far galaxy's
+      // first pass it is told the square of the hidden stars' picture it lies on (`on`: the corner and size of a
+      // copy made by under). Told none, the copy's sampler is given the mask's picture, which it never reads.
+      const smudge = (m: Smudge, w: number, h: number, ox: number, oy: number, on: [number, number, number] = [0, 0, 0]) => {
+        const sp = deep!.smudge;
+        tell(sp, m);
         gl.uniform2f(sp.u('uOff'), ox, oy);
-        gl.uniform4f(sp.u('uAt'), m.at[0], m.at[1], Math.cos(m.turn), Math.sin(m.turn));
-        gl.uniform2f(sp.u('uLong'), m.long, m.flat);
-        gl.uniform3fv(sp.u('uTone'), m.tone);
-        gl.uniform4fv(sp.u('uFalls'), m.falls);
-        gl.uniform4f(sp.u('uWide'), m.wide[0], m.wide[1], m.show[0], m.show[1]);
-        gl.uniform1f(sp.u('uGrain'), m.grain);
+        gl.uniform1i(sp.u('uUnder'), on[2] > 0 ? 2 : 1);
+        gl.uniform3fv(sp.u('uPlace'), on);
         rect(sp, m.at[0] - ox - m.reach, m.at[1] - oy - m.reach, m.at[0] - ox + m.reach, m.at[1] - oy + m.reach, w, h);
       };
+
+      // The far galaxies' first pass, before anything is laid over the hidden stars: no light, only how early the
+      // stars under each far galaxy show beside its light (EARLY in shaders.ts). Their light is added last, as it
+      // always was, so the picture's light is summed in the order it always was.
+      const far = farGalaxies(p, s);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plate.fb);
+      gl.viewport(0, 0, W, plateH);
+      gl.disable(gl.BLEND);
+      gl.colorMask(false, false, false, true);
+      for (const m of far) {
+        const x0 = Math.floor(m.at[0] - m.reach), y0 = Math.floor(m.at[1] - m.reach), S = Math.ceil(2 * m.reach) + 2, was = under(x0, y0, S);
+        smudge(m, W, plateH, 0, 0, [x0, y0, S]);
+        gl.deleteTexture(was);
+      }
+      gl.colorMask(true, true, true, true);
+      gl.enable(gl.BLEND);
 
       // The things to find: each galaxy's points are summed in a float picture of its own, a part to a channel, and
       // that is laid into the hidden stars' picture as the stars are. Without a float picture to sum in, or points
@@ -556,7 +580,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       // more light than the hidden stars' picture can, and that is laid in as a galaxy is. Without a float picture
       // there is none.
       if (floatOk) {
-        const pic = clusterPicture(p, s), S = pic.size, own = target(gl, S, S, true), ball = clusterStars(p, s), lp = deep.lay;
+        const pic = clusterPicture(p, s), S = pic.size, own = target(gl, S, S, true), ball = clusterStars(p, s), heart = clusterHeart(p, s), lp = deep.lay;
         ballStars = ball.count;
         gl.viewport(0, 0, S, S);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -567,21 +591,36 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
         gl.bufferData(gl.ARRAY_BUFFER, ball.data, gl.STATIC_DRAW);
         gl.bindVertexArray(splatVao);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, ball.count);
-        smudge(clusterHeart(p, s), S, S, pic.x, pic.y);
+        // The cluster's stars once more, into a second picture that keeps at each place the most light any one of
+        // them gives there, not their sum. It tells one star's own light from the crowd's (DEEP_LAY_FS), and is let
+        // go with the cluster's own picture.
+        const one = target(gl, S, S, true);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.blendEquation(gl.MAX);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, ball.count);
+        gl.blendEquationSeparate(gl.FUNC_ADD, gl.MAX);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, own.fb);
+        smudge(heart, S, S, pic.x, pic.y);
         gl.blendEquation(gl.FUNC_ADD);
         gl.bindFramebuffer(gl.FRAMEBUFFER, plate.fb);
         gl.viewport(0, 0, W, plateH);
         const was = under(pic.x, pic.y, S);
         gl.disable(gl.BLEND);
-        gl.useProgram(lp.p);
+        tell(lp, heart);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, one.tex);
+        gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, own.tex);
         gl.uniform1i(lp.u('uAcc'), 0);
         gl.uniform1i(lp.u('uUnder'), 2);
+        gl.uniform1i(lp.u('uOne'), 3);
         gl.uniform3f(lp.u('uPlace'), pic.x, pic.y, S);
         rect(lp, pic.x, pic.y, pic.x + S, pic.y + S, W, plateH);
         gl.enable(gl.BLEND);
         gl.deleteFramebuffer(own.fb);
         gl.deleteTexture(own.tex);
+        gl.deleteFramebuffer(one.fb);
+        gl.deleteTexture(one.tex);
         gl.deleteTexture(was);
       }
 
@@ -589,7 +628,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
       gl.bindFramebuffer(gl.FRAMEBUFFER, plate.fb);
       gl.viewport(0, 0, W, plateH);
       gl.blendEquationSeparate(gl.FUNC_ADD, gl.MAX);
-      for (const m of farGalaxies(p, s)) {
+      for (const m of far) {
         smudge(m, W, plateH, 0, 0);
         farCount++;
       }
