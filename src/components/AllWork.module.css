@@ -210,11 +210,19 @@
   color: var(--text);
 }
 
-/* A phone held sideways. Two across, a card stood 454 px tall on a screen 390 tall and none was ever whole. One
-   column there, of the card that lies on its side (`beside` in WorkCard.tsx), as wide as the home page's is on
-   that screen, so a whole card is on the screen. The same screens as the card's own rule in WorkCard.module.css,
-   and no other: an upright phone, an iPad and every desktop window keep the two columns they had. */
-@media (pointer: coarse) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+/* A phone held sideways, and any small window that lies on its side. Two across, a card stood 454 px tall on a
+   screen 390 tall and none was ever whole. One column there, of the card that lies on its side (`beside` in
+   WorkCard.tsx), as wide as the home page's is on that screen, so a whole card is on the screen.
+   Under 480 px tall, under a finger or under a mouse. From there to 640 px tall only where one card fits across
+   anyway, which is under 780 px wide: a card alone in its row lies on its side on those screens, whatever page it
+   is on (the card's own rule in WorkCard.module.css reads the card's width), and here it is no wider than the
+   home page's. A window from 480 px tall and from 780 px wide keeps its two upright cards across: one column of
+   cards on their side stood bare in it and showed no more of a card, since every card is whole in it from 509 to
+   583 px tall, by its width (measured: 523 at 780 wide, 509 at 800, 540 at 900, 565 at 1024, 583 at 1099). Shorter
+   than that they are not all whole, as they were not before this rule.
+   An upright phone, an iPad and every window from 640 px tall keep what they had. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px),
+  (orientation: landscape) and (min-width: 640px) and (max-width: 779.98px) and (max-height: 639.98px) {
   .grid {
     grid-template-columns: min(40rem, 100vw - 6.25rem);
     justify-content: center;

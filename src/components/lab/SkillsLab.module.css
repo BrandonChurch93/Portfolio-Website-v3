@@ -718,28 +718,52 @@
   }
 }
 
-/* A phone held sideways. The one column of an upright phone opened this section on the desk alone there: its
-   picture was taller than the screen, with the title on its floor a screen further down. And About opened on its
-   title and his portrait, with the words a screen on.
-   Here the desk stands whole on one screen with the title on its floor, and his portrait stands beside About's
-   words, as it does on a wide screen. The rows between them, and the room between the sections, are as they were.
-   Only a touch screen this wide and this short (the same rule as the card's, in WorkCard.module.css): an upright
-   phone, an iPad held either way and every desktop window keep what they had. No size of type is changed. */
-@media (pointer: coarse) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
-  /* The desk, as tall as shows its top and the title on its floor on one screen: the title's foot is 84% of the way
-     down the picture, where the picture begins to fade into the page. 968 by 744 is the picture. */
+/* A phone held sideways, and any small window that lies on its side. The one column of an upright phone opened
+   this section on the desk alone there: its picture was taller than the screen, with the title on its floor off
+   the screen's foot, a screen further down on a phone.
+   Here the desk stands whole on one screen with the title on its floor. The picture is as tall as shows its top and
+   the title on one screen: the title's foot is 84% of the way down it, where it begins to fade into the page. 968
+   by 744 is the picture. It is never wider than it was, from one edge of the screen to the other, so a screen tall
+   enough for it keeps it as it was: the widest of these is, from 746 px tall.
+   Under 640 px tall, under a finger or under a mouse, the same window has the same desk, but for the phone's own
+   rule under this one. From 640 px tall only a window under a mouse is fitted, so the picture grows evenly as the
+   window is drawn taller: a touch screen that tall is an iPad held sideways, and it keeps the desk it had, as it
+   keeps its card (WorkCard.module.css). No size of type is changed. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px),
+  (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 745.98px) {
   .still {
     --tall: calc((100vh - 1.25rem) / 0.86);
     --tall: calc((100svh - 1.25rem) / 0.86);
-    width: min(100%, calc(var(--tall) * 968 / 744));
-    margin: 0 auto;
+    --wide: min(100% + 2 * var(--gut), calc(var(--tall) * 968 / 744));
+    width: var(--wide);
+    margin: 0 calc((100% - var(--wide)) / 2);
   }
 
   /* The picture's least width is a narrow upright phone's, where it is wider than the screen and cut at its sides. */
   .still img {
     min-width: 0 !important;
   }
+}
 
+/* A phone held sideways keeps the rule it had, letter for letter: the picture no wider than the column, centred by
+   the browser. On a phone the picture is narrower than the column, so the two rules ask for the same box. But
+   given the margin above, Safari's engine stood it a fraction of a pixel (under a tenth) from where its own
+   centring had it, on three phone sizes of six. The two rules part only on a touch screen under 774 px wide and
+   over 400 tall, where the picture stops at the column as it did. */
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+  .still {
+    width: min(100%, calc(var(--tall) * 968 / 744));
+    margin: 0 auto;
+  }
+}
+
+/* A window as short as a phone held sideways, under 520 px tall. About opened on its title and his portrait there,
+   with the words a screen on. Here his portrait stands beside About's words, as it does on a wide screen. The rows
+   above them, and the room between the sections, are as they were. From 520 px tall the title, his head and the
+   tabs over the foot of his portrait, where it fades, are on one screen as they stand, and they keep their places.
+   Under a finger or under a mouse, the same window has the same layout (the same rule as the foot's, in
+   SiteFoot.module.css, and as Contact's plate, in ContactLab.module.css). No size of type is changed. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
   /* His portrait beside the words, never the wider of the two. It fades into the page at its left, where the words
      end, and it stands a little above the title so his head is level with it.
      The words are longer than he is tall, so he holds his place beside them while they pass (below) and goes up
