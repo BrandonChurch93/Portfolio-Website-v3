@@ -249,7 +249,7 @@ export function createCpu(): StruckPiece {
     placeLamp();
   };
 
-  let held = false, owed = 0;
+  let held = false, owed = 0, built = 0, first = 0;
   const frame = (step = 0, force = false) => {
     if (!stage || !model || !life || !visible) return;
     owed += step;
@@ -308,7 +308,9 @@ export function createCpu(): StruckPiece {
       stage.lamp.shadow.bias = -0.0004;
       stage.lamp.shadow.normalBias = 0.0006;
       stage.lamp.shadow.radius = 3;
+      const t0 = performance.now();
       model = await buildCpu();
+      built = Math.round(performance.now() - t0);
       life = new Life(model.parts);
       shadowU = (model.shadow.material as THREE.ShaderMaterial).uniforms.uShadow as { value: number };
       const s = stage.scene;
@@ -352,6 +354,7 @@ export function createCpu(): StruckPiece {
       shards = shardMeshes(su, SHARDS_MOST);
       for (const m of shards) model.root.add(m);
       stage.resize();
+      const t1 = performance.now();
       apply(life.at(lifeIn.way, lifeIn.age, partData), 0, 60, time());
       await stage.warm();
       // Draws every state it can be in once, so no program is first needed in the middle of a strike.
@@ -362,6 +365,7 @@ export function createCpu(): StruckPiece {
       }
       apply(life.at(lifeIn.way, lifeIn.age, partData), 0, 60, time());
       stage.render();
+      first = Math.round(performance.now() - t1);
       ro = new ResizeObserver(() => { stage?.resize(); frame(0, true); });
       ro.observe(h);
       io = new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); if (visible) frame(0, true); });
@@ -401,7 +405,9 @@ export function createCpu(): StruckPiece {
     },
     // A close look at a point of the model, in millimetres, for building it.
     look(x: number, y: number, z: number, az = VIEW.az, el = VIEW.el, dist = 0.12) { forced = { az, el, d: dist, at: new THREE.Vector3(x, y, z).multiplyScalar(MM) }; frame(0, true); },
-    info() { const i = stage?.renderer.info.render; return { triangles: i?.triangles ?? 0, calls: i?.calls ?? 0, frameMs: stage?.frameMs ?? 0, anchor: CPU.strike }; },
+    // built and first: the milliseconds its model took to make and its first pictures took to draw, as the watch and
+    // the palette say theirs.
+    info() { const i = stage?.renderer.info.render; return { triangles: i?.triangles ?? 0, calls: i?.calls ?? 0, built, first, frameMs: stage?.frameMs ?? 0, anchor: CPU.strike }; },
   });
   return piece;
 }
