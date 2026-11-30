@@ -97,10 +97,6 @@ const shared = {
   // The cursor's glint: where it stands, in the camera's own space, and its color and strength.
   uGlintAt: { value: new THREE.Vector3(0, 0, 1) },
   uGlint: { value: color('pale', 0) },
-  // A light in the page's sky (a meteor, src/hero/sky): where it stands, in the camera's own space, and its color and
-  // strength. There is none until the sky says so, and then polished metal glints by it as it does by the cursor's.
-  uSkyAt: { value: new THREE.Vector3(0, 1, -1) },
-  uSky: { value: color('pale', 0) },
   // The page's stream as a light on what is near it: how much of it is there, 0 to 1, and how far under the core's
   // foot its leading end has run, in units. Until a page says otherwise it is all there: the lab's plain line.
   uStream: { value: new THREE.Vector2(1, STREAM_LONG) },
@@ -112,7 +108,6 @@ const shared = {
 export const world = {
   setCore(level: number): void { shared.uCoreLevel.value = level; },
   setGlint(at: THREE.Vector3, power: number): void { shared.uGlintAt.value.copy(at); shared.uGlint.value.copy(color('pale', power)); },
-  setSky(at: THREE.Vector3, power: number): void { shared.uSkyAt.value.copy(at); shared.uSky.value.copy(color('pale', power)); },
   setStream(on: number, long: number): void { shared.uStream.value.set(on, long); },
   setPointer(x: number, y: number): void { shared.uPointer.value.set(x, y); },
   uniforms: shared,
@@ -163,10 +158,6 @@ uniform float uCoreLevel;
 uniform float uCoreFall;
 uniform vec3 uGlintAt;
 uniform vec3 uGlint;
-#ifdef WORLD_GLINT
-	uniform vec3 uSkyAt;
-	uniform vec3 uSky;
-#endif
 #ifdef WORLD_BAKED
 	varying vec4 wLight;
 	varying vec3 wBounce;
@@ -198,11 +189,6 @@ const CORE_LIGHT = `
 {
 	vec3 wG = normalize( uGlintAt - geometryPosition );
 	reflectedLight.directSpecular += uGlint * saturate( dot( geometryNormal, wG ) ) * BRDF_GGX( wG, geometryViewDir, geometryNormal, material );
-	// A light in the sky, by the same rule and by a branch: with none, the sum is what it was.
-	if ( uSky.r > 0.0 ) {
-		vec3 wS = normalize( uSkyAt - geometryPosition );
-		reflectedLight.directSpecular += uSky * saturate( dot( geometryNormal, wS ) ) * BRDF_GGX( wS, geometryViewDir, geometryNormal, material );
-	}
 }
 #endif`;
 const BOUNCE = `
