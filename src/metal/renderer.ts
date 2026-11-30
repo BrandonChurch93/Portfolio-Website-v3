@@ -50,6 +50,10 @@ interface Plate extends PlateEntry {
   videoEl: HTMLVideoElement | null;
   loopEl: HTMLVideoElement | null;
   loopTex: WebGLTexture | null;
+  // The card's own colors have been whole since it was last at rest: its loop runs (frame). Once the loop has then
+  // moved on from its start it is in the window (draw), until the card is at rest again.
+  loopRuns: boolean;
+  loopShows: boolean;
   // The loop's clock as the page last read it playing, and when, with the film it was read from (EARLY). `from` is
   // the earliest moment the film's present turn can have begun by every reading of it, `due` that it was seen to
   // turn early and waits for its mend, `n` how many times that film has been mended, `parked` that it stands paused
@@ -281,7 +285,7 @@ class PlateRenderer {
     const ctx = entry.canvas.getContext('2d');
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
-      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null,
+      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null, loopRuns: false, loopShows: false,
       lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
@@ -769,8 +773,8 @@ class PlateRenderer {
       p.photoIn = frozen || this.still || !p.photoTex ? 1 : Math.min(1, p.photoIn + dt / PHOTO_IN);
       p.sig = '';
     }
-    // A card's loop plays while the card is awake, and goes back to its first frame once the card is at rest again.
-    // A frozen clock seeks it instead (seekVideos).
+    // A card's loop plays once the card's own colors are whole, and goes back to its first frame once the card is at
+    // rest again. A frozen clock seeks it instead (seekVideos).
     if (!frozen) for (const p of this.plates) {
       // A card that was put away when it was made has no loop until it is shown.
       if (!p.loopEl) this.loadLoop(p);
@@ -785,8 +789,18 @@ class PlateRenderer {
       // A film the mend has paused plays again when the mend's seek is done and not before (mendLoop). If its card
       // has gone back to rest meanwhile, it stays as a card at rest has it.
       if (k.parked) { k.parked = want && v.seeking; if (k.parked) continue; }
-      if (want && v.paused) v.play().catch(() => undefined);
+      // While the colors come up, the bronze of the still picture is in the window as well, and a loop that moved
+      // under it showed as two pictures at once. So the loop waits on its first frame until the colors are whole,
+      // then runs until the card is at rest again: through the fall, and on if the pointer comes back during it. A
+      // loop that has nothing yet is told to play at once, as it was, so that every browser fetches it; one whose
+      // first frame is in before the colors are whole is put back to wait.
+      if (p.hover.v >= 1) p.loopRuns = true;
+      else if (p.hover.v === 0) p.loopRuns = p.loopShows = false;
+      const run = want && (p.loopRuns || (v.readyState < 2 && !v.seeking));
+      if (run && v.paused) v.play().catch(() => undefined);
+      else if (want && !run && !v.paused) { v.pause(); if (v.currentTime > 0) v.currentTime = 0; }
       else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
+      if (p.loopRuns && !v.paused && v.currentTime > 0) p.loopShows = true;
       // The watch for an early turn (EARLY), on a film that is wanted and playing and has tries left.
       if (!want || v.paused || k.n >= EARLY.tries) { k.t = -1; k.due = false; continue; }
       const t = v.currentTime, d = v.duration, at = performance.now() / 1000, from = at - t;
@@ -831,7 +845,10 @@ class PlateRenderer {
     const r = rect ?? p.host.getBoundingClientRect();
     const L = lamp.get();
     const video = p.videoEl && p.videoEl.readyState >= 2;
-    const loop = !!p.loopEl && p.loopEl.readyState >= 2 && p.hover.v > 0 && !this.still;
+    // The loop is in the window once it runs and has moved on from its start (frame). Until then the card's own
+    // picture is there, which is the loop's first frame: no browser is asked for a frame of a film that waits. A
+    // frozen clock shows the frame the loop was sought to, as before (seekVideos).
+    const loop = !!p.loopEl && p.loopEl.readyState >= 2 && p.hover.v > 0 && !this.still && (p.loopShows || clock.isFrozen());
     const sig = [Math.round(L.px), Math.round(L.py), Math.round(r.left), Math.round(r.top), clock.view.w, clock.view.h,
       p.tilt.x.toFixed(3), p.tilt.y.toFixed(3), p.stream.k.toFixed(3), Math.round(p.stream.x), Math.round(p.stream.y), p.hover.v.toFixed(3), p.blank ? `${Array.from(p.wipe, (v) => v.toFixed(1)).join(':')}:${p.burn.toFixed(3)}:${Math.round(p.end.x)}:${Math.round(p.end.y)}:${p.end.k.toFixed(2)}` : '', !!p.photoTex,
       p.hover.v > 0 ? `${Math.round(p.pointer.x)}:${Math.round(p.pointer.y)}` : '',
