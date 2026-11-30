@@ -1,8 +1,15 @@
+import { catalog } from '../content/work';
+
 // The rooms the page of all his work is tried in (Study 33, BRIEF.md, Open 33): each is one shader over the whole
 // screen, behind the cards, that knows where the cards are, where the cursor's light is and how far the page is
 // scrolled. Places are CSS pixels of the screen, y down. Colors are the palette's, and nothing goes to white or grey.
 
-export const MOST = 12;
+// The most things a room is told of at once. It is counted and not written down, so a project added to the page of
+// all his work is counted here too: that page's bar and every card of its fullest category (catalog,
+// src/content/work.ts), which is all it can stand on the wall at once. A project's page stands fewer: its large
+// picture and the two at its foot. While this was a written 12, a card after the twelfth thing near a tall window
+// threw no shadow (a new number, 209). The loops below still stop at the count they are given (uCount).
+export const MOST = 1 + Math.max(...catalog.map((category) => category.items.length));
 
 export const VERT = `#version 300 es
 in vec2 aPos;
