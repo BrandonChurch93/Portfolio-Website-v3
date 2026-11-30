@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { hex } from '../../config/palette';
 import type { Tier } from '../../config/site';
+import { STILLS_UNDER } from '../../config/stills';
 import { clock } from '../../world/clock';
 import { handheld } from '../../world/device';
 import { studioScene } from '../../world/env';
@@ -29,6 +30,9 @@ const ALONE = { fill: 0.62, fov: 12 };
 // The cursor's light: how far in front of the pad it stands, in metres, how far it ranges across and up as shares
 // of what the host shows, and how strong it is.
 const LAMP = { back: 1.5, across: 1.25, up: 1, power: 16 };
+// A handheld's making (see mount): how long the frame after the stone's making is waited for, in milliseconds,
+// before the pad's making goes on without it.
+const RIDE = { frame: 1000 };
 // The floor: how far out along and toward the visitor it has gone to nothing, in units, and the share of that
 // reach inside which it is whole.
 const FLOOR = { reach: [392, 470] as [number, number], whole: 0.3, color: 0x060504 };
@@ -246,11 +250,63 @@ export function createPad(): PadPiece {
       }
       const names = only ? [only] : [...PARTS];
       parts = [];
-      for (const name of names) {
-        const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer: stage.renderer });
-        built[name] = Math.round(performance.now() - from);
-        parts.push({ name, part });
-        root.add(part.group);
+      const kept = !only && handheld() && matchMedia(`(max-width: ${STILLS_UNDER - 0.02}px)`).matches;
+      if (!kept) {
+        for (const name of names) {
+          const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer: stage.renderer });
+          built[name] = Math.round(performance.now() - from);
+          parts.push({ name, part });
+          root.add(part.group);
+        }
+      } else {
+        // A handheld makes the pad while the page is being scrolled (HANDHELD.reach). The stone's carving is sixteen
+        // tiles with a zero timer between them, and those timers came due before a frame could be drawn: the page
+        // stood still until the tiles were done. So where a picture of the pad stands in its place until the pad is
+        // on (components/Still, a handheld under STILLS_UNDER wide), the carving is begun first, as before, and from
+        // its first tile on the table, the tower and the rocket are built while it goes on, one tile in each frame
+        // that their building lets through. Once those three are built, what is left of the carving is drawn at
+        // once, by the timer as before, and its wait for a frame is let go, so a hidden tab, which draws no frame,
+        // holds nothing up. Then a frame is drawn before anything else is done: it is waited for (RIDE.frame at
+        // most) unless one has been drawn since the stone was made. The debris is built after it, last as it was
+        // before, so what is left of the carving and the pad's own first frame are two stops and never one. The
+        // parts go into the scene in the order they had.
+        // Every frame let through costs its own drawing, so where frames are slow the pad is on a little later than
+        // it was, and the picture stands until it is. A handheld STILLS_UNDER wide or wider has no picture there,
+        // only the bare place: it makes the pad as a computer does, by the loop above.
+        const renderer = stage.renderer;
+        let riding = true, wake = (): void => {}, begun = (): void => {};
+        const started = new Promise<void>((r) => { begun = r; });
+        const between = (): Promise<void> | undefined => {
+          begun();
+          return riding ? new Promise((r) => { wake = r; requestAnimationFrame(() => r()); }) : undefined;
+        };
+        const one = async (name: PartName): Promise<PadPart> => {
+          const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer, between: name === 'stone' ? between : undefined });
+          built[name] = Math.round(performance.now() - from);
+          return part;
+        };
+        const made = new Map<PartName, PadPart>();
+        let after: Promise<void> | undefined;
+        const stone = one('stone').then((part) => {
+          after = new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, RIDE.frame); });
+          return part;
+        });
+        // A failure of the carving is met at the await below, as it was, and is not left unheard until then.
+        stone.catch(() => undefined);
+        await Promise.race([started, stone]);
+        const rest = names.filter((name) => name !== 'stone'), last = rest.pop();
+        for (const name of rest) made.set(name, await one(name));
+        riding = false;
+        wake();
+        made.set('stone', await stone);
+        await after;
+        if (last) made.set(last, await one(last));
+        for (const name of names) {
+          const part = made.get(name);
+          if (!part) continue;
+          parts.push({ name, part });
+          root.add(part.group);
+        }
       }
 
       // The stone's light on what stands on it, and the engine's. Then the room. A light is turned down by its

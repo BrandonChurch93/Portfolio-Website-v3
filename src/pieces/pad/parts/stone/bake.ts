@@ -35,7 +35,10 @@ function source(plain: boolean): string {
 
 export interface Carving { t0: THREE.Texture; t1: THREE.Texture; dispose(): void }
 
-export async function bake(renderer: THREE.WebGLRenderer, plain: boolean): Promise<Carving> {
+// The hand back after each tile but the last is a zero timer, unless the pad gives a between that answers with a
+// wait of its own (../../index.ts: on a handheld, the next frame for as long as the pad's other parts are being
+// built). opened, where the stone gives one, is told of the carving before its first tile is drawn.
+export async function bake(renderer: THREE.WebGLRenderer, plain: boolean, between?: () => Promise<void> | undefined, opened?: (carving: Carving) => void): Promise<Carving> {
   const size = BAKE.size;
   const target = new THREE.WebGLRenderTarget(size, size, { count: 2, depthBuffer: false, type: THREE.UnsignedByteType, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
   const aniso = renderer.capabilities.getMaxAnisotropy();
@@ -51,6 +54,7 @@ export async function bake(renderer: THREE.WebGLRenderer, plain: boolean): Promi
   quad.frustumCulled = false;
   const scene = new THREE.Scene(), camera = new THREE.Camera();
   scene.add(quad);
+  opened?.({ t0: target.textures[0], t1: target.textures[1], dispose: () => target.dispose() });
 
   await renderer.compileAsync(scene, camera);
   const n = BAKE.tiles, step = size / n;
@@ -67,7 +71,7 @@ export async function bake(renderer: THREE.WebGLRenderer, plain: boolean): Promi
       renderer.render(scene, camera);
       renderer.setRenderTarget(was.target);
       renderer.autoClear = was.auto;
-      if (!last) await pause();
+      if (!last) await (between?.() ?? pause());
     }
   }
   target.scissorTest = false;
