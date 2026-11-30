@@ -21,16 +21,23 @@
   height: max(var(--touch), 3rem);
 }
 
-/* Falls away from the lamp. A blurred shape moved by transform, so the blur is drawn once. */
+/* Falls away from the lamp. A blurred shape moved by transform, so the blur is drawn once.
+   The two figures are how far the plate's middle stands from the lamp, in screens. They are written when the plate is
+   drawn, and a plate can be drawn once more from many screens off (after a jump, or when a wall changes its length),
+   so each is held to one screen: the furthest a plate on the screen can be from a lamp on it. The shadow then lies at
+   most 44px below its plate, 16px above it or 34px to a side, and never out past the end of a page (number 228). */
 .shadow {
   position: absolute;
   inset: 4% 3% 0 3%;
   border-radius: 1rem;
   background: rgba(4, 3, 2, 0.78);
   filter: blur(18px);
-  transform: translate(calc(var(--lamp-dx) * 34px), calc(14px + var(--lamp-dy) * 30px));
+  transform: translate(calc(clamp(-1, var(--lamp-dx), 1) * 34px), calc(14px + clamp(-1, var(--lamp-dy), 1) * 30px));
   opacity: 0;
   transition: opacity var(--dur-3) var(--ease-settle);
+  /* After a jump a browser may hold the page to a box that is whole on the screen. Never to this one: the lamp moves
+     it, and the page would move with it. */
+  overflow-anchor: none;
 }
 
 .plate[data-kind='placard'] .shadow,
@@ -53,6 +60,12 @@
 .plate[data-state='ready'] .canvas,
 .plate[data-state='ready'] .shadow {
   opacity: 1;
+}
+
+/* On a phone or an iPad a plate far from the screen is put away: its canvas is emptied and its metal is made again
+   when it comes near. Its shadow waits with it and comes back with it, never shown under a plate that is not drawn. */
+.plate:has(> .canvas[width='0']) > .shadow {
+  visibility: hidden;
 }
 
 /* No WebGL: the words show plainly, readable, never an empty plate. */

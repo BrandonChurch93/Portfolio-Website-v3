@@ -27,13 +27,27 @@ const TYPE = { share: 0.035, most: 22 };
 export interface Quiet { fall: number; lamp: number; film: number }
 // How fast the room's light falls for a film and comes back, per second: most of the way in a second.
 const HOUSE = 2.5;
+// Chrome on a machine with no graphics card (his number 204) cuts a canvas that lies flat under a whole film into
+// pieces and lays the pieces of one WebGL has drawn upside down, which leaves a black block the film's size where
+// the film is not. A canvas a hair off the page's plane is not cut, as the frame's copper is not. These are the
+// programs that draw WebGL where there is no card, by the names they give: a visitor with a card gets the canvas
+// as it was.
+const NO_CARD = /swiftshader|basic render/i;
 
-export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], radius = 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
+// corner says how round the corner of each thing on the wall is, in CSS pixels, from the thing and its width: the
+// dark line where it meets the wall and both of its shadows are drawn on that corner (his number 150).
+export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], corner: (el: Element, width: number) => number = () => 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl) return null;
+  // Chrome and Safari say nothing by the plain name and give the true one through an extension. Firefox gives the
+  // true one by the plain name, and warns when the extension is asked for.
+  let drawer = String(gl.getParameter(gl.RENDERER));
+  const more = /^webkit/i.test(drawer) ? gl.getExtension('WEBGL_debug_renderer_info') : null;
+  if (more) drawer = String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL));
+  if (NO_CARD.test(drawer)) canvas.style.transform = 'translateZ(1px)';
   const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getShaderInfoLog(s)}`); return s; };
   // Everything that is made in the context: with it, and again when the browser hands it back after taking it away.
   const build = () => {
@@ -51,13 +65,13 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     const u = (name: string) => gl.getUniformLocation(prog, name);
-    return { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), radius: u('uRadius') };
+    return { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), round: u('uRound[0]') };
   };
   let U = build();
   host.prepend(canvas);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST);
+  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST), round = new Float32Array(MOST);
   // When each card's plate was first seen ready: a card comes onto the wall over as long as its plate fades in.
   const since = new WeakMap<Element, number>();
   const ARRIVE = 0.9;
@@ -112,6 +126,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       }
       boxes.set([r.left, r.top, r.width, r.height], n * 4);
       on[n] = k * k * (3 - 2 * k);
+      round[n] = corner(el, r.width);
       n++;
     }
     for (const el of type()) {
@@ -131,7 +146,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.uniform4fv(U.cards, boxes);
     gl.uniform1fv(U.on, on);
     gl.uniform1i(U.count, n);
-    gl.uniform1f(U.radius, radius);
+    gl.uniform1fv(U.round, round);
     gl.uniform1f(U.fall, quiet ? quiet.fall * h : 0);
     gl.uniform1f(U.lampK, quiet ? quiet.lamp : 1);
     gl.uniform1f(U.house, house);
