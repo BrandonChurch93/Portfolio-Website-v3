@@ -112,10 +112,11 @@
 
 /* The lit tab is told by more than its color: a copper hairline under its word, the mark All Work draws under a
    picked word (.sub in AllWork.module.css). It is the page's own line and stands over the stream's canvas as the
-   words do, so the stream draws the bar as it did. */
+   words do, so the stream draws the bar as it did. The word's box is an inline one, so its letters stand in the
+   tab's own line, where they stand with no box round them: as an inline block, the test browser with Safari's engine
+   laid them 1/128 px to the left on an iPad laid wide. */
 .word {
   position: relative;
-  display: inline-block;
 }
 
 .word::after {
