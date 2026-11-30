@@ -1102,8 +1102,11 @@ class PlateRenderer {
   }
 
   // The frame the film shows now, unless it is known by its frame and the texture already holds that one.
-  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null, mark: string): WebGLTexture {
+  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null, mark: string): WebGLTexture | null {
     const gl = this.gl!;
+    // A film can say it has a frame before it has a size. Handed over then, Safari's engine refuses it and writes
+    // "no video" in the console. Nothing is sent until it has both: the texture keeps what it holds.
+    if (!v.videoWidth || !v.videoHeight) return tex;
     if (tex && mark.startsWith('f') && held.get(tex) === mark) return tex;
     let t = tex;
     if (!t) {
