@@ -28,6 +28,35 @@ export function hideLost(gl: GL, was: boolean): boolean {
   return lost;
 }
 
+// Chrome keeps only so many contexts live in one process: 16 on a computer, 8 on Android, a laptop or a desktop that
+// runs Android among them. One more made takes the one drawn longest ago, and the rest of the page's stay live. A
+// piece made again then takes the next: measured at 8 on a page laid out for a mouse, the world made again took the
+// desk's, and so on down the page until the stream's went at Skills. When a graphics process ends, every context
+// of the page goes together, and making the pieces again is right. So whoever would make a thing again asks here as
+// it hears its loss, and a moment later asks the answer. true: one of the site's other contexts was live at the
+// hearing, has heard no loss of its own since and is live at the answer, so the loss was a taking and nothing is to
+// be made in its place. Both are wanted. A loss is told to each context in its own turn and may be told seconds
+// after it happened, so the ones not yet told are asked again at the answer; and one that asks for its graphics
+// back, as the sky's does, may have them again by then, so one that has been told does not count however it
+// answers. null: no other was live. Nothing here runs until a loss is heard.
+export function others(canvas: HTMLCanvasElement): (() => boolean) | null {
+  const live = new Map<HTMLCanvasElement, GL>();
+  const told = (e: Event) => { live.delete(e.target as HTMLCanvasElement); };
+  for (const gl of known.keys()) {
+    const c = gl.canvas;
+    if (c === canvas || !(c instanceof HTMLCanvasElement) || gl.isContextLost()) continue;
+    live.set(c, gl);
+    c.addEventListener('webglcontextlost', told, true);
+  }
+  if (!live.size) return null;
+  const all = [...live.keys()];
+  return () => {
+    for (const c of all) c.removeEventListener('webglcontextlost', told, true);
+    for (const gl of live.values()) if (!gl.isContextLost()) return true;
+    return false;
+  };
+}
+
 function watch(gl: GL): void {
   if (known.has(gl)) return;
   const sets = new Map<string, Set<object>>();
