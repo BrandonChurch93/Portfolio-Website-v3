@@ -86,10 +86,13 @@
   color: var(--text-3);
 }
 
+/* A name stops growing sooner than its step does. At the step's full size the longest word of any name,
+   "Micro-Interactions", was wider than the narrower of the two columns on a screen 1728 px wide or wider, and the
+   name broke at its hyphen with "Micro-" alone on a line. Stopped here, that word takes 96% of its column. */
 .title {
   margin: var(--space-3) 0 0;
   font-family: var(--font-display);
-  font-size: var(--step-4);
+  font-size: min(var(--step-4), 3.15rem);
   font-weight: 600;
   letter-spacing: var(--track-display);
   line-height: 1.04;

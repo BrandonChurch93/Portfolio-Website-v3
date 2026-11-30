@@ -4,6 +4,12 @@
   position: relative;
   display: grid;
   justify-items: center;
+  /* The page is at least as tall as the window (below). Where its parts are shorter than that, each keeps its own
+     height and the room that is left lies under the closing line (number 225). Left to itself a grid shares that
+     room out among its rows: in a window 1440 by 2560 the bar of categories stood about three times its height,
+     and the head, the row under the bar, the count, the cards and the closing line each stood taller too. A lone
+     card's page (number 208) is shorter than an upright tablet's window, and this holds it as it holds the rest. */
+  align-content: start;
   min-height: 100vh;
   min-height: 100svh;
   background: var(--bg);
@@ -209,20 +215,28 @@
    not (a phone). --one is a card's width in two columns. The clamp is a switch on the grid's own figure: where
    --one is under the 21.25rem a card must have for two columns, its middle term is far over 100% and the card is
    100% wide, as it was; where it is not, the middle term is far under --one and the card is --one wide. Should
-   the cards stand three across (number 51), the card's place is a card wide already and this leaves it so. */
+   the cards stand three across (number 51), the card's place is a card wide already and this leaves it so.
+   Where the rule under this one lets a card be narrower in two columns, --least says how narrow, and the switch
+   reads it there in place of the 21.25rem. */
 .grid > article:only-of-type {
   --one: calc((100% - var(--gap)) / 2);
   justify-self: center;
-  width: clamp(var(--one), calc(var(--one) + (21.25rem - var(--one)) * 9999), 100%);
+  width: clamp(var(--one), calc(var(--one) + (var(--least, 21.25rem) - var(--one)) * 9999), 100%);
 }
 
-/* At a card's size the lone card's page is short, and on an upright tablet shorter than the window. The page is a
-   grid at least as tall as the window, and where its parts are shorter than that it stretches every row to fill
-   it: the bar, its words, the row under it and the button would each stand taller there than in the next sub
-   category. So on a lone card's page the rows keep their own heights, and what room is left lies under the
-   closing line. The rule does not say how deep in the page the cards are: they may stand in a box of their own. */
-.page:has(.grid > article:only-of-type) {
-  align-content: start;
+/* An open folding phone and a small tablet held upright (number 156). One across there, a card was 606 px wide
+   and 657 tall on a screen 673 by 841: one card and little else. Two across from the width where each card has
+   290 px, which is the home page's card on a 390 px phone and so a card the site has already, with its foot at
+   its own size (WorkCard.module.css). That is a window 667 px wide. From 780 px the grid's own rule gives two
+   already, so this one ends there, and under 780 the grid is too narrow for three of them. --least is that 290
+   px by one name: the columns here and the lone card's switch above both read it, so the two turn at the same
+   width. It goes by the window's width, as every rule of this grid does. The one height in it, 480 px, leaves
+   a phone held sideways as it is: that screen is another piece's (number 131). */
+@media (max-width: 779.98px) and (min-height: 480px) {
+  .grid {
+    --least: 18.125rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
+  }
 }
 
 .closeLine {
@@ -240,8 +254,7 @@
    the same place behind them: out of sight, out of reach, and moving nothing on the page. */
 .cell {
   position: relative;
-  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page: where the page is shorter
-     than the window, it is stretched down as before. */
+  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page. */
   display: grid;
   /* The next category may be taller than the one that shows. Contained, what hangs past the foot of this box is
      not counted into the page's height, so the page is no longer to scroll while it waits. */
