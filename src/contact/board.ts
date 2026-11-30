@@ -40,6 +40,10 @@ export const PAD = { l: CONTACT.pad.x - HOST.wide / 2, w: HOST.wide, b: CONTACT.
 // A point of the pad, in its own units (src/pieces/pad/layout.ts), as a place on the board. The pad is looked at
 // from so far away that this holds to within a unit or two.
 export const onBoard = (x: number, y: number, z: number): [number, number] => [CONTACT.pad.x + x, CONTACT.pad.y + z * FLAT - y * Math.cos(VIEW.el * D2R)];
+// The other way, for the rocket high over the pad: how high over the stone a point on its axis stands when it is
+// drawn so far over the stone's middle. Up there the view's distance counts and onBoard does not hold: what is
+// higher is nearer the eye and is drawn larger, a tenth larger 1500 units up.
+export const highAt = (over: number): number => (over * VIEW.back) / (VIEW.back * Math.cos(VIEW.el * D2R) + over * FLAT);
 
 // Where the stream lands, on the stone's outer band at the end nearest the plate.
 export const LANDS = onBoard(...LAND);

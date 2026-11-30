@@ -37,6 +37,8 @@ export const FILL = { run: 2.4, back: 1.6 } as const;
 export const LAUNCH = { arms: 0.35, lift: 1, climb: 70, end: 4.9, back: 2.6 } as const;
 // How far the rocket has climbed, so many seconds into the launch.
 export const climbed = (age: number) => (age <= LAUNCH.lift ? 0 : LAUNCH.climb * (age - LAUNCH.lift) ** 2);
+// And read the other way: how many seconds into the launch it has climbed so far.
+export const climbs = (up: number) => LAUNCH.lift + Math.sqrt(Math.max(0, up) / LAUNCH.climb);
 // How hard the engine burns so many seconds into the launch, 0 to 1: it lights at once, low, and is at full thrust
 // as the rocket leaves the table.
 export const burn = (age: number) => (age <= 0 ? 0 : Math.min(1, 0.35 + 0.65 * Math.min(1, age / LAUNCH.lift) ** 2));
