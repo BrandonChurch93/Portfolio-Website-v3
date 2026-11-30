@@ -17,13 +17,15 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { L } from '../../lib/plan.mjs';
 import { png } from '../../lib/png.mjs';
+import { webp } from '../../maps.mjs';
 import { TORN } from '../rock-r/trace.mjs';
 import { LIGHTMAP } from '../../../../src/pieces/world/parts/rock/light-map.ts';
 import { CURVE } from '../../../../src/pieces/world/parts/rock/curve.ts';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const files = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && !(all[i - 1] ?? '').startsWith('--'));
-const FILE = new URL(`../../../../public/world/${LIGHTMAP.file}`, import.meta.url).pathname;
+// The page asks for the map as a WebP without loss (scripts/world/maps.mjs), which is made from the PNG written here.
+const FILE = new URL(`../../../../public/world/${LIGHTMAP.file.replace(/\.webp$/, '.png')}`, import.meta.url).pathname;
 const PIC = new URL(`../../../../${L.PICTURE.file}`, import.meta.url).pathname;
 // How far the blur reaches, as the sigma of a Gaussian in the picture's pixels; how much of what is between them a
 // pass takes; the least and most the map may multiply by, as powers of two.
@@ -149,7 +151,7 @@ for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
   n++; sum += d / Math.max(a, 10); if (d <= Math.max(0.1 * a, 3)) within++;
 }
 console.log(`blur ${BLUR} px · pixels ${n} · within a tenth ${(100 * within / Math.max(n, 1)).toFixed(1)}% · mean difference ${(100 * sum / Math.max(n, 1)).toFixed(1)}% · the map from 2^${Math.min(...smooth).toFixed(2)} to 2^${Math.max(...smooth).toFixed(2)}`);
-if (!process.argv.includes('--dry')) { png(FILE, TW, TH, bytes, 1); console.log(`wrote ${FILE}`); }
+if (!process.argv.includes('--dry')) { png(FILE, TW, TH, bytes, 1); await webp(FILE); console.log(`wrote ${FILE}`); }
 
 const show = arg('--show');
 if (show) {

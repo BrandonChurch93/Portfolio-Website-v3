@@ -10,6 +10,7 @@ import { clock } from '../world/clock';
 import type { Anchor, Way } from '../world/struck';
 import type { DeskLike, PropLike, ThingLike } from './pictures';
 import { tiers } from '../world/tier';
+import { stepKeys } from './keys';
 import { ABOUT, BOARD, CX, SKILLS, SWING, swingOf, throwLine } from './plan';
 
 // What the stream does to Skills and About. The page lays things out. This reads where they are, hands the stream's
@@ -139,6 +140,8 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   let struckAt = -100, way: Way | null = null;
   // When the first row's thing was last asked to come to life again, on the clock.
   let again: number | null = null;
+  // How long each row's cue is followed for, as the stream was last told (follow, below).
+  let caps: number[] = [Infinity, Infinity, Infinity];
 
   // A value is written to the page only when it has changed.
   const last = new Map<string, string>();
@@ -155,7 +158,10 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
       el.style.setProperty('--ay', String(anchors.things[row][1]));
     }
     const put = (el: HTMLElement, x: number, y: number, host: number, a: Anchor) => { el.style.left = `calc(var(--u) * ${(x - a[0] * host - host / 2).toFixed(2)})`; el.style.top = `calc(var(--u) * ${(y - a[1] * host - host / 2).toFixed(2)})`; };
-    put(reflector, A.reflector.x, A.reflector.y, A.reflector.host, anchors.reflector);
+    // The reflector's host is as large as the page makes it (--reflector-host, ABOUT.reflector), so it is put by that
+    // size: the middle of its face stays at its place on the board, whatever its size.
+    reflector.style.left = `calc(var(--u) * ${A.reflector.x} - var(--reflector-host) * ${(anchors.reflector[0] + 0.5).toFixed(4)})`;
+    reflector.style.top = `calc(var(--u) * ${A.reflector.y} - var(--reflector-host) * ${(anchors.reflector[1] + 0.5).toFixed(4)})`;
     put(light, T.lens[0], T.lens[1], A.light.host, anchors.lens);
   };
 
@@ -234,6 +240,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
       light: SHOW.portrait[1] + SHOW.panel[1], behind: SHOW.glow[1] + SHOW.panel[1],
     };
     for (const c of cues) if (over[c.name] !== undefined) { c.over = over[c.name]; stream?.follow(c.name, c.over); }
+    caps = [over.row0, over.row1, over.row2];
   };
 
   // The headphones' swing at a time: every knock they have had, each dying away.
@@ -273,7 +280,14 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     for (const { el, row } of things) {
       const age = since(`row${row}`), hit = stream.struck(`row${row}`), piece = P.things[row];
       set(`thing${row}:o`, el, 'opacity', age > 0 ? '1' : '0');
-      piece?.setLife?.(parts.way(), whole ? 60 : row > 0 || again === null ? age : Math.max(0.001, t - again));
+      // The stream stops counting a cue at the end of what the cue brings on, so that things begin to go the moment
+      // it draws back. A thing's own lights run on past that: the CPU's pulses out along its traces, the light down
+      // the watch's train and round its numerals, the palette's dabs one after another. So for as long as the stream
+      // stays on a thing, the thing is told the time since the strike itself, which joins the count where the count
+      // stops. The moment the stream draws back the count falls under where it stops, and the thing goes by the
+      // count, as it always has. It is still worked out from the clock alone, so a frozen frame is one picture.
+      const lived = row > 0 || again === null ? age : Math.max(0.001, t - again);
+      piece?.setLife?.(parts.way(), whole ? 60 : lived > caps[row] - 1e-4 ? Math.max(lived, t - hit.at) : lived);
       piece?.setStream(whole ? 1 : hit.on, whole ? 60 : t - hit.at);
     }
 
@@ -320,6 +334,9 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     before = inside ? null : { x: e.clientX, t: now };
   };
   addEventListener('pointermove', brush, { passive: true });
+
+  // Space and Page Down never carry a row the stream has not reached over the top of the screen (./keys.ts).
+  const keys = stepKeys(rows, (i) => !stream?.runs() || stream.since(`row${i}`) > 0);
 
   // Keyboard focus on anything in About brings the whole of About on at once.
   const focusIn = () => { focused = true; }, focusOut = (e: FocusEvent) => { if (!parts.about.contains(e.relatedTarget as Node | null)) focused = false; };
@@ -373,6 +390,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
       disposed = true;
       idle();
       removeEventListener('pointermove', brush);
+      keys();
       parts.about.removeEventListener('focusin', focusIn);
       parts.about.removeEventListener('focusout', focusOut);
       if (!host) stream?.dispose();

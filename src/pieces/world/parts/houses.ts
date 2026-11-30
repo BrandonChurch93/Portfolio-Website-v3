@@ -3,6 +3,7 @@ import { unshown } from '../../../world/tone';
 import { CORE, D2R, HOST, SCALE, VIEW, drawn, housed } from '../layout';
 import { WARM } from '../light';
 import type { PartFactory } from '../part';
+import { stamped } from '../stamp';
 import { HOUSES, type Face } from './houses/design';
 import { GROUND, GROUNDED, LAMPED } from './rock/drawn';
 import { MOST, picture, sheet as laid, texture } from './rock/sheet';
@@ -158,7 +159,7 @@ void main() {
 const MADE_BY = 'node scripts/world/houses.mjs';
 
 async function shown(file: string): Promise<THREE.Texture> {
-  const t = await new THREE.TextureLoader().loadAsync(`/world/${file}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`).catch(() => { throw new Error(`The houses' picture ${file} is missing. Make it with: ${MADE_BY}`); });
+  const t = await new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).catch(() => { throw new Error(`The houses' picture ${file} is missing. Make it with: ${MADE_BY}`); });
   t.colorSpace = THREE.NoColorSpace;
   t.flipY = false;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

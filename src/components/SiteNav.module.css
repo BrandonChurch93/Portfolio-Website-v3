@@ -209,11 +209,12 @@
   outline-offset: var(--focus-offset);
 }
 
-/* For the keyboard: straight to the page's content. Seen only when it has the focus. */
+/* For the keyboard: straight to the page's content. Seen only when it has the focus. Its left edge is the row's:
+   both are placed in the room a scroll bar leaves (100% of the head), not in the whole window. */
 .skip {
   position: absolute;
   top: calc(var(--h) + var(--up) + var(--space-3));
-  left: calc((100vw - var(--w)) / 2);
+  left: calc((100% - var(--w)) / 2);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-1);

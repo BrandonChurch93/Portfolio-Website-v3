@@ -1,10 +1,13 @@
 import { palette } from '../../config/palette';
 import { registry } from '../../hooks/registry';
+import { loading } from '../../world/loading';
 import { METEORS, SPARKS, TILT, meteorAt, type Meteor } from './field';
 
 // The sky kept as a picture (HANDHELD.sky) is not left dead: meteors cross it and a few of its bright stars twinkle,
 // each a plain element the browser animates on its own, with no canvas and no script in any frame. The meteors are
 // the live sky's own first few, at their own times, places, lengths and brightness, and then the same ones again.
+// Like the live sky's they are counted from the moment the page is shown: while the preloader covers it they wait
+// at their start, where none shows.
 
 // How many of the live sky's meteors are played before they come round again, and how many bright stars twinkle,
 // how far, and over how many seconds a breath.
@@ -19,7 +22,7 @@ export function liven(host: HTMLElement, falls: Meteor[], stars: { x: number; y:
   const layer = document.createElement('div');
   layer.setAttribute('aria-hidden', 'true');
   Object.assign(layer.style, { position: 'absolute', inset: '0', pointerEvents: 'none', overflow: 'hidden', mixBlendMode: 'plus-lighter' });
-  const played: Animation[] = [];
+  const played: Animation[] = [], falling: Animation[] = [];
   const shown = falls.slice(0, ALIVE.meteors);
   const round = (falls[ALIVE.meteors]?.at ?? (shown[shown.length - 1]?.at ?? 0) + METEORS.every[1]) * 1000;
   for (const m of shown) {
@@ -45,8 +48,21 @@ export function liven(host: HTMLElement, falls: Meteor[], stars: { x: number; y:
       frames.push({ offset: (t * 1000) / round, opacity: Math.min(1, light * m.bright), translate: `${head < 1 ? head * len - trail : tail * len}px 0` });
     }
     frames.push({ offset: 1, opacity: 0, translate: `${len}px 0` });
-    played.push(streak.animate(frames, { duration: round, iterations: Infinity, easing: 'linear' }));
+    falling.push(streak.animate(frames, { duration: round, iterations: Infinity, easing: 'linear' }));
   }
+  // While the preloader covers the page they wait at their start, and they play from it when the page is shown. A
+  // held clock holds them where that moment has them, counted from the moment the page was shown.
+  let frozen: number | null = null;
+  const place = () => {
+    const hold = loading.covered();
+    for (const a of falling) {
+      if (frozen !== null) { a.pause(); a.currentTime = hold ? 0 : Math.max(0, frozen - (loading.shownAt() ?? 0)) * 1000; }
+      else if (hold) { a.pause(); a.currentTime = 0; }
+      else if (a.playState !== 'running') a.play();
+    }
+  };
+  place();
+  const heard = loading.subscribe(place);
   const bright = [...stars].sort((a, b) => Number(b.big) - Number(a.big)).slice(0, ALIVE.stars);
   bright.forEach((s, i) => {
     const reach = (s.big ? SPARKS.bigLen[1] : SPARKS.len[1]) * u, star = document.createElement('div');
@@ -63,6 +79,10 @@ export function liven(host: HTMLElement, falls: Meteor[], stars: { x: number; y:
   });
   host.appendChild(layer);
   // A frozen clock holds them where that moment has them, so a still is always the same picture.
-  const off = registry.onFreeze((t) => { for (const a of played) { if (t === null) a.play(); else { a.pause(); a.currentTime = t * 1000; } } });
-  return () => { off(); for (const a of played) a.cancel(); layer.remove(); };
+  const off = registry.onFreeze((t) => {
+    frozen = t;
+    for (const a of played) { if (t === null) a.play(); else { a.pause(); a.currentTime = t * 1000; } }
+    place();
+  });
+  return () => { off(); heard(); for (const a of [...falling, ...played]) a.cancel(); layer.remove(); };
 }

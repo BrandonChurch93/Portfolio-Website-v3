@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { unshown } from '../../../../world/tone';
 import { CORE, DRAWN, HOST, SCALE, SOURCE, SPIRE, VIEW, drawn, isDrawn } from '../../layout';
-import { load } from '../../files';
+import { load, mesh } from '../../files';
 import { WARM, color, world } from '../../light';
 import type { PartFactory, PartState } from '../../part';
+import { stamped } from '../../stamp';
 import { embers } from './embers';
 import { CHANCE, GLINTS, SAND_EDGE, falls } from './falls';
-import { CE, EYE, MOST, SE, SWING_GLSL, letGo, picture, seen, sheet as laid, texture } from './sheet';
+import { CE, EYE, MOST, SE, SWING_GLSL, picture, seen, sheet as laid, texture } from './sheet';
 import { STREAM } from './stone';
 
 // The world as picture 10 has it (?look=d): the torn planet under the land, and the dunes, as that picture drew
@@ -21,7 +22,8 @@ import { STREAM } from './stone';
 // each place and is hidden behind what stands in its way. Each pixel writes its own depth, so the core, the land,
 // the city and what broke away stand in front of the picture and behind it.
 //
-// Sculpt S's file is still fetched, for its shape alone: the moon's shadows are cast by it (shade, below).
+// Neither sculpt S's file nor the skin's is fetched in this look. The moon's shadows are cast by their shape alone,
+// which is kept apart in a file a quarter of their size (shade, below).
 
 export { isDrawn };
 
@@ -235,7 +237,7 @@ void main() {
 const MADE_BY = 'node scripts/world/drawn.mjs';
 
 async function shown(file: string): Promise<THREE.Texture> {
-  const t = await new THREE.TextureLoader().loadAsync(`/world/${file}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
+  const t = await new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
   t.colorSpace = THREE.NoColorSpace;
   t.flipY = false;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -246,25 +248,19 @@ async function shown(file: string): Promise<THREE.Texture> {
   return t;
 }
 
-// What casts the moon's shadow for the picture, which is flat and casts none: sculpt S's file, read for its shape
-// alone and drawn nowhere. It is the largest file of the world and nothing on the first screen is seen by it, so it
-// is not made with the picture: the skin's part, which is made once the first screen is shown, asks for it.
-export async function shade(): Promise<{ mesh: THREE.Mesh; dispose(): void } | null> {
-  const l = (await load('rock-s.bin')).meshes.get('break');
-  if (!l) return null;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', (l.geometry.getAttribute('position') as THREE.BufferAttribute).onUpload(letGo));
-  g.setIndex(l.geometry.index?.onUpload(letGo) ?? null);
-  g.boundingBox = l.geometry.boundingBox;
-  g.boundingSphere = l.geometry.boundingSphere;
-  const plain = new THREE.MeshBasicMaterial(), mesh = new THREE.Mesh(g, plain);
-  mesh.position.copy(l.at);
-  mesh.scale.setScalar(l.size);
-  mesh.updateMatrix();
-  mesh.matrixAutoUpdate = false;
-  mesh.castShadow = true;
-  castsOnly(mesh);
-  return { mesh, dispose() { g.dispose(); l.geometry.dispose(); plain.dispose(); } };
+// What casts the moon's shadow for the picture, which is flat and casts none: the shape of sculpt S's break and of
+// the skin. scripts/world/shade.mjs keeps the two shapes in one file, with every triangle of both where it was and
+// in its order, and that file is all of them this look fetches. Nothing on the first screen is seen by them, so it
+// is not fetched with the picture: the skin's part, which is made once the first screen is shown, asks for it, and
+// sees that they are drawn nowhere (castsOnly, above).
+export async function shade(): Promise<{ meshes: THREE.Mesh[]; dispose(): void }> {
+  const file = await load('shade.bin').catch((e) => { throw new Error(`${String(e)}. This one is made by: node scripts/world/shade.mjs`); });
+  const plain = new THREE.MeshBasicMaterial(), meshes = [...file.meshes.values()].map((l) => {
+    const m = mesh(l, plain);
+    m.castShadow = true;
+    return m;
+  });
+  return { meshes, dispose() { for (const m of meshes) m.geometry.dispose(); plain.dispose(); } };
 }
 
 export const build: PartFactory = async (ctx) => {

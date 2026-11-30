@@ -1,10 +1,13 @@
 import * as THREE from 'three';
 import { slice } from '../../world/build';
+import { handheld } from '../../world/device';
+import { ask } from './asked';
 
 // The world's meshes are made ahead by scripts/world/ and shipped as files in public/world/. This reads one: the
 // page loads the world and never builds it. scripts/world/lib/pack.mjs writes the format and describes it.
 
-interface Stored { as: 'f32' | 'u8' | 'i8' | 'u16' | 'i16' | 'u32'; offset: number }
+// `kept` is the way pack.mjs wrote a block so that it packs smaller, if it did: back() below undoes it.
+interface Stored { as: 'f32' | 'u8' | 'i8' | 'u16' | 'i16' | 'u32'; offset: number; kept?: 'steps' | 'climb' }
 interface Header {
   version: number;
   meta: Record<string, unknown>;
@@ -23,21 +26,92 @@ export interface WorldFile { meta: Record<string, unknown>; meshes: Map<string, 
 const VIEW = { f32: Float32Array, u8: Uint8Array, i8: Int8Array, u16: Uint16Array, i16: Int16Array, u32: Uint32Array } as const;
 // The names a part's shader reads its stored light by (./light.ts).
 const NAMES: Record<string, string> = { light: 'aLight', bounce: 'aBounce' };
+// The newest file this reads: pack.mjs counts its versions.
+const VERSION = 2;
+// How many numbers are put back before the page is given the chance of a frame.
+const SHARE = 1 << 16;
 
-export async function load(file: string): Promise<WorldFile> {
-  // Asked for by this build's name (next.config.ts), so the browser may keep it for good: a visitor who comes back
-  // does not ask again for 20 MB he already has, and a new build never gets an old file.
-  const res = await fetch(`/world/${file}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`);
+// Puts a block back as it was before pack.mjs kept it some way to pack smaller, where it lies in the file's bytes:
+// pack.mjs says what the ways are, and its own back() is this, for the scripts. Exact: no number comes back changed.
+// A share at a time, since the largest block holds over a million numbers and the page may be scrolling.
+async function back(buf: ArrayBuffer, base: number, b: Stored, count: number, across: number): Promise<void> {
+  if (!b.kept) return;
+  const wide = VIEW[b.as].BYTES_PER_ELEMENT, long = wide * across, n = count / across, at = base + b.offset;
+  // Byte by byte: each row of bytes back to its place in every vertex.
+  const bytes = new Uint8Array(buf, at, count * wide), rows = bytes.slice();
+  for (let c = 0; c < long; c++) { row(bytes, rows, c, long, n); await slice(); }
+  // The numbers as the whole numbers their bytes spell, which wrap round as the steps and the climbs did.
+  const v = wide === 1 ? bytes : wide === 2 ? new Uint16Array(buf, at, count) : new Uint32Array(buf, at, count);
+  for (let from = b.kept === 'steps' ? across : 0, high = 0; from < count; from += SHARE) {
+    const to = Math.min(count, from + SHARE);
+    if (b.kept === 'steps') steps(v, across, from, to);
+    else high = climb(v, from, to, high);
+    await slice();
+  }
+}
+// The three loops of it, each a plain function: written inside one that waits, they run at half the speed.
+type Whole = Uint8Array | Uint16Array | Uint32Array;
+function row(bytes: Uint8Array, rows: Uint8Array, c: number, long: number, n: number): void {
+  for (let i = 0, o = c * n, at = c; i < n; i++, at += long) bytes[at] = rows[o + i];
+}
+function steps(v: Whole, across: number, from: number, to: number): void {
+  for (let i = from; i < to; i++) { const z = v[i]; v[i] = v[i - across] + ((z >>> 1) ^ -(z & 1)); }
+}
+function climb(v: Whole, from: number, to: number, high: number): number {
+  for (let i = from; i < to; i++) { const z = v[i]; v[i] = high - ((z >>> 1) ^ -(z & 1)); if (v[i] >= high) high = v[i] + 1; }
+  return high;
+}
+
+// A file's bytes as they come. Asked for by a name made from its own bytes (./stamp.ts), so the browser may keep it
+// for good: a visitor who comes back does not ask again for 20 MB he already has, and a file that changed is never
+// the old one. A file that was asked for ahead of its part (./ahead.ts) is not asked for again: this is handed that
+// answer (./asked.ts).
+async function fetched(file: string): Promise<ArrayBuffer> {
+  const res = await ask(file);
   if (!res.ok) throw new Error(`The world's file ${file} is missing (${res.status}). Make it with: npm run world`);
-  let buf = await res.arrayBuffer();
-  // A packed file (the letters WRLZ) is unpacked first. One written before files were packed is read as it is.
+  return res.arrayBuffer();
+}
+
+// A file two pieces read is asked for once: the second to ask is handed the bytes the first was sent, or is being
+// sent. The hero's world and the launch pad both lay their debris from debris.bin, and the page asked for it twice.
+// What is kept is the file as it came, packed, and each piece reads its own numbers out of it, so neither can touch
+// the other's. It is let go as soon as the second has asked, or HOLD after it came if no second ever asks.
+const HOLD = 60_000;
+const kept = new Map<string, Promise<ArrayBuffer>>();
+function shared(file: string): Promise<ArrayBuffer> {
+  const first = kept.get(file);
+  if (first) { kept.delete(file); return first; }
+  const bytes = fetched(file), drop = () => { if (kept.get(file) === bytes) kept.delete(file); };
+  kept.set(file, bytes);
+  // One that failed is let go at once, so the next to ask tries again.
+  bytes.then(() => setTimeout(drop, HOLD), drop);
+  return bytes;
+}
+// Whether a file is kept here for a second reader now: asking for it ahead (./ahead.ts) would then be an ask no
+// reader takes, since the next to ask is handed what is kept.
+export const holds = (file: string): boolean => kept.has(file);
+
+// `twice` is for a file another piece on the page reads too (shared, above). A handheld keeps nothing: a piece is
+// made there when the page comes near it and let go behind it (PieceView), so the world is gone before the launch pad
+// is made, and a phone and an upright iPad show the world as a picture. No second reader comes within the minute,
+// and a file's bytes held for one are memory a phone has least of.
+export async function load(file: string, twice = false): Promise<WorldFile> {
+  const both = twice && !handheld();
+  let buf = await (both ? shared(file) : fetched(file));
+  // A packed file (the letters WRLZ) is unpacked first. One written before files were packed is read as it is,
+  // where it lies: of a file two pieces read, each then takes a copy of its own.
   if (new DataView(buf).getUint32(0, true) === 0x5a4c5257) buf = await new Response(new Blob([buf.slice(8)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  else if (both) buf = buf.slice(0);
   const head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x444c5257) throw new Error(`${file} is not a world file`);
+  if (head.getUint32(4, true) > VERSION) throw new Error(`${file} is a world file of version ${head.getUint32(4, true)}, and this page reads up to ${VERSION}`);
   const long = head.getUint32(8, true), header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 12, long))) as Header, base = 12 + long;
   const meshes = new Map<string, Loaded>();
   for (const m of header.meshes) {
     const g = new THREE.BufferGeometry(), n = m.vertices;
+    await back(buf, base, m.position, n * 3, 3);
+    for (const a of Object.values(m.attributes)) await back(buf, base, a, n * a.width, a.width);
+    if (m.index) await back(buf, base, m.index, m.index.count, 1);
     const view = <K extends keyof typeof VIEW>(as: K, offset: number, count: number) => new VIEW[as](buf, base + offset, count);
     if (m.position.as === 'f32') g.setAttribute('position', new THREE.BufferAttribute(view('f32', m.position.offset, n * 3), 3));
     else g.setAttribute('position', new THREE.BufferAttribute(view('u16', m.position.offset, n * 3), 3, true));

@@ -115,6 +115,85 @@
   }
 }
 
+/* A trial behind a switch (?fit=1, FIT in src/hero/board.ts). On a screen that is short for its width the board is
+   no wider than so many times the screen's height, and never narrower than his words allow, so the first screen
+   ends at the land's front edge, as it does on a taller screen. The board stands centered, and everything on it
+   is set out in its own unit, so it is the same hero a little smaller. Where the screen is not short the board is
+   as wide as it was, to the pixel, and everything under here comes out as nothing: no mask on the sky, and a box
+   of no height. Only the wide layout has it. */
+@media (min-width: 1100px) {
+  .page[data-fit] {
+    --fit-most: max(calc(100vh * var(--fit)), var(--fit-least));
+    --fit-most: max(calc(100svh * var(--fit)), var(--fit-least));
+    --fit-wide: min(100vw, 2400px, var(--fit-most));
+    /* The screen left over on each side of the board, and how far in from its sides the sky fades: the 9% it fades
+       over beside a board 2400 px wide, never more than three times what is left over, so it comes in by
+       degrees as a window is made shorter. */
+    --fit-side: calc((100vw - var(--fit-wide)) / 2);
+    --fit-fade: min(9%, calc(var(--fit-side) * 3));
+  }
+
+  /* A whole number of pixels is left over on each side, so the board and the world's canvas on it begin on a pixel
+     and are not drawn soft: the board is under 2 px narrower for it. The hundredth of a pixel keeps a screen
+     that is exactly as wide as its height allows from losing a pixel each side to the arithmetic. */
+  @supports (width: round(up, 1px, 1px)) {
+    .page[data-fit] {
+      --fit-wide: min(100vw, 2400px, calc(100vw - 2 * round(up, calc((100vw - var(--fit-most)) / 2 - 0.01px), 1px)));
+    }
+  }
+
+  .board[data-fit] {
+    --u: calc(var(--fit-wide) / 1460);
+  }
+
+  /* The stars beside the board keep clear of it by the same share of its width as beside a board 2400 px wide:
+     1150 and 990 px from its middle there. */
+  .page[data-fit]::after {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - var(--fit-wide) * 23 / 48), transparent calc(50% - var(--fit-wide) * 33 / 80), transparent calc(50% + var(--fit-wide) * 33 / 80), #000 calc(50% + var(--fit-wide) * 23 / 48)), linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(90deg, #000 calc(50% - var(--fit-wide) * 23 / 48), transparent calc(50% - var(--fit-wide) * 33 / 80), transparent calc(50% + var(--fit-wide) * 33 / 80), #000 calc(50% + var(--fit-wide) * 23 / 48)), linear-gradient(#000 45%, transparent);
+  }
+}
+
+/* A screen no wider than 2400 px has no sides to its sky yet. Where the board is narrower than the screen, which
+   the page says on the sky's box (HeroLab.tsx), the sky's two sides fade into the ground the screen goes on with,
+   as they do above. The mask is on what the sky is drawn on and not on the box that holds it: the sky is added to
+   the page as light (src/hero/sky/index.ts), and a mask on its box makes the whole of it a picture laid over the
+   page, darker by the ground's color. Where no screen is left over there is no mask, and the box of small stars
+   beside the board, which are those above, has no height. */
+@media (min-width: 1100px) and (max-width: 2400.98px) {
+  .board[data-fit] .sky[data-sides] > * {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fit-fade), #000 calc(100% - var(--fit-fade)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--fit-fade), #000 calc(100% - var(--fit-fade)), transparent 100%);
+  }
+
+  .page[data-fit]::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: min(100%, 150vh, calc(var(--fit-side) * 100000));
+    --star: #ffe9d2;
+    background:
+      radial-gradient(1.1px 1.1px at 7% 12%, color-mix(in srgb, var(--star) 80%, transparent) 60%, transparent 62%),
+      radial-gradient(0.9px 0.9px at 23% 71%, color-mix(in srgb, var(--star) 55%, transparent) 60%, transparent 62%),
+      radial-gradient(1.3px 1.3px at 41% 33%, color-mix(in srgb, var(--star) 70%, transparent) 60%, transparent 62%),
+      radial-gradient(0.8px 0.8px at 58% 88%, color-mix(in srgb, var(--star) 45%, transparent) 60%, transparent 62%),
+      radial-gradient(1px 1px at 74% 19%, color-mix(in srgb, var(--star) 60%, transparent) 60%, transparent 62%),
+      radial-gradient(0.9px 0.9px at 91% 54%, color-mix(in srgb, var(--star) 50%, transparent) 60%, transparent 62%),
+      radial-gradient(1.6px 1.6px at 16% 44%, color-mix(in srgb, var(--star) 90%, transparent) 55%, transparent 62%),
+      radial-gradient(0.8px 0.8px at 36% 9%, color-mix(in srgb, var(--star) 40%, transparent) 60%, transparent 62%),
+      radial-gradient(1.2px 1.2px at 63% 61%, color-mix(in srgb, var(--star) 65%, transparent) 60%, transparent 62%),
+      radial-gradient(0.9px 0.9px at 83% 83%, color-mix(in srgb, var(--star) 45%, transparent) 60%, transparent 62%),
+      radial-gradient(1px 1px at 12% 86%, color-mix(in srgb, var(--star) 50%, transparent) 60%, transparent 62%),
+      radial-gradient(2px 2px at 52% 27%, color-mix(in srgb, var(--star) 95%, transparent) 50%, transparent 62%),
+      radial-gradient(0.8px 0.8px at 69% 4%, color-mix(in srgb, var(--star) 40%, transparent) 60%, transparent 62%),
+      radial-gradient(1px 1px at 94% 37%, color-mix(in srgb, var(--star) 55%, transparent) 60%, transparent 62%);
+    background-size: 617px 743px, 617px 743px, 617px 743px, 617px 743px, 617px 743px, 617px 743px, 883px 571px, 883px 571px, 883px 571px, 883px 571px, 883px 571px, 1291px 1087px, 1291px 1087px, 1291px 1087px;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+}
+
 .city {
   position: absolute;
   left: 0;
@@ -303,6 +382,35 @@
     justify-content: center;
     align-items: center;
     padding-bottom: 3vh;
+  }
+
+  /* A tall screen has far more over the city than his words fill. Set in the middle of it they left as much as
+     406 px bare between his buttons and the spire's tip on an iPad held upright, and 681 on a 1080p monitor turned
+     upright. His ruling of Nov 20 for a tall screen laid out wide holds here too: that room is never more than
+     WORDS.gap and WORDS.give together (src/hero/board.ts), and his words come down toward the city to keep it.
+     The spire's tip is 0.0543 of the picture's width down the picture. Where the room is less than that the two
+     spaces share what is free, as they did. It begins at 700 px wide, so that no phone is in it (its first screen
+     is as he ruled on it, Nov 16, 17 and 27), and at 750 px tall, over the layouts for a screen held sideways,
+     which set his words out in their own way (below). ?words=third shows his words where they were. */
+  @media (min-width: 700px) and (min-height: 750px) {
+    .words {
+      --to-spire: calc(var(--u) * (var(--words-gap) + var(--words-give)));
+      justify-content: flex-start;
+    }
+
+    .words::before,
+    .words::after {
+      content: '';
+      flex: 1 1 0;
+    }
+
+    .words::after {
+      max-height: calc(var(--to-spire) - max(100vw, 540px) * 0.0543 - 3vh);
+    }
+
+    .board[data-words='third'] .words::after {
+      max-height: none;
+    }
   }
 
   /* As wide as the screen, and on a phone wider: the picture is centred on the spire and its two ends are off the

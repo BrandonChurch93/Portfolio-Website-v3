@@ -16,6 +16,11 @@ export function tabletMaterials() {
   // Every cut edge, on the tablet and on its stand, is left bright and pale: the chamfer line round the tablet, the
   // bevels round the stand's cheeks and slots, the corners of its lip, the screws' heads.
   const chamfer = P('tabChamfer', { color: tone('text-2', 0.55), metalness: 1, roughness: 0.24 });
+  // The round on the tablet's front edge is the same pale steel left satin, and darker. The round is cut wide enough
+  // to draw as a line from across the desk (ROUND in ../tablet.ts). Polished and at the chamfers' tone, a line that
+  // wide glared under the lamp and bloomed. Satin, it is one even pale line all the way round, about as bright as
+  // the narrow round was where it showed, and nothing on it is bright enough to bloom.
+  const rim = P('tabRim', { color: tone('text-2', 0.25), metalness: 1, roughness: 0.7 });
   // One dark polymer for the seam, the antenna lines, the port's mouth, the speaker holes and the screws' sockets.
   const band = P('tabBand', { color: tone('text-3', 0.1), metalness: 0, roughness: 0.6 });
   // The glass's edge, which is solid and catches its own line.
@@ -105,7 +110,7 @@ void main(){
   });
   spill.name = 'tabSpill';
 
-  return { shell, chamfer, band, glassEdge, ink, glass, lens, bronze, copper, screw, rubber, pencil, nib, shadow, spill };
+  return { shell, chamfer, rim, band, glassEdge, ink, glass, lens, bronze, copper, screw, rubber, pencil, nib, shadow, spill };
 }
 
 export type TabletMaterials = ReturnType<typeof tabletMaterials>;

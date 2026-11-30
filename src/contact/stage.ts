@@ -4,7 +4,7 @@ import { CARD } from '../metal/mask';
 import { plates } from '../metal/renderer';
 import { WAKE, advance, asleep, band, blanksOn, edge, veil, type Band, type Start } from '../metal/wake';
 import type { PadPiece } from '../pieces/pad/index';
-import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed } from '../pieces/pad/layout';
+import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed, climbs } from '../pieces/pad/layout';
 import { STREAM } from '../stream/config';
 import type { Box, Rail } from '../stream/route';
 import { routeThroughContact } from '../stream/route-contact';
@@ -12,7 +12,7 @@ import type { StreamHost } from '../skills/stage';
 import { mountStream, type PlanContext, type Planned, type StreamHandle } from '../stream/stream';
 import { clock } from '../world/clock';
 import { tiers } from '../world/tier';
-import { BOARD, CONTACT, LANDS, SHOW, onBoard, seatOn } from './board';
+import { BOARD, CONTACT, LANDS, SHOW, highAt, onBoard, seatOn } from './board';
 
 // What the stream does to Contact. The page lays the section out. This hands the stream's planner the places
 // (plan), and in every frame the stream draws it runs what the landing sets going (frame): the plate woken by its
@@ -42,6 +42,15 @@ const FIRE = { on: 0.9, gone: 900 };
 // faint light on the plate's near edge: any stronger, it took the knob's shadow from the room's light and threw it
 // across the plate as one long bar.
 const END = 0.25;
+// The rocket has left the screen when its fire has, with room to spare: under a pixel of room, one rounding leaves
+// the fire's tail standing cut at the top of the screen. Nothing of the fire is drawn further than `fire` units under
+// the engine's mouth: its sheet runs PLUME.long units down from 13.5 over the mouth, and its last hundredth is
+// faded to nothing (the rocket's fire.ts: read there and not brought in from there, which would load the rocket's
+// fire with the page). Where the end of the fire already stands `left` pixels or more over the top of the screen at
+// LAUNCH.end, the launch is over there, as it always was. Where it does not, the launch is over once the end of
+// the fire stands `room` of the screen's height over the top of the screen, or `least` pixels where that is more
+// (plan).
+const GONE = { fire: 300, left: 8, room: 0.02, least: 16 };
 // A jump of this many seconds in how long the stream has been on the stone is no passing of time: the page was
 // opened there, or a still was asked for. Everything is put where it would have come to rest.
 const JUMP = 1;
@@ -56,8 +65,9 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
 
   let stream: StreamHandle | null = null, disposed = false;
   // The page's own count of how long the stream has been on the stone, in seconds. It runs up with the stream's and
-  // comes down faster than it went up.
-  const FULL = FILL.run + LAUNCH.end;
+  // comes down faster than it went up. It stops at `full`, when the launch is over: at LAUNCH.end, or later, once
+  // the rocket has left the screen with its fire (plan).
+  let full = FILL.run + LAUNCH.end;
   let lit = 0, before = 0, on = false, last = clock.now();
   const wake: Band = asleep(), wipe = new Float32Array(3), blanks = blanksOn();
   let size = { hw: 1, hh: 1, unit: 1 }, wore = '', held: number | null = null;
@@ -98,8 +108,28 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // Where the page itself is in the document, so a place on it can be told to a plate as a place on the screen.
     const pr = parts.page.getBoundingClientRect();
     origin = { x: pr.left + scrollX, y: pr.top + scrollY };
+    const way = routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat: mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k, rests });
+    // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
+    // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
+    // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window
+    // taller for its width (half of a wide monitor, a 4K monitor at its full size, a tablet, a monitor turned
+    // upright) it stopped in view and stood there, over whatever of the page was behind it. There the count runs
+    // on, along the same climb, until the end of the fire has GONE's room over the top of the window: as long as
+    // the climb takes. The top is taken where it stands as the stream lands, and the route itself says where that
+    // is: how far down the page its reading line has come when the leading end goes to the stone (the floor of its
+    // last point), with the top of the screen STREAM.anchor of the screen's height above that line. The top never
+    // stands further over the stone with the stream on it. The pad is drawn on a canvas of whole pixels, set to its
+    // host from the host's foot up, so its picture can be smaller than the board's scale says, by half a pixel in
+    // the host's width and half in its height: a pixel or two, this high. Both rooms are asked of the smallest
+    // picture it can be. Where the page is one column the pad's own mask takes the rocket, and the count stops
+    // where it did.
+    const fall = way.branches[0], roof = fall.floor[fall.n - 1] - STREAM.anchor * c.view;
+    const small = ((H.r - H.l - 0.5) / HOST.wide) * ((H.b - H.t) / (H.b - H.t + 0.5));
+    // How far the rocket has to have climbed for the end of its fire to stand so many pixels over the top.
+    const up = (over: number) => highAt((H.b - roof + over) / small - HOST.up) + GONE.fire - ROCKET.mouth;
+    full = FILL.run + (narrow || climbed(LAUNCH.end) >= up(GONE.left) ? LAUNCH.end : climbs(up(Math.max(GONE.room * c.view, GONE.least))));
     return {
-      route: routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat: mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k, rests }),
+      route: way,
       after: frame,
       off: (x, y) => keepOff.some((o) => x >= o.l && x <= o.r && y >= o.t && y <= o.b),
     };
@@ -113,8 +143,8 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     const since = whole ? 0 : stream!.since('land'), d = since - before, jump = Math.abs(d) > JUMP;
     before = since;
     on = since > 0 && (d > 0 || (d === 0 && on));
-    lit = Math.max(0, Math.min(FULL, lit + (d > 0 ? d : d * (lit > FILL.run ? LAUNCH.back : FILL.back))));
-    if (jump) lit = on ? FULL : 0;
+    lit = Math.max(0, Math.min(full, lit + (d > 0 ? d : d * (lit > FILL.run ? LAUNCH.back : FILL.back))));
+    if (jump) lit = on ? full : 0;
 
     // With the stream not running, the plate is awake, the stone is lit and the rocket stands on its table.
     const fill = whole ? 1 : clamp(lit / FILL.run), age = whole ? 0 : lit - FILL.run;

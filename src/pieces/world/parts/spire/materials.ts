@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../../config/palette';
 import { LIGHT, MOONWARD, SCALE, SPIRE } from '../../layout';
-import { METAL, WARM, lit } from '../../light';
+import { METAL, WARM, lit, richer } from '../../light';
 import { WINDOW } from './windows';
 import { STONES } from './stones';
 import { WOKEN } from '../towers/materials';
+import { LIVED, lived, uLive } from '../towers/live';
 
 // The spire's three materials, after the towers' (./towers/materials.ts), whose ideas they share so the spire is
 // plainly of the same city: stone (warm polished granite in courses, its fronts fluted, the podium's channelled
@@ -101,7 +102,16 @@ const INSIDE = { side: 0.42, head: 0.55, headIn: 0.32, jamb: 0.35, jambIn: 0.16,
 const GOLD = { rough: 0.16, sheen: [1.4, 9, 0.86], shade: 0.75, neutral: 1, deep: 1.4, city: 0.6, flank: 34, valley: 0.6, groove: 0.22 };
 // The mast: thin and round, it is mostly the edges of a cylinder turned to the moon, and with all of the moon's rim and
 // sheen it was a sliver of cream: it keeps this much of them.
-const MAST = { rim: 0.35 } as const;
+// least: how far out from the spire's axis it is drawn at the least, in pixels of what is being drawn into. Its needle
+// is a unit across, under a pixel wherever a canvas is under 1460 pixels wide, and the axis lies on the line between
+// two pixels wherever the canvas is an even number of them wide. There the middle of no pixel was inside the needle,
+// and it was not drawn at all: a window 1280 wide lost the top 11 of the mast's 24 rows of pixels, one 1366 wide the
+// top 9 of 25, at every grade. Held a little over half a pixel out, it covers the pixel on each side of the axis
+// whatever the canvas. Only where it is drawn moves: its light is worked out where it was made. Where it is already
+// that far out nothing is touched, and the picture is the one it was.
+// point: nearer the axis than this, in units, a vertex is the point of the tip or the middle of a cap. It stays where
+// it is: its file keeps its place to about 0.002 of a unit, and held out it would lean to whichever side that fell.
+const MAST = { rim: 0.35, least: 0.55, point: 0.02 } as const;
 // The ring is the most polished gold in the world: smoother than the rest (rough), and it mirrors the night, the
 // city and the tower. Its highlight is filtered: the moon's sheen on it spreads over as much as a pixel covers and is
 // lowered to keep its light, so a highlight finer than a pixel comes to its average and never beads (peak: how much of
@@ -455,6 +465,7 @@ function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>): THREE.
   const m = new THREE.MeshStandardMaterial({ color: METAL.bronze.clone().multiplyScalar(BAY.bronze), roughness: BAY.rough, metalness: BAY.metal });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWin = { value: map };
+    sh.uniforms.uLive = uLive;
     if (wake) sh.uniforms.uWake = wake;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 cell;\nvarying vec4 vCell;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;')
@@ -469,7 +480,7 @@ ${COMMON}
 vec3 tTint( float w ) {
 	float t = 2.0 * w;
 	return t < 1.0 ? mix( ${lin(c0)}, ${lin(c1)}, t ) : mix( ${lin(c1)}, ${lin(c2)}, t - 1.0 );
-}${WOKEN}`)
+}${LIVED}${WOKEN}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float bGlass = 0.0;
 vec3 bEmit = vec3( 0.0 );
@@ -496,6 +507,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			float w = tBox( c.x, k.x + a.x, k.x + b.x, fw.x ) * tBox( c.y, k.y + a.y, k.y + b.y, fw.y );
 			if ( w <= 0.0 ) continue;
 			vec3 e = texelFetch( uWin, ivec2( k ), 0 ).rgb;
+			${lived('e', 'k')}
 			#ifdef WAKES
 				e.r = tWoken( k, e.r, woke );
 			#endif
@@ -503,6 +515,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			bFar += w * lk * tTint( e.g * smoothstep( ${f(WINDOW.dim[0])}, ${f(WINDOW.dim[1])}, lk ) ) * ${f(WINDOW.mean)} * ( 1.0 - ${f(WINDOW.blind)} * e.b );
 		}
 		vec3 d = texelFetch( uWin, ivec2( id ), 0 ).rgb;
+		${lived('d', 'id')}
 		#ifdef WAKES
 			d.r = tWoken( id, d.r, woke );
 		#endif
@@ -612,13 +625,30 @@ function gold(profile: number[][], band: Band, ring: boolean): THREE.MeshStandar
   const m = new THREE.MeshStandardMaterial({ color: METAL.gold, roughness: GOLD.rough, metalness: 1, transparent: ring, ...(ring ? { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor } : {}) }), moon = new THREE.Vector3(...MOONWARD).normalize();
   const sa2 = Math.sin(GOLD.flank * 0.5 * THREE.MathUtils.DEG2RAD), ca2 = Math.cos(GOLD.flank * 0.5 * THREE.MathUtils.DEG2RAD), b = band;
   const axis = AXIS;
+  // How many pixels tall what is being drawn into is, for the mast (MAST.least).
+  const tall = { value: 1 }, into = new THREE.Vector4();
   if (ring) m.defines = { SPIRE_RING: '' };
+  else m.onBeforeRender = (renderer) => { tall.value = renderer.getCurrentViewport(into).w; };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uMoonward = { value: moon };
+    sh.uniforms.uTall = tall;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 gild;\nvarying vec3 vGild;\nvarying vec3 vSpire;\n#ifdef SPIRE_RING\nvarying vec4 vClip;\n#endif')
+      .replace('#include <common>', '#include <common>\nattribute vec3 gild;\nvarying vec3 vGild;\nvarying vec3 vSpire;\n#ifdef SPIRE_RING\nvarying vec4 vClip;\n#else\nuniform float uTall;\n#endif')
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGild = gild;\nvSpire = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz / ${f(SCALE)};`)
-      .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef SPIRE_RING\nvClip = gl_Position;\n#endif');
+      .replace('#include <project_vertex>', `#include <project_vertex>
+#ifdef SPIRE_RING
+vClip = gl_Position;
+#else
+// The mast, held out from the axis, which is the world's own upright: a pixel is this wide where the vertex is.
+if ( gild.z > 0.5 ) {
+	vec4 held = modelMatrix * vec4( transformed, 1.0 );
+	float least = ${f(MAST.least)} * 2.0 * gl_Position.w / ( projectionMatrix[ 1 ][ 1 ] * uTall ), off = length( held.xz );
+	if ( off > ${f(MAST.point * SCALE)} && off < least ) {
+		held.xz *= least / off;
+		gl_Position = projectionMatrix * viewMatrix * held;
+	}
+}
+#endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 uniform vec3 uMoonward;
 uniform vec2 uPointer;
@@ -1011,7 +1041,7 @@ vec3 goldFluted( const in vec3 viewDir, const in vec3 n, const in float rough ) 
 	vec3 near = gDetail > 0.0 ? goldIBL( viewDir, n, rough ) : far;
 	return mix( far, near, gDetail ) * ( 1.0 - ${f(GOLD.valley)} * gValley );
 }
-#endif
+#endif${richer.pars()}
 void main() {`).replace('#include <opaque_fragment>', `{
 	float lv = max( outgoingLight.r, 0.0 );
 	#ifdef SPIRE_RING
@@ -1023,7 +1053,7 @@ void main() {`).replace('#include <opaque_fragment>', `{
 	#endif
 	vec3 c = mix( mix( vec3( ${GRADE.deep.map(f).join(', ')} ), ${lin3(METAL.gold)}, smoothstep( ${f(GRADE.at[0])}, ${f(GRADE.at[1])}, lv ) ), ${lin('pale')}, smoothstep( ${f(GRADE.at[1])}, ${ring ? f(RING.pale) : f(GRADE.at[2])}, lv ) );
 	float most = ${f(GRADE.most[0])}, room = ${f(GRADE.most[1] - GRADE.most[0])};
-	if ( vGild.y < 2.5 ) outgoingLight = tKeep( c * ( lv < most ? lv : most + room * ( 1.0 - exp( - ( lv - most ) / room ) ) ) );
+	if ( vGild.y < 2.5 ) outgoingLight = tKeep( ${richer.of('c')} * ( lv < most ? lv : most + room * ( 1.0 - exp( - ( lv - most ) / room ) ) ) );
 	#ifdef SPIRE_RING
 		// The spark is laid on after the gold's grade, which eases every bright toward pale and would leave it no
 		// brighter than the band's own sheen: it is the cursor's light itself, pale, on the gold.
@@ -1043,7 +1073,7 @@ void main() {`).replace('#include <opaque_fragment>', `{
 #include <opaque_fragment>`);
   };
   if (ring) m.depthWrite = false;
-  return lit(m, { key: ring ? 'spire-ring' : 'spire-gold', baked: true, core: false, glint: true });
+  return lit(m, { key: `${ring ? 'spire-ring' : 'spire-gold'}${richer.key()}`, baked: true, core: false, glint: true });
 }
 
 export interface SpireMaterials { stone: THREE.MeshStandardMaterial; bay: THREE.MeshStandardMaterial; gold: THREE.MeshStandardMaterial; ring: THREE.MeshStandardMaterial; dispose(): void }

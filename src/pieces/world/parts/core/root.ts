@@ -17,21 +17,24 @@ const HEART_MORE = 0.34;
 
 // The page's strands, its stream units and its wide light, worked out for this screen. Everything that makes the
 // root the page's own size and place.
-export interface RootScale { across: number; along: number; heart: number; strands: number; host: number }
+export interface RootScale { across: number; along: number; heart: number; strands: number; host: number; fit: boolean }
 
 export function strandsFor(tier: Tier): number {
   return tier === 'static' ? 7 : STREAM_BUDGET[tier].split ? 9 : 7;
 }
 
 // The board's unit and the stream's unit in CSS pixels for this screen, as the page has them (HeroLab.module.css,
-// --u, and unitFor), and how many of the host's units a unit of the world is drawn as at a place.
+// --u, and unitFor), and how many of the host's units a unit of the world is drawn as at a place. Under ?fit=1 a
+// short screen's board is narrower than the screen (FIT in src/hero/board.ts), and its width is read from its own
+// box: left at the screen's width, the beam met the page's stream narrower than the stream is.
 export function rootScale(at: readonly [number, number, number], strands: number): RootScale {
   const w = typeof innerWidth === 'number' ? innerWidth : HOST.wide;
   const root = typeof document === 'object' ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 : 16;
-  const board = Math.min(w, 2400) / HOST.wide, unit = unitFor(w, root);
+  const fit = typeof document === 'object' ? document.querySelector('[data-fit] > [data-fit]') : null;
+  const board = Math.min(w, 2400, fit ? fit.getBoundingClientRect().width : Infinity) / HOST.wide, unit = unitFor(w, root);
   const o = drawn(at[0], at[1], at[2]), dx = drawn(at[0] + 1, at[1], at[2]), dy = drawn(at[0], at[1] - 1, at[2]);
   const presence = Math.max(0, Math.min(1, (w - STREAM.presence[0]) / (STREAM.presence[1] - STREAM.presence[0])));
-  return { across: ((dx[0] - o[0]) * board) / unit, along: ((dy[1] - o[1]) * board) / unit, heart: 1 + HEART_MORE * presence, strands, host: dy[1] - o[1] };
+  return { across: ((dx[0] - o[0]) * board) / unit, along: ((dy[1] - o[1]) * board) / unit, heart: 1 + HEART_MORE * presence, strands, host: dy[1] - o[1], fit: !!fit };
 }
 
 // The page's ribbon, as src/stream/shaders.ts (coreFrag) draws it, letter for letter where it says so: x across and

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../config/palette';
+import { ask } from '../asked';
 import { load, mesh } from '../files';
 import { lit, stone as planetStone } from '../light';
 import type { PartFactory } from '../part';
@@ -28,7 +29,7 @@ const tried = (q: URLSearchParams, name: string): number[] | null => { const v =
 const ALONE = { at: [0, -260, 0] as [number, number, number], r: 700 };
 
 async function readMap(file: string): Promise<THREE.DataTexture> {
-  const res = await fetch(`/world/${file}`);
+  const res = await ask(file);
   if (!res.ok) throw new Error(`The skin's map ${file} is missing (${res.status}). Make it with: node scripts/world/parts/skin/make.mjs`);
   const buf = await res.arrayBuffer(), head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x4d4e4b53) throw new Error(`${file} is not the skin's map`);
@@ -87,9 +88,17 @@ function crackTextures(lines: number[]): { seg: THREE.DataTexture; cell: THREE.D
 }
 
 export const build: PartFactory = async ({ query, renderer }) => {
-  // In picture 10's look this part also brings what casts the moon's shadow for the rock's picture (shade in
-  // ./rock/drawn.ts): without it the picture is still whole, so a fault there is said and passed over.
-  const cast = isDrawn(query) ? shade().catch((e) => { console.warn(String(e)); return null; }) : null;
+  const at = query.get('skinat')?.split(',').map(Number);
+  const alone = at && at.length === 4 && at.every(Number.isFinite) ? { at: [at[0], at[1], at[2]] as [number, number, number], r: at[3] } : ALONE;
+  // In picture 10's look the planet is the rock's picture and the skin is drawn nowhere. This part is then only what
+  // casts the moon's shadow for that picture, the skin's shape and the rock's (shade in ./rock/drawn.ts), and
+  // neither the skin's file nor its map is fetched. Without it the picture is still whole: a fault there is said
+  // by the world, which leaves the part out.
+  if (isDrawn(query)) {
+    const cast = await shade(), group = new THREE.Group();
+    for (const o of cast.meshes) { castsOnly(o); group.add(o); }
+    return { group, alone, dispose: cast.dispose };
+  }
   const [file, map] = await Promise.all([load('skin.bin'), readMap('skin-map.bin')]);
   const skin = file.meshes.get('skin');
   if (!skin) throw new Error('skin.bin holds no skin: make it again with scripts/world/parts/skin/make.mjs');
@@ -133,15 +142,7 @@ export const build: PartFactory = async ({ query, renderer }) => {
   // It lays the moon's shadow on itself (skin/shaders.ts, NIGHT), so the stage does not.
   o.castShadow = true;
   o.receiveShadow = false;
-  if (isDrawn(query)) castsOnly(o);
   const group = new THREE.Group();
   group.add(o);
-  const shadow = await cast;
-  if (shadow) group.add(shadow.mesh);
-  const at = query.get('skinat')?.split(',').map(Number);
-  return {
-    group,
-    alone: at && at.length === 4 && at.every(Number.isFinite) ? { at: [at[0], at[1], at[2]], r: at[3] } : ALONE,
-    dispose() { skin.geometry.dispose(); m.dispose(); map.dispose(); ck.seg.dispose(); ck.cell.dispose(); shadow?.dispose(); },
-  };
+  return { group, alone, dispose() { skin.geometry.dispose(); m.dispose(); map.dispose(); ck.seg.dispose(); ck.cell.dispose(); } };
 };

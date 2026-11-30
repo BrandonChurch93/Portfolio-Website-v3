@@ -21,16 +21,23 @@
   height: max(var(--touch), 3rem);
 }
 
-/* Falls away from the lamp. A blurred shape moved by transform, so the blur is drawn once. */
+/* Falls away from the lamp. A blurred shape moved by transform, so the blur is drawn once.
+   The two figures are how far the plate's middle stands from the lamp, in screens. They are written when the plate is
+   drawn, and a plate can be drawn once more from many screens off (after a jump, or when a wall changes its length),
+   so each is held to one screen: the furthest a plate on the screen can be from a lamp on it. The shadow then lies at
+   most 44px below its plate, 16px above it or 34px to a side, and never out past the end of a page (number 228). */
 .shadow {
   position: absolute;
   inset: 4% 3% 0 3%;
   border-radius: 1rem;
   background: rgba(4, 3, 2, 0.78);
   filter: blur(18px);
-  transform: translate(calc(var(--lamp-dx) * 34px), calc(14px + var(--lamp-dy) * 30px));
+  transform: translate(calc(clamp(-1, var(--lamp-dx), 1) * 34px), calc(14px + clamp(-1, var(--lamp-dy), 1) * 30px));
   opacity: 0;
   transition: opacity var(--dur-3) var(--ease-settle);
+  /* After a jump a browser may hold the page to a box that is whole on the screen. Never to this one: the lamp moves
+     it, and the page would move with it. */
+  overflow-anchor: none;
 }
 
 .plate[data-kind='placard'] .shadow,
@@ -53,6 +60,12 @@
 .plate[data-state='ready'] .canvas,
 .plate[data-state='ready'] .shadow {
   opacity: 1;
+}
+
+/* On a phone or an iPad a plate far from the screen is put away: its canvas is emptied and its metal is made again
+   when it comes near. Its shadow waits with it and comes back with it, never shown under a plate that is not drawn. */
+.plate:has(> .canvas[width='0']) > .shadow {
+  visibility: hidden;
 }
 
 /* No WebGL: the words show plainly, readable, never an empty plate. */
@@ -95,6 +108,74 @@
     inset 0 0 0 3px color-mix(in srgb, var(--bronze) 22%, transparent);
 }
 
+/* The window's picture with no WebGL, in the two states the lit card's picture has (his ruling of Nov 12: one tone at
+   rest, its true colors under the pointer). A filter is all plain CSS has for it, so at rest this is the lit card's
+   tone to within a few parts in 255 of each color, and not to the last one.
+   At rest, in order: the picture in grey. Times its gain (--gain, read from the picture in Plate.tsx: a light
+   picture is held down and a dark one lifted). Down to 0.55, which leaves the next three steps room to work
+   without leaving 0 to 1. Then the grey is colored: sepia, turned to the palette's hue and saturated to it, so
+   that white comes out as --copper and every grey lies on the line from black to it.
+   Awake, the same seven with nothing left in them: the picture as its file has it. But for a light picture, which
+   the lit card holds under the page's off white and shows by its lamp's warm light, so that a white page stands
+   as warm paper. Here that is the last step (--lit) and a little sepia (--warm), with room made for the sepia
+   first (--room), so that no step leaves 0 to 1 here either.
+   The seven are the same in both, so the picture fades from one to the other, in the time the lit card takes
+   (WAKE in src/metal/renderer.ts). With no number read yet, a picture is taken for a light one: nothing blooms.
+   The hairline round the window is the picture's own shadow, and a filter has that too. So here it is given the
+   color that the filter turns into its own (--bronze at 45%, in .plainPhoto below): at rest a grey, which the
+   gain brings to --bronze's place on the line from black to --copper, and awake --bronze, lighter by what a light
+   picture's hold takes out again. */
+.plain > .plainPhoto {
+  background-repeat: no-repeat;
+  background-size: cover;
+  box-shadow: 0 0 0 1px rgb(calc(191 / var(--gain, 0.728)) calc(191 / var(--gain, 0.728)) calc(191 / var(--gain, 0.728)) / 0.45);
+  filter: grayscale(1) brightness(var(--gain, 0.728)) brightness(0.55) sepia(1) hue-rotate(-12.7deg) saturate(2.82) brightness(0.814);
+  transition: filter 0.22s linear, background-color 0.22s linear, box-shadow 0.22s linear;
+}
+
+/* A lifted picture needs a ceiling: nothing in it may rest brighter than --copper. Chromium cuts a color off at 1
+   after each step of a filter, and that would do it. Safari hands the list to the system (WebKit's
+   PlatformCAFiltersCocoa.mm), and what the system does between steps is written nowhere, so the filter is not
+   trusted with it. The picture is held under a grey before the filter instead (--cap, and gain times cap is 1),
+   by the one way that is the same everywhere: it is drawn as its own background, darkened against that grey,
+   which is the smaller of the two in each color. So no step of the filter leaves 0 to 1 in any engine. The
+   picture proper would lie over its background, and is moved out of its box (the background's size is in the
+   rule above, so that it lies ready under the picture proper before the two change places). Awake the grey is
+   white, and holds nothing down. A forced palette would change the grey and a printer would leave a background
+   out, so both are told to leave it be. */
+.plain > .plainPhoto[data-capped] {
+  background-color: var(--cap);
+  background-blend-mode: darken;
+  object-position: 0 300vmax !important;
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+[data-plate-area][data-awake='true'] .plain > .plainPhoto {
+  box-shadow: 0 0 0 1px rgb(calc(150 + 462 * var(--warm, 0.12)) calc(96 + 242 * var(--warm, 0.12)) calc(47 + 64 * var(--warm, 0.12)) / 0.45);
+  filter: grayscale(0) brightness(1) brightness(var(--room, 0.9596)) sepia(var(--warm, 0.12)) hue-rotate(0deg) saturate(1) brightness(var(--lit, 0.7691));
+  transition-duration: 0.3s;
+}
+
+[data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped] {
+  background-color: #fff;
+}
+
+/* The lit card's picture changes at once there too. */
+@media (prefers-reduced-motion: reduce) {
+  .plain > .plainPhoto {
+    transition: none;
+  }
+}
+
+/* A forced palette takes the hairline away, and a picture told to leave the palette be would keep its own. */
+@media (forced-colors: active) {
+  .plain > .plainPhoto[data-capped],
+  [data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped] {
+    box-shadow: none;
+  }
+}
+
 .plainPhoto {
   position: absolute;
   top: calc(var(--pad) * 100cqw);
@@ -104,6 +185,14 @@
   object-fit: cover;
   border-radius: clamp(0.5rem, 2.3cqw, 1rem) clamp(0.5rem, 2.3cqw, 1rem) 2px 2px;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--bronze) 45%, transparent);
+}
+
+/* Beside the card's words (a phone held sideways): the window the lit plate would cut, as wide as the band under it
+   and down to the rail between the two. */
+.plainPhoto[data-beside] {
+  width: calc(var(--end) - var(--pad) * 100cqw);
+  height: calc(var(--top) - (var(--pad) + var(--bezel)) * 100cqw);
+  border-radius: clamp(0.5rem, 2.3cqw, 1rem) 2px 2px;
 }
 
 /* A button with no WebGL: polished copper with its words cut in, or dark bronze with its words in copper. */

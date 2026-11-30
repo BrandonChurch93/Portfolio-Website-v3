@@ -9,12 +9,13 @@ import type { Piece, PieceOptions } from '../../world/piece';
 import { slice } from '../../world/build';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
-import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed } from './layout';
+import { CORE, D2R, HOST, LIGHT, MOONWARD, PYRAMID, SCALE, SPIRE, VIEW, coreLevel, drawn, ground, housed, isDrawn, isHazed, isNewLook } from './layout';
 import { GLINT, STREAM_LONG, WARM, color, world } from './light';
 import { night } from './night';
 import { keep, type Kept } from './kept';
 import { sharpen, type Sharp, type SharpParts } from './sharp';
 import type { Far } from './far';
+import { ahead, type Ahead } from './ahead';
 import { ABOVE, LOADING, PARTS, type PartFactory, type PartName, type PartState, type WorldPart } from './part';
 import { STEP, TOWERS } from './placed';
 
@@ -129,6 +130,9 @@ export function createWorld(): WorldPiece {
   let lampUV = { x: 0.6, y: 0.3, led: 0 }, reach = 1, first = 0;
   // The held moment the last frame was drawn for: a moment held since then is owed a frame of its own.
   let heldAt: number | null = null;
+  // What is under the first screen, asked for ahead, and the planet's still under the land until it is drawn
+  // (./ahead.ts).
+  let early: Ahead | null = null;
   // Which way the page last moved (1 down it), when, and where the host's top was. was: everything as before this
   // round's changes (?was=1), for timing against.
   let way = 0, movedAt = -1e9, lastTop = 0, was = false;
@@ -220,7 +224,7 @@ export function createWorld(): WorldPiece {
   const unsharp = () => { if (sharp && (sharp.ready() || sharp.busy())) { sharp.drop(); full = true; } };
   // What of the world never changes on the screen, what stands round it and over it, and the rows it covers.
   const STILL: readonly PartName[] = ['land', 'towers', 'spire', 'pyramid', 'rest'];
-  const solid = (m: THREE.Mesh) => m.isMesh && m.visible && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
+  const solid = (m: THREE.Mesh, shown = m.visible) => m.isMesh && shown && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
   const glints = (m: THREE.Mesh) => [m.material].flat().some((x) => !!x.defines && 'WORLD_GLINT' in x.defines);
   // The still things' materials clear themselves once the picture is up: set before their programs are made.
   const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); }); };
@@ -230,7 +234,12 @@ export function createWorld(): WorldPiece {
     let lo = Infinity, hi = -Infinity;
     for (const p of parts) {
       if (p.name === 'trees') over.push(p.part.group);
-      if (p.name === 'rock' || p.name === 'skin') p.part.group.traverse((o) => { if (solid(o as THREE.Mesh)) behind.push(o as THREE.Mesh); });
+      // The rock's body is hidden in a frame that lays the rock in from its kept picture and draws only what the stream
+      // lights of it (its twins) over that. A picture of the city begun in such a frame (after the window changes size,
+      // after a hold is let go) left the body out, and with it the ring of rock behind the land's lower rim. So the
+      // body is taken shown or hidden, and the twins never: the one list at every making (number 264).
+      const twins = p.name === 'rock' ? (p.part.group.userData.near as THREE.Object3D[] | undefined) : undefined;
+      if (p.name === 'rock' || p.name === 'skin') p.part.group.traverse((o) => { if (twins ? !twins.includes(o) && solid(o as THREE.Mesh, true) : solid(o as THREE.Mesh)) behind.push(o as THREE.Mesh); });
       if (!STILL.includes(p.name)) {
         if (p.name !== 'trees') p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && [m.material].flat().some((x) => x.transparent)) over.push(m); });
         continue;
@@ -415,11 +424,35 @@ export function createWorld(): WorldPiece {
       // In the order the parts are listed in, whenever each was made: what is drawn over what must not turn on
       // which file came down first.
       const order = new Map<THREE.Object3D, number>();
+      // The scene's order alone does not settle it. three.js draws solid things of one renderOrder by the number of
+      // each one's material (painterSortStable in its WebGLRenderLists.js), which is the order the materials were
+      // made in, and a part makes its own once its files have come. Where two parts stand at one depth the one drawn
+      // later is seen, so two loads of one build differed by a few pixels. So a part's materials are held to the
+      // part's place in PARTS, and everything after that is compared as three.js compares it. The rock stands
+      // before the skin there, as its kept picture is laid before the skin in a running frame (./kept.ts): one
+      // picture in every frame. The land's place is its own renderOrder (./parts/land.ts), compared before this. A
+      // material of no part is drawn before every part's, as it was, being made before them. So are the flat ones
+      // the city's picture puts on the parts' own meshes to find its edges (./sharp.ts): they keep the order they
+      // were made in.
+      const places = new WeakMap<THREE.Material, number>();
+      const placeOf = (m: THREE.Material): number => places.get(m) ?? -1;
+      renderer.setOpaqueSort((a: THREE.RenderItem, b: THREE.RenderItem): number => {
+        if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+        if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+        const pa = placeOf(a.material), pb = placeOf(b.material);
+        if (pa !== pb) return pa - pb;
+        if (a.material.id !== b.material.id) return a.material.id - b.material.id;
+        if (a.materialVariant !== b.materialVariant) return a.materialVariant - b.materialVariant;
+        if (a.z !== b.z) return a.z - b.z;
+        return a.id - b.id;
+      });
       const add = (list: PartName[]): void => {
         for (const name of list) {
           const part = got.get(name);
           if (!part) continue;
-          order.set(part.group, PARTS.indexOf(name));
+          const at = PARTS.indexOf(name);
+          order.set(part.group, at);
+          part.group.traverse((o) => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) if (!places.has(m)) places.set(m, at); });
           root.add(part.group);
           root.updateMatrixWorld(true);
           parts.push({ name, part, span: spanOf(part), on: true });
@@ -430,6 +463,7 @@ export function createWorld(): WorldPiece {
       await Promise.all(above.map(make));
       if (!stage) return;
       note(above);
+      if (under.length && canvas) early = ahead(canvas, q);
       if (!under.length) { for (const name of last) await make(name); }
       if (!stage) return;
       add(under.length ? above : [...above, ...last]);
@@ -451,10 +485,11 @@ export function createWorld(): WorldPiece {
       off = clock.onFrame(frame);
       stale = true;
       frame();
+      early?.lay();
       if (hazy) {
         const far = await hazy;
         if (!stage || !canvas) return;
-        hazed = far ? far(canvas, handheld()) : null;
+        hazed = far ? far(canvas, handheld(), isNewLook(q)) : null;
       }
       loading.end(LOADING);
       opts.onReady?.();
@@ -482,8 +517,9 @@ export function createWorld(): WorldPiece {
         unsharp();
         stale = true;
         frame();
+        early?.drawn();
         first = Math.round(performance.now() - from);
-      })().catch((e) => { if (stage === live) console.warn(`world: what is under the first screen could not be finished. ${String(e)}`); });
+      })().catch((e) => { if (stage === live) { early?.drawn(); console.warn(`world: what is under the first screen could not be finished. ${String(e)}`); } });
   };
 
   return {
@@ -572,6 +608,8 @@ export function createWorld(): WorldPiece {
       sharp = null;
       hazed?.dispose();
       hazed = null;
+      early?.dispose();
+      early = null;
       stage?.dispose();
       stage = null;
       moon = null;

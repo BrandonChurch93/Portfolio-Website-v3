@@ -8,8 +8,12 @@ export type PlateKind = 'plate' | 'bar' | 'placard' | 'control' | 'frame' | 'car
 // its words needed more room than the design gives. edge: a thin bead, or a wide rim that turns in to a lower face.
 // plain: a plate of the cards' family that holds no picture, as Contact's does: the edge and the dark face alone,
 // with no window and no band.
+// beside: the band as the page laid it out on a card whose picture stands beside its words and not over them, as a
+// phone held sideways has it: how far from the card's left it ends, how far from the card's top it begins, and its
+// height, in CSS pixels. The window stands on it in the card's corner, as wide as it is, and aspect is not asked.
 export type CardEdge = 'thin' | 'deep';
-export interface CardShape { aspect: number; stripH?: number; edge?: CardEdge; plain?: boolean }
+export type CardBeside = readonly [end: number, top: number, height: number];
+export interface CardShape { aspect: number; stripH?: number; edge?: CardEdge; plain?: boolean; beside?: CardBeside }
 
 export const CARD = {
   width: 460,
@@ -27,10 +31,21 @@ export const CARD = {
   },
 } as const;
 
+// How far inside its own box a plate's metal begins, in its design units (a card's are CARD.width across): what
+// stands against a plate's edge from outside it reads the number here.
+export const PLATE_INSET = 1.5;
+
 // Design units from the top of a card to the foot of its picture's rail, where the band begins.
 export function cardPicture(shape: CardShape): number {
   const pad = CARD.edges[shape.edge ?? 'thin'].pad;
   return pad + (CARD.width - 2 * pad) / shape.aspect + CARD.bezel;
+}
+
+// The window of a card whose picture stands beside its words, on a card this wide: its left, top, width and height
+// in CSS pixels. It ends where the band ends, and the rail lies between its foot and the band, as on any card.
+export function besideWindow(beside: CardBeside, width: number, edge: CardEdge = 'thin'): [number, number, number, number] {
+  const k = width / CARD.width, pad = CARD.edges[edge].pad * k;
+  return [pad, pad, beside[0] - pad, beside[1] - pad - CARD.bezel * k];
 }
 
 export interface PlateSpec {
@@ -54,6 +69,7 @@ export interface Mask {
   win: [number, number, number, number] | null; // center x, y, half w, half h in device px
   winR: number;
   winRb: number; // the window's lower corners. The same as winR on everything but a card
+  winRs: number; // its upper right corner. The same as winR on everything but a card whose picture is beside its words
   winDepth: number; // design units. 0 for the plates' own depth
   strip: [number, number, number, number] | null; // a card's band of bronze: center x, y, half w, half h in device px
   bead: number; // a card's edge and the frame round its window, device px. 0 on everything else
@@ -109,6 +125,11 @@ function outArrow(c: CanvasRenderingContext2D, x: number, foot: number, size: nu
   c.lineTo(x + a - i, foot - a * OUT.arm);
   c.stroke();
 }
+
+// The play mark a card with a loop carries: a triangle that points right, cut into the rim over the middle of its
+// picture, half way between the card's outer edge and the picture. In shares of the metal's width there: how tall
+// it stands, and how far its point reaches for its height. Drawn, not set in type, as the arrow is.
+const FILM = { tall: 0.76, reach: 0.866 } as const;
 
 function wrap(c: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const out: string[] = [];
@@ -172,7 +193,8 @@ const alpha = (c: CanvasRenderingContext2D, w: number, h: number) => {
   return out;
 };
 
-export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: number): Mask {
+// film: a card whose picture has a loop, where loops play. It carries the play mark.
+export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: number, film = false): Mask {
   const w = Math.max(2, Math.round(cssW * dpr));
   const h = Math.max(2, Math.round(cssH * dpr));
   const g = canvas(w, h);
@@ -188,6 +210,7 @@ export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: numb
   let screws: Mask['screws'] = [];
   let winR = 0;
   let winRb = 0;
+  let winRs = 0;
   let winDepth = 0;
   let bead = 0;
   let bezel = 0;
@@ -213,13 +236,34 @@ export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: numb
     const wh = ww / shape.aspect;
     bead = E.rim * S;
     bezel = CARD.bezel * S;
-    if (!shape.plain) {
+    if (shape.beside) {
+      // Only the corner the window shares with the card is round.
+      const [l, t, bw, bh] = besideWindow(shape.beside, cssW, shape.edge).map((v) => v * dpr);
+      win = [l + bw / 2, t + bh / 2, bw / 2, bh / 2];
+      winR = (CARD.radius - E.pad) * S;
+      winRb = winRs = CARD.winRb * S;
+      // A narrower picture is sunk less, by its share of the card: the shadow its wall throws keeps its share of it.
+      winDepth = (E.depth * bw) / (ww * S);
+      strip = [l + bw / 2, (shape.beside[1] + shape.beside[2] / 2) * dpr, bw / 2, (shape.beside[2] / 2) * dpr];
+    } else if (!shape.plain) {
       win = [w / 2, (E.pad + wh / 2) * S, (ww / 2) * S, (wh / 2) * S];
       winR = (CARD.radius - E.pad) * S;
       winRb = CARD.winRb * S;
       winDepth = E.depth;
       const sh = Math.max(CARD.strip * S, (shape.stripH ?? 0) * dpr);
       strip = [w / 2, cardPicture(shape) * S + sh / 2, (ww / 2) * S, sh / 2];
+    }
+    // Placed from the picture's window, not from the card: it stands over the picture wherever the picture is. A
+    // thin bead has no room for it. 1.5: where the metal begins, in from the card's edge, as the shaders have it.
+    if (film && win && deep) {
+      const top = 1.5 * S, foot = win[1] - win[3], tall = FILM.tall * (foot - top), reach = FILM.reach * tall;
+      const x = win[0] - reach / 3, y = (top + foot) / 2;
+      g.beginPath();
+      g.moveTo(x, y - tall / 2);
+      g.lineTo(x + reach, y);
+      g.lineTo(x, y + tall / 2);
+      g.closePath();
+      g.fill();
     }
   } else if (spec.kind === 'bar' || spec.kind === 'control') {
     const D = DESIGN[spec.kind];
@@ -306,5 +350,5 @@ export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: numb
     if (f === 'aged') { const r = small ? 14 * S : o * 1.2; const rr = (small ? 3.6 : 5.2) * S; screws = [[r, r, rr, -9], [w - r, r, rr, -9], [r, h - r, rr, -9], [w - r, h - r, rr, -9]]; }
   }
   winR = winR || 10 * S;
-  return { w, h, S, glyphs: alpha(g, w, h), panel: alpha(pn, w, h), win, winR, winRb: winRb || winR, winDepth, strip, bead, bezel, deep, screws, radius };
+  return { w, h, S, glyphs: alpha(g, w, h), panel: alpha(pn, w, h), win, winR, winRb: winRb || winR, winRs: winRs || winR, winDepth, strip, bead, bezel, deep, screws, radius };
 }

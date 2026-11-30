@@ -16,6 +16,7 @@ import { bake } from '../../lib/bake.mjs';
 import { creased } from '../../lib/mesh.mjs';
 import { pack } from '../../lib/pack.mjs';
 import { png } from '../../lib/png.mjs';
+import { webp } from '../../maps.mjs';
 import { simplify } from '../../lib/surface.mjs';
 import { L, P, light, linear, storeBounce } from '../../lib/plan.mjs';
 import * as F from '../../../../src/pieces/world/parts/land/field.ts';
@@ -90,6 +91,7 @@ const sample = (data, x, z) => {
   const out = new Uint8Array(M * M * 3);
   for (let k = 0; k < M * M; k++) out.set([grass[k] * 255, sand[k] * 255, Math.min(1, Math.max(0, inside[k] / 64)) * 255].map(Math.round), k * 3);
   png('public/world/land-a.png', M, M, out, 3);
+  await webp('land-a.png');
 }
 // Which building's lot each place is in, and the next nearest: the paving is laid square to the lot's building, and
 // where two lots meet is a street.
@@ -105,6 +107,7 @@ const sample = (data, x, z) => {
     out.set([a + 1, b + 1, 0], (j * N + i) * 3);
   }
   png('public/world/land-lots.png', N, N, out, 3);
+  await webp('land-lots.png');
 }
 say('maps');
 // ---------------------------------------------------------------------------------------------------------------
@@ -404,6 +407,8 @@ say(`light: ${stats.vertices} vertices, ${(stats.rays / 1e6).toFixed(0)} million
   for (let k = 0; k < NL * NL; k++) { b.set(out.subarray(k * 6, k * 6 + 3), k * 3); light3.set(out.subarray(k * 6 + 3, k * 6 + 6), k * 3); }
   png('public/world/land-b.png', NL, NL, b, 3);
   png('public/world/land-light.png', NL, NL, light3, 3);
+  await webp('land-b.png');
+  await webp('land-light.png');
 }
 
 pack('public/world/land.bin', [{ name: 'ground', positions: ground.positions, indices: ground.indices, attributes: { normal: { data: ground.normals, size: 3, as: 'i16' }, drape: { data: ground.drape, size: 1, as: 'u8' } }, info: { top: top.indices.length / 3 } }], {

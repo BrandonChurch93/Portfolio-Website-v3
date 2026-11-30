@@ -28,8 +28,11 @@
   }
 }
 
+/* The awake card's own rule above names its transition again, and outranked a plain .turn here: the grow was eased
+   for a visitor who had asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .turn {
+  .turn,
+  .card[data-awake='true']:not([data-asleep]) .turn {
     transition: none;
   }
 }
@@ -42,6 +45,57 @@
 /* The page is almost black, so a card throws no shadow worth drawing, and one would only dim the words below it. */
 .card .plate [data-plate-shadow] {
   display: none;
+}
+
+/* While one card of a set is awake, the others step back a shade (number 98). Whoever lays the cards out marks the
+   set (data-shades: Work's grid on the home page, lab/WorkLab.tsx). A card steps back by its plate alone, which goes
+   one fifth of the way to the page's ground. Its words stay as they are, on a plate that is darker, so they read
+   as well as before or better. The stream is drawn over the cards and is not dimmed.
+   It is the ground's own color laid over the plate, and not a filter on it: a filter has the browser draw the plate
+   a second time on its way to the screen, and where this outline and the plate's differ by a part of a pixel, the
+   ground's color over the ground shows nothing.
+   Only where a pointer can hover, as with the card's growing above: a phone wakes the cards nearest the middle of
+   its screen by itself, and the others would dim and come back with every scroll. And not for a card that is
+   wholly asleep under a pointer the page was scrolled under, which was asked for nothing.
+   The shade comes in the time a card takes to wake and goes in the time one takes to rest (WAKE in
+   src/metal/renderer.ts). It waits a moment before it goes, so a pointer that crosses from one card to the next
+   does not let the other two go and take them again. A card that wakes drops its own at once. */
+.card .plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(100cqw / var(--card-w) * var(--radius));
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s linear 0.1s;
+}
+
+.card[data-awake='true'] .plate::after {
+  transition: opacity 0.3s linear;
+}
+
+@media (hover: hover) {
+  [data-shades]:has(.card[data-awake='true']:not([data-asleep])) .card:not([data-awake='true']) .plate::after {
+    opacity: 0.2;
+    transition: opacity 0.3s linear;
+  }
+}
+
+/* A visitor who has asked for less motion: the shade is there and gone at once, as the picture's colors are. */
+@media (prefers-reduced-motion: reduce) {
+  .card .plate::after,
+  .card[data-awake='true'] .plate::after,
+  [data-shades]:has(.card[data-awake='true']:not([data-asleep])) .card:not([data-awake='true']) .plate::after {
+    transition: none;
+  }
+}
+
+/* A forced palette would paint the shade in its own ground, which may be a light one. */
+@media (forced-colors: active) {
+  .card .plate::after {
+    display: none;
+  }
 }
 
 /* A card's words come with its plate and never before it. Shown first, they stood on a black box until the metal
@@ -206,6 +260,9 @@
   align-items: center;
   gap: 0.4em;
   min-height: var(--touch);
+  /* As wide as a finger too (number 274): on a card under 290 px "App" and its arrow came to 40 px. The letters
+     keep their place and the link's box grows to its right, so the link after it starts that much later. */
+  min-width: var(--touch);
   padding: 0 0.7em;
   color: var(--copper-light);
   text-decoration: none;
@@ -275,6 +332,16 @@
 .card:has(.links a:hover) .arrow,
 .card:has(.links a:focus-visible) .arrow {
   translate: 0 0;
+}
+
+/* A visitor who has asked for less motion: the foot's two arrows are at their place at once. The words still
+   brighten, which moves nothing. These lines stand below the arrows' own rules, which would outrank them from the
+   block near the top of this file. */
+@media (prefers-reduced-motion: reduce) {
+  .arrow,
+  .out {
+    transition: none;
+  }
 }
 
 /* Under 360 px "View it live", Evals, Code and Case study do not fit the foot's one row: where a foot holds more
@@ -350,4 +417,142 @@
 
 @container (min-width: 422px) {
   .words { --lines: 4; }
+}
+
+/* A card under 247 px is narrower than its own foot: three links and Case study need 223 px closed up and cannot
+   wrap. The card's one column grew to hold them, so the words and the plate under them were laid out wider than the
+   card, the plate drew its band and its picture for that width, and on a 280 px screen the card ran past the edge.
+   Under 300 px nothing in a card is wider than the card. */
+@container (max-width: 299.98px) {
+  .turn,
+  .inner {
+    min-width: 0;
+  }
+}
+
+/* Under 244 px (a screen under 344 on the home page) the foot is two rows: the links, and Case study under them on
+   the right. Nothing is hidden and a link is as tall as it was. A card with a case study and no links keeps the
+   first row empty, so the foot is still the same height on it. A card with neither has no foot, as before. */
+@container (max-width: 243.98px) {
+  .foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .links:not(:only-child) {
+    min-height: var(--touch);
+  }
+}
+
+/* The lines the description needs on a card narrower than the 220 px the steps above were measured down to: the
+   most any card's words take there, read from the paragraph's own layout in WebKit and Chromium at every width
+   down to 167 px (Nov 28). Nine were too few: held to its width, a card on a 280 px screen needs 13 in WebKit and
+   one on a 320 px screen needs 10. */
+@container (max-width: 220.98px) {
+  .words { --lines: 10; }
+}
+
+@container (max-width: 200.98px) {
+  .words { --lines: 11; }
+}
+
+@container (max-width: 190.98px) {
+  .words { --lines: 12; }
+}
+
+@container (max-width: 180.98px) {
+  .words { --lines: 13; }
+}
+
+/* A phone held sideways, and any small window that lies on its side. Stood over its words, a card there is taller
+   than the screen, on a phone twice over: its picture filled one screen and its words the next. Where the page that
+   holds the card asks for it (data-beside), the picture stands beside the words with its band under it and the foot
+   runs under both, so the whole card is on one screen. The words are at their least sizes and none is under 12 px.
+   The plate cuts the window and lays the band where this puts them (`beside` in src/metal/mask.ts).
+   Only a screen this wide that lies on its side and is under 640 px tall: under a finger or under a mouse, the same
+   window has the same card. The upright card is 691 px tall at its full width, so from 640 tall a screen holds all
+   of it but the last of its foot, and keeps it. An iPad held sideways is one: 1024 by 698 in Safari, and 665 with
+   its row of tabs showing (worked out from its bars as others have measured them, not measured on one). So is an
+   upright phone, an upright iPad and every taller window. Under 640 px wide there is not the width for both.
+   And only a card at least 500 px wide, which on these screens is one that stands alone in its row: the home
+   page's is never under 540 px. Two across on All Work a card is at most 465 px wide there and keeps standing
+   (AllWork.module.css says where All Work has one across). Narrower than 495 px on its side, a card could not
+   hold its longest kind on one line. The query is on the card's own width: .card has been the container since
+   before this rule (above), and every rule here is for something inside it, none for .card itself. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  @container (min-width: 500px) {
+    .card[data-beside] .inner {
+      display: grid;
+      grid-template-columns: 46cqw minmax(0, 1fr);
+      grid-template-rows: auto auto auto;
+    }
+
+    .card[data-beside] .picture {
+      grid-area: 1 / 1;
+      height: auto;
+    }
+
+    /* As wide as the window over it, as on a card that stands upright: the rail's own width is left beside it.
+       Its kind and its year are one line of a type whose letters are all one width, 0.6 of its size. --letter is the
+       room each has: the band's width inside its padding, less the gap between the two and 2 px for a browser's
+       rounding, shared among them (--band-n, set on the band by the card). Where a long kind leaves a letter less
+       than 12 px type takes at its own spacing, the letters close up first and then the type is smaller, never
+       under the 10.5 px the band has on an upright phone, so the kind is whole on one line and the band and the card
+       are no taller. A kind that fits keeps 12 px and its spacing, to the pixel. Only one too long for 10.5 px
+       still ends in an ellipsis. */
+    .card[data-beside] .strip {
+      --letter: calc((46cqw - var(--u) * (var(--rail) + 37) - 2px) / var(--band-n, 1));
+      grid-area: 2 / 1;
+      min-height: 30px;
+      gap: 0 calc(var(--u) * 6);
+      margin: 0 calc(var(--u) * var(--rail)) 0 calc(var(--u) * var(--inset));
+      padding: 0 calc(var(--u) * 9) 0 calc(var(--u) * (22 - var(--inset)));
+      font-size: clamp(10.5px, calc(var(--letter) / 0.6), 12px);
+      letter-spacing: clamp(0px, calc(var(--letter) - 7.2px), 0.72px);
+    }
+
+    /* The lines are measured on every card in WebKit and Chromium, as the upright card's are. */
+    .card[data-beside] .words {
+      --title-lines: 1;
+      --lines: 7;
+      --title-size: 19px;
+      --line-size: 13.5px;
+      display: contents;
+    }
+
+    @container (min-width: 600px) {
+      .card[data-beside] .words {
+        --lines: 6;
+        --title-size: 20px;
+      }
+    }
+
+    /* The stream's light on a card's face is gone sixteen units in from its edge (PLATE_MOST in src/stream), which
+       is also where the wide rim has turned in to the lower face. No letter stands nearer an edge than that, and
+       the title's top and the links' feet stand a few units clear of it: a card this wide is the largest the site
+       draws, its rim with it, and at the upright card's own spacing both stood on the lower face's edge. */
+    .card[data-beside] .say {
+      grid-area: 1 / 2;
+      display: block;
+      padding: calc(var(--u) * 18) calc(var(--u) * 22) 10px calc(var(--u) * 16);
+    }
+
+    .card[data-beside] .line {
+      margin-top: 8px;
+    }
+
+    .card[data-beside] .tags {
+      grid-area: 2 / 2;
+      align-self: center;
+      margin: 0 calc(var(--u) * 22) 0 calc(var(--u) * 16);
+      font-size: 12px;
+    }
+
+    .card[data-beside] .foot {
+      grid-area: 3 / 1 / auto / -1;
+      margin: 9px calc(var(--u) * 22) 0;
+      padding-bottom: calc(var(--u) * 8);
+      font-size: 12px;
+    }
+  }
 }

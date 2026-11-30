@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type PointerEvent, type ReactNode } from 'react';
+import { CARD, PLATE_INSET } from '../metal/mask';
 import { Plate } from './Plate';
 import { CARD_LOOK } from './WorkCard';
 import styles from './Framed.module.css';
@@ -15,7 +16,9 @@ const TURN = ((CARD_LOOK.turn * Math.PI) / 180) * (CARD_LOOK.lean === 'toward' ?
 // shape that leaves its window exactly that: sized to the picture's shape itself, the window came out a little
 // wider than the picture and a dark strip stood beside it.
 const INSET = 0.021;
-const frame = (aspect: number) => 1 / ((1 - 2 * INSET) / aspect + 2 * INSET);
+export const frame = (aspect: number) => 1 / ((1 - 2 * INSET) / aspect + 2 * INSET);
+// How far in from the frame's edge its copper begins, as a share of the frame's width: the plate's own margin.
+export const EDGE = PLATE_INSET / CARD.width;
 
 export function Framed({ aspect, className, children }: { aspect: number; className?: string; children: ReactNode }) {
   const [hover, setHover] = useState({ on: false, x: 0, y: 0 });

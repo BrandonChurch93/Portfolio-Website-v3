@@ -39,5 +39,7 @@ export interface PadPart {
 }
 
 // renderer is the pad's own, for a part that bakes a picture as it is built (the stone's carving). A part draws
-// into its own targets with it, puts back what it changed, and keeps no hold of it.
-export type PartFactory = (ctx: { tier: Tier; renderer: THREE.WebGLRenderer }) => PadPart | Promise<PadPart>;
+// into its own targets with it, puts back what it changed, and keeps no hold of it. between, where the pad gives
+// one, is asked between two pieces of such a baking: it answers with a wait to hand the page back by, or with
+// nothing, and the part then hands back by its own timer.
+export type PartFactory = (ctx: { tier: Tier; renderer: THREE.WebGLRenderer; between?: () => Promise<void> | undefined }) => PadPart | Promise<PadPart>;

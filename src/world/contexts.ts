@@ -12,6 +12,85 @@ type Made = { sets: Map<string, Set<object>>; shown: boolean };
 
 const KINDS = ['Texture', 'Renderbuffer', 'Buffer', 'Framebuffer', 'VertexArray', 'Program', 'Shader', 'Sampler', 'Query', 'TransformFeedback'] as const;
 const known = new Map<GL, Made>();
+// The canvases whose contexts the site has let go itself. A loss on one of these is the site's own doing, and whoever
+// makes a piece again when the browser takes its graphics away (src/components/PieceView.tsx) leaves it alone.
+const done = new WeakSet<HTMLCanvasElement>();
+export const letGo = (canvas: HTMLCanvasElement): boolean => done.has(canvas);
+
+// Chrome paints a canvas whose graphics have been taken away white, with its mark for a broken picture, the next
+// time it paints that canvas afresh: at once where a piece is still being made, and when the window changes size
+// otherwise (both measured). It tells the page of the loss only afterwards: two seconds after, measured on a slow
+// machine while the city was being made. So whoever owns a canvas asks here once a frame, and the canvas is hidden
+// for as long as it has no graphics. was: what this answered the frame before.
+export function hideLost(gl: GL, was: boolean): boolean {
+  const lost = gl.isContextLost();
+  if (lost !== was && typeof HTMLCanvasElement !== 'undefined' && gl.canvas instanceof HTMLCanvasElement) gl.canvas.style.visibility = lost ? 'hidden' : '';
+  return lost;
+}
+
+// Chrome keeps only so many contexts live in one process: 16 on a computer, 8 on Android, a laptop or a desktop that
+// runs Android among them. One more made takes the one drawn longest ago, and the rest of the page's stay live. A
+// piece made again then takes the next: measured at 8 on a page laid out for a mouse, the world made again took the
+// desk's, and so on down the page until the stream's went at Skills. When a graphics process ends, every context
+// of the page goes together, and making the pieces again is right. So whoever would make a thing again asks here as
+// it hears its loss, and a moment later asks the answer. true: one of the site's other contexts was live at the
+// hearing, has heard no loss of its own since and is live at the answer, so the loss was a taking and nothing is to
+// be made in its place. Both are wanted. A loss is told to each context in its own turn and may be told seconds
+// after it happened, so the ones not yet told are asked again at the answer; and one that asks for its graphics
+// back, as the sky's does, may have them again by then, so one that has been told does not count however it
+// answers. null: no other was live. Nothing here runs until a loss is heard.
+export function others(canvas: HTMLCanvasElement): (() => boolean) | null {
+  const live = new Map<HTMLCanvasElement, GL>();
+  const told = (e: Event) => { live.delete(e.target as HTMLCanvasElement); };
+  for (const gl of known.keys()) {
+    const c = gl.canvas;
+    if (c === canvas || !(c instanceof HTMLCanvasElement) || gl.isContextLost()) continue;
+    live.set(c, gl);
+    c.addEventListener('webglcontextlost', told, true);
+  }
+  if (!live.size) return null;
+  const all = [...live.keys()];
+  return () => {
+    for (const c of all) c.removeEventListener('webglcontextlost', told, true);
+    for (const gl of live.values()) if (!gl.isContextLost()) return true;
+    return false;
+  };
+}
+
+// What a lost context held: Chrome's engine gives it back at the loss, and Firefox's does. Safari's keeps it until the
+// context is collected, handed back or pushed out by its own limit of 16, among which the lost ones count. A piece
+// made again there stands beside all its lost one held: with every context of the home page taken at once by a tool
+// and asked back a second after, six pieces were made again and the browser went from 5.2 GB to 5.8 in 13 seconds on
+// a machine of 8, where the tool's watch ended it. So a piece is made again by itself only where that was drawn and
+// ended whole: in Chrome's engine, and in Firefox's, where the same taking three times running made the eight pieces
+// again each time and left the browser at 2.6 GB, no more than before the first (all measured Nov 30). Chrome's
+// engine is known by navigator.userAgentData, as src/metal/renderer.ts knows it, and Firefox's by
+// window.mozInnerScreenX: each is in that engine alone, and no word of the user agent is read. A copy opened over
+// plain http by another machine's address has no userAgentData in Chrome's engine either: there a lost piece stays
+// away, as in Safari's.
+export const remakes = (): boolean =>
+  typeof navigator !== 'undefined' && ('userAgentData' in navigator || (typeof window !== 'undefined' && 'mozInnerScreenX' in window));
+
+// For a piece that is let go at its loss and not made again (remakes): the loss is held open, so that the browser may
+// hand the old context back, and when it does the context is made small and lost again, empty, as sweep() does with
+// one the site lets go itself. That is the one thing that gives its memory back in Safari (the top of this file).
+// e: the loss, as it is heard. The second loss is the site's own (letGo), and is not held open.
+export function emptied(e: Event): void {
+  const canvas = e.target;
+  if (!(canvas instanceof HTMLCanvasElement)) return;
+  let gl: GL | undefined;
+  for (const k of known.keys()) if (k.canvas === canvas) gl = k;
+  if (!gl) return;
+  const own = gl;
+  e.preventDefault();
+  canvas.addEventListener('webglcontextrestored', (back) => {
+    back.stopImmediatePropagation();
+    done.add(canvas);
+    canvas.width = 1;
+    canvas.height = 1;
+    own.getExtension('WEBGL_lose_context')?.loseContext();
+  }, { once: true, capture: true });
+}
 
 function watch(gl: GL): void {
   if (known.has(gl)) return;
@@ -44,6 +123,7 @@ export function sweep(gl: GL | null | undefined): void {
   if (!gl) return;
   const made = known.get(gl);
   known.delete(gl);
+  if (typeof HTMLCanvasElement !== 'undefined' && gl.canvas instanceof HTMLCanvasElement) done.add(gl.canvas);
   try {
     if (made && !gl.isContextLost()) {
       const g = gl as WebGL2RenderingContext;
