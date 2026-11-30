@@ -1,6 +1,7 @@
 import { SCALE, SOURCE, VIEW } from '../../layout';
 import { KIND, MOTION } from './motion';
 import { LOOK, MOON_SHARE } from './table';
+import { CHIPS, GRAIN } from './chipped';
 
 // The shader of what broke away, laid into a standard material before the world's light (../../light.ts). Every
 // piece is drawn from its model where the table of pieces (a texture written once) puts it, and moved by the clock
@@ -312,7 +313,7 @@ export const MOON_SWAP = /* glsl */ `
 // bed a little its own; the planet's outer surface where a piece shows it. A great piece shows its strata as bands of
 // tone, breaks into shallow conchoidal bowls, and every broken edge of it crumbles into pale grains and dark pits: so
 // no face of it is one tone at three times.
-export const COLOR = /* glsl */ `
+export const COLOR = [/* glsl */ `
 	{
 		vec3 dAlb = diffuseColor.rgb;
 		dAlb = mix( dAlb, uChip * ( 0.9 + 0.2 * vBedTone ), vFresh * 0.3 );
@@ -364,10 +365,103 @@ export const COLOR = /* glsl */ `
 				dAlb *= 1.0 - uCrumb.w * edge * ( 1.0 - smoothstep( 0.28, 0.46, grain ) );
 				vec3 gg = g1.xyz / uCrumb.x * 0.6 + g2.xyz / ( uCrumb.x * 2.7 ) * 0.4;
 				dGouge += ( gg - gn * dot( gg, gn ) ) * uCrumb.x * 0.9 * edge;
-			}
+			}`, /* glsl */ `
 		}
 		diffuseColor.rgb = dAlb;
-	}`;
+	}`] as const;
+
+// The new look whole, on the largest pieces only (the list's 134, ./chipped.ts): a finer grain over the stone a
+// great piece has, and flakes off its sharp edges, laid between the two halves of COLOR, inside its great piece's
+// block. Two sizes of grain, each gone where a pixel covers it, so it never shimmers. A place's tone swings to each
+// side of what it has, never one way, and the grain's relief tilts the stone's normal as the crumbled lip does: the
+// piece is as dark as it was. In every other look none of this is in the shader, which is then letter for letter
+// what it was.
+export const CHIP_VERT_PARS = /* glsl */ `
+// How far this vertex is from each side of its triangle, in steps, and which of the sides are sharp edges.
+attribute vec4 aEdge;
+varying vec4 vEdge;`;
+export const CHIP_VERT = /* glsl */ `
+	vEdge = aEdge;`;
+export const FINE_PARS = /* glsl */ `
+// The least size of a piece that takes the finer grain, how far its tone swings, a grain's size in units, and how
+// much of its relief the light sees; and the larger grain's size against the smaller's.
+uniform vec4 uFine;
+uniform float uFineWide;
+// The flakes off a sharp edge: a stretch of the edge in units, the share of stretches with no flake, the share of a
+// stretch the deepest flake reaches into the face, and how near a side that is no sharp edge a flake is gone; how
+// far a flake leans the light toward the edge, and along it, how far its tone lies from the face's, and how far the
+// stretches wander; the least and the most of its stretch a flake takes, the shallowest against the deepest, and
+// how far the share with none rises and falls along an edge; the smaller set's stretch and depth against the
+// larger's, and the least a flake keeps of its depth on the face it lies less on.
+uniform vec4 uChips;
+uniform vec4 uChipsLight;
+uniform vec4 uChipsShape;
+uniform vec3 uChipsSmall;
+varying vec4 vEdge;
+// The flake of one stretch of an edge, a rounded bite: how deep it is at this place along the edge, as a share of
+// the deepest; where the place lies across it, from -1 at one end to 1 at the other; and two numbers of its own.
+vec4 chipBite( float s, float none ) {
+	float i = floor( s ), h = stoneHash1( i + ${f(CHIPS.seeds.depth)} );
+	float hw = 0.5 * mix( uChipsShape.x, uChipsShape.y, stoneHash1( i + ${f(CHIPS.seeds.width)} ) );
+	float u = ( s - i - hw - ( 1.0 - 2.0 * hw ) * stoneHash1( i + ${f(CHIPS.seeds.place)} ) ) / hw;
+	return vec4( stoneHash1( i ) < none ? 0.0 : 2.0 * hw * mix( uChipsShape.z, 1.0, h * h ) * max( 0.0, 1.0 - u * u ), u, stoneHash1( i + ${f(CHIPS.seeds.tone)} ), stoneHash1( i + ${f(CHIPS.seeds.face)} ) );
+}`;
+// Laid before COLOR, outside every branch: how a place on the stone and its distances to its triangle's sides change
+// from one pixel to the next. A slope asked for inside a branch is not sure to be right (the language leaves it
+// open), and a compiler may then run both sides of every branch round it for every pixel, so they are asked for here.
+export const FINE_SLOPES = /* glsl */ `
+	vec3 cPx = dFdx( vStoneP ), cPy = dFdy( vStoneP ), cEx = dFdx( vEdge.xyz ), cEy = dFdy( vEdge.xyz );`;
+export const FINE = /* glsl */ `
+			if ( vExt.x >= uFine.x ) {
+				float fA = 1.0 - smoothstep( ${f(GRAIN.gone[0])}, ${f(GRAIN.gone[1])}, dPx / uFine.z ), fB = 1.0 - smoothstep( ${f(GRAIN.gone[0])}, ${f(GRAIN.gone[1])}, dPx / ( uFine.z * uFineWide ) );
+				if ( fB > 0.0 ) {
+					vec4 f2 = stoneNoiseD( gp / ( uFine.z * uFineWide ) + ${f(GRAIN.seeds[1])} ), f1 = fA > 0.0 ? stoneNoiseD( gp / uFine.z + ${f(GRAIN.seeds[0])} ) : vec4( 0.0, 0.0, 0.0, 0.5 );
+					dAlb *= 1.0 + uFine.y * ( ${f(GRAIN.share[0])} * fA * ( f1.w - 0.5 ) + ${f(GRAIN.share[1])} * fB * ( f2.w - 0.5 ) );
+					vec3 fg = f1.xyz * ${f(GRAIN.slope[0])} * fA + f2.xyz / uFineWide * ${f(GRAIN.slope[1])} * fB;
+					dGouge += ( fg - gn * dot( fg, gn ) ) * uFine.w * edgeOn;
+				}
+				// The chipped edge. Which sides of this place's triangle are sharp edges, and how far each side is.
+				float cWhich = floor( vEdge.w + 0.5 );
+				if ( cWhich > 0.5 ) {
+					vec3 cFar = vEdge.xyz / ${f(CHIPS.steps)}, cPick = vec3( 0.0 );
+					bvec3 cOn = bvec3( mod( cWhich, 2.0 ) > 0.5, mod( floor( cWhich * 0.5 ), 2.0 ) > 0.5, cWhich > 3.5 );
+					// The nearest sharp edge, and the nearest side that is none.
+					float cD = 1e6, cSide = 1e6;
+					if ( cOn.x ) { cD = cFar.x; cPick = vec3( 1.0, 0.0, 0.0 ); } else cSide = cFar.x;
+					if ( cOn.y ) { if ( cFar.y < cD ) { cD = cFar.y; cPick = vec3( 0.0, 1.0, 0.0 ); } } else cSide = min( cSide, cFar.y );
+					if ( cOn.z ) { if ( cFar.z < cD ) { cD = cFar.z; cPick = vec3( 0.0, 0.0, 1.0 ); } } else cSide = min( cSide, cFar.z );
+					// A flake is gone where a pixel covers it.
+					float cReach = uChips.x * uChips.z, cSeen = 1.0 - smoothstep( ${f(CHIPS.fade[0])}, ${f(CHIPS.fade[1])}, dPx / ( 0.5 * cReach ) );
+					vec3 cN = cross( cPx, cPy );
+					float cNN = dot( cN, cN );
+					if ( cD < cReach && cSeen > 0.0 && cNN > 1e-14 ) {
+						// The way to the edge along the face: against the slope of the distance to it.
+						float cDx = dot( cEx, cPick ) / ${f(CHIPS.steps)}, cDy = dot( cEy, cPick ) / ${f(CHIPS.steps)};
+						vec3 cG = ( cross( cPy, cN ) * cDx + cross( cN, cPx ) * cDy ) / cNN;
+						vec3 cTo = - cG / max( length( cG ), 1e-6 );
+						// The way along the edge, the same from either of its two faces, and the place on the edge nearest here.
+						vec3 cE = normalize( cross( cN, cTo ) ), cA = abs( cE ), cFoot = gp + cTo * cD;
+						float cFace = cA.x >= cA.y && cA.x >= cA.z ? sign( cE.x ) : cA.y >= cA.z ? sign( cE.y ) : sign( cE.z );
+						cE *= cFace;
+						// The edge in stretches, and between them a smaller set: each stretch has a flake of its own width and depth,
+						// or none, and fewer are without where the edge is battered. The deeper of the two is the flake here.
+						float cWander = stoneNoise3( cFoot / ${f(CHIPS.swell)} + ${f(CHIPS.seeds.wander)} ), cS = dot( cFoot, cE ) / uChips.x + uChipsLight.w * cWander;
+						float cNone = clamp( uChips.y + uChipsShape.w * ( cWander - 0.5 ), 0.0, 1.0 );
+						vec4 cB = chipBite( cS, cNone ), cB2 = chipBite( cS / uChipsSmall.x + ${f(CHIPS.seeds.small)}, cNone );
+						cB2.x *= uChipsSmall.y;
+						if ( cB2.x > cB.x ) cB = cB2;
+						// A flake lies more on one of its edge's two faces than on the other: which, the way along the edge tells,
+						// that runs one way seen from one face and the other way from the other.
+						float cDeep = cB.x * mix( uChipsSmall.z, 1.0, smoothstep( ${f(CHIPS.faces[0])}, ${f(CHIPS.faces[1])}, cFace > 0.0 ? cB.w : 1.0 - cB.w ) ) * cReach * smoothstep( 0.0, uChips.w, cSide );
+						// Inside the flake, its rim a pixel soft; a flake thinner than a pixel is not drawn.
+						float cIn = ( 1.0 - smoothstep( cDeep - dPx, cDeep + dPx, cD ) ) * smoothstep( 0.0, ${f(CHIPS.hair)} * dPx, cDeep ) * cSeen;
+						// Lit as a scooped scar: turned toward the edge, and at its two ends toward its own middle.
+						vec3 cLean = cTo - uChipsLight.y * cB.y * cE;
+						dGouge += ( cLean - gn * dot( cLean, gn ) ) * uChipsLight.x * cIn * edgeOn;
+						dAlb *= 1.0 + uChipsLight.z * ( cB.z - 0.5 ) * cIn;
+					}
+				}
+			}`;
 
 // After the stone has set its normal, which it worked out on the piece as it rests: turned as the piece has turned.
 export const NORMAL = /* glsl */ `

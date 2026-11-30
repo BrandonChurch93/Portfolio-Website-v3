@@ -262,13 +262,70 @@ uniform float uCube;`;
 // is left to a leaf deep in its crown or in a gap its neighbours shut.
 const CURSOR = { share: 0.6, deep: 0.35 } as const;
 
+// The nearest crowns' outline, broken, in the new look whole alone (the list's 136, a piece of the plan of Nov 28;
+// the amounts were set by trial, not by him; the plan names one ruling for it: pictures 4 and 9 are the trees'
+// references, and the colour stays). At the page's size on a laptop's screen a lump's card is drawn some twenty
+// pixels wide, so the teeth its leaves give a lump's rim come out under a pixel and every lump reads as a smooth
+// ball. So in a crown the view sees nearly whole (`seen`, the share of it no nearer crown or building covers: the
+// belt's nearest row and the few that stand alone) the place each card's leaves are read at is moved a little by
+// one fine pattern laid over the whole crown, in the screen's plane about the crown's middle. The cards at a place
+// on the screen are moved by the one pattern (a small lump's card by less: `most`), so the crown's outline goes in
+// and out as one and the lumps inside it move with it rather than part. No lump of the model moves, no card is
+// added and none is drawn again, so there are no more layers than there were, and the leaves are read once, as
+// before. A leaf's colour is the one the atlas and its tree's tone give it, as before.
+// `by`: how far a place is moved at most, as a share of the crown's size (its radius, as the model has it). `most`:
+// never further than this share of the card's own lump's radius, so a card's leaves stay inside the card. `cells`:
+// how many cells of the pattern lie across the crown's size. `fine`: a second, finer pattern over the first (how
+// many times finer, and its share). `small`: the pattern fades out as its cells come out smaller on the screen than
+// these (gone at the first, whole at the second, in the screen's own pixels), since a finer one would only crawl.
+export const BROKEN = { seen: 0.8, by: 0.08, most: 0.3, cells: 8, fine: [2.3, 0.4], small: [1.5, 3] } as const;
+// The pattern's own numbers, which set nothing a visitor sees but which pattern it is: how a cell's corner is dealt
+// its value (`deal`, `times`), how far apart two trees' patterns begin (`tree`, `apart`), and where the pattern is
+// read a second time for the other way a place is moved (`other`) and for the finer one (`finer`, `finerOther`).
+const PATTERN = { deal: [127.1, 311.7], times: 43758.5453, tree: [5.13, 2.71], apart: 19, other: [31.7, 17.3], finer: [3.7, 3.7], finerOther: [9.1, 5.3] } as const;
+const BROKEN_VERT_PARS = `
+varying float vFront;`;
+const BROKEN_PARS = `
+varying float vFront;
+float tDealt( vec2 p ) { return fract( sin( dot( p, vec2( ${f(PATTERN.deal[0])}, ${f(PATTERN.deal[1])} ) ) ) * ${f(PATTERN.times)} ); }
+float tPattern( vec2 p ) {
+	vec2 i = floor( p ), u = smoothstep( 0.0, 1.0, fract( p ) );
+	return mix( mix( tDealt( i ), tDealt( i + vec2( 1.0, 0.0 ) ), u.x ), mix( tDealt( i + vec2( 0.0, 1.0 ) ), tDealt( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
+}`;
+// Where a card's leaves are read. tUx and tUy are how the card's own place in the atlas changes from one pixel of the
+// screen to the next, so a move worked out in the screen's pixels is laid along the card however it is turned or
+// mirrored, and the leaves are read as finely as they were (the move does not blur them). tWPx is a pixel's size
+// where the card is; tWCell a cell's size on the screen; tWBy how far the place is moved at most. The place never
+// leaves the card's own tile of the atlas.
+const BROKEN_READ = `
+vec2 tUx = dFdx( vLeafUv ), tUy = dFdy( vLeafUv ), tLeafAt = vLeafUv;
+float tWTile = ${tile('vLeafUv')}, tWPx = 0.5 * ( length( dFdx( vViewPosition ) ) + length( dFdy( vViewPosition ) ) );
+if ( vFront > 0.5 && vCrown.w > 1e-5 && abs( tWTile - ${f(TILES.bark)} ) > 0.5 && abs( tWTile - ${f(TILES.blob)} ) > 0.5 ) {
+	vec3 tWV = normalize( vViewPosition ), tWK = - vViewPosition - vCrown.xyz;
+	tWK -= dot( tWK, tWV ) * tWV;
+	float tWCell = vCrown.w / max( tWPx * ${f(BROKEN.cells)}, 1e-9 );
+	float tWBy = min( ${f(BROKEN.by)} * vCrown.w, ${f(BROKEN.most)} * vClump.w ) * smoothstep( ${f(BROKEN.small[0])}, ${f(BROKEN.small[1])}, tWCell );
+	if ( tWBy > 0.0 ) {
+		vec2 tWQ = tWK.xy / vCrown.w * ${f(BROKEN.cells)} + ${f(PATTERN.apart)} * fract( vec2( ${f(PATTERN.tree[0])}, ${f(PATTERN.tree[1])} ) * vTree.x );
+		vec2 tWF = tWQ * ${f(BROKEN.fine[0])};
+		float tWFine = ${f(BROKEN.fine[1])} * smoothstep( ${f(BROKEN.small[0])}, ${f(BROKEN.small[1])}, tWCell / ${f(BROKEN.fine[0])} );
+		vec2 tWD = mix( vec2( tPattern( tWQ ), tPattern( tWQ + vec2( ${f(PATTERN.other[0])}, ${f(PATTERN.other[1])} ) ) ), vec2( tPattern( tWF + vec2( ${f(PATTERN.finer[0])}, ${f(PATTERN.finer[1])} ) ), tPattern( tWF + vec2( ${f(PATTERN.finerOther[0])}, ${f(PATTERN.finerOther[1])} ) ) ), tWFine ) - 0.5;
+		tWD *= 2.0 * tWBy / max( tWPx, 1e-9 );
+		vec2 tWTiles = vec2( ${f(ATLAS.cols)}, ${f(ATLAS.rows)} ), tWFrom = floor( vLeafUv * tWTiles ) / tWTiles;
+		tLeafAt = clamp( vLeafUv + tUx * tWD.x + tUy * tWD.y, tWFrom + ${f(1 / (ATLAS.tile * ATLAS.cols))}, tWFrom + 1.0 / tWTiles - ${f(1 / (ATLAS.tile * ATLAS.cols))} );
+	}
+}
+vec4 tLeaf = textureGrad( uLeaves, tLeafAt, tUx, tUy );`;
+
 export interface TreeUniforms { uTime: { value: number }; uAir: { value: number }; uJitter: { value: number }; uShade: { value: THREE.Vector2 }; uCube: { value: number } }
 export function treeUniforms(): TreeUniforms {
   return { uTime: { value: 0 }, uAir: { value: 0 }, uJitter: { value: 0 }, uShade: { value: new THREE.Vector2(-1, 0) }, uCube: { value: 1 } };
 }
 
 // `lamp` is the cursor's light as lampOf gives it (../rock/drawn.ts): with it the trees take that light. `deeper` is
-// the new look whole, where the leaves are graded by GRADE.deeper.
+// the new look whole, where the leaves are graded by GRADE.deeper and the nearest crowns' outlines are broken
+// (BROKEN): there every tree's tone (aTone) is four numbers and not three, the fourth 1 for a crown that is broken
+// and 0 for the rest. It rides in the tone because this shader has no attribute to spare.
 export function treeMaterial(map: THREE.Texture, pass: 0 | 1, uniforms: TreeUniforms, look: string | null, lamp?: { value: THREE.Vector3 }, deeper = false): THREE.MeshStandardMaterial {
   const G = deeper ? { ...GRADE, ...GRADE.deeper } : GRADE;
   // Both passes are transparent, so both are one program; three draws a transparent card's back and its front in two
@@ -282,7 +339,7 @@ export function treeMaterial(map: THREE.Texture, pass: 0 | 1, uniforms: TreeUnif
     Object.assign(sh.uniforms, uniforms, { uLeaves: { value: map }, ...(lamp ? { uLamp: lamp } : {}), uPass: { value: pass }, uBark: { value: bark }, uRim: { value: rim }, uPale: { value: pale }, uMid: { value: mid }, uTop: { value: top }, uFront: { value: front }, uFill: { value: fill }, uNearer: { value: NEARER * SCALE }, uLook: { value: LOOKS[look ?? ''] ?? 0 } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>${MOVE_PARS}
-attribute vec3 aTone;
+attribute ${deeper ? 'vec4' : 'vec3'} aTone;
 attribute vec4 crown;
 attribute vec4 mass;
 attribute vec4 aReach;
@@ -297,7 +354,7 @@ varying float vView;
 varying vec2 vLeafUv;
 varying vec3 vTone;
 varying vec4 vTree;
-varying float vLow;`)
+varying float vLow;${deeper ? BROKEN_VERT_PARS : ''}`)
       .replace('#include <project_vertex>', `${THREE.ShaderChunk.project_vertex.replace('gl_Position =', `mvPosition.xyz *= 1.0 - tShadeV * uNearer / max( length( mvPosition.xyz ), 1e-4 );
 gl_Position =`)}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -305,11 +362,11 @@ ${MOVE(true, true)}
 vLeafUv = tUv;
 vShadeAt = tShadeAt;
 vReach = aReach;
-vTone = aTone;
+vTone = ${deeper ? 'aTone.rgb' : 'aTone'};
 vTree = aTree;
 vLow = aBounce.w;
 vPhase = sway.y;
-vView = sway.z;
+vView = sway.z;${deeper ? '\nvFront = aTone.a;' : ''}
 {
 	#ifdef USE_INSTANCING
 		mat4 mvi = modelViewMatrix * instanceMatrix;
@@ -344,7 +401,7 @@ varying vec4 vClump;
 varying vec4 vMass;
 varying vec4 vCrown;
 varying float vPhase;
-varying float vView;
+varying float vView;${deeper ? BROKEN_PARS : ''}
 vec3 tP;
 vec4 tCrownB;
 vec4 tClumpB;
@@ -413,7 +470,7 @@ void RE_Direct_Leaf( const in IncidentLight directLight, const in vec3 geometryP
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-vec4 tLeaf = texture2D( uLeaves, vLeafUv );
+${deeper ? BROKEN_READ : 'vec4 tLeaf = texture2D( uLeaves, vLeafUv );'}
 float tTile = ${tile('vLeafUv')};
 float tBlob = 1.0 - step( 0.5, abs( tTile - ${f(TILES.blob)} ) ), tBark = 1.0 - step( 0.5, abs( tTile - ${f(TILES.bark)} ) );
 tLeafy = 1.0 - max( tBark, tBlob );
@@ -591,7 +648,7 @@ material.diffuseContribution = mix( material.diffuseContribution, tTan( material
 }
 #include <aomap_fragment>`);
   };
-  return lit(m, { key: lamp ? 'trees-lamp' : 'trees', baked: true, core: false });
+  return lit(m, { key: `${lamp ? 'trees-lamp' : 'trees'}${deeper ? '-broken' : ''}`, baked: true, core: false });
 }
 
 // The moon's shadow pass for the trees: the leaves cut out of their cards by the same atlas, each lump where the
