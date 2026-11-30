@@ -69,6 +69,10 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     return () => { cancelAnimationFrame(frame); clearTimeout(timer); doc.style.overflow = was; };
   }, []);
 
+  // Gone after it was up: the first screen is shown, and what was put off until then may come (a picture under the
+  // first screen, src/components/Still.tsx). Said once it has left the page, and not where a script asked for none.
+  useEffect(() => { if (gone && lifting) loading.show(true); return () => loading.show(false); }, [gone, lifting]);
+
   if (gone) return null;
   return (
     <>
