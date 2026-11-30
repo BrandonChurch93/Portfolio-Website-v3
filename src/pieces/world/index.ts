@@ -431,11 +431,35 @@ export function createWorld(): WorldPiece {
       // In the order the parts are listed in, whenever each was made: what is drawn over what must not turn on
       // which file came down first.
       const order = new Map<THREE.Object3D, number>();
+      // The scene's order alone does not settle it. three.js draws solid things of one renderOrder by the number of
+      // each one's material (painterSortStable in its WebGLRenderLists.js), which is the order the materials were
+      // made in, and a part makes its own once its files have come. Where two parts stand at one depth the one drawn
+      // later is seen, so two loads of one build differed by a few pixels. So a part's materials are held to the
+      // part's place in PARTS, and everything after that is compared as three.js compares it. The rock stands
+      // before the skin there, as its kept picture is laid before the skin in a running frame (./kept.ts): one
+      // picture in every frame. The land's place is its own renderOrder (./parts/land.ts), compared before this. A
+      // material of no part is drawn before every part's, as it was, being made before them. So are the flat ones
+      // the city's picture puts on the parts' own meshes to find its edges (./sharp.ts): they keep the order they
+      // were made in.
+      const places = new WeakMap<THREE.Material, number>();
+      const placeOf = (m: THREE.Material): number => places.get(m) ?? -1;
+      renderer.setOpaqueSort((a: THREE.RenderItem, b: THREE.RenderItem): number => {
+        if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+        if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+        const pa = placeOf(a.material), pb = placeOf(b.material);
+        if (pa !== pb) return pa - pb;
+        if (a.material.id !== b.material.id) return a.material.id - b.material.id;
+        if (a.materialVariant !== b.materialVariant) return a.materialVariant - b.materialVariant;
+        if (a.z !== b.z) return a.z - b.z;
+        return a.id - b.id;
+      });
       const add = (list: PartName[]): void => {
         for (const name of list) {
           const part = got.get(name);
           if (!part) continue;
-          order.set(part.group, PARTS.indexOf(name));
+          const at = PARTS.indexOf(name);
+          order.set(part.group, at);
+          part.group.traverse((o) => { for (const m of [(o as THREE.Mesh).material ?? []].flat()) if (!places.has(m)) places.set(m, at); });
           root.add(part.group);
           root.updateMatrixWorld(true);
           parts.push({ name, part, span: spanOf(part), on: true });

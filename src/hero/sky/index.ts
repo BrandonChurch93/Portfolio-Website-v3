@@ -1,7 +1,7 @@
 import { registry, stats } from '../../hooks/registry';
 import { HANDHELD } from '../../config/site';
 import { clock } from '../../world/clock';
-import { sweep } from '../../world/contexts';
+import { hideLost, sweep } from '../../world/contexts';
 import { handheld } from '../../world/device';
 import { loading } from '../../world/loading';
 import { liven } from './alive';
@@ -873,8 +873,11 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   let picture: HTMLCanvasElement | null = null, unliven: (() => void) | null = null;
   const seen = new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; });
   seen.observe(host);
+  let hid = false;
   const off = clock.onFrame((t) => {
-    if (!alive || !visible || gl.isContextLost()) return;
+    if (!alive) return;
+    hid = hideLost(gl, hid);
+    if (hid || !visible) return;
     if (pointer && current) {
       pools = pointer.step(t, current);
       mark = 0;

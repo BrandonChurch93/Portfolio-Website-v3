@@ -15,7 +15,7 @@ import { site } from '../content/site';
 import { pixelRatioFor } from './tier-choice';
 import { pause, seeded } from './build';
 import { clock } from './clock';
-import { sweep } from './contexts';
+import { hideLost, sweep } from './contexts';
 import { handheld } from './device';
 import { studioScene } from './env';
 import { keepOcclusion, type KeptOcclusion } from './occlusion';
@@ -235,10 +235,15 @@ export class Stage {
   private lean = false;
   // The most a picture may be on a side as the device has it, before a handheld's pieces are held to less.
   private maxTexture = 4096;
+  // The stage has been let go.
+  private gone = false;
+  // Its canvas is hidden for as long as the browser has its graphics (hideLost).
+  private offLost: () => void;
 
   constructor(private host: HTMLElement, private canvas: HTMLCanvasElement, private o: StageOptions) {
     this.tier = o.tier;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    this.patient();
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = o.exposure ?? 1;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -314,6 +319,33 @@ export class Stage {
     this.stats.className = 'piece-stats';
     this.stats.setAttribute('aria-hidden', 'true');
     host.appendChild(this.stats);
+    const gl = this.renderer.getContext();
+    let hid = false;
+    this.offLost = clock.onFrame(() => { hid = hideLost(gl, hid); });
+  }
+
+  // three's compileAsync asks every 10 ms whether each program has linked, and a program whose graphics the browser
+  // has taken away never says so: a piece that was being made then was never finished, and so could not be made
+  // again (src/components/PieceView.tsx). This is the same wait, asked at the same moments, which also ends when the
+  // graphics have gone or the stage has. Whoever waited goes on, and every call it then makes does nothing.
+  private patient(): void {
+    const r = this.renderer, gl = r.getContext();
+    r.compileAsync = (scene, camera, targetScene = null) => {
+      const waiting = r.compile(scene, camera, targetScene);
+      return new Promise((resolve) => {
+        const ask = () => {
+          for (const m of waiting) {
+            const program = (r.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
+            if (program === undefined || program.isReady()) waiting.delete(m);
+          }
+          if (waiting.size === 0 || this.gone || gl.isContextLost()) resolve(scene);
+          else setTimeout(ask, 10);
+        };
+        // As three has it: asked at once where the browser can say without waiting for the link, else in a moment.
+        if (r.extensions.get('KHR_parallel_shader_compile') !== null) ask();
+        else setTimeout(ask, 10);
+      });
+    };
   }
 
   private buildPost(): void {
@@ -719,6 +751,8 @@ export class Stage {
   }
 
   dispose(): void {
+    this.gone = true;
+    this.offLost();
     this.composer.dispose();
     this.ao?.dispose();
     this.fine?.dispose();

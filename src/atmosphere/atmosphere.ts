@@ -1,6 +1,6 @@
 import { lamp } from '../lamp/lamp';
 import { clock } from '../world/clock';
-import { sweep } from '../world/contexts';
+import { hideLost, sweep } from '../world/contexts';
 import { handheld } from '../world/device';
 import { MOST, NIGHT, SHAFT, VERT, WALL } from './shaders';
 
@@ -35,21 +35,25 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getShaderInfoLog(s)}`); return s; };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT));
-  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG[look]));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getProgramInfoLog(prog)}`);
-  gl.useProgram(prog);
-  const vao = gl.createVertexArray()!, buf = gl.createBuffer()!;
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(prog, 'aPos');
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const u = (name: string) => gl.getUniformLocation(prog, name);
-  const U = { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), radius: u('uRadius') };
+  // Everything that is made in the context: with it, and again when the browser hands it back after taking it away.
+  const build = () => {
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG[look]));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getProgramInfoLog(prog)}`);
+    gl.useProgram(prog);
+    const vao = gl.createVertexArray()!, buf = gl.createBuffer()!;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    const u = (name: string) => gl.getUniformLocation(prog, name);
+    return { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), radius: u('uRadius') };
+  };
+  let U = build();
   host.prepend(canvas);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,9 +75,23 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   };
   size();
   addEventListener('resize', size);
+  // The browser can take the context away. Nobody asked for it back, so the room stayed empty from then on. It is
+  // asked for, and when it comes it is empty: the room is made in it again. Not on a phone or an iPad, where it
+  // stays as it was: what the page holds there while its graphics are handed back has not been measured in Safari's
+  // engine (PIECE_LOST in src/config/site.ts).
+  const lost = (e: Event) => { if (!handheld()) e.preventDefault(); };
+  const back = () => {
+    if (gone) return;
+    try { U = build(); size(); } catch { /* the page keeps its own ground */ }
+  };
+  canvas.addEventListener('webglcontextlost', lost);
+  canvas.addEventListener('webglcontextrestored', back);
   const offLamp = lamp.subscribe((s) => { light = { px: s.px, py: s.py, led: s.led }; });
+  let hid = false;
   const off = clock.onFrame((t, dt) => {
-    if (gone || gl.isContextLost() || document.hidden) return;
+    if (gone) return;
+    hid = hideLost(gl, hid);
+    if (hid || document.hidden) return;
     const to = quiet && film?.isConnected && !film.paused && !film.ended && !film.error ? quiet.film : 1;
     house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);
     let n = 0;
@@ -127,6 +145,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       offLamp();
       host.removeEventListener('play', played, true);
       removeEventListener('resize', size);
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', back);
       sweep(gl);
       canvas.remove();
     },

@@ -3,6 +3,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import type { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { SMAABlendShader } from 'three/addons/shaders/SMAAShader.js';
+import { registry } from '../../hooks/registry';
 import type { Stage } from '../../world/stage';
 
 // The city at the screen's own density, where the world's canvas has fewer pixels than the screen: an iPad, whose
@@ -63,8 +64,13 @@ export interface Sharp {
 // reads as clear. The edge smoothing mixes two colors as light, raised to a power, and their cover straight: beside a
 // clear pixel that makes a color brighter than its cover, which WebKit lays over a bright picture under it wrapped
 // round, cyan specks on every edge of the city. Over the dark sky it never showed. So beside a cleared pixel the two
-// are mixed straight, and a pixel next to one is held to its cover. The world's empty ground is clear too and is not
-// marked: away from the city's picture the edges against the sky are mixed as they always were.
+// are mixed straight, and a pixel next to one is held to its cover (HELD). The world's empty ground is clear too and
+// is not marked: away from a cleared pixel the color of an edge is mixed as it always was.
+// The picture also lies under edges the canvas goes on drawing itself, further from a cleared pixel than that: the
+// spire's cap, the pyramid's tip. There a lit edge brighter than its cover and the picture under it summed past white.
+// So in the canvas's own passes every other mixed pixel covers as much as it is bright (RAISED), as finish() has it
+// one pass before: nothing leaves the canvas brighter than its cover, whatever is under it. The picture's own pass
+// keeps HELD alone: its color is cut to its cover as it is put down, and more cover would thicken its every edge.
 const MARK = 'gl_FragColor = s * ( e.x * e.y );';
 const MARKED = 'gl_FragColor = c.a < 0.0 ? vec4( 0.0, 0.0, 0.0, - 1.0 ) : s * ( e.x * e.y );';
 const BLEND = 'C.xyz = pow(C.xyz, vec3(2.2));';
@@ -76,6 +82,8 @@ const HELD = `${LIGHT}
 				for ( int i = - 2; i <= 2; i ++ ) for ( int j = - 2; j <= 2; j ++ ) least = min( least, texture2D( colorTex, at + vec2( float( i ), float( j ) ) * resolution, 0.0 ).a );
 				float most = max( mixed.r, max( mixed.g, mixed.b ) );
 				if ( least < 0.0 && most > mixed.a ) mixed.rgb *= max( mixed.a, 0.0 ) / most;`;
+const RAISED = `${HELD}
+				else mixed.a = max( mixed.a, most );`;
 const patch = (m: THREE.ShaderMaterial | THREE.RawShaderMaterial, from: string, to: string): boolean => {
   if (m.fragmentShader.includes(to)) return true;
   if (!m.fragmentShader.includes(from)) return false;
@@ -83,9 +91,9 @@ const patch = (m: THREE.ShaderMaterial | THREE.RawShaderMaterial, from: string, 
   m.needsUpdate = true;
   return true;
 };
-const straight = (smaa: SMAAPass): boolean => {
+const straight = (smaa: SMAAPass, to = HELD): boolean => {
   const m = (smaa as unknown as { _materialBlend: THREE.ShaderMaterial })._materialBlend;
-  return patch(m, BLEND, STRAIGHT + BLEND) && patch(m, LIGHT, HELD);
+  return patch(m, BLEND, STRAIGHT + BLEND) && patch(m, LIGHT, to);
 };
 
 // How many of the picture's rows a strip draws, and how many more above and below it for the edge smoothing to see.
@@ -108,7 +116,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   const r = stage.renderer;
   const edges = () => {
     for (const p of stage.composer.passes) {
-      if (p instanceof SMAAPass) straight(p);
+      if (p instanceof SMAAPass) straight(p, RAISED);
       if ((p as ShaderPass).material?.name === 'finish') patch((p as ShaderPass).material, MARK, MARKED);
     }
   };
@@ -193,6 +201,25 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     fragmentShader: source.replace('varying vec2 vUv;', 'varying vec2 vUv;\nvarying vec2 vRim;').replace(RIM, 'min( vRim, 1.0 - vRim )'),
   });
   const quad = new FullScreenQuad(tone);
+  // The picture's edge smoothing: one pass, made here and kept for the life of the page. A pass loads its two lookup
+  // pictures as images, which come a task or more after it is made, and on a busy page many frames after. Made new
+  // with each picture, it drew that picture's first strip, and in a frozen frame every strip, before they had come:
+  // with no smoothing at all. So it is made once, and no strip is drawn until both have come (step); settle() waits
+  // for them as well. One that fails counts as come: a picture with hard edges is better than none. The pass's two
+  // buffers are held only while a picture is being made.
+  const smooth = new SMAAPass();
+  straight(smooth);
+  let lookups = 0;
+  for (const name of ['_areaTexture', '_searchTexture']) {
+    const im = (smooth as unknown as Record<string, THREE.Texture | undefined>)[name]?.image as HTMLImageElement | undefined;
+    if (!im?.addEventListener) continue;
+    lookups++;
+    void registry.track(new Promise<void>((come) => {
+      const got = () => { im.removeEventListener('load', got); im.removeEventListener('error', got); lookups--; come(); };
+      im.addEventListener('load', got);
+      im.addEventListener('error', got);
+    }));
+  }
 
   let parts: SharpParts | null = null, job: Job | null = null, shown = false;
   // Which of the canvas's pixels in the band clear nothing because a tree is near: where the trees' cover is, spread by
@@ -266,7 +293,8 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
   const free = () => {
     if (!job) return;
     job.gone = true;
-    job.scene?.dispose(); job.toned?.dispose(); job.out?.dispose(); job.which?.dispose(); job.smaa?.dispose();
+    job.scene?.dispose(); job.toned?.dispose(); job.out?.dispose(); job.which?.dispose();
+    smooth.setSize(1, 1);
     job = null;
   };
 
@@ -280,7 +308,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       j.scene = new THREE.WebGLRenderTarget(j.wide, tall, { type: THREE.HalfFloatType });
       j.toned = new THREE.WebGLRenderTarget(j.wide, tall, { type: THREE.HalfFloatType, depthBuffer: false });
       j.out = new THREE.WebGLRenderTarget(j.wide, tall, { depthBuffer: false });
-      if (!j.smaa) { j.smaa = new SMAAPass(); straight(j.smaa); }
+      j.smaa = smooth;
       j.smaa.setSize(j.wide, tall);
     }
     // The strip's place on the stage, in its CSS pixels, and in the share of the canvas the fade at its rim reads.
@@ -410,12 +438,15 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
       const j = job;
       if (!j || shown || !parts) return;
       if (j.gone) { this.drop(); return; }
+      // No strip before the smoothing pass has its two lookup pictures: it would be drawn with hard edges.
+      if (lookups > 0) return;
       if (all && !shut) { const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4); r.readRenderTargetPixels(cover, 0, 0, cw, ch, px); spread(px, cw, ch); }
       if (all) while (j.next < j.rows) strip(j, true);
       else if (j.next < j.rows) strip(j, false);
       if (!j.done) return;
-      j.scene?.dispose(); j.toned?.dispose(); j.out?.dispose(); j.which?.dispose(); j.smaa?.dispose();
+      j.scene?.dispose(); j.toned?.dispose(); j.out?.dispose(); j.which?.dispose();
       j.scene = j.toned = j.out = j.which = j.smaa = undefined;
+      smooth.setSize(1, 1);
       shown = true;
       if (under) under.style.visibility = 'visible';
     },
@@ -430,6 +461,7 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
     },
     dispose() {
       this.drop();
+      smooth.dispose();
       stage.scene.remove(twins);
       for (const m of ahead) { stage.scene.remove(m); m.geometry.dispose(); }
       for (const m of clears.values()) m.dispose();
