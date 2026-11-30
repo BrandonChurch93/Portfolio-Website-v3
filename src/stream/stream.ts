@@ -313,6 +313,22 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const lots = new Int32Array(LAYERS * KINDS * 2);
   let lastLine = 0, settled = '', spent = 0;
   let heldLine: number | null = null;
+  // The scroll's pace is read over a stretch of time, and not from one frame to the next: over as many whole frames
+  // as fill S.head.read. A screen that draws 60 a second fills it with one frame, and reads what it always read. A
+  // faster screen read every frame. A scroll lands on whole pixels of the screen, so its frames move by uneven
+  // amounts, and only a frame that ran a step of the simulation passed its reading on: the leading end ran ahead of
+  // where a screen that draws 60 a second puts it, or fell behind it, and a press that moved the page in one step
+  // could be missed altogether and leave the leading end creeping. Now a faster screen reads over the same stretch
+  // as the slower one, and each reading stands until the next.
+  let readOver = 0, readFrom = 0, readPace = 0;
+  const paceOf = (dt: number, line: number): number => {
+    // Time has not moved on, so this is no scroll: what the line moved by is left out, as it always was.
+    if (dt <= 0) { readFrom += line - lastLine; return 0; }
+    if (readOver <= 0) readFrom = lastLine;
+    readOver += dt;
+    if (readOver >= S.head.read) { readPace = (line - readFrom) / readOver; readOver = 0; }
+    return readPace;
+  };
   let buttonPlate: Element | null = null;
   let cards: Card[] = [];
   // The cards by category and place, and each row of them as planned: its top and its height.
@@ -499,6 +515,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       scrollTo({ top: y, left: 0, behavior: 'instant' });
     }
     lastLine = heldLine ?? lineAt(scrollY - hostTop);
+    readOver = readPace = 0;
     if (!still) sim?.settle(lastLine, clock.now());
   };
 
@@ -1148,9 +1165,10 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     } else {
       settled = '';
       if (t - sim.time > 0.3 || t < sim.time - STREAM_STEP) sim.settle(line, t);
-      const pace = dt > 0 ? (line - lastLine) / dt : 0;
+      const pace = paceOf(dt, line);
       for (let k = 0; k < 12 && sim.time + STREAM_STEP <= t + 1e-9; k++) sim.step(line, pace);
     }
+    if (still || frozen) readOver = readPace = 0;
     lastLine = line;
     planned?.after?.(t);
 

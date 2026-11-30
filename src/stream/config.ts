@@ -303,6 +303,7 @@ export const STREAM = {
     follow: 10,         // how hard the leading end is drawn to where the scroll puts it, per second
     creep: 120,         // the least speed it will finish a move at
     hold: 0.45,         // seconds the pace of the last scroll is remembered for
+    read: 0.015,        // the least time the scroll's pace is read over, in seconds: one frame at 60 a second, two at 120, four at 240
     across: 0.55,       // along a sideways run it may go this much faster than the scroll: 1 over it
     most: 2600,         // it never runs faster than this
     quick: 16,          // how fast its speed can change, per second
