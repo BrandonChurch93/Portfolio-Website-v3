@@ -104,6 +104,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
   // The page was opened where his name is not on the screen.
   const [away, setAway] = useState(false);
   const root = useRef<HTMLDivElement>(null), fill = useRef<HTMLSpanElement>(null), count = useRef<HTMLSpanElement>(null);
+  // It was up and it lifted, which a page whose script asked for no preloader never does.
+  const lifts = useRef(false);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search), asked = q.get('loader');
@@ -247,6 +249,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     const lift = (): void => {
       if (lifted) return;
       lifted = true;
+      lifts.current = true;
       unlock();
       loading.show();
       if (still) { done(); return; }
@@ -280,7 +283,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
 
   // Gone after it was up: the first screen is shown, and what was put off until then may come (a picture under the
   // first screen, src/components/Still.tsx). Said once it has left the page, and not where a script asked for none.
-  useEffect(() => { if (gone && lifting) loading.show(true); return () => loading.show(false); }, [gone, lifting]);
+  useEffect(() => { if (gone && lifts.current) loading.gone(true); return () => loading.gone(false); }, [gone]);
 
   if (gone) return null;
   return (

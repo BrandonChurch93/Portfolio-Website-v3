@@ -43,8 +43,10 @@ export const loading = {
     it.done = true;
     tell();
   },
-  // The first screen is shown, or is no longer. Whatever was put off until it is hears of it as of any change.
-  show(is: boolean): void {
+  // The preloader has gone from the page after it was up, or its page is left: the first screen is shown, or is no
+  // longer. Whatever was put off until it is hears of it as of any change. (Named apart from show below, which is
+  // the instant the preloader begins to lift.)
+  gone(is: boolean): void {
     if (shown === is) return;
     shown = is;
     tell();
