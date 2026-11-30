@@ -72,6 +72,8 @@
   margin: 0;
   font-size: var(--step-1);
   line-height: var(--lead-body);
+  /* Even lines, as the headings have: under the page's own rule for paragraphs each browser broke it elsewhere. */
+  text-wrap: balance;
   color: var(--text-2);
 }
 
