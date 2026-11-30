@@ -28,7 +28,9 @@ export interface Quiet { fall: number; lamp: number; film: number }
 // How fast the room's light falls for a film and comes back, per second: most of the way in a second.
 const HOUSE = 2.5;
 
-export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], radius = 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
+// corner says how round the corner of each thing on the wall is, in CSS pixels, from the thing and its width: the
+// dark line where it meets the wall and both of its shadows are drawn on that corner (his number 150).
+export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], corner: (el: Element, width: number) => number = () => 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none';
@@ -49,11 +51,11 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   const u = (name: string) => gl.getUniformLocation(prog, name);
-  const U = { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), radius: u('uRadius') };
+  const U = { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), round: u('uRound[0]') };
   host.prepend(canvas);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST);
+  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST), round = new Float32Array(MOST);
   // When each card's plate was first seen ready: a card comes onto the wall over as long as its plate fades in.
   const since = new WeakMap<Element, number>();
   const ARRIVE = 0.9;
@@ -94,6 +96,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       }
       boxes.set([r.left, r.top, r.width, r.height], n * 4);
       on[n] = k * k * (3 - 2 * k);
+      round[n] = corner(el, r.width);
       n++;
     }
     for (const el of type()) {
@@ -113,7 +116,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.uniform4fv(U.cards, boxes);
     gl.uniform1fv(U.on, on);
     gl.uniform1i(U.count, n);
-    gl.uniform1f(U.radius, radius);
+    gl.uniform1fv(U.round, round);
     gl.uniform1f(U.fall, quiet ? quiet.fall * h : 0);
     gl.uniform1f(U.lampK, quiet ? quiet.lamp : 1);
     gl.uniform1f(U.house, house);
