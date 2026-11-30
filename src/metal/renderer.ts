@@ -57,8 +57,10 @@ interface Plate extends PlateEntry {
   // The loop's clock as the page last read it playing, and when, with the film it was read from (EARLY). `from` is
   // the earliest moment the film's present turn can have begun by every reading of it, `due` that it was seen to
   // turn early and waits for its mend, `n` how many times that film has been mended, `parked` that it stands paused
-  // while the mend's own seek runs.
-  lap: { el: HTMLVideoElement | null; t: number; at: number; from: number; due: boolean; n: number; parked: boolean };
+  // while the mend's own seek runs, `sought` the frame at which the page last put the film back to its start, in ms,
+  // while no frame has read that seek done since, and -1 otherwise (SEEK_WAIT), `home` that the page has put the
+  // film back to its start once with a frame in it and its clock over 0.
+  lap: { el: HTMLVideoElement | null; t: number; at: number; from: number; due: boolean; n: number; parked: boolean; sought: number; home: boolean };
   // A card turns as one thing, words and all: the element that holds both is turned, not the plate's own canvas.
   area: HTMLElement | null;
   visible: boolean;
@@ -171,6 +173,12 @@ const IDLE_MS = 1200;
 // seekVideos). `tries` is how often the mend is tried on one film; a film that turns early after that is left as
 // the browser plays it (mendLoop).
 const EARLY = { fall: 0.5, margin: 0.25, tries: 2 };
+// The longest a loop's play waits for a seek of the page's own, in ms from the frame that asked for it (frame). With
+// nothing else on the page such a seek was heard done 2 to 27 ms after it was asked; on a machine that drew the
+// site in software, a frame every 0.4 to 0.7 s, a frame read it done 250 to 1,403 ms after. This is above both. It
+// is counted from the asking, so a seek asked when a card went to rest is past it by the time the card next wakes.
+// A film whose seek is still in hand at the end of it is played as it was before there was this wait.
+const SEEK_WAIT = 2000;
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
@@ -375,7 +383,7 @@ class PlateRenderer {
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
       ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null, loopRuns: false, loopShows: false,
-      lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false },
+      lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false, sought: -1, home: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
@@ -925,7 +933,9 @@ class PlateRenderer {
       const want = p.hover.goal > 0 && p.visible && p.shown && !this.still;
       if (want && v.preload !== 'auto') v.preload = 'auto';
       const k = p.lap;
-      if (k.el !== v) { k.el = v; k.t = -1; k.due = false; k.n = 0; k.parked = false; }
+      if (k.el !== v) { k.el = v; k.t = -1; k.due = false; k.n = 0; k.parked = false; k.sought = -1; k.home = false; }
+      // A seek of the page's own is in hand from the frame that asks for it until a frame reads it done.
+      if (k.sought >= 0 && !v.seeking) k.sought = -1;
       // A film the mend has paused plays again when the mend's seek is done and not before (mendLoop). If its card
       // has gone back to rest meanwhile, it stays as a card at rest has it.
       if (k.parked) { k.parked = want && v.seeking; if (k.parked) continue; }
@@ -937,9 +947,17 @@ class PlateRenderer {
       if (p.hover.v >= 1) p.loopRuns = true;
       else if (p.hover.v === 0) p.loopRuns = p.loopShows = false;
       const run = want && (p.loopRuns || (v.readyState < 2 && !v.seeking));
-      if (run && v.paused) v.play().catch(() => undefined);
-      else if (want && !run && !v.paused) { v.pause(); if (v.currentTime > 0) v.currentTime = 0; }
-      else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
+      // A wanted film is put back to its start once, by the first frame that finds it with a frame in it and its
+      // clock over 0, whichever came first, its frame or the colors, and is played from there when a frame has read
+      // that seek done, as a film the mend has paused is (parked), or once SEEK_WAIT has passed since the seek was
+      // asked. It is let run until its clock is over 0 since a clock put to 0 while it stands at 0 is no seek to the
+      // engine. Safari's engine for Linux, told to play a film with no seek before it, or before it had begun a seek
+      // asked of it just before, turned that film most of a second before its end; told to play once the seek was
+      // done, it turned it at its end (EARLY).
+      if (want && !k.home && v.readyState >= 2 && v.currentTime > 0) { v.pause(); v.currentTime = 0; k.sought = t0; k.home = true; }
+      else if (run && v.paused && (k.sought < 0 || t0 - k.sought > SEEK_WAIT)) v.play().catch(() => undefined);
+      else if (want && !run && !v.paused) { v.pause(); if (v.currentTime > 0) { v.currentTime = 0; k.sought = t0; } }
+      else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; k.sought = t0; }
       if (p.loopRuns && !v.paused && v.currentTime > 0) p.loopShows = true;
       // The watch for an early turn (EARLY), on a film that is wanted and playing and has tries left.
       if (!want || v.paused || k.n >= EARLY.tries) { k.t = -1; k.due = false; continue; }
