@@ -536,11 +536,17 @@ class PlateRenderer {
     return p && p.area ? { turnX: p.tilt.x, turnY: p.tilt.y, awake: p.hover.v, baked: p.baked, on: p.hover.goal > 0, meant: p.meant, enterX: p.enter.x, enterY: p.enter.y, w: p.cssW, h: p.cssH } : null;
   }
 
+  // A card whose picture has a loop carries a play mark in its rim (./mask.ts), and bakes apart from the cards that
+  // have none. Not where the visitor asked for less motion: there no loop plays.
+  private film(p: Plate): boolean {
+    return p.spec.kind === 'card' && !!p.photo?.loop && !this.still;
+  }
+
   // A card's relief, read back out of its last bake. held says which keys the asker has already.
   bakeOf(host: Element, held: (key: string) => boolean): CardBake | null {
     const p = this.byHost.get(host), gl = this.gl;
     if (!p || !gl || !p.mask || !p.b0 || !p.b1 || !p.baked) return null;
-    const { w, h } = p.mask, key = `${w}:${h}:${p.mask.strip ? p.mask.strip.join() : 0}:${p.mask.deep ? 1 : 0}:${p.seed}`;
+    const { w, h } = p.mask, key = `${w}:${h}:${p.mask.strip ? p.mask.strip.join() : 0}:${p.mask.deep ? 1 : 0}:${p.seed}:${this.film(p) ? 1 : 0}`;
     if (held(key)) return { key, w, h, b0: null, b1: null, mask: p.mask };
     const fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -772,7 +778,7 @@ class PlateRenderer {
     if (!this.far && p.photo && !this.asked.has(p)) { this.asked.add(p); this.loadPhoto(p, p.photo); }
     const showing = p.shown;
     if (showing) this.making++;
-    const mask = paintMask(p.spec, p.cssW, p.cssH, p.dpr);
+    const mask = paintMask(p.spec, p.cssW, p.cssH, p.dpr, this.film(p));
     const rg = await distanceField(mask.glyphs, mask.panel, mask.w, mask.h);
     if (showing) this.making--;
     done();

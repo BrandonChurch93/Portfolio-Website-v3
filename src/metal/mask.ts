@@ -126,6 +126,11 @@ function outArrow(c: CanvasRenderingContext2D, x: number, foot: number, size: nu
   c.stroke();
 }
 
+// The play mark a card with a loop carries: a triangle that points right, cut into the rim over the middle of its
+// picture, half way between the card's outer edge and the picture. In shares of the metal's width there: how tall
+// it stands, and how far its point reaches for its height. Drawn, not set in type, as the arrow is.
+const FILM = { tall: 0.76, reach: 0.866 } as const;
+
 function wrap(c: CanvasRenderingContext2D, text: string, maxW: number): string[] {
   const out: string[] = [];
   let line = '';
@@ -188,7 +193,8 @@ const alpha = (c: CanvasRenderingContext2D, w: number, h: number) => {
   return out;
 };
 
-export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: number): Mask {
+// film: a card whose picture has a loop, where loops play. It carries the play mark.
+export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: number, film = false): Mask {
   const w = Math.max(2, Math.round(cssW * dpr));
   const h = Math.max(2, Math.round(cssH * dpr));
   const g = canvas(w, h);
@@ -246,6 +252,18 @@ export function paintMask(spec: PlateSpec, cssW: number, cssH: number, dpr: numb
       winDepth = E.depth;
       const sh = Math.max(CARD.strip * S, (shape.stripH ?? 0) * dpr);
       strip = [w / 2, cardPicture(shape) * S + sh / 2, (ww / 2) * S, sh / 2];
+    }
+    // Placed from the picture's window, not from the card: it stands over the picture wherever the picture is. A
+    // thin bead has no room for it. 1.5: where the metal begins, in from the card's edge, as the shaders have it.
+    if (film && win && deep) {
+      const top = 1.5 * S, foot = win[1] - win[3], tall = FILM.tall * (foot - top), reach = FILM.reach * tall;
+      const x = win[0] - reach / 3, y = (top + foot) / 2;
+      g.beginPath();
+      g.moveTo(x, y - tall / 2);
+      g.lineTo(x + reach, y);
+      g.lineTo(x, y + tall / 2);
+      g.closePath();
+      g.fill();
     }
   } else if (spec.kind === 'bar' || spec.kind === 'control') {
     const D = DESIGN[spec.kind];

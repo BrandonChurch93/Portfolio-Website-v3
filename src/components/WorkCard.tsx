@@ -140,6 +140,12 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   const [hover, setHover] = useState({ on: false, x: 0, y: 0, meant: true });
   // How many times the pointer had moved when it came onto the card without moving, or -1 once it was put there.
   const came = useRef(-1);
+  // What holds the card awake: a mouse or a pencil that lies on it, and the keyboard once it has come to a thing in
+  // the card that shows the keyboard's ring. The card is awake while either holds it, and when one of them leaves
+  // the other still holds it. Before, whichever left put the card to rest: the pointer going on put a card to rest
+  // with the keyboard still on it, and the keyboard going on put one to rest under a pointer that lay on it, where
+  // it stayed at rest until the pointer had left it and come back (number 267).
+  const holds = useRef({ pointer: false, keys: false });
   const [stripH, setStripH] = useState(0);
   const [side, setSide] = useState<CardBeside | null>(null);
   const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge, beside: side ?? undefined };
@@ -191,14 +197,29 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
     setHover({ on: true, x: r.width * held[0], y: r.height * held[1], meant: true });
   }, [held]);
 
+  // Each is asked of the page as well, so that neither holds a card it has left without the browser saying so (a
+  // card can be put away under either): the keyboard is on the card while focus is in it, the pointer while it
+  // hovers over it.
+  const keyed = (card: HTMLElement) => holds.current.keys && card.contains(document.activeElement);
+  const lain = (card: HTMLElement) => holds.current.pointer && card.matches(':hover');
+  // Focus has left the card, or a click has taken the keyboard's place in it. A pointer that lies on the card holds
+  // it as it would alone: awake, and put there or not as that pointer was.
+  const unkeyed = (card: HTMLElement) => {
+    holds.current.keys = false;
+    const lies = lain(card), put = came.current < 0;
+    setHover((h) => (!lies ? { ...h, on: false } : h.meant === put ? h : { ...h, meant: put }));
+  };
+
   const on = held ? {} : {
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
       if (e.pointerType === 'touch') return;
+      holds.current.pointer = true;
       const r = e.currentTarget.getBoundingClientRect();
       // The pointer is told of here before its own move is: put on the card, it is not where it last was.
       const meant = !Number.isNaN(pointer.x) && (e.clientX !== pointer.x || e.clientY !== pointer.y);
       came.current = meant ? -1 : pointer.moves;
-      setHover({ on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant });
+      // A card the keyboard is on stays one that was meant, whatever pointer the page is then scrolled under.
+      setHover({ on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant: meant || keyed(e.currentTarget) });
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       if (came.current < 0 || came.current === pointer.moves || e.pointerType === 'touch') return;
@@ -206,13 +227,29 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
       const r = e.currentTarget.getBoundingClientRect();
       setHover((h) => (h.on ? { on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant: true } : h));
     },
-    onPointerLeave: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') setHover((h) => ({ ...h, on: false })); },
+    onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType === 'touch') return;
+      holds.current.pointer = false;
+      // The keyboard still holds it.
+      if (keyed(e.currentTarget)) return;
+      holds.current.keys = false;
+      setHover((h) => ({ ...h, on: false }));
+    },
     onFocus: (e: FocusEvent<HTMLElement>) => {
-      if (!(e.target as HTMLElement).matches(':focus-visible')) return;
+      // Focus that a click brought shows no ring and wakes nothing. Where it took the keyboard's place inside the
+      // card, the keyboard has left.
+      if (!(e.target as HTMLElement).matches(':focus-visible')) {
+        if (holds.current.keys) unkeyed(e.currentTarget);
+        return;
+      }
+      holds.current.keys = true;
       const r = e.currentTarget.getBoundingClientRect();
       setHover({ on: true, x: r.width / 2, y: r.height / 3, meant: true });
     },
-    onBlur: () => setHover((h) => ({ ...h, on: false })),
+    // The keyboard going from one thing in the card to another has not left the card.
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (!(holds.current.keys && e.currentTarget.contains(e.relatedTarget as Node | null))) unkeyed(e.currentTarget);
+    },
   };
 
   const vars = { '--card-w': CARD.width, '--pic': picture, '--strip': CARD.strip, '--radius': CARD.radius, '--inset': CARD.edges[look.edge].pad, '--rail': CARD.bezel, '--grow': look.grow } as CSSProperties;
