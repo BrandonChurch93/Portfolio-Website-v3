@@ -1,4 +1,4 @@
-1. Ruling: it changes the foot of Nov 18, on the side of his ruling of Nov 14.
+1. Ruling: it changes the foot of Nov 18, on the side of his look at the third round of Nov 14, which his brief calls a rule for the build (BRIEF.md line 2236; RULES 5.39, not marked a ruling).
 2. Base: origin/main at ce61a55. One patch, on the base alone. E-153 goes on this one.
 3. A visitor sees: at the end of the home page the foot is one row on the stone's ground line, so the title, the plate, the tower, the rocket and the stone are whole on the last screen (a window 1100 wide or wider).
 4. Files: src/components/SiteFoot.module.css, src/components/lab/WholeLab.module.css.
