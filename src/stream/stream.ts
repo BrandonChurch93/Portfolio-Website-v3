@@ -10,9 +10,9 @@ import { tiers } from '../world/tier';
 import { STREAM, STREAM_BUDGET, STREAM_BUDGET_HELD, STREAM_STEP, unitFor, type StreamBudget } from './config';
 import { hash, seeded } from './rand';
 import { CORE_FLOATS, INSTANCE_FLOATS, KINDS, LAYERS, STREAK_FLOATS, StreamRenderer, type Bar, type CardShape, type Frame, type PlateCard, type PostShape, type RailShape, type TitleField } from './renderer';
-import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Route } from './route';
+import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Dark, type Route } from './route';
 import { join } from './join';
-import { CORE_HALF, SWELLS } from './shaders';
+import { CORE_HALF, NECK, SWELLS } from './shaders';
 import { buildShards, facetKind, FIRST_KINDS, type Look } from './shards';
 import { FORK_FLOATS, LOOSE_FLOATS, SPARK_FLOATS, StreamSim } from './sim';
 import type { State, Swap } from './surge';
@@ -60,8 +60,10 @@ export interface PlanContext { box(el: Element): Box; width: number; bottom: num
 // stream down along a stretch where something else should hold the eye.
 // falls are places the stream's own light stands as a fall, apart from its route: across the page, from how far down
 // it to how far, and the share of the stream's width each has. They are drawn as the core is, with nothing riding.
+// neck says whether what the stream leaves is there and drawn, with the neck of light the stream begins under: the
+// stream's own light is lifted off that neck only while it is (see NECK).
 export interface Fall { x: number; from: number; to: number; wide: number }
-export interface Planned { route: Route; rails?: (since: (cue: string) => number) => RailShape[]; after?: (t: number) => void; off?: (x: number, y: number) => boolean; quiet?: (s: number) => number; falls?: Fall[] }
+export interface Planned { route: Route; rails?: (since: (cue: string) => number) => RailShape[]; after?: (t: number) => void; off?: (x: number, y: number) => boolean; quiet?: (s: number) => number; falls?: Fall[]; neck?: () => boolean }
 
 // The Work section's parts, as they are on the page. A post or the rail that is not shown is left out of the route.
 // rows are the rows of cards, top to bottom. sets holds the cards by category, sets[category][place], the places
@@ -108,6 +110,7 @@ const HOLD_TIME = 20;
 const STILL_TIME = 20;
 const TAU = Math.PI * 2;
 const tmp = new Float32Array(4);
+const smooth = (k: number): number => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
 // How much of its full size a thrown shard has: it grows as it is thrown and shrinks away over the end of its life.
 const thrownShare = (age: number, life: number) => Math.min(1, age / 0.07) * Math.min(1, (life - age) / (life * S.loose.fade));
 
@@ -196,50 +199,89 @@ function makeRiders(route: Route, budget: StreamBudget, look: Look): Riders {
 }
 
 // The title's letters as a field of distances, drawn the way the page draws them, so the stream can light any heading.
-function titleField(el: HTMLElement, host: DOMRect, dpr: number): { field: TitleField; ink: Box } | null {
+// The field is worked TITLE_OVER times finer than it is kept, and averaged down. Worked at the size it is kept at,
+// the distances along a slanted stroke ripple with the stroke's own stair of pixels, and the letters' bevel, which is
+// lit by the field's slope, showed the ripple as a row of small teeth down the slanted edges of W and K.
+const TITLE_OVER = 2;
+// The map of a title as it was last made, with everything it was made from. A page that grows taller, or a list of
+// work that changes its height, plans the stream again, and the title in it is the same title: its map was made
+// again each time, the same bytes, and the page stood still for as long as that took. Now it is made once, and
+// again only when something it is made from has changed. Where it lies on the page is worked afresh every time.
+interface TitleKept { key: string; data: Uint8Array; w: number; h: number; l: number; t: number; r: number; b: number }
+function titleField(el: HTMLElement, host: DOMRect, dpr: number, kept: { map: TitleKept | null }): { field: TitleField; ink: Box } | null {
   const cs = getComputedStyle(el), box = el.getBoundingClientRect();
   const pad = 30;
   const w = Math.ceil((box.width + pad * 2) * dpr), h = Math.ceil((box.height + pad * 2) * dpr);
-  if (w < 4 || h < 4 || w * h > 6e6) return null;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  if (!g) return null;
+  if (w < 4 || h < 4 || w * h > 6e6) { kept.map = null; return null; }
   const size = parseFloat(cs.fontSize);
-  g.font = `${cs.fontStyle} ${cs.fontWeight} ${size * dpr}px ${cs.fontFamily}`;
-  g.fillStyle = '#fff';
-  g.textBaseline = 'alphabetic';
   let text = el.textContent ?? '';
   if (cs.textTransform === 'uppercase') text = text.toUpperCase();
-  const m = g.measureText(text);
-  const line = (cs.lineHeight === 'normal' ? size * 1.2 : parseFloat(cs.lineHeight)) * dpr;
-  const rise = m.fontBoundingBoxAscent, drop = m.fontBoundingBoxDescent;
-  const base = (pad + parseFloat(cs.paddingTop)) * dpr + (line - (rise + drop)) / 2 + rise;
-  const gap = (parseFloat(cs.letterSpacing) || 0) * dpr;
-  let x = (pad + parseFloat(cs.paddingLeft)) * dpr;
-  for (const ch of text) { g.fillText(ch, x, base); x += g.measureText(ch).width + gap; }
-  const px = g.getImageData(0, 0, w, h).data;
-  const cover = new Uint8Array(w * h);
+  const fine = 6, out = 150, inn = 10;
+  const placed = (m: TitleKept): { field: TitleField; ink: Box } => {
+    const ox = box.left - host.left - pad, oy = box.top - host.top - pad;
+    return {
+      field: { data: m.data, w: m.w, h: m.h, rect: [ox, oy, m.w / dpr, m.h / dpr], range: [fine, out, inn] },
+      ink: { l: ox + m.l / dpr, t: oy + m.t / dpr, r: ox + (m.r + 1) / dpr, b: oy + (m.b + 1) / dpr },
+    };
+  };
+  // Every input of the map: the letters, the face and whether the browser has it, the sizes and spaces the letters
+  // are set with, the title's own size, and how many pixels the map has to a CSS pixel.
+  const face = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  // A face the browser will not read is asked for nowhere: the canvas falls back the same way every time.
+  let loaded = true;
+  try { loaded = document.fonts.check(face, text); } catch { /* as the line above says */ }
+  const key = [text, face, loaded, cs.lineHeight, cs.letterSpacing, cs.paddingTop, cs.paddingLeft, cs.textTransform, box.width, box.height, dpr].join('\n');
+  if (kept.map?.key === key) return placed(kept.map);
+  kept.map = null;
+  // The letters drawn k pixels to a CSS pixel: how much of each pixel they cover.
+  const drawn = (k: number, W: number, H: number): Uint8Array | null => {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${size * k}px ${cs.fontFamily}`;
+    g.fillStyle = '#fff';
+    g.textBaseline = 'alphabetic';
+    const m = g.measureText(text);
+    const line = (cs.lineHeight === 'normal' ? size * 1.2 : parseFloat(cs.lineHeight)) * k;
+    const rise = m.fontBoundingBoxAscent, drop = m.fontBoundingBoxDescent;
+    const base = (pad + parseFloat(cs.paddingTop)) * k + (line - (rise + drop)) / 2 + rise;
+    const gap = (parseFloat(cs.letterSpacing) || 0) * k;
+    let x = (pad + parseFloat(cs.paddingLeft)) * k;
+    for (const ch of text) { g.fillText(ch, x, base); x += g.measureText(ch).width + gap; }
+    const px = g.getImageData(0, 0, W, H).data, cover = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) cover[i] = px[i * 4 + 3];
+    return cover;
+  };
+  // Where the ink is, is read at the size the field is kept at, as it always was: the route is planned round it.
+  const cover = drawn(dpr, w, h);
+  if (!cover) return null;
   let l = w, t = h, r = 0, b = 0;
   for (let i = 0; i < w * h; i++) {
-    const v = px[i * 4 + 3];
-    cover[i] = v;
-    if (v > 24) { const cx = i % w, cy = (i / w) | 0; if (cx < l) l = cx; if (cx > r) r = cx; if (cy < t) t = cy; if (cy > b) b = cy; }
+    if (cover[i] > 24) { const cx = i % w, cy = (i / w) | 0; if (cx < l) l = cx; if (cx > r) r = cx; if (cy < t) t = cy; if (cy > b) b = cy; }
   }
   if (r <= l) return null;
-  const dist = signedDistance(cover, w, h, 255);
-  const fine = 6, out = 150, inn = 10;
+  // Finer only where there is room for it: a heading too large for that is worked as it was.
+  const over = w * h * TITLE_OVER * TITLE_OVER <= 6e6 ? TITLE_OVER : 1;
+  const finer = over > 1 ? drawn(dpr * over, w * over, h * over) : null;
+  let dist: Float32Array;
+  if (finer) {
+    const far = signedDistance(finer, w * over, h * over, 255), share = 1 / (over * over * over);
+    dist = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let sum = 0;
+      for (let j = 0; j < over; j++) for (let i = 0, at = (y * over + j) * w * over + x * over; i < over; i++) sum += far[at + i];
+      dist[y * w + x] = sum * share;
+    }
+  } else dist = signedDistance(cover, w, h, 255);
   const data = new Uint8Array(w * h * 2);
   for (let i = 0; i < w * h; i++) {
     data[i * 2] = Math.max(0, Math.min(255, Math.round((dist[i] / fine) * 127.5 + 127.5)));
     data[i * 2 + 1] = Math.max(0, Math.min(255, Math.round(((Math.max(-inn, Math.min(out, dist[i])) + inn) / (out + inn)) * 255)));
   }
-  const ox = box.left - host.left - pad, oy = box.top - host.top - pad;
-  return {
-    field: { data, w, h, rect: [ox, oy, w / dpr, h / dpr], range: [fine, out, inn] },
-    ink: { l: ox + l / dpr, t: oy + t / dpr, r: ox + (r + 1) / dpr, b: oy + (b + 1) / dpr },
-  };
+  kept.map = { key, data, w, h, l, t, r, b };
+  return placed(kept.map);
 }
 
 // What a page holds where no stream can be drawn: it never runs, and the page shows everything whole.
@@ -262,6 +304,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   let riders: Riders | null = null;
   let budget: StreamBudget = STREAM_BUDGET.high;
   let built = '';
+  const titleKept: { map: TitleKept | null } = { map: null };
   let still = false;
   let unit = 1, presence = 1;
   let hostTop = 0, hostH = 1, cssW = 1, cssH = 1;
@@ -331,7 +374,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // under what the budget allows, with a little grace so a canvas a few percent over its budget keeps its step.
     const most = Math.min(want, Math.sqrt((sharp ? 3.2e7 : budget.pixels) / (cssW * cssH)));
     const dpr = sharp ? most : most >= want ? want : [3, 2, 1.5, 1, 0.5].find((step) => step <= most * 1.2 && step <= want) ?? most;
-    const made = opts.title ? titleField(opts.title, hr, dpr) : null;
+    const made = opts.title ? titleField(opts.title, hr, dpr, titleKept) : null;
     const boxOf = (el: HTMLElement): Box => { const r = el.getBoundingClientRect(); return { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top }; };
     const shapeOf = (el: HTMLElement): CardShape => { const b = boxOf(el); return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2, hw: (b.r - b.l) / 2, hh: (b.b - b.t) / 2, r: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 }; };
     const shown = (el: HTMLElement) => el.getClientRects().length > 0;
@@ -412,6 +455,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         planned = pre ? {
           route: next.route,
           falls: [...(pre.falls ?? []), ...(under.falls ?? [])],
+          neck: pre.neck ?? under.neck,
           rails: pre.rails || under.rails ? (since) => [...(pre.rails?.(since) ?? []), ...(under.rails?.(since) ?? [])] : undefined,
           after: (t) => { pre.after?.(t); under.after?.(t); },
           off: (x, y) => !!pre.off?.(x, y) || !!under.off?.(x, y),
@@ -422,7 +466,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulses = [];
       }
       const under = planned?.rails?.(sinceOf) ?? [];
-      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source) }, route.join[0] < Infinity);
+      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length }, route.join[0] < Infinity);
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(made ? made.field : null, base.reliefs, base.posts, [...base.rails, ...under], [], [...base.bars, ...under]);
       stones = route.landings.flatMap((L, i) => (L.kind === 'post' ? [i] : []));
@@ -430,7 +474,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     } else if (opts.plan) {
       planned = opts.plan({ box: (el) => boxOf(el as HTMLElement), width: w, bottom, unit, view: clock.view.h });
       route = planned.route;
-      renderer.configure(budget, { cards: 0, posts: 0, rails: route.rails.length, drawn: route.rails.length, swell: true, born: !!route.dark?.some((d) => d.source) });
+      renderer.configure(budget, { cards: 0, posts: 0, rails: route.rails.length, drawn: route.rails.length, swell: true, born: !!route.dark?.some((d) => d.source), small: !!planned.falls?.length });
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(null, [], [], planned.rails?.(sinceOf) ?? [], [], route.rails);
       pulses = [];
@@ -700,6 +744,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     return k;
   };
 
+  // Where the stream begins part way down its route, its ribbon begins at the first step it is as good as whole
+  // at (0.97 of its width). Opened from a point across the steps before, its heart was drawn slanted across
+  // them: a short pale hooked stroke beside the stream. From that step down it is laid as it was.
+  const firstStep = (born: Dark, step: number): number => Math.ceil((born.to + 0.97 * (born.ease?.[1] ?? 3 * unit)) / step - 1e-6);
+
   // ---- the core: a ribbon down each side, as far as its leading end
   const fillCore = (top: number, bottom: number, runs: [number, number, number, number]): void => {
     if (!route || !sim) return;
@@ -711,7 +760,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // The second side's own core runs from the parting to where the two sides meet again.
       const to = b === 1 ? Math.min(head, route.join[1]) : head;
       if (head > from + 1) {
-        const i0 = Math.floor(from / br.step), i1 = Math.floor(to / br.step);
+        const born = b === 0 ? route.dark?.find((d) => d.source && d.core) : undefined;
+        const i0 = born ? firstStep(born, br.step) : Math.floor(from / br.step), i1 = Math.floor(to / br.step);
         const lay = (x: number, y: number, tx: number, ty: number, s: number, hold: number) => {
           const w = (route!.dark ? CORE_HALF * unit * shownAt(s, true) : CORE_HALF * unit) * (planned?.quiet?.(s) ?? 1);
           if (surging) { shove(b, s, tx, ty, hold, y); x += push[0]; y += push[1]; }
@@ -1023,6 +1073,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const runs: [number, number, number, number] = [0, 0, 0, 0];
   const falls: number[] = [];
   const ground: [number, number] = [0, 1];
+  const neck: [number, number, number, number] = [0, 0, 0, 0];
   const GLINTS = 220;
   const glint = new Float32Array(GLINTS * 6);
   let glints = 0;
@@ -1160,8 +1211,28 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // only from there down, coming to the whole of it over a little way.
     const born = route.dark?.find((d) => d.source);
     if (born) { at(route.branches[0], born.to, tmp); ground[0] = tmp[1]; ground[1] = tmp[1] + S.hero.lit * unit; }
+    // Under the hero's core the world's neck of light runs down to the row where the stream's ribbon begins. Over
+    // that row the stream's own light is lifted off the neck's pale middle (the last pass), once the neck there
+    // is whole: the world brings it up over the half second after the stream sets off, and its blunt end follows
+    // the stream's leading end down. Nothing is lifted while the world is not there to draw it, which the page
+    // says (neck): on a narrow screen the world is one picture, and it never is.
+    neck[2] = 0;
+    if (born?.core && cueAt('off') >= 0 && planned?.neck?.()) {
+      // edge is the ribbon's first step: the lift ends over it, and takes nothing the ribbon draws. short is how far
+      // that step is short of where the stream's heart has all its light, which at four widths in ten it is: the
+      // ribbon's first rows are left as they are drawn there. The lift takes its width from the stream's color
+      // where the heart has all its light (whole), as the canvas has it, so it comes on as that row comes up over
+      // the canvas's foot.
+      const br = route.branches[0], edge = firstStep(born, br.step) * br.step, short = Math.max(0, born.to + NECK.lit * unit - edge);
+      const past = ((still ? br.len : sim.head[0]) - edge - short) / unit;
+      at(br, edge + short, tmp);
+      neck[3] = tmp[1];
+      neck[2] = smooth((sinceOf('off') - NECK.after[0]) / (NECK.after[1] - NECK.after[0])) * smooth((past - NECK.past[0]) / (NECK.past[1] - NECK.past[0])) * smooth((canvasTop + cssH - tmp[1] - NECK.foot[0]) / (NECK.foot[1] - NECK.foot[0]));
+      at(br, edge, tmp);
+      neck[0] = tmp[0]; neck[1] = tmp[1];
+    }
     const f: Frame = {
-      view: [0, canvasTop, cssW, cssH], time: now, unit, lamp: [lx, ly, lz, 0.5 + 0.5 * led], energy: [sim.energy[0], sim.energy[1]], split: route.split / unit, end: route.join[1] / unit, from: born ? born.to / unit : 0, ground: born ? ground : undefined, look, presence,
+      view: [0, canvasTop, cssW, cssH], time: now, unit, lamp: [lx, ly, lz, 0.5 + 0.5 * led], energy: [sim.energy[0], sim.energy[1]], split: route.split / unit, end: route.join[1] / unit, from: born ? born.to / unit : 0, ground: born ? ground : undefined, neck: neck[2] > 0 ? neck : undefined, look, presence,
       core, coreRuns: runs, falls, streaks, streakCount, shards, lots, plates: stood, swell, hush: swell ? hush : undefined,
       // A lit face is never quite steady: it breathes a little, as coals do. It flares as a surge passes its stone.
       lit: stones.map((i, k) => sim!.on[i] * (still ? 1 : 0.92 + 0.08 * Math.sin(now * 2.3 + i) * Math.sin(now * 1.1 + i * 1.7)) * (Z ? Math.sqrt(1 + S.change.flare * Z.stone[k ? 1 : 0]) : 1)),
@@ -1321,6 +1392,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       removeEventListener('pointermove', point);
       renderer?.dispose();
       renderer = null;
+      titleKept.map = null;
       canvas.remove();
       delete host.dataset.stream;
     },
