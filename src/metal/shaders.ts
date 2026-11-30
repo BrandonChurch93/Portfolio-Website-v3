@@ -114,6 +114,8 @@ float height(vec2 p){
     float ds = stripD(p);
     h = max(h, (1.1 * uS + (fbm(p / uS * 0.014 + uSeed) - 0.5) * 0.5 * uS) * smoothstep(0.4 * uS, -0.9 * uS, ds));
   }
+  // A card's play mark is cut into its rim, after the frame is laid on it: the cut goes through both.
+  if (uFinish == 4) h -= uCutDepth * cut;
   for (int i = 0; i < 6; i++){
     vec4 s = uScrew[i];
     if (s.z <= 0.0) continue;
@@ -158,7 +160,8 @@ void main(){
     if (uWinOn > 0.5) dwc = winD(p);
     float inStrip = clamp(0.5 - stripD(p), 0.0, 1.0) * clamp(-plateD(p) - uBead + 0.5, 0.0, 1.0);
     face = clamp(-plateD(p) - uBead + 0.5, 0.0, 1.0) * clamp(dwc - uBezel + 0.5, 0.0, 1.0) * (1.0 - inStrip);
-    ink = face;
+    // The floor of a card's play mark is of the face, not of the metal.
+    ink = max(face, cov);
     inMetal2 = inStrip * clamp(dwc - uBezel + 0.5, 0.0, 1.0);
   }
   float blast = (uFinish == 3) ? inMetal2 : 0.0;
