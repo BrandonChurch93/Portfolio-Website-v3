@@ -164,6 +164,13 @@ const EARLY = { fall: 0.5, margin: 0.25, tries: 2 };
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
+// A plate's lean follows the pointer by the clock and not by the frame: in `pace` seconds what is left of the turn
+// falls to 1/e of itself, on a screen of any rate. 0.055 keeps what a screen at 120 frames a second showed when the
+// lean moved a set share, 0.14, of what was left each frame (0.11 would keep a 60 a second screen's). Once what is
+// left is under `rest` radians the lean steps onto its goal: a plate that is left comes back to no turn at all, and
+// whatever asks whether it is turned (the stream does, of a card) is told no.
+const LEAN = { pace: 0.055, rest: 1e-5 };
+
 // The one plate renderer: a single WebGL2 context, off the page, that draws every plate and copies it to the plate's
 // own canvas. Plates bake once per size and redraw only when the lamp, their place in the viewport, the stream or
 // their tilt changed.
@@ -718,7 +725,9 @@ class PlateRenderer {
     if (!this.gl || this.broken) return;
     const t0 = performance.now();
     const frozen = clock.isFrozen();
-    const k = frozen ? 1 : 0.14;
+    // The share of what is left that the lean moves in this frame. A frozen clock shows the lean whole, and a frame
+    // in which no time has passed moves nothing.
+    const k = frozen ? 1 : 1 - Math.exp(-dt / LEAN.pace);
     // Every plate's place is read before anything is written, so the page lays out once a frame, not once a plate.
     const rects = this.rects;
     rects.clear();
@@ -726,9 +735,15 @@ class PlateRenderer {
     for (const p of this.plates) {
       const dx = p.tilt.gx - p.tilt.x;
       const dy = p.tilt.gy - p.tilt.y;
-      if (Math.abs(dx) + Math.abs(dy) > 1e-5) {
-        p.tilt.x += dx * k;
-        p.tilt.y += dy * k;
+      const left = Math.abs(dx) + Math.abs(dy);
+      if (left > 0 && (k > 0 || left <= LEAN.rest)) {
+        if (k < 1 && left > LEAN.rest) {
+          p.tilt.x += dx * k;
+          p.tilt.y += dy * k;
+        } else {
+          p.tilt.x = p.tilt.gx;
+          p.tilt.y = p.tilt.gy;
+        }
         // A button leans in its light only. Turning its canvas as well moved it under half a pixel and softened its words.
         if (p.area) {
           p.area.style.setProperty('--turn-x', `${(p.tilt.x * 57.2958).toFixed(3)}deg`);
