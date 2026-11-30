@@ -8,11 +8,14 @@ import { JEWEL_MAX } from './shading';
 // so the small seconds tick five times a second. The stream's light passes along the train from the barrel to the
 // balance one wheel at a time, each lit and dark again before the next takes it, running round each wheel from where
 // the wheel before meshes to where the next one does. The balance takes it last and brightest, then it crosses to
-// the dial and runs round the numerals. Wave after wave, each its own strength and pace, some skipped.
+// the dial and runs round the numerals. Wave after wave, each its own strength and pace, some skipped. Between the
+// waves each numeral keeps a little of the light (STEADY.numeral), so all twelve read against the dial with the
+// pointer away: a wave lifts a numeral above that and lets it back down to it. They give it up as the pointer's
+// light comes to the watch, where the dial's own highlight lights them as it always has.
 
 const ORDER: Role[] = ['barrel', 'center', 'third', 'fourth', 'escape', 'fork', 'balance'];
 const WAVE = { first: 0.35, every: 3.6, jitter: 0.9, skip: 0.2, gap: 0.38, uneven: 0.28, rise: 0.05, hold: 0.32, ring: 0.085, dial: 0.36, last: { power: 1.7, hold: 0.8 } } as const;
-const STEADY = { train: 0.03, jewel: 0.16, still: 0.25 } as const;
+const STEADY = { train: 0.03, jewel: 0.16, still: 0.25, numeral: 0.28 } as const;
 
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const smooth = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
@@ -50,8 +53,10 @@ export class Runner {
   }
 
   // tau: seconds it has run; amp: how far the balance swings, 0 to 1; lit: seconds since its lights came on; glow:
-  // how much of the stream's light is in it; still: reduced motion, where nothing moves and the light holds.
-  at(tau: number, amp: number, lit: number, glow: number, still: boolean): Running {
+  // how much of the stream's light is in it; still: reduced motion, where nothing moves and the light holds; from:
+  // where its hands stood before it ran, in seconds past twelve, or null for the time it was drawn at (TIME); away:
+  // how clear the pointer's light stands of the watch, 0 on it or by it to 1 well away.
+  at(tau: number, amp: number, lit: number, glow: number, still: boolean, from: number | null = null, away = 0): Running {
     const x = 2 * RUN.hz * tau;
     const beats = Math.floor(x) + smooth((x - Math.floor(x)) / 0.08);
     const swing = Math.sin(2 * Math.PI * RUN.hz * tau);
@@ -59,10 +64,15 @@ export class Runner {
     const esc = -beats * RUN.step * DEG;
     const fourth = -esc * (7 / 70), third = -fourth * (8 / 60), center = -third * (8 / 64), barrel = -center * (10 / 80);
     const sec = TIME.s + beats / 5, min = TIME.m + sec / 60, hr = TIME.h + min / 60;
+    // A time of the visitor's day is a large count of seconds: each hand's turn is taken within one turn of its
+    // dial, so nothing of it is lost on the way to the picture.
+    const own = from === null ? null : from + beats / 5, within = (turns: number) => -(turns - Math.floor(turns)) * Math.PI * 2;
     const turn: Partial<Record<Role, number>> = {
       barrel, center, third, fourth, escape: esc, balance: bal,
       fork: PALLET.bank * DEG * Math.max(-1, Math.min(1, swing * 3)),
-      second: -(sec / 60) * Math.PI * 2, minute: -(min / 60) * Math.PI * 2, hour: -(hr / 12) * Math.PI * 2,
+      second: own === null ? -(sec / 60) * Math.PI * 2 : within(own / 60),
+      minute: own === null ? -(min / 60) * Math.PI * 2 : within(own / 3600),
+      hour: own === null ? -(hr / 12) * Math.PI * 2 : within(own / 43200),
     };
     this.spin.fill(0);
     for (const [role, i] of this.byRole) this.spin[i] = turn[role] ?? 0;
@@ -101,7 +111,7 @@ export class Runner {
           this.numerals.forEach((i, h) => { this.light[i] += a * 1.1 * crest(lit - across - h * WAVE.ring * (0.75 + 0.5 * hash(k * 13 + h)), WAVE.dial); });
         }
         for (const r of ORDER) { const i = this.byRole.get(r); if (i !== undefined) this.light[i] = (this.light[i] + STEADY.train) * glow; }
-        for (const i of this.numerals) this.light[i] *= glow;
+        for (const i of this.numerals) this.light[i] = Math.max(this.light[i], STEADY.numeral * away) * glow;
       }
     }
     JEWELS.forEach((j, k) => {

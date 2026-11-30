@@ -1,3 +1,39 @@
+/* The three arrows the site writes (left, right, and up and out) are in none of the web subsets of its typefaces, so
+   every browser drew them in a font of the device's own and they differed from one machine to the next. These faces
+   hold those three glyphs alone, cut from the same Inter 4.001 and JetBrains Mono 2.211 the site ships (the SIL Open
+   Font License and each copyright line are kept inside each file), and stand under the same family names, so every
+   device draws the site's own arrows. Inter's keep their weight axis. Sora has no arrows, so words set in it take
+   Inter's. They are written into the sheet and not fetched: a file that came late would show the device's arrow
+   first and then change it, and the link would change width under the visitor. Cut with fontTools: pin Inter's opsz
+   at 14, then pyftsubset --unicodes=2190,2192,2197 --name-IDs=0,1,2,13,14 --layout-features='' --no-hinting
+   --notdef-outline --drop-tables+=STAT,MVAR,GDEF,GPOS,GSUB,gasp --flavor=woff2. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('data:font/woff2;base64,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') format('woff2');
+  unicode-range: U+2190, U+2192, U+2197;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 800;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAPMAA4AAAAACTgAAAN3AAI2BAAAAAAAAAAAAAAAAAAAAAAAAAAAP0hWQVIqBmAnJgBEL2oKgiSBZzAeATYCJAMKCwoABCAFiXAHIBv2ByieBXbjVQ1c24ZwIOXCHqyneJkdjpCkk+e/xmB/7ttFRad7VYluFU+RKNogRJ3OdGhfjBhXe9ALaiSmvxOIRDcrAt5v02e4GhXbMSWqY2x3QAopI7y70PZb/xEHN+aHgUoiaRw8/N87/bt0Hl8Xc0nnpDGPhx1fCyjAgLLwATUW2A9kc8i5FAHblrC+0wUtZMghInG0TBUwHgAQDBeMRkAHvQ4RijCAekz0gmW3inMMvRjBKoZQMNun7gosnyWLJCtJP/9t0/5JAwRqYR1iNoqAGPTZYN0Paq567+6B0bjXaUD2khH6LAoN45EE45GtBoMNVsx5KVkiWfn/T/7omdOk0xjYAILRiGI8mqE3IqPSELLyEtpsIBKcYWVwCl8hQ9LIcsjQdPISMiwDyB8yPAOp95ARGUSbDRkJOhiMgdjPcooFOmgi0lubdBQzZUQ/xUo5E8vi6RJZ2cvPVzbIxJQRNTSPGp9WH4+n55dMkFju58kQL6Gih8+D2dsr1MeX2a2siweVI8yshj8e5kN5N6+7z2Hbob+miq7hv7KnArPuDzp9sp9LbRoQXHBobHT6ImgoEhw9d4KXal6uq8plzF7mtHGy4UyZY4QXrDYvRZ/LncmBfe4rFeOzzT3icHJkzXYCRNvMRJ5URDzm1Mau+4vDPZBd7y/dbb/h52ZHDfDzcP3pU/tvu5eQfjBQgfBrcv2V9bdwCaLfNnUATxWLKSCg5zXO+8dAAQBNYbw3TfoQvAeDmG6SMtI3RmSuM99IG4vuF4bXTmJw7aKMLxeaoXWObqRvDDC8LjLQ4LrLIGMrm8FWVgVDbK1Fhlpdfwyzvqkx3NoWwggrW9l5I21u8wor/NFIJCaAFo2hJMHNlvE3sIHEkKaQnAHssRwDTjT2hgICGCuJGNMMoCCKEAXDo05dJCJiJV9LKJZpZ/WXSPri1Wrxo8MdKaVJvUySXKpFXJrbFXslv+JCcG0cEkA5A4VAulwIaSCNy7euFtaAowLK46ftYuRGxQMSqRAGKprUhiDn/umRStsF+1BISvGlEMhkWAHBV2XgYKwWHgnipVRBc5OCVFpSI5OtHW1GpM3R1Bpt3ODxhNYR5yZ+hKasHdG5aENWpnWZIZYKsYg96O5FRyyj5Jq5wyP9yw2PjxbqPsARgN10hr9HSKwf6aKrB/Y/6oEA') format('woff2');
+  unicode-range: U+2190, U+2192, U+2197;
+}
+
+@font-face {
+  font-family: 'Sora Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 800;
+  src: url('data:font/woff2;base64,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') format('woff2');
+  unicode-range: U+2190, U+2192, U+2197;
+}
+
 *,
 *::before,
 *::after {
@@ -23,6 +59,19 @@ html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+/* A scroll bar that takes room beside the page is part of the picture (BarMark.tsx marks html where one does). Its
+   thumb is bronze, 90 parts in 100 over the ground. The thumb is a control a visitor has to find and drag, so at rest
+   it stands at least 3 to 1 against what lies behind it (WCAG 2.1, 1.4.11): on the page's ground, and in the contact
+   form's message field, whose bar takes the same colour and whose ground is lighter towards its foot. 90 parts is
+   the least that does both, and it is no brighter than that: the browser itself makes the thumb brighter under the
+   pointer and while it is dragged. Its track is clear, so that the ground behind is what shows in it. Clear, and not
+   the ground's colour said again: given a dark track, Firefox draws the arrows at the bar's ends white, and on a
+   clear one it draws them in the thumb's colour. A bar that floats over the page carries no mark and stays the
+   system's own. */
+html[data-bar] {
+  scrollbar-color: color-mix(in srgb, var(--bronze) 90%, var(--bg)) transparent;
 }
 
 body {

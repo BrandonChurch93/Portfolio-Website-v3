@@ -6,6 +6,8 @@ import { seeded } from '../../../../world/build';
 // it. Construction lines, a loose sketch, a wash of copper half laid, ink on the finished half, notes in a hand, a
 // side view with its sizes, a thumbnail of the stream passing it, and the stroke being drawn now. The tool's panels
 // are quiet shapes at the edges with no words on them. Drawn once, as large as it is ever seen, and mipmapped so it goes soft and never crawls as it gets small.
+// As it is drawn here the sheet is kept, small, as it stood after each pass, and the display draws the drawing in
+// from those as the tablet lights (STEPS, and DRAW in ./display.ts).
 
 export const SCREEN_PX = { w: 2048, h: 1536 } as const;
 
@@ -165,6 +167,14 @@ const rayPts = (i: number, s = STONE): Pt[] => {
   return [[s.cx + Math.cos(a - half) * s.ring, s.cy + Math.sin(a - half) * s.ring], [s.cx + Math.cos(a) * r, s.cy + Math.sin(a) * r], [s.cx + Math.cos(a + half) * s.ring, s.cy + Math.sin(a + half) * s.ring]];
 };
 
+// For the display, which draws the drawing in round the stone and the stroke being drawn along its own way: the
+// stone's middle, and where that stroke starts, which way it runs and how far along it the brush's ring reaches,
+// all in the sheet's pixels from its top left.
+export const DRAWN = (() => {
+  const [a, b] = rayPts(1), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return { stone: [STONE.cx, STONE.cy], from: a, way: [(b[0] - a[0]) / len, (b[1] - a[1]) / len], reach: (len * 10) / 14 + 26 } as const;
+})();
+
 function drawArt(W: number, H: number) {
   const rnd = seeded(9137);
   const S = STONE;
@@ -308,10 +318,16 @@ export const SHEET = { x: 150, y: 104, w: 1460, h: 1360 } as const;
 // The tool's own ground, behind everything.
 export const CHROME = C.chrome;
 
-export interface ScreenArt { sheet: HTMLCanvasElement; now: HTMLCanvasElement; ui: HTMLCanvasElement }
+// The sheet as it stood after each pass, a quarter of its size, side by side in one picture: bare, then with the
+// construction lines, the sketch, the wash and the ink. With the notes it is the sheet itself. `w` and `h` are one
+// of them, `across` and `down` how they are laid out, from the top left along each row.
+export const STEPS = { w: SHEET.w / 4, h: SHEET.h / 4, across: 3, down: 2, n: 5 } as const;
+
+export interface ScreenArt { sheet: HTMLCanvasElement; now: HTMLCanvasElement; ui: HTMLCanvasElement; steps: HTMLCanvasElement }
 
 // The screen in three layers, each drawn once: the sheet with the drawing on it, the stroke being drawn, and the
-// tool's panels on a clear ground. The display stands them at their own depths behind the glass.
+// tool's panels on a clear ground. The display stands them at their own depths behind the glass. And the sheet's
+// steps, which are only read while the drawing draws itself in.
 export function drawScreen(): ScreenArt {
   const W = SCREEN_PX.w, H = SCREEN_PX.h;
   const rnd = seeded(4021);
@@ -329,7 +345,15 @@ export function drawScreen(): ScreenArt {
     gs.fillStyle = rnd() > 0.5 ? 'rgba(0,0,0,0.12)' : 'rgba(255,227,194,0.025)';
     gs.fillRect(x, y, 2 + rnd() * 3, 2);
   }
-  for (const l of art.layers) gs.drawImage(l, 0, 0);
+  // Each step is the sheet so far, halved twice: a half at a time every pixel of the sheet is in it, and a thin line
+  // is not stepped over.
+  const [steps, gp] = layer(STEPS.w * STEPS.across, STEPS.h * STEPS.down), [half, gh] = layer(P.w / 2, P.h / 2);
+  const keep = (i: number) => {
+    gh.drawImage(sheet, 0, 0, P.w / 2, P.h / 2);
+    gp.drawImage(half, (i % STEPS.across) * STEPS.w, Math.floor(i / STEPS.across) * STEPS.h, STEPS.w, STEPS.h);
+  };
+  keep(0);
+  art.layers.forEach((l, i) => { gs.drawImage(l, 0, 0); if (i + 1 < STEPS.n) keep(i + 1); });
   const [ui, g] = layer(W, H);
 
   // The top bar: a few shapes at the left, a title pill, and the tools at the right with the brush's color.
@@ -390,7 +414,7 @@ export function drawScreen(): ScreenArt {
   g.fillStyle = C.quiet;
   for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(1712 + i * 84, 1412, 22, 0, Math.PI * 2); g.fill(); }
   g.fillStyle = C.quieter; rr(g, 1950 - 60, 1398, 100, 28, 14); g.fill();
-  return { sheet, now: art.now, ui };
+  return { sheet, now: art.now, ui, steps };
 }
 
 const texture = (c: HTMLCanvasElement, aniso: number) => {
@@ -403,7 +427,7 @@ const texture = (c: HTMLCanvasElement, aniso: number) => {
   return t;
 };
 
-export function screenTextures(aniso: number): { sheet: THREE.CanvasTexture; now: THREE.CanvasTexture; ui: THREE.CanvasTexture } {
+export function screenTextures(aniso: number): { sheet: THREE.CanvasTexture; now: THREE.CanvasTexture; ui: THREE.CanvasTexture; steps: THREE.CanvasTexture } {
   const a = drawScreen();
-  return { sheet: texture(a.sheet, aniso), now: texture(a.now, aniso), ui: texture(a.ui, aniso) };
+  return { sheet: texture(a.sheet, aniso), now: texture(a.now, aniso), ui: texture(a.ui, aniso), steps: texture(a.steps, aniso) };
 }

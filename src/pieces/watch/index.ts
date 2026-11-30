@@ -33,8 +33,8 @@ const MOV_N = new THREE.Vector3(Math.sin(STAND.deg * DEG), Math.cos(STAND.deg * 
 
 // It frames a fixed height of its world: the watch's silhouette is VIEW.wide of the host's height across or VIEW.tall down,
 // whichever binds, and centred on the host's middle. The stream meets it at the left most point of the silhouette
-// on the line across the host's middle.
-function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; at: THREE.Vector3; span: [number, number]; box: [number, number, number, number] } {
+// on the line across the host's middle. dial: where the dial's middle stands in the host, given as strike is.
+function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; dial: Anchor; at: THREE.Vector3; span: [number, number]; box: [number, number, number, number] } {
   const cam = new THREE.PerspectiveCamera(VIEW.fov, 1, 0.01, 10);
   const put = { mov: (v: Vec3) => stand(...v), crown: (v: Vec3) => turned(...v, SPIN.crown) };
   const loops = silhouette().map((l) => l.pts.map((v) => toWorld(...(l.pose ? put[l.pose](v) : v))));
@@ -62,7 +62,7 @@ function framing(): { target: THREE.Vector3; dist: number; strike: Anchor; at: T
     const t = ay / (ay - by), x = ax + (bx - ax) * t;
     if (x < best) { best = x; hit.copy(a).lerp(b, t); }
   }
-  return { target, dist, strike: [Number(best.toFixed(4)), 0], at: hit, span: [box[1], box[3]], box };
+  return { target, dist, strike: [Number(best.toFixed(4)), 0], dial: at(toWorld(DIAL.x, DIAL_FACE.y, DIAL.z)), at: hit, span: [box[1], box[3]], box };
 }
 const FRAME = framing();
 const STRIKE_W = FRAME.at;
@@ -99,10 +99,18 @@ const FILL = 0.06;
 const FLASH_KEY = { power: 18, at: [-0.4, 0.13, -0.32] as const, soft: 2.5, fill: 0 };
 const STRIKE_LIGHT = { base: 0.0012, flash: 0.014 } as const;
 const TURN = { yaw: 5, pitch: 3, omega: 6.5 } as const;
+// The numerals keep a little of the stream's light between its waves (run.ts) and give it up as the pointer's light
+// comes to the watch, so that under that light the dial is lit as it always has been. They keep all of it with the
+// pointer's light further than `clear` from the dial's middle and none of it within `near`, in heights of the host.
+const HELD = { near: 0.9, clear: 1.2 } as const;
 const MASK = 'linear-gradient(to right, transparent 2%, #000 12%, #000 88%, transparent 98%), linear-gradient(to bottom, transparent 5%, #000 11%, #000 89%, transparent 95%)';
 const SHARDS_MOST = 64;
 // The watch runs while this much of the stream is on it, and its balance swings with how much.
 const RUNS = 0.12;
+// The watch keeps the visitor's own time. Its hands are set from his clock before it runs, to the beat (a fifth of a
+// second), and set again only once it has run this many seconds away from his clock: the page was hidden, or its
+// frames came too slowly for the page's clock to keep up. Twelve hours of seconds: the dial's whole turn.
+const KEEPS = { slip: 0.5, beat: 0.2, dial: 43200 } as const;
 
 const UP = new THREE.Vector3(0, 1, 0);
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -128,6 +136,9 @@ export function createWatch(): StruckPiece {
   let forced: { az: number; el: number; d: number; at?: THREE.Vector3 } | null = null;
   let last = '';
   let ran = 0;
+  // Where the hands stood before the watch ran, in seconds past twelve, so that as it runs they stand at the
+  // visitor's time; a time a test gave in its place; and the time the frame on the canvas was drawn at.
+  let from: number | null = null, given: number | null = null, shown: number | null = null;
   const turn = new THREE.Group();
   const yaw = { x: 0, v: 0 }, pitch = { x: 0, v: 0 };
   let key: THREE.SpotLight | null = null;
@@ -298,27 +309,55 @@ export function createWatch(): StruckPiece {
     placeLamp();
   };
 
-  // Where the watch stands in its running: how long it has run, how far its balance swings, its lights.
-  const running = (lit: number, on: number, since: number) => {
+  // The visitor's time of day, in seconds past midnight, from his own clock.
+  const day = () => { const d = new Date(); return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000; };
+  const minute = () => Math.floor(day() / 60) * 60;
+
+  // Where the hands stood before the watch ran. A held frame is one picture whenever it is taken, and a watch not yet
+  // on the page shows nothing, so there it is the time the watch was drawn at (null). Where nothing moves (reduced
+  // motion, the lowest tier) it is the visitor's hour and minute: the hands stand, and step once a minute, the
+  // seconds hand at twelve. Otherwise it is his time less how long the watch has run: taken as the watch comes onto
+  // the page, for the moment it will start, and taken again only if it has slipped from his clock while running.
+  const startOf = (runs: boolean, wait: number): number | null => {
+    if (given !== null) return given;
+    if (still() || lifeIn.age <= 0) return null;
+    if (quiet()) return minute();
+    if (from !== null && !runs) return from;
+    const want = day() + wait - ran, off = from === null ? 0 : want - from;
+    if (from === null || Math.abs(off - KEEPS.dial * Math.round(off / KEEPS.dial)) > KEEPS.slip) from = Math.round(want / KEEPS.beat) * KEEPS.beat;
+    return from;
+  };
+
+  // Where the watch stands in its running: how long it has run, how far its balance swings, its lights, its hands.
+  const running = (lit: number, on: number, since: number, start: number | null) => {
     const amp = quiet() ? 0 : smooth(on / 0.6) * (lit >= 0 ? smooth(lit / 0.25) : 0);
     const tau = still() ? Math.max(0, since - 0.3) : ran;
     const glow = on * (lit >= 0 ? smooth(lit / 0.05) : 0);
-    return runner!.at(tau, amp, lit, glow, quiet());
+    // How far the pointer's light stands from the dial's middle, in host heights: the numerals keep their light by it.
+    const far = Math.hypot((lampUV.x - 0.5) * (stage!.width / Math.max(1, stage!.height)) - FRAME.dial[0], lampUV.y - 0.5 - FRAME.dial[1]);
+    return runner!.at(tau, amp, lit, glow, quiet(), start, smooth((far - HELD.near) / (HELD.clear - HELD.near)));
   };
 
-  let held = false, owed = 0;
+  let held = false, owed = 0, heldLamp = lampUV;
   const frame = (step = 0, force = false) => {
     if (!stage || !model || !life || !runner || !visible) return;
     owed += step;
     if (!force && !myTurn(SIDE.small)) return;
     const dt = owed;
     owed = 0;
-    if (stage.tier === 'static' && held && !force && !clock.isFrozen()) return;
+    // The lowest tier draws once and holds the frame. It draws again once the minute its hands show has gone by, and
+    // then with the pointer's light where the held frame had it: the hands step and nothing else does.
+    const steps = stage.tier === 'static' && held && !force && !clock.isFrozen();
+    if (steps && (shown === null || given !== null || shown === minute())) return;
+    const lampNow = lampUV;
+    if (steps) lampUV = heldLamp;
     const t = time();
     const lv = lifeIn, sv = streamIn;
     const litNow = lv.age - LIGHTS[lv.way];
-    if (!still() && sv.on > RUNS && litNow >= 0 && !quiet()) ran += dt;
-    const R = running(litNow, sv.on, sv.since);
+    const runs = !still() && sv.on > RUNS && litNow >= 0 && !quiet();
+    if (runs) ran += dt;
+    const start = startOf(runs, Math.max(0, -litNow));
+    const R = running(litNow, sv.on, sv.since, start);
     const L = life.at(lv.way, lv.age, partData, R.spin, R.light, R.arc);
     model.u.uSpring.value = R.spring;
     model.u.uJewels.value.forEach((v, k) => v.copy(R.jewels[k]));
@@ -329,13 +368,16 @@ export function createWatch(): StruckPiece {
     const sig = [
       lampUV.x.toFixed(4), lampUV.y.toFixed(4), lv.way, lv.age <= 0 ? 'none' : lv.age >= len + 0.6 ? 'whole' : lv.age.toFixed(4), sv.on.toFixed(4),
       sv.on > 0 && sv.since < 1.5 ? sv.since.toFixed(3) : '-', yaw.x.toFixed(4), pitch.x.toFixed(4), stage.width, stage.height, alive ? `${t.toFixed(4)}:${ran.toFixed(4)}` : '-', stage.tier,
-      forced ? `${forced.az},${forced.el},${forced.d},${forced.at?.toArray().join(',') ?? ''}` : '-', still() ? sv.since.toFixed(3) : '-',
+      forced ? `${forced.az},${forced.el},${forced.d},${forced.at?.toArray().join(',') ?? ''}` : '-', still() ? sv.since.toFixed(3) : '-', start ?? '-',
     ].join('|');
-    if (sig === last && !force) return;
+    if (sig === last && !force) { lampUV = lampNow; return; }
     last = sig;
+    shown = start;
     apply(L, sv.on, sv.since, t);
     stage.render();
     held = true;
+    heldLamp = lampUV;
+    lampUV = lampNow;
   };
 
   const noAO = () => {
@@ -355,7 +397,7 @@ export function createWatch(): StruckPiece {
       canvas.style.setProperty('-webkit-mask-composite', 'source-in');
       h.appendChild(canvas);
       if (!areaLib) { RectAreaLightUniformsLib.init(); areaLib = true; }
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15, samples: 4 });
       trueDarks(stage.renderer);
       balance(stage);
       noAO();
@@ -450,7 +492,8 @@ export function createWatch(): StruckPiece {
     freeze(t) { hold = t; frame(0, true); },
     view(az, el, dist) { forced = { az, el, d: dist }; frame(0, true); },
     setStream(on, since) { streamIn = { on: clamp(on, 0, 1), since }; },
-    setLife(way, age) { lifeIn = { way, age }; },
+    // Off the page, the hands are let go of the time they were set to: they are set again when it is next struck.
+    setLife(way, age) { lifeIn = { way, age }; if (age <= 0) from = null; },
     dispose() {
       off?.(); ro?.disconnect(); io?.disconnect();
       stage?.dispose(); canvas?.remove();
@@ -500,6 +543,9 @@ export function createWatch(): StruckPiece {
       forced = { az, el, d: dist, at: model.root.localToWorld(new THREE.Vector3(x, y, z)) };
       frame(0, true);
     },
+    // A time for the hands in place of the visitor's, in hours, minutes and seconds, for a test or a still: with the
+    // clock held, the watch shows it and how long it has run. Nothing given, his own time again.
+    clockAt(h?: number, m = 0, s = 0) { given = h === undefined ? null : h * 3600 + m * 60 + s; from = null; frame(0, true); },
     stats() {
       const i = stage?.renderer.info;
       return { triangles: model?.tris ?? 0, spend: model?.spend, drawn: i?.render.triangles ?? 0, calls: i?.render.calls ?? 0, programs: i?.programs?.length ?? 0, built, first, frameMs: stage?.frameMs ?? 0, anchor: WATCH.strike, span: FRAME.span, box: FRAME.box, dist: FRAME.dist };

@@ -242,11 +242,22 @@
 }
 
 .send.send {
-  width: 100%;
+  /* What a visitor reads as its edge is its cut border, the bright line 5 of its 48 units in from its metal's edge
+     (src/metal/mask.ts), and a field's edge is its border, at its own edge. So it is that much wider than the
+     fields at each side, less half a field's border, and its line stands on theirs. */
+  --cut: calc(max(var(--touch), 3rem) * 5 / 48 - 0.5px);
+  width: calc(100% + 2 * var(--cut));
   min-width: 0;
   margin-top: calc(var(--u) * 16);
+  margin-inline: calc(-1 * var(--cut));
   /* A button this wide grows less under the pointer: at the others' share it would overhang the plate's edge. */
   --rise-scale: 1.015;
+}
+
+/* With no metal to draw it, it is in plain paint (Plate.module.css) and its border is at its own edge. */
+.send.send:has([data-state='failed']) {
+  width: 100%;
+  margin-inline: 0;
 }
 
 .send:disabled {
@@ -516,6 +527,119 @@
   }
 }
 
+/* A phone held sideways, and any small window that lies on its side. Laid out as on an upright phone the plate
+   was taller than the screen there, or too tall to stand on it under its title and the head of the page: the
+   button that sends was off the screen's foot. And on a phone so was the pad under it.
+   Here the form is in two halves, the name and the address beside the message and its button, so the title and
+   the whole plate are on one screen, and the pad is no taller than the screen, so the stone and the rocket are seen
+   together as the stream lands. A screen tall enough for the pad keeps it as large as it was: every one from
+   512 px tall is. The stream is laid from where these stand (src/contact/stage.ts): it falls beside the plate and
+   turns in to the stone as before.
+   Only a screen this wide that lies on its side and is under 640 px tall (the same rule as the card's, in
+   WorkCard.module.css): under a finger or under a mouse, the same window has the same layout. An upright phone,
+   an iPad held either way and a taller window keep what they had. No size of type is changed. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  /* The pad's picture is 700 by 820, and the stream lands 83.9% of the way down it. What its landing throws under
+     the stone is as large as on any screen, so a smaller pad left it less room over the foot of the page: the room
+     under the pad makes that up, and the landing is as far above the foot's hairline as under the pad at its full
+     width. */
+  .board {
+    --pad: min(26rem, var(--narrow), calc((100vh - 1.5rem) * 700 / 820));
+    --pad: min(26rem, var(--narrow), calc((100svh - 1.5rem) * 700 / 820));
+    padding-bottom: calc((26rem - var(--pad)) * 0.161 * 820 / 700);
+  }
+
+  .pad {
+    --w: var(--pad);
+    width: calc(var(--pad) * 1.143) !important;
+    margin-left: calc(var(--pad) * -0.5715);
+  }
+
+  .still {
+    max-width: var(--pad);
+  }
+
+  .form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: calc(var(--u) * 20);
+  }
+
+  .pair {
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .message {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+
+  /* As tall as the room beside the name and the address leaves it, and not as its four rows ask. */
+  .message textarea {
+    flex: 1 1 0px;
+    min-height: 3.5rem;
+  }
+
+  .send.send {
+    grid-area: 2 / 2;
+    margin-top: 0.875rem;
+  }
+}
+
+/* Nothing under a finger there is less than 44 px tall. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  .field :is(input, textarea),
+  .again {
+    min-height: var(--touch);
+  }
+}
+
+/* A window as short as a phone held sideways, under 520 px tall: the plate keeps less room round its parts, so all
+   of it is on a screen that short. From 520 px tall the title and the whole plate are on one screen as they stand
+   above. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+  .plate {
+    margin-top: var(--space-5);
+  }
+
+  .content {
+    padding: 1.125rem var(--space-5) var(--space-4) !important;
+  }
+
+  .rule {
+    margin: 0.875rem 0 0.625rem;
+  }
+
+  .based {
+    margin-top: 0.75rem;
+  }
+}
+
+/* Under 480 px tall, a phone held sideways among them, a link to this section brings the plate up under the head
+   of the page, and not the title. The page keeps room for its head over whatever a link brings up (global.css),
+   which here left the title in view and the plate's foot, with the button that sends, off the screen. With that
+   room taken back the head lies over the title and the whole plate is on the screen under it, wherever the screen
+   is tall enough for the plate. From 480 px tall the title and the whole plate are on the screen together under
+   the head, so a link brings up the title as it does everywhere. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+  .contact {
+    scroll-margin-top: calc(-1 * (var(--nav) + var(--space-4)));
+  }
+}
+
+/* From 700 px wide the plate is as wide as the column again, and on the narrowest phone held sideways (712 px) the
+   column's own margin left the stream too little room: the plate's right border lay under it, as it did on an
+   upright phone before the rule for that above. The plate keeps 4rem clear at its right on these screens too. */
+@media (orientation: landscape) and (min-width: 700px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  .plate {
+    margin-right: max(0px, calc(4rem - (100vw - var(--narrow)) / 2));
+  }
+}
+
 /* One of several sections on a page that has its own ground and its own stream: it does not clip what reaches out of
    it, and keeps only the room the stream needs between it and the section before. */
 .page[data-embed] {
@@ -575,5 +699,52 @@
 
   :global(html[data-plain]) .page[data-embed] .board {
     padding-top: calc(var(--u) * 200);
+  }
+}
+
+/* On the whole page, a window too short for the last screen (Nov 28). The highest thing on that screen is the
+   tower's lamp. As the page sees it, the lamp's top stands 705 units over the stone's ground line, which is 33
+   over the top of the title (counted on a still of the page 1728 px wide; the lamp is 616 units over the stone
+   in src/pieces/pad/layout.ts, and the pad is seen from a little above). The site's foot stands under the ground
+   line (SiteFoot.module.css). A window shorter than the two together, a browser window on a 1080p screen for
+   one, cut the lamp and the title off at the end of the page. There the board's unit is taken from the window's
+   height and not from its width, so that the tower with its lamp, the title, the plate, the rocket, the stone
+   and the foot are on the screen together with 8 px over the lamp (9 in the sum, as in the foot's own). The
+   board is then narrower than the window and stands in its middle, as it does past 2400 px. Everything on the
+   board is laid out in that unit, the pad draws itself by its host's width (src/pieces/pad/index.ts) and the
+   stream plans its way from where things stand (src/contact/stage.ts), so all of it follows. Where the window is
+   tall enough the unit is the width's, as before, and nothing moves. The unit is never smaller against the type
+   than it is in a window 1100 px wide, the narrowest the board is laid out for: in a window too short even for
+   that, the lamp is cut again, by less than it was. The room over the section keeps the width's unit, so nothing
+   over the title moves either. Each sum has the foot's own height at that width, and the same sums are in
+   SiteFoot.module.css and WholeLab.module.css. */
+@media (min-width: 1100px) {
+  .page[data-embed] .board {
+    --uw: calc(min(100vw, 2400px) / 1460);
+    --unit-least: calc(1rem * 1100 / 23360);
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 11rem - 9px) / 705)));
+    padding-top: calc(var(--uw) * 380);
+  }
+
+  :global(html[data-plain]) .page[data-embed] .board {
+    padding-top: calc(var(--uw) * 200);
+  }
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
+  }
+}
+
+@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
+  }
+}
+
+@media (min-width: 3600px) and (pointer: fine) {
+  .page[data-embed] .board {
+    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
   }
 }

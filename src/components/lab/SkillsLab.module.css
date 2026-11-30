@@ -36,9 +36,16 @@
 
 /* The board is 1460 units wide and is drawn as wide as the screen, up to a width. Nothing here may make a stacking
    context of its own: the stream's canvas is drawn between the things on the board, over the desk and the small
-   pieces and under his portrait and the words. */
+   pieces and under his portrait and the words.
+   It is also drawn no wider than 2.05 times the window's height. The desk, from the top of its headphones to its
+   front foot, is 0.468 of the board's width tall, and on a screen far wider than it is tall it stood taller than
+   the window and was never whole: 1123 px of desk on an ultra wide 2560 by 1080. Held so, it takes 96% of the
+   window's height at most. A window at least 0.488 times as tall as it is wide, or 1171 px tall where it is wider
+   than the board's most, is drawn as it always was. The board is never drawn narrower than 1100 px, where the wide
+   layout starts and its type has its room, so nothing changes on a screen narrower than that, and a window that
+   wide and under 515 px tall still cannot hold the desk. */
 .board {
-  --u: calc(min(100vw, 2400px) / 1460);
+  --u: calc(min(100vw, 2400px, max(1100px, 205vh)) / 1460);
   position: relative;
   width: calc(var(--u) * 1460);
   margin: 0 auto;
@@ -70,7 +77,9 @@
   z-index: 6;
   margin: 0;
   font-family: var(--font-display);
-  font-size: calc(var(--u) * 72);
+  /* About's title is the size of Contact's (CONTACT.title.size in src/contact/board.ts). It was 72 to its 80, a
+     near miss. */
+  font-size: calc(var(--u) * 80);
   font-weight: 600;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -293,14 +302,16 @@
   mask-composite: intersect;
 }
 
-/* His portrait is the ground of About: large, blended into the page at his left, his right and his foot. */
+/* His portrait is the ground of About: large, blended into the page at his left, his right and his foot. The foot
+   is gone by 85% of the way down him: his sleeves end and his bare arms begin at 85.5% on his right arm and 87.5%
+   on his left, and faded out further down they were two pale shapes with nothing between them. */
 .portrait {
   position: absolute;
   z-index: 5;
   height: auto;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent);
-  mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent 85%);
+  mask-image: linear-gradient(90deg, transparent 3%, #000 34%, #000 86%, transparent), linear-gradient(#000 68%, transparent 85%);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -708,6 +719,99 @@
     margin-top: var(--space-4);
     margin-bottom: -16%;
     background: radial-gradient(ellipse 58% 52% at 52% 40%, var(--ember), color-mix(in srgb, var(--ember-deep) 80%, transparent) 55%, transparent 76%);
+  }
+}
+
+/* A phone held sideways, and any small window that lies on its side. The one column of an upright phone opened
+   this section on the desk alone there: its picture was taller than the screen, with the title on its floor off
+   the screen's foot, a screen further down on a phone.
+   Here the desk stands whole on one screen with the title on its floor. The picture is as tall as shows its top and
+   the title on one screen: the title's foot is 84% of the way down it, where it begins to fade into the page. 968
+   by 744 is the picture. It is never wider than it was, from one edge of the screen to the other, so a screen tall
+   enough for it keeps it as it was: the widest of these is, from 746 px tall.
+   Under 640 px tall, under a finger or under a mouse, the same window has the same desk, but for the phone's own
+   rule under this one. From 640 px tall only a window under a mouse is fitted, so the picture grows evenly as the
+   window is drawn taller: a touch screen that tall is an iPad held sideways, and it keeps the desk it had, as it
+   keeps its card (WorkCard.module.css). No size of type is changed. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px),
+  (pointer: fine) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 745.98px) {
+  .still {
+    --tall: calc((100vh - 1.25rem) / 0.86);
+    --tall: calc((100svh - 1.25rem) / 0.86);
+    --wide: min(100% + 2 * var(--gut), calc(var(--tall) * 968 / 744));
+    width: var(--wide);
+    margin: 0 calc((100% - var(--wide)) / 2);
+  }
+
+  /* The picture's least width is a narrow upright phone's, where it is wider than the screen and cut at its sides. */
+  .still img {
+    min-width: 0 !important;
+  }
+}
+
+/* A phone held sideways keeps the rule it had, letter for letter: the picture no wider than the column, centred by
+   the browser. On a phone the picture is narrower than the column, so the two rules ask for the same box. But
+   given the margin above, Safari's engine stood it a fraction of a pixel (under a tenth) from where its own
+   centring had it, on three phone sizes of six. The two rules part only on a touch screen under 774 px wide and
+   over 400 tall, where the picture stops at the column as it did. */
+@media (pointer: coarse) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+  .still {
+    width: min(100%, calc(var(--tall) * 968 / 744));
+    margin: 0 auto;
+  }
+}
+
+/* A window as short as a phone held sideways, under 520 px tall. About opened on its title and his portrait there,
+   with the words a screen on. Here his portrait stands beside About's words, as it does on a wide screen. The rows
+   above them, and the room between the sections, are as they were. From 520 px tall the title, his head and the
+   tabs over the foot of his portrait, where it fades, are on one screen as they stand, and they keep their places.
+   Under a finger or under a mouse, the same window has the same layout (the same rule as the foot's, in
+   SiteFoot.module.css, and as Contact's plate, in ContactLab.module.css). No size of type is changed. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+  /* His portrait beside the words, never the wider of the two. It fades into the page at its left, where the words
+     end, and it stands a little above the title so his head is level with it.
+     The words are longer than he is tall, so he holds his place beside them while they pass (below) and goes up
+     with their last line. He is no taller than leaves his hair clear of the top bar and his foot on the screen
+     while he is held: his hair begins 10.7% of the way down the picture, which is 1600 by 1552. */
+  .about {
+    --clear: calc(var(--nav) + 0.25rem);
+    --portrait: min(21rem, 46vw, calc((100vh - var(--clear)) / 0.893 * 1600 / 1552));
+    --portrait: min(21rem, 46vw, calc((100svh - var(--clear)) / 0.893 * 1600 / 1552));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--portrait) * 0.86);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+
+  .words .title {
+    grid-area: 1 / 1;
+  }
+
+  .tabs {
+    grid-area: 2 / 1;
+    margin-top: var(--space-3);
+  }
+
+  .panel {
+    grid-area: 3 / 1;
+    margin-top: var(--space-4);
+  }
+
+  .portrait {
+    grid-area: 1 / 2 / -1 / 3;
+    justify-self: end;
+    align-self: start;
+    width: var(--portrait) !important;
+    margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) 0 0;
+  }
+
+  /* Held beside the words for the length of their column, his hair just under where the top bar comes back. As
+     strong a rule as the one above that lays a narrow screen's pieces in the page's flow, and over the place the
+     wide layout writes on the picture itself. */
+  .page .portrait {
+    position: sticky;
+    top: calc(var(--clear) - var(--portrait) * 1552 / 1600 * 0.107) !important;
+    left: auto !important;
   }
 }
 

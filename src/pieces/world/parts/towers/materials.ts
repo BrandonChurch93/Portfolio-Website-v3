@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { hex } from '../../../../config/palette';
-import { DUST, FAR as HAZE } from '../../far';
+import { DUST, FAR as HAZE, farOf } from '../../far';
 import { HOST, LAND, MOONWARD, SCALE, WORLD, ground } from '../../layout';
 import { STEP, TOWERS } from '../../placed';
-import { METAL, WARM as KEPT, lit } from '../../light';
+import { METAL, WARM as KEPT, lit, richer } from '../../light';
 import { FRONT, LANTERN_AT, PALE_STONE, PLACE, SLIVER, STONES, WARM, WINDOW } from './windows';
 import { OBELISK, SUN, discAt, obeliskPoint } from './marks';
 import { HOSTED, LAMPED } from '../rock/drawn';
+import { LIVED, lived, uLive } from './live';
 
 const FOOT = PLACE.foot;
 // Where his stepped tower stands, so the gold's material lights his crown as its own (MARK.his, LANTERN).
@@ -93,7 +94,10 @@ const CITY = { pale: 0.15, power: 0.6, wrap: 0.1, fall: 26, floor: 0.25, his: [1
 // how far back a place is (tBack, eased by `curve`), and they go toward the dark warm air between, `haze` of the way,
 // so the front row is lit and crisp and the last rows are near silhouettes against the glow behind the world. The air
 // is a dark warm grey, less red than the walls, so the far rows cool as they fall back.
-const DEPTH = { far: 0.5, lights: 0.5, curve: 0.6, haze: 0.5, air: [0.032, 0.022, 0.015] };
+// In the new look whole (isNewLook in ../../layout.ts) the walls of the back keep less, `deeper.far`, and its windows
+// more, `deeper.lights`: picture 10's middle rows are dark bodies with gold rooms, and as first built they were pale
+// (his word of Nov 28 on the list's pick 1).
+const DEPTH = { far: 0.5, lights: 0.5, curve: 0.6, haze: 0.5, air: [0.032, 0.022, 0.015], deeper: { far: 0.2, lights: 0.7 } };
 // Where the far city stands behind the world (../../far.ts, isHazed) its haze lies among the city's rows as well,
 // after that air: a row is paler the further back it stands, palest at its feet, and the front rows are as they
 // were, so the built city goes on into the far towers with no line between them. The far picture is under the
@@ -104,7 +108,9 @@ const DEPTH = { far: 0.5, lights: 0.5, curve: 0.6, haze: 0.5, air: [0.032, 0.022
 // thick at a height over the ground as the far haze is bright at that height over the land's far edge, and what a
 // place goes toward is the far haze's own light where the place is drawn, so a tower in it is never brighter than
 // the haze beside it.
-const MIST = { from: 20, fades: 110, most: 0.9 };
+// In the new look whole it is thinner, `deeper`: it begins a little nearer and nothing goes more than a third of the
+// way, so a middle row keeps a dark body in it, as picture 10's do (the same pick).
+const MIST = { from: 20, fades: 110, most: 0.9, deeper: { from: 10, fades: 120, most: 0.3 } };
 // A lit face: the light from without held under a soft shoulder from `knee` (the
 // brightest channel, linear) over `soft`, and going toward the palette's pale only from pale[0] to pale[1].
 const LIT_FACE = { knee: 0.5, soft: 0.3, pale: [0.75, 1.2] };
@@ -123,7 +129,17 @@ const SHEET = { seam: 1.3, dark: 0.45, weather: 0.22 };
 // A lit room seen far off is this warm (0 flame, 0.5 hot, 1 pale); close up its color runs from its own warmth less
 // lamp[0] at its back toward pale by lamp[1] for each step of the lamp's glow. The rooms round a place, read over
 // spill[1] windows each way, light the wall between them by spill[0] of their level, so a lit clump has a glow.
-const ROOM = { far: 0.25, lamp: [-0.22, 0.32], spill: [0.9, 4] };
+// In the new look whole (isNewLook in ../../layout.ts) the light of a room behind glass is held under `held`, near
+// and far off: that is where a lit thing begins to go to the palette's pale (LIT_FACE.pale), so a lit room stays
+// amber, a little dimmer, and none is cream (the list's pick 2, way a: the plan's choice of Nov 28, not a word of
+// his; way b, amber and as bright as before, needs his word). It is held as it is
+// seen, after a curtain wall's coating (CURTAIN.through) and not before it: held before it, a coated wall's wide
+// floors came out a third as bright as any other room and duller than the stone beside them. `firm` is how firm the
+// shoulder is: at 1 it is the soft one the far patches have (FAR.cap), under which a lit room sat near half of
+// `held`; at 2 a room's light is as it was for longer and is then held, so the lit rooms sit just under `held`. And
+// there no room's own color is paler than `warmest` (0 flame, 0.5 hot, 1 pale): held under the pale, a room whose
+// own light was pale came out grey. The light a window lays on the stone beside it is baked and is as it was.
+const ROOM = { far: 0.25, lamp: [-0.22, 0.32], spill: [0.9, 4], held: LIT_FACE.pale[0], firm: 2, warmest: 0.5 };
 // A curtain wall of coated glass, on a few towers (the look `curtain` in scripts/world/parts/towers/designs.mjs):
 // how wide its mullions are, in units; how much of a room's light its coating lets through; the coating's color, as
 // a share of the world's bronze eased `gild` toward its gold, how metallic it is and how rough, so each face mirrors
@@ -172,14 +188,14 @@ vec3 tWallLit( vec3 own, vec3 facing, vec3 unit ) {
 #endif`;
 // For a shader of this city that has tKeep and WOKEN: the far haze's light at a place across the host and a height
 // (far.ts draws the same, with its banks), and a color as the haze among the city's rows leaves it (MIST), at a place
-// of the world in units. The land's far edge is found as far.ts finds it, in two steps across.
-const GONE = Math.exp(-HAZE.tall / HAZE.falls);
-const MISTED = /* glsl */ `
+// of the world in units. The land's far edge is found as far.ts finds it, in two steps across. It is written for a
+// look: by that look's mist and by the far haze's numbers in it (farOf in ../../far.ts), so the two stay one haze.
+const misted = (mist: { from: number; fades: number; most: number }, haze: ReturnType<typeof farOf>, gone = Math.exp(-haze.tall / haze.falls)): string => /* glsl */ `
 #ifdef MISTS
 float tHaze( float across, float h ) {
-	float thin = max( 0.0, ( exp( - max( h, 0.0 ) / ${f(HAZE.falls)} ) - ${f(GONE)} ) / ${f(1 - GONE)} );
-	return ${f(HAZE.most)} * ( 1.0 - smoothstep( ${f(HAZE.wide[0])}, ${f(HAZE.wide[1])}, abs( across - ${f(HAZE.at)} ) ) ) * thin
-		+ ${f(HAZE.low.most)} * ( 1.0 - smoothstep( ${f(HAZE.low.wide[0])}, ${f(HAZE.low.wide[1])}, abs( across - ${f(HAZE.low.at)} ) ) ) / ( 1.0 + exp( ( h - ${f(HAZE.low.half)} ) / ${f(HAZE.low.soft)} ) );
+	float thin = max( 0.0, ( exp( - max( h, 0.0 ) / ${f(haze.falls)} ) - ${f(gone)} ) / ${f(1 - gone)} );
+	return ${f(haze.most)} * ( 1.0 - smoothstep( ${f(haze.wide[0])}, ${f(haze.wide[1])}, abs( across - ${f(haze.at)} ) ) ) * thin
+		+ ${f(haze.low.most)} * ( 1.0 - smoothstep( ${f(haze.low.wide[0])}, ${f(haze.low.wide[1])}, abs( across - ${f(haze.low.at)} ) ) ) / ( 1.0 + exp( ( h - ${f(haze.low.half)} ) / ${f(haze.low.soft)} ) );
 }
 vec2 tFarEdge( float x ) {
 	x = clamp( x, ${f(-LAND.rim)}, ${f(LAND.rim)} );
@@ -190,11 +206,12 @@ vec3 tMist( vec3 c, vec3 unit ) {
 	float x = here.x - ${f(HOST.wide / 2)};
 	float edge = tFarEdge( x + here.x - tFarEdge( x ).x ).y;
 	float up = unit.y - ( sqrt( max( 1.0, ${f(WORLD.top * WORLD.top)} - dot( unit.xz, unit.xz ) ) ) - ${f(WORLD.top)} );
-	float veil = ${f(MIST.most)} * ( 1.0 - exp( - max( ${f(MIST.from)} - unit.z, 0.0 ) / ${f(MIST.fades)} * tHaze( here.x, up ) / ${f(HAZE.most + HAZE.low.most)} ) );
+	float veil = ${f(mist.most)} * ( 1.0 - exp( - max( ${f(mist.from)} - unit.z, 0.0 ) / ${f(mist.fades)} * tHaze( here.x, up ) / ${f(haze.most + haze.low.most)} ) );
 	vec3 s = ${v3(DUST.map((v) => v / 255))} * tHaze( here.x, edge - here.y );
 	return mix( c, tKeep( mix( s / 12.92, pow( ( s + 0.055 ) / 1.055, vec3( 2.4 ) ), step( 0.04045, s ) ) ), veil );
 }
 #endif`;
+const MISTED = misted(MIST, farOf(false)), MISTED_DEEPER = misted(MIST.deeper, farOf(true));
 const BAY = { bronze: 0.62, rough: 0.5, metal: 0.85, glass: 0.06, bevel: 0.07, copper: 0.4, stone: 0.9 };
 // A field of windows seen from far off, where a window is a few pixels or less: it is drawn as its own wall, a warm
 // stone of this tone, with only its brightest rooms lit, each a small crisp light, one at most in each block of
@@ -433,14 +450,14 @@ const SKY_LIGHT = `
 }
 #endif`;
 
-function stone(wake?: THREE.IUniform<THREE.Vector3[]>, mists = false): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color: PALE, roughness: STONE.rough, metalness: 0 });
+function stone(wake?: THREE.IUniform<THREE.Vector3[]>, mists = false, deeper = false): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: PALE, roughness: STONE.rough, metalness: 0 }), back = deeper ? DEPTH.deeper : DEPTH;
   m.onBeforeCompile = (sh) => {
     if (wake) sh.uniforms.uWake = wake;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 kind;\nvarying vec3 vKind;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nvarying vec2 vFoot;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKind = kind;\nvWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\nvWNorm = mat3( modelMatrix ) * objectNormal;\nvFoot = vec2( aLight.w, aBounce.w );');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vKind;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nvarying vec2 vFoot;\nvec2 sFinish;\nfloat tRimOn;\nfloat tThin;\nfloat tPpu;\nfloat tRimFade;\nvec3 tRimLight;\n#define OWN ( vKind.y < ${f(0.5 / (STONES.length - 1))} ? 1.0 : 0.0 )${COMMON}${WOKEN}${MISTED}`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vKind;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nvarying vec2 vFoot;\nvec2 sFinish;\nfloat tRimOn;\nfloat tThin;\nfloat tPpu;\nfloat tRimFade;\nvec3 tRimLight;\n#define OWN ( vKind.y < ${f(0.5 / (STONES.length - 1))} ? 1.0 : 0.0 )${COMMON}${WOKEN}${deeper ? MISTED_DEEPER : MISTED}`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${RIM_DIRECT}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 tRimOn = 1.0;
@@ -485,7 +502,7 @@ tRimLight = vec3( 0.0 );
 	// Each building's stone is its own, a little warmer or cooler than its kind.
 	vec3 hue = vec3( 1.0 ) + ${f(STONE.hue)} * ( fract( vary * 13.7 ) - 0.5 ) * vec3( 0.6, 0.0, -1.0 );
 	sFinish = tFinish( vKind.y );
-	diffuseColor.rgb *= tStone( vKind.y ) * hue * tone * ( 1.0 - ${f(STONE.dark)} * joint * ( 1.0 - 0.6 * sFinish.x ) ) * mix( 1.0, ${f(DEPTH.far)}, tBack( vWPos.z ) );
+	diffuseColor.rgb *= tStone( vKind.y ) * hue * tone * ( 1.0 - ${f(STONE.dark)} * joint * ( 1.0 - 0.6 * sFinish.x ) ) * mix( 1.0, ${f(back.far)}, tBack( vWPos.z ) );
 }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = sFinish.y;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = sFinish.x;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -504,16 +521,20 @@ outgoingLight = tAir( outgoingLight, vWPos.z );
 #include <opaque_fragment>`);
   };
   if (wake) m.defines = { WAKES: wake.value.length, ...(mists ? { MISTS: 1 } : {}) };
-  return lit(m, { key: wake ? 'towers-stone-wake' : 'towers-stone', baked: true, core: false });
+  return lit(m, { key: `towers-stone${wake ? '-wake' : ''}${deeper ? '-deeper' : ''}`, baked: true, core: false });
 }
 
-function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, mists = false): THREE.MeshStandardMaterial {
+function bay(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, mists = false, deeper = false): THREE.MeshStandardMaterial {
+  const back = deeper ? DEPTH.deeper : DEPTH;
+  // In the new look no room's own color is paler than ROOM.warmest: its warmth is held where it is read.
+  const warm = (w: string): string => (deeper ? `min( ${w}, ${f(ROOM.warmest)} )` : w);
   const fr = WINDOW.frame, [c0, c1, c2] = WINDOW.colors, img = map.image as { width: number; height: number };
   const blindMean = 1 - WINDOW.blind * WINDOW.blinds * 0.5;
   const m = new THREE.MeshStandardMaterial({ color: METAL.bronze.clone().multiplyScalar(BAY.bronze), roughness: BAY.rough, metalness: BAY.metal });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWin = { value: map };
     sh.uniforms.uWinSize = { value: new THREE.Vector2(img.width, img.height) };
+    sh.uniforms.uLive = uLive;
     if (wake) sh.uniforms.uWake = wake;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 cell;\nattribute vec2 cellSize;\nuniform vec2 uWinSize;\nvarying vec4 vCell;\nvarying vec3 vWPos;\nvarying vec3 vWNorm;\nvarying vec2 vFoot;')
@@ -531,12 +552,12 @@ float tRimFade;
 float tThin;
 float tPpu;
 vec3 tRimLight;
-${COMMON}
+${COMMON}${LIVED}
 vec3 tTint( float w ) {
 	float t = 2.0 * w;
 	return t < 1.0 ? mix( ${lin(c0)}, ${lin(c1)}, t ) : mix( ${lin(c1)}, ${lin(c2)}, t - 1.0 );
 }
-${WOKEN}${MISTED}`)
+${WOKEN}${deeper ? MISTED_DEEPER : MISTED}`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${RIM_DIRECT}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 tRimOn = 1.0;
@@ -586,6 +607,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		// over the pixel's own height up it, so a lit run along a floor stays a bar of light a few pixels long and a
 		// floor's height, and never spreads up and down into a blot, as the map's smaller copies made it.
 		vec3 d = textureGrad( uWin, ( id + 0.5 ) / uWinSize, dFdx( c ) / uWinSize, dFdy( c ) / uWinSize ).rgb;
+		${lived('d', 'id')}
 		#ifdef WAKES
 			float woke = tNearLight( vWPos / ${f(SCALE)} );
 			d.r = tWoken( id, d.r, woke );
@@ -596,6 +618,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			for ( int i = 0; i < ${FAR.taps}; i ++ ) for ( int j = 0; j < 2; j ++ ) {
 				vec2 q = c + vec2( ( ( float( i ) + 0.5 ) / ${f(FAR.taps)} - 0.5 ) * across, ( float( j ) - 0.5 ) * 0.5 * fw.y );
 				vec3 one = texelFetch( uWin, ivec2( floor( q ) ), 0 ).rgb;
+				${lived('one', 'floor( q )')}
 				#ifdef WAKES
 					one.r = tWoken( floor( q ), one.r, woke );
 				#endif
@@ -606,7 +629,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		float own = smoothstep( ${f(FAR.tint[0])}, ${f(FAR.tint[1])}, px );
 		float level = pow( d.r, ${f(WINDOW.curve)} );
 		float blind = own * step( 0.003, d.r ) * ( tHash( id + vec2( 41.0, 23.0 ) ) < ${f(WINDOW.blinds)} ? 0.2 + 0.6 * tHash( id + vec2( 7.0, 91.0 ) ) : 0.0 );
-		vec3 tint = tTint( mix( ${f(ROOM.far)}, d.g, own ) );
+		vec3 tint = tTint( ${warm(`mix( ${f(ROOM.far)}, d.g, own )`)} );
 		// The rooms round about, a few windows each way: their light on the wall between them.
 		float about = textureGrad( uWin, ( id + 0.5 ) / uWinSize, ${f(ROOM.spill[1])} * dFdx( c ) / uWinSize, ${f(ROOM.spill[1])} * dFdy( c ) / uWinSize ).r;
 		bSpill = ${f(ROOM.spill[0])} * pow( about, ${f(WINDOW.curve)} );
@@ -640,7 +663,7 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 			}
 			near *= ${f(WINDOW.near)};
 			// A room is deep amber at its back and pale only near its lamp.
-			tint = mix( tint, tTint( clamp( d.g + ${f(ROOM.lamp[0])} + ${f(ROOM.lamp[1])} * ( glow - 1.0 ), 0.0, 1.0 ) ), detail );
+			tint = mix( tint, tTint( ${warm(`clamp( d.g + ${f(ROOM.lamp[0])} + ${f(ROOM.lamp[1])} * ( glow - 1.0 ), 0.0, 1.0 )`)} ), detail );
 			room = mix( room, near, detail );
 			vec2 lo = vec2( fSide, fSill ), hi = cs - vec2( fSide, fHead );
 			float bev = ${f(BAY.bevel)};
@@ -655,8 +678,8 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		}
 		{
 			// Far off, a patch's light is held under the hot light by a soft shoulder (FAR.cap), so it stays amber.
-			float e = ${f(WINDOW.gain)} * level * room.r * mix( 1.0, ${f(FAR.boost)}, bFar ), cap = mix( 1e3, ${f(FAR.cap)}, bFar );
-			bEmit += bGlass * tint * ( e / ( 1.0 + e / cap ) ) * ( room / max( room.r, 1e-4 ) );
+			float e = ${f(WINDOW.gain)} * level * room.r * mix( 1.0, ${f(FAR.boost)}, bFar ), cap = ${deeper ? `min( mix( 1e3, ${f(FAR.cap)}, bFar ), ${f(ROOM.held)} )` : `mix( 1e3, ${f(FAR.cap)}, bFar )`};
+			bEmit += bGlass * tint * ${deeper ? `( e / pow( 1.0 + pow( e * mix( 1.0, ${f(CURTAIN.through)}, bCurtain ) / cap, ${f(ROOM.firm)} ), ${f(1 / ROOM.firm)} ) )` : '( e / ( 1.0 + e / cap ) )'} * ( room / max( room.r, 1e-4 ) );
 		}
 		// Behind a curtain wall's coated glass a room is seen dimmer (CURTAIN.through), and the glass is a sheet that
 		// mirrors the night, near and far.
@@ -689,8 +712,8 @@ vec3 bAcross = vec3( 1.0, 0.0, 0.0 );
 		diffuseColor.rgb *= ( 1.0 - ${f(SHEET.dark)} * seam ) * mix( 1.0, 1.0 - ${f(SHEET.weather)} + 2.0 * ${f(SHEET.weather)} * streak, wall );
 	}
 	tRimOn = 1.0 - max( bGlass, bSheet );
-	diffuseColor.rgb = mix( mix( diffuseColor.rgb, vec3( 0.0 ), bGlass ), ${lin3(CURTAIN_TINT)}, bSheet ) * mix( 1.0, ${f(DEPTH.far)}, tBack( vWPos.z ) );
-	bEmit = max( bEmit, vec3( 0.0 ) ) * mix( 1.0, ${f(DEPTH.lights)}, tBack( vWPos.z ) );
+	diffuseColor.rgb = mix( mix( diffuseColor.rgb, vec3( 0.0 ), bGlass ), ${lin3(CURTAIN_TINT)}, bSheet ) * mix( 1.0, ${f(back.far)}, tBack( vWPos.z ) );
+	bEmit = max( bEmit, vec3( 0.0 ) ) * mix( 1.0, ${f(back.lights)}, tBack( vWPos.z ) );
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor = mix( mix( mix( mix( roughnessFactor, ${f(STONE.rough)}, max( bStone, bFar ) ), mix( ${f(BAY.copper)}, ${f(CURTAIN.polish)}, bPolish ), bCopper ), ${f(BAY.glass)}, bGlass ), ${f(CURTAIN.rough)}, bSheet );`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>\nmetalnessFactor = mix( mix( mix( mix( metalnessFactor, 0.0, max( bStone, bFar ) ), 1.0, bCopper ), 0.0, bGlass ), ${f(CURTAIN.metal)}, bSheet );`)
@@ -715,7 +738,7 @@ if ( abs( bTilt.x ) + abs( bTilt.y ) > 0.0 ) {
 		// on a face turned to it, so each face of glass is a gradient up the building and not one flat tone.
 		float nv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), fres = mix( 0.35, 1.0, pow( 1.0 - nv, 2.0 ) );
 		float up = clamp( vFoot.y, 0.0, 1.0 ), low = mix( ${f(CURTAIN.mirror[0])}, ${f(CURTAIN.mirror[1])}, smoothstep( 0.0, ${f(CURTAIN.mirror[2])}, up ) );
-		totalEmissiveRadiance += bSheet * ${lin3(CURTAIN_TINT)} * ${lin3(CITY_LIGHT)} * low * fres * mix( 1.0, ${f(DEPTH.lights)}, tBack( vWPos.z ) );
+		totalEmissiveRadiance += bSheet * ${lin3(CURTAIN_TINT)} * ${lin3(CITY_LIGHT)} * low * fres * mix( 1.0, ${f(back.lights)}, tBack( vWPos.z ) );
 		// The polished copper of a ringed drum's bands mirrors the bright sky about the moon and the lit city before it,
 		// each a tight lobe of the reflection (BAND): round a drum these lie as a bright line down every band, at the
 		// same bearing on each, which rolls round them as the eye moves.
@@ -745,7 +768,7 @@ if ( abs( bTilt.x ) + abs( bTilt.y ) > 0.0 ) {
 #include <opaque_fragment>`);
   };
   if (wake) m.defines = { WAKES: wake.value.length, ...(mists ? { MISTS: 1 } : {}) };
-  return lit(m, { key: wake ? 'towers-bay-wake' : 'towers-bay', baked: true, core: false });
+  return lit(m, { key: `towers-bay${wake ? '-wake' : ''}${deeper ? '-deeper' : ''}`, baked: true, core: false });
 }
 
 // Where the marks stand in the world, for the gold's shader: the obelisk's point from its plinth to its head, the
@@ -769,6 +792,8 @@ const MOONXZ = (() => { const l = Math.hypot(MOONWARD[0], MOONWARD[2]); return [
 // of the three faces by its share, with nothing kept between one part of the shader and the next: the stage's own
 // sum of a reed's light, and globals carried from one part of the shader to the next, both came out wrong on this
 // machine's driver (the flank that mirrors the moon drew nearly black).
+// In the new look whole the gold is richer (GOLD.deeper and `richer` in ../../light.ts): what it shows is passed
+// through goldRicher at the end. In every other look `richer` adds nothing and the shader is what it was.
 function gold(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: METAL.gold, roughness: GOLD.rough, metalness: 1 }), moon = new THREE.Vector3(...MOONWARD).normalize();
   const a = GOLD.fillet * 0.5;
@@ -778,7 +803,7 @@ function gold(): THREE.MeshStandardMaterial {
       .replace('#include <common>', '#include <common>\nattribute vec3 flute;\nvarying vec3 vFlute;\nvarying vec3 vWPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlute = flute;\nvWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 uMoonward;
+uniform vec3 uMoonward;${richer.pars()}
 varying vec3 vFlute;
 varying vec3 vWPos;
 float tThin;
@@ -925,6 +950,12 @@ if ( vFlute.y > 0.5 && vFlute.y < 1.5 ) {
 			// A broad sheen of the same light, so polished gold shows a soft bright band that slides over it with the cursor.
 			// His crown takes none: it washed his tiers to one pale cone.
 			seen += uGlint * ( ${f(GOLD.sheen[0])} * ( 1.0 - his ) * goldSpot( n, g / max( length( g ), 1e-5 ), v, ${f(GOLD.sheen[1])} ) ) * ( 1.0 - ${f(DISC.glint)} * disc );
+			// A light in the sky (a meteor), by the same two rules and by a branch: with none, the sum is what it was.
+			if ( uSky.r > 0.0 ) {
+				vec3 gs = uSkyAt - geometryPosition;
+				gs /= max( length( gs ), 1e-5 );
+				seen += uSky * ( goldSpot( n, gs, v, rough ) + ${f(GOLD.sheen[0])} * ( 1.0 - his ) * goldSpot( n, gs, v, ${f(GOLD.sheen[1])} ) ) * ( 1.0 - ${f(DISC.glint)} * disc );
+			}
 		#endif
 		if ( his > 0.5 ) {
 			// His lantern, lit from within, on the gold round it.
@@ -953,19 +984,19 @@ if ( vFlute.y > 0.5 && vFlute.y < 1.5 ) {
 		float ls = ${f(MARK.obelisk.hold)} * ( 1.0 - exp( - obStreak / ${f(MARK.obelisk.hold)} ) );
 		c = mix( ${v3(MARK.obelisk.body)}, ${lin3(METAL.gold)}, smoothstep( og.x, og.y, lv ) );
 		vec3 body = c * lv * ${f(MARK.obelisk.gain)};
-		outgoingLight = max( tKeep( body + mix( ${lin3(METAL.gold)}, ${lin('pale')}, smoothstep( og.z, og.w, ls ) ) * ls * ${f(MARK.obelisk.gain)} ), 0.0 );
-	} else outgoingLight = max( tKeep( c * lv ), 0.0 );
+		outgoingLight = max( tKeep( ${richer.of(`body + mix( ${lin3(METAL.gold)}, ${lin('pale')}, smoothstep( og.z, og.w, ls ) ) * ls * ${f(MARK.obelisk.gain)}`)} ), 0.0 );
+	} else outgoingLight = max( tKeep( ${richer.of('c')} * lv ), 0.0 );
 	// His lantern's room, seen through its slots: a light of its own (LANTERN.glow), brightest at its middle.
 	if ( vFlute.y > 2.5 ) outgoingLight = ${lin3(LANTERN_LIGHT)} * ${f(LANTERN.glow)} * ( 0.75 + 0.25 * sin( 3.14159265 * clamp( vFlute.x, 0.0, 1.0 ) ) );
 }
 #include <opaque_fragment>`);
   };
-  return lit(m, { key: 'towers-gold', baked: true, core: false, glint: true });
+  return lit(m, { key: `towers-gold${richer.key()}`, baked: true, core: false, glint: true });
 }
 
 export interface TowerMaterials { stone: THREE.MeshStandardMaterial; bay: THREE.MeshStandardMaterial; gold: THREE.MeshStandardMaterial; dispose(): void }
 
-export function materials(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, hazed = false): TowerMaterials {
-  const mists = hazed && HAZE.on, all = { stone: stone(wake, mists), bay: bay(map, wake, mists), gold: gold() };
+export function materials(map: THREE.Texture, wake?: THREE.IUniform<THREE.Vector3[]>, hazed = false, deeper = false): TowerMaterials {
+  const mists = hazed && HAZE.on, all = { stone: stone(wake, mists, deeper), bay: bay(map, wake, mists, deeper), gold: gold() };
   return { ...all, dispose() { for (const m of Object.values(all)) m.dispose(); } };
 }

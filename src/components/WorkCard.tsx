@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { PHONE_SIDE } from '../config/site';
-import type { WorkItem } from '../content/work';
-import { CARD, cardPicture, type CardEdge } from '../metal/mask';
+import { cardLinks, type WorkItem } from '../content/work';
+import { besideWindow, CARD, cardPicture, type CardBeside, type CardEdge } from '../metal/mask';
 import { Plate } from './Plate';
 import styles from './WorkCard.module.css';
 
@@ -31,6 +31,9 @@ interface Props {
   look?: CardLook;
   // Hold the card as it is under the pointer, with the pointer at this point of the card, 0 to 1. For stills.
   held?: [number, number];
+  // The page it is on has room for it only with its picture beside its words on a phone held sideways, and the
+  // stylesheet lays it out so there. Not asked for, it is the same card at every size of screen.
+  beside?: boolean;
   className?: string;
 }
 
@@ -55,8 +58,9 @@ function trackPointer(): void {
 // a touch that turns into a scroll is called off, and never ends as a tap.
 const touchCards = new Map<HTMLElement, (on: boolean, at?: [number, number]) => void>();
 let watching = false;
-// On a phone: asks again which card is nearest when a card is shown or put away. A category shows and hides its
-// cards one by one with no scroll, each on the card itself (src/stream/surge.ts).
+// Watches each card for being shown or put away. A category shows and hides its cards one by one with no scroll,
+// each on the card itself (src/stream/surge.ts). On a phone it asks again which card is nearest. On anything larger
+// it lets go of a card that is put away.
 let shownWatch: MutationObserver | null = null;
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
@@ -79,6 +83,12 @@ function watchTouch(): void {
       waking = null;
       if (card && card.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); }
     }, { capture: true });
+    // A card that is put away is let go, as its plate is (setShown in src/metal/renderer.ts): a browser may not say
+    // the pointer has left a thing that was hidden under it until some time after. Left awake out of sight, it would
+    // keep the cards that took its place stepped back for it (number 98), and come back grown over a picture at rest.
+    shownWatch = new MutationObserver((changes) => {
+      for (const { target } of changes) if ((target as HTMLElement).style.visibility === 'hidden') touchCards.get(target as HTMLElement)?.(false);
+    });
     return;
   }
   let queued = false;
@@ -121,30 +131,44 @@ const extra = (label: string, i: number) => i > 0 && first(label) !== label;
 // nearest the middle of a phone's screen, its own colors come back and its loop plays, the bead and the rail catch
 // the light, and the card grows a little.
 // It also turns in depth with the pointer, words and all, and the light on its metal turns with it.
-// The whole card opens the case study, and says so at its foot. The links at its foot (View it live, Evals, Code and
-// the like) go elsewhere: with the pointer on one of them the case study's words go quiet and that link lights, so
-// it is always plain where a click leads.
-export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
+// The whole card opens the case study, and says so at its foot. The links at its foot (View it live, Code and the
+// like: `cardLinks` says which of a project's links a card shows) go elsewhere: with the pointer on one of them the
+// case study's words go quiet and that link lights, so it is always plain where a click leads.
+export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Props) {
   const el = useRef<HTMLElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState({ on: false, x: 0, y: 0, meant: true });
   // How many times the pointer had moved when it came onto the card without moving, or -1 once it was put there.
   const came = useRef(-1);
+  // What holds the card awake: a mouse or a pencil that lies on it, and the keyboard once it has come to a thing in
+  // the card that shows the keyboard's ring. The card is awake while either holds it, and when one of them leaves
+  // the other still holds it. Before, whichever left put the card to rest: the pointer going on put a card to rest
+  // with the keyboard still on it, and the keyboard going on put one to rest under a pointer that lay on it, where
+  // it stayed at rest until the pointer had left it and come back (number 267).
+  const holds = useRef({ pointer: false, keys: false });
   const [stripH, setStripH] = useState(0);
-  const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge };
+  const [side, setSide] = useState<CardBeside | null>(null);
+  const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge, beside: side ?? undefined };
   const picture = cardPicture(shape);
+  const sideKey = side?.join();
 
-  // The plate draws the band where the page laid it out: on a narrow card its words wrap and it grows.
+  // The plate draws the band where the page laid it out: on a narrow card its words wrap and it grows, and on a
+  // card whose picture is beside its words it lies under the picture and stops short of the card's far side.
   useEffect(() => {
     const b = band.current;
     if (!b) return;
+    const inner = b.parentElement!;
     const read = () => {
-      const design = (b.parentElement!.offsetWidth / CARD.width) * CARD.strip;
-      setStripH(b.offsetHeight > design + 1 ? Math.round(b.offsetHeight * 2) / 2 : 0);
+      const end = b.offsetLeft + b.offsetWidth;
+      const now: CardBeside | null = end < inner.offsetWidth * 0.75 ? [end, b.offsetTop, b.offsetHeight] : null;
+      setSide((was) => (was?.join() === now?.join() ? was : now));
+      const design = (inner.offsetWidth / CARD.width) * CARD.strip;
+      setStripH(!now && b.offsetHeight > design + 1 ? Math.round(b.offsetHeight * 2) / 2 : 0);
     };
     read();
     const ro = new ResizeObserver(read);
     ro.observe(b);
+    ro.observe(inner);
     return () => ro.disconnect();
   }, []);
 
@@ -153,14 +177,18 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
     if (!card || held) return;
     touchCards.set(card, (on, at) => {
       const r = card.getBoundingClientRect();
+      // The middle of the picture, wherever the card has it.
+      const [l, t, w, h] = side ? besideWindow(side, r.width, look.edge) : [0, 0, r.width, (r.width / CARD.width) * picture];
       // A tap puts the finger on the card, as a pointer is put on it. The middle of a phone's screen puts nothing there.
-      setHover((h) => (h.on === on ? h : at ? { on, x: at[0] - r.left, y: at[1] - r.top, meant: true } : { on, x: r.width / 2, y: (r.width / CARD.width) * picture * 0.5, meant: false }));
+      setHover((was) => (was.on === on ? was : at ? { on, x: at[0] - r.left, y: at[1] - r.top, meant: true } : { on, x: l + w / 2, y: t + h / 2, meant: false }));
     });
     watchTouch();
     shownWatch?.observe(card, { attributes: true, attributeFilter: ['style'] });
     trackPointer();
     return () => { touchCards.delete(card); };
-  }, [held, picture]);
+    // side is the same band while its numbers are the same.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held, picture, sideKey, look.edge]);
 
   useEffect(() => {
     const card = el.current;
@@ -169,14 +197,29 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
     setHover({ on: true, x: r.width * held[0], y: r.height * held[1], meant: true });
   }, [held]);
 
+  // Each is asked of the page as well, so that neither holds a card it has left without the browser saying so (a
+  // card can be put away under either): the keyboard is on the card while focus is in it, the pointer while it
+  // hovers over it.
+  const keyed = (card: HTMLElement) => holds.current.keys && card.contains(document.activeElement);
+  const lain = (card: HTMLElement) => holds.current.pointer && card.matches(':hover');
+  // Focus has left the card, or a click has taken the keyboard's place in it. A pointer that lies on the card holds
+  // it as it would alone: awake, and put there or not as that pointer was.
+  const unkeyed = (card: HTMLElement) => {
+    holds.current.keys = false;
+    const lies = lain(card), put = came.current < 0;
+    setHover((h) => (!lies ? { ...h, on: false } : h.meant === put ? h : { ...h, meant: put }));
+  };
+
   const on = held ? {} : {
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
       if (e.pointerType === 'touch') return;
+      holds.current.pointer = true;
       const r = e.currentTarget.getBoundingClientRect();
       // The pointer is told of here before its own move is: put on the card, it is not where it last was.
       const meant = !Number.isNaN(pointer.x) && (e.clientX !== pointer.x || e.clientY !== pointer.y);
       came.current = meant ? -1 : pointer.moves;
-      setHover({ on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant });
+      // A card the keyboard is on stays one that was meant, whatever pointer the page is then scrolled under.
+      setHover({ on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant: meant || keyed(e.currentTarget) });
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       if (came.current < 0 || came.current === pointer.moves || e.pointerType === 'touch') return;
@@ -184,27 +227,45 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
       const r = e.currentTarget.getBoundingClientRect();
       setHover((h) => (h.on ? { on: true, x: e.clientX - r.left, y: e.clientY - r.top, meant: true } : h));
     },
-    onPointerLeave: (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') setHover((h) => ({ ...h, on: false })); },
+    onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType === 'touch') return;
+      holds.current.pointer = false;
+      // The keyboard still holds it.
+      if (keyed(e.currentTarget)) return;
+      holds.current.keys = false;
+      setHover((h) => ({ ...h, on: false }));
+    },
     onFocus: (e: FocusEvent<HTMLElement>) => {
-      if (!(e.target as HTMLElement).matches(':focus-visible')) return;
+      // Focus that a click brought shows no ring and wakes nothing. Where it took the keyboard's place inside the
+      // card, the keyboard has left.
+      if (!(e.target as HTMLElement).matches(':focus-visible')) {
+        if (holds.current.keys) unkeyed(e.currentTarget);
+        return;
+      }
+      holds.current.keys = true;
       const r = e.currentTarget.getBoundingClientRect();
       setHover({ on: true, x: r.width / 2, y: r.height / 3, meant: true });
     },
-    onBlur: () => setHover((h) => ({ ...h, on: false })),
+    // The keyboard going from one thing in the card to another has not left the card.
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      if (!(holds.current.keys && e.currentTarget.contains(e.relatedTarget as Node | null))) unkeyed(e.currentTarget);
+    },
   };
 
-  const vars = { '--card-w': CARD.width, '--pic': picture, '--strip': CARD.strip, '--radius': CARD.radius, '--grow': look.grow } as CSSProperties;
+  const vars = { '--card-w': CARD.width, '--pic': picture, '--strip': CARD.strip, '--radius': CARD.radius, '--inset': CARD.edges[look.edge].pad, '--rail': CARD.bezel, '--grow': look.grow } as CSSProperties;
   const turn = ((look.turn * Math.PI) / 180) * (look.lean === 'toward' ? -1 : 1);
   const plateLook = { reveal: look.reveal === 'push' ? 'fade' as const : look.reveal, push: look.reveal === 'push' ? PUSH : 0 };
   return (
-    <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-plate-area="" style={vars} {...on}>
+    <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-beside={beside ? '' : undefined} data-plate-area="" style={vars} {...on}>
       <div className={styles.turn}>
         <Plate finish="card" kind="card" card={shape} photo={item.picture} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
           <span role="img" aria-label={item.picture.alt} />
         </Plate>
         <div className={styles.inner}>
           <div className={styles.picture} />
-          <div ref={band} className={styles.strip}>
+          {/* --band-n: how many letters the band holds. Where the card lies on its side the stylesheet closes a long
+              kind up to the band's width with it. */}
+          <div ref={band} className={styles.strip} style={{ '--band-n': item.kind.length + item.year.length } as CSSProperties}>
             <span>{item.kind}</span>
             <span>{item.year}</span>
           </div>
@@ -225,7 +286,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, className }: Props) {
             </ul>
             <div className={styles.foot}>
               <ul className={styles.links}>
-                {item.links.map((l, i) => (
+                {cardLinks(item).map((l, i) => (
                   <li key={l.label} className={extra(l.label, i) ? styles.extra : undefined}>
                     <a href={l.href} target="_blank" rel="noopener noreferrer">
                       <span>{first(l.label)}{first(l.label) !== l.label && <span className={styles.rest}>{l.label.slice(first(l.label).length)}</span>}</span>

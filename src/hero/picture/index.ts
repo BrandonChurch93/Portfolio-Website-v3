@@ -1,4 +1,5 @@
 import { CORE, HOST, SOURCE, drawn, isDrawn } from '../../pieces/world/layout';
+import { stamped } from '../../pieces/world/stamp';
 import { clock } from '../../world/clock';
 import { carried, drift, ridden } from './drift';
 import { PICTURE, type Chip, type Group, type Layers, type Ride, type Rider, type Sprite } from './plan';
@@ -25,7 +26,6 @@ export interface WorldPicture {
 
 const S = PICTURE.scale;
 const U = (n: number): string => `calc(var(--u) * ${Number(n.toFixed(2))})`;
-const stamped = (path: string): string => `${path}?v=${process.env.NEXT_PUBLIC_BUILD ?? 'dev'}`;
 const make = (cls: string, parent: Element, tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
 // How near the screen it has to be to move, and to hold its layers at all, as shares of the screen's height.
 const NEAR = { moves: 0.15, holds: 1.2 };

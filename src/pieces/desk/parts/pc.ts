@@ -78,8 +78,10 @@ export const build: PartFactory = async () => {
   b.add(fxOf(new THREE.PlaneGeometry(84, 176), FX.spot, 0.38, 0.4), L.fx, at(ax + 180, ay + BOARD.dimms[0].y, front + 0.3), { shadow: false });
   // The radiator's fans light the tray under them, a band that fades down from the top of the chamber.
   b.add(fxOf(new THREE.PlaneGeometry(380, 34), FX.fade, 0.5, 0.35), L.fx, at(-13, ATRIUM.topIn - 55 - 17, ATRIUM.trayF + 0.35, [0, 0, Math.PI]), { shadow: false });
-  // The side fans sit behind the tray: their rings show crisp just inside the tray's openings.
-  MOUNTS.side.forEach((m, i) => b.add(led(torus(55.4, 1.2, 4, 56), fanTones[i], fanGains[i]), L.led, at(m.elements[12], m.elements[13], ATRIUM.trayB - 0.8), { shadow: false }));
+  // The side fans sit behind the tray: their rings show crisp just inside the tray's openings. Each is seated in the
+  // mouth of its opening, half proud of the tray's face. Behind the tray, only a sliver of it showed past the
+  // opening's near rim, thinner than a pixel of the page, and drew as dots.
+  MOUNTS.side.forEach((m, i) => b.add(led(torus(54.9, 1.5, 4, 56), fanTones[i], fanGains[i]), L.led, at(m.elements[12], m.elements[13], ATRIUM.trayF + 0.2), { shadow: false }));
 
   // Its light on the floor round it, and its shadow under it.
   const span = { x: ATRIUM.x1 - ATRIUM.x0, z: ATRIUM.z1 - ATRIUM.z0 };

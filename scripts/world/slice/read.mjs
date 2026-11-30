@@ -5,15 +5,13 @@
 //   const { meta, meshes } = read('public/world/rock-s.bin')
 //   meshes.get('break') = { name, positions: Float32Array(3n), indices: Uint32Array(3t), attributes: { normal: { data: Float32Array, size } }, info }
 import { readFileSync } from 'node:fs';
-import { inflateRawSync } from 'node:zlib';
+import { unpack } from '../lib/pack.mjs';
 
 const VIEW = { f32: Float32Array, u8: Uint8Array, i8: Int8Array, u16: Uint16Array, i16: Int16Array, u32: Uint32Array };
 const MOST = { u8: 255, i8: 127, u16: 65535, i16: 32767 };
 
 export function read(file) {
-  let raw = readFileSync(file);
-  if (raw.readUInt32LE(0) === 0x5a4c5257) raw = inflateRawSync(raw.subarray(8));
-  if (raw.readUInt32LE(0) !== 0x444c5257) throw new Error(`${file} is not a world file`);
+  const raw = unpack(readFileSync(file));
   const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
   const long = raw.readUInt32LE(8), header = JSON.parse(raw.subarray(12, 12 + long).toString('utf8')), base = 12 + long;
   const meshes = new Map();

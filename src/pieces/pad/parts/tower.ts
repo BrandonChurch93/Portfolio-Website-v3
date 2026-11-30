@@ -6,7 +6,7 @@ import { setStone, steelMaterials } from './table/steel';
 import { buildArms, buildTower } from './tower/model';
 
 // The tower on the table's left end: a steel lattice as tall as the rocket, with three arms that reach the rocket, a
-// beacon at its top that is on from the start, a caged ladder, a lift and the lines that run up to the arms. The arms
+// beacon at its top that comes on when the stone is full, a caged ladder, a lift and the lines that run up to the arms. The arms
 // draw back as the launch begins, worked out from the launch's age alone: each end lets go of the rocket, then the arm
 // lifts on its pin until it stands upright against the tower's side.
 

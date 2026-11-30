@@ -93,6 +93,11 @@ export const isDrawn = (query: URLSearchParams): boolean => query.get('look') ==
 // own back rows (MIST in ./parts/towers/materials.ts): wherever the whole world is drawn as the page has it. The two
 // are one haze, so neither is ever on without the other.
 export const isHazed = (query: URLSearchParams): boolean => isDrawn(query) && !query.get('only') && !query.get('close') && query.get('was') !== '1';
+// Whether the new look is asked for whole, as his link has it (?look=d&sky=deep): that world under the deep sky
+// (src/hero/sky/deep.ts, whose switch is read here by its name). What was built into the new look after he approved
+// it on Nov 28 stands behind this and not behind ?look=d alone, so that look by itself stays as he approved it, and a
+// visitor with no switch gets neither.
+export const isNewLook = (query: URLSearchParams): boolean => isDrawn(query) && query.get('sky') === 'deep';
 // Which build of the neighbourhood stands in that look, if any (./parts/houses.ts; HOUSES.builds in
 // ./parts/houses/design.ts): `full` is picture M's neighbourhood whole, `near` only what stands on the bare ground
 // beside the pyramid. The look draws HOUSED; ?court=full and ?court=near ask for one by name, and ?court=0 for

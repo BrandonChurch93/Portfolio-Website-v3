@@ -2,12 +2,12 @@ import { DEBRIS, LAND, ROCKET, STONE, TABLE, TOWER, VIEW } from '../../layout';
 import { KIND, MOTION, SWAY } from './look';
 
 // The field round the pad, laid out once from a seed: the same pieces in the same places on every visit. Each cluster
-// of DEBRIS (../../layout.ts) is a great piece with middle and small pieces trailing from it, and DEBRIS.front the
-// few that hang in front of the stone. A piece is kept only where all of its motion, the blast's shove and the
-// plume's included, stays where the field may be: inside the bounds, out of the rocket's lane, clear of the table,
-// the tower and the rocket as the page sees them (a piece drawn over the tower's lattice or touching a fin read as
-// stuck in it, whatever its depth), never over the stone's top unless wholly in front of one of its ends, and clear of
-// every other piece.
+// of DEBRIS (../../layout.ts) is a great piece with middle and small pieces trailing from it, DEBRIS.near the two
+// near the visitor over the stone's left end, and DEBRIS.front the one that hangs in front of the stone. A piece is
+// kept only where all of its motion, the blast's shove and the plume's included, stays where the field may be: inside
+// the bounds, out of the rocket's lane, clear of the table, the tower and the rocket as the page sees them (a piece
+// drawn over the tower's lattice or touching a fin read as stuck in it, whatever its depth), never over the stone's
+// top unless wholly in front of one of its ends, and clear of every other piece.
 
 export interface Laid {
   model: string;
@@ -134,13 +134,14 @@ export function lay(): Laid[] {
   // Pieces of one cluster drift as one, so only their bobbing comes between them.
   const clear = (x: number, y: number, z: number, r: number, cluster: number) => out.every((p) => Math.hypot(p.at[0] - x, p.at[1] - y, p.at[2] - z) > p.reach + r + (p.cluster === cluster ? 2 * MOTION.bob.size + 2 : 2 * SWAY + DEBRIS.clear));
 
-  const place = (cluster: number, kind: number, across: number, model: string, where: () => [number, number, number], front = false) => {
+  // `heavy` is a piece near the visitor; `front` is one that keeps the rules of the front.
+  const place = (cluster: number, kind: number, across: number, model: string, where: () => [number, number, number], heavy = false, front = heavy) => {
     const reach = across * REACH, K = MOTION.blast, P = MOTION.plume, far = reach + SWAY;
     for (let i = 0; i < TRIES; i++) {
       const [x, y, z] = where();
       const d = Math.hypot(x - MOUTH[0], y - MOUTH[1], z - MOUTH[2]), flat = Math.hypot(x, z);
-      // In front of the stone a piece is near the visitor and heavy, and the blast moves it least.
-      const shove = K.shove[kind] * (1 - smooth(K.near, K.far, d)) * (0.8 + 0.4 * rnd()) * (front ? FRONT_SHOVE : 1);
+      // A piece near the visitor is heavy, and the blast moves it least.
+      const shove = K.shove[kind] * (1 - smooth(K.near, K.far, d)) * (0.8 + 0.4 * rnd()) * (heavy ? FRONT_SHOVE : 1);
       const plume = P.shove[kind] * (1 - smooth(P.near, P.far, flat)) * (0.8 + 0.4 * rnd());
       const s = shoved(x, y, z), q = plumed(x, z);
       const ok = (k1: number, k2: number) => allowed(x + s[0] * k1 + q[0] * k2, y + s[1] * k1 + q[1] * k2, z + s[2] * k1 + q[2] * k2, far, front);
@@ -186,9 +187,12 @@ export function lay(): Laid[] {
     }
     for (let i = 0; i < c.small; i++) place(n, KIND.small, SIZE.small[0] + (SIZE.small[1] - SIZE.small[0]) * rnd(), next('chip'), along(0.2, 1));
   });
-  DEBRIS.front.pieces.forEach(([x, y, z, across], i) => {
+  // The pieces near the visitor, in the order they were always laid in, so each wears the model it wore: the two
+  // over the stone's left end by the field's own rule, then the one in front of the stone by the front's.
+  const near = [...DEBRIS.near.map((p) => ({ p, front: false })), ...DEBRIS.front.pieces.map((p) => ({ p, front: true }))];
+  near.forEach(({ p: [x, y, z, across], front }, i) => {
     const kind = across >= SIZE.great ? KIND.great : KIND.middle;
-    place(DEBRIS.clusters.length + i, kind, across, next('front'), () => [x + gauss() * 3, y + gauss() * 3, z + gauss() * 3], true);
+    place(DEBRIS.clusters.length + i, kind, across, next('front'), () => [x + gauss() * 3, y + gauss() * 3, z + gauss() * 3], true, front);
   });
   return out;
 }

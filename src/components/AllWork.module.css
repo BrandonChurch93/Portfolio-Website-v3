@@ -4,6 +4,12 @@
   position: relative;
   display: grid;
   justify-items: center;
+  /* The page is at least as tall as the window (below). Where its parts are shorter than that, each keeps its own
+     height and the room that is left lies under the closing line (number 225). Left to itself a grid shares that
+     room out among its rows: in a window 1440 by 2560 the bar of categories stood about three times its height,
+     and the head, the row under the bar, the count, the cards and the closing line each stood taller too. A lone
+     card's page (number 208) is shorter than an upright tablet's window, and this holds it as it holds the rest. */
+  align-content: start;
   min-height: 100vh;
   min-height: 100svh;
   background: var(--bg);
@@ -37,11 +43,14 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--bronze) 14%, var(--bg-2)), var(--bg-2) 40%, color-mix(in srgb, var(--bronze-deep) 14%, var(--bg)));
 }
 
+/* The head is kept short (the visual audit's 51): with the air it first had, the first card began past the middle
+   of a laptop's screen and no card was whole on it. The four spaces down to the cards are the ones that closed
+   up: over the title, over the bar, over the sub categories and over the cards. No size changed. */
 .head {
   display: grid;
   justify-items: center;
   gap: var(--space-5);
-  padding: calc(var(--nav) + clamp(1.5rem, 5vw, 4rem)) var(--gut) 0;
+  padding: calc(var(--nav) + clamp(1rem, 2.4vw, 1.5rem)) var(--gut) 0;
   text-align: center;
 }
 
@@ -71,7 +80,7 @@
   grid-template-columns: repeat(4, auto);
   width: min(var(--grid), 42rem);
   min-height: 3.5rem;
-  margin-top: clamp(2.6rem, 5vw, 4rem);
+  margin-top: clamp(1.5rem, 3vw, 2rem);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-3);
   background: var(--bg-2);
@@ -83,7 +92,8 @@
   padding: 0 var(--space-2);
   border: 0;
   background: none;
-  color: var(--text-3);
+  /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
+  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
   font-family: var(--font-mono);
   font-size: clamp(0.625rem, 2.6vw, var(--step--1));
   letter-spacing: var(--track-label);
@@ -123,7 +133,7 @@
   justify-content: center;
   gap: var(--space-1) var(--space-2);
   width: var(--grid);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 .sub {
@@ -185,7 +195,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21.25rem), 1fr));
   gap: clamp(2.6rem, 5vw, 4.4rem) var(--gap);
   width: var(--grid);
-  margin-top: clamp(2.6rem, 5vw, 4rem);
+  margin-top: clamp(1.5rem, 3.4vw, 2.25rem);
 }
 
 .close {
@@ -199,6 +209,36 @@
   text-align: center;
 }
 
+/* A sub category with one card (number 208). The grid above fits its columns to the count, so one card
+   was as wide as two and the room between them, and taller than the screen. It stands at a card's size in the
+   middle of the page wherever two cards would stand side by side, and is as wide as the column where they would
+   not (a phone). --one is a card's width in two columns. The clamp is a switch on the grid's own figure: where
+   --one is under the 21.25rem a card must have for two columns, its middle term is far over 100% and the card is
+   100% wide, as it was; where it is not, the middle term is far under --one and the card is --one wide. Should
+   the cards stand three across (number 51), the card's place is a card wide already and this leaves it so.
+   Where the rule under this one lets a card be narrower in two columns, --least says how narrow, and the switch
+   reads it there in place of the 21.25rem. */
+.grid > article:only-of-type {
+  --one: calc((100% - var(--gap)) / 2);
+  justify-self: center;
+  width: clamp(var(--one), calc(var(--one) + (var(--least, 21.25rem) - var(--one)) * 9999), 100%);
+}
+
+/* An open folding phone and a small tablet held upright (number 156). One across there, a card was 606 px wide
+   and 657 tall on a screen 673 by 841: one card and little else. Two across from the width where each card has
+   290 px, which is the home page's card on a 390 px phone and so a card the site has already, with its foot at
+   its own size (WorkCard.module.css). That is a window 667 px wide. From 780 px the grid's own rule gives two
+   already, so this one ends there, and under 780 the grid is too narrow for three of them. --least is that 290
+   px by one name: the columns here and the lone card's switch above both read it, so the two turn at the same
+   width. It goes by the window's width, as every rule of this grid does. The one height in it, 480 px, leaves
+   a phone held sideways as it is: that screen is another piece's (number 131). */
+@media (max-width: 779.98px) and (min-height: 480px) {
+  .grid {
+    --least: 18.125rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
+  }
+}
+
 .closeLine {
   max-width: 30rem;
   margin: 0;
@@ -208,4 +248,47 @@
   letter-spacing: var(--track-tight);
   line-height: 1.2;
   color: var(--text);
+}
+
+/* A change of category (AllWork.tsx). The cards that show keep their place, and the next category's are made in
+   the same place behind them: out of sight, out of reach, and moving nothing on the page. */
+.cell {
+  position: relative;
+  /* A grid of one, so the cards' own grid is laid in it as it was laid in the page. */
+  display: grid;
+  /* The next category may be taller than the one that shows. Contained, what hangs past the foot of this box is
+     not counted into the page's height, so the page is no longer to scroll while it waits. */
+  contain: layout;
+}
+
+.made {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+/* A card fades in as it is made (Plate.module.css, WorkCard.module.css). One made out of sight is whole when it
+   is shown. */
+.made * {
+  transition: none !important;
+}
+
+/* A phone held sideways, and any small window that lies on its side. Two across, a card stood 454 px tall on a
+   screen 390 tall and none was ever whole. One column there, of the card that lies on its side (`beside` in
+   WorkCard.tsx), as wide as the home page's is on that screen, so a whole card is on the screen.
+   Under 480 px tall, under a finger or under a mouse. From there to 640 px tall only where one card fits across
+   anyway, which is under 780 px wide: a card alone in its row lies on its side on those screens, whatever page it
+   is on (the card's own rule in WorkCard.module.css reads the card's width), and here it is no wider than the
+   home page's. A window from 480 px tall and from 780 px wide keeps its two upright cards across: one column of
+   cards on their side stood bare in it and showed no more of a card, since every card is whole in it from 509 to
+   583 px tall, by its width (measured: 523 at 780 wide, 509 at 800, 540 at 900, 565 at 1024, 583 at 1099). Shorter
+   than that they are not all whole, as they were not before this rule.
+   An upright phone, an iPad and every window from 640 px tall keep what they had. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px),
+  (orientation: landscape) and (min-width: 640px) and (max-width: 779.98px) and (max-height: 639.98px) {
+  .grid {
+    grid-template-columns: min(40rem, 100vw - 6.25rem);
+    justify-content: center;
+  }
 }

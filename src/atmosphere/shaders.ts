@@ -1,8 +1,15 @@
+import { catalog } from '../content/work';
+
 // The rooms the page of all his work is tried in (Study 33, BRIEF.md, Open 33): each is one shader over the whole
 // screen, behind the cards, that knows where the cards are, where the cursor's light is and how far the page is
 // scrolled. Places are CSS pixels of the screen, y down. Colors are the palette's, and nothing goes to white or grey.
 
-export const MOST = 12;
+// The most things a room is told of at once. It is counted and not written down, so a project added to the page of
+// all his work is counted here too: that page's bar and every card of its fullest category (catalog,
+// src/content/work.ts), which is all it can stand on the wall at once. A project's page stands fewer: its large
+// picture and the two at its foot. While this was a written 12, a card after the twelfth thing near a tall window
+// threw no shadow (a new number, 209). The loops below still stop at the count they are given (uCount).
+export const MOST = 1 + Math.max(...catalog.map((category) => category.items.length));
 
 export const VERT = `#version 300 es
 in vec2 aPos;
@@ -16,7 +23,7 @@ uniform vec2 uLamp;
 uniform vec4 uCards[${MOST}];
 uniform float uOn[${MOST}];
 uniform int uCount;
-uniform float uRadius;
+uniform float uRound[${MOST}];
 out vec4 frag;
 const vec3 GROUND = vec3(0.027, 0.016, 0.012);
 const vec3 EMBER = vec3(0.357, 0.184, 0.0);
@@ -39,9 +46,10 @@ float dither() { return (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 7.3) - 1
 // is a second, warm light close to the wall: the cards' shadows swing away from it as it moves.
 // uFall is how far down the page the raking light has died away, in pixels, and 0 says it never does: on a page a
 // person reads, the wall is lit where the thing to look at stands and is nearly dark behind the words. uLampK is
-// how much of the cursor's light the wall takes.
+// how much of the cursor's light the wall takes. uHouse is how much of both lights the room has: 1, and less
+// while a film plays.
 export const WALL = `${HEAD}
-uniform float uFall, uLampK;
+uniform float uFall, uLampK, uHouse;
 const vec3 KEY = normalize(vec3(-0.72, -0.5, 0.48));
 const float LIFT = 24.0;
 const float OVER = 210.0;
@@ -51,27 +59,28 @@ void main() {
   float e = 1.5, h0 = relief(w);
   vec3 n = normalize(vec3((h0 - relief(w + vec2(e, 0.0))) * 5.2, (h0 - relief(w + vec2(0.0, e))) * 5.2, 1.0));
   float key = max(dot(n, KEY), 0.0);
-  float reach = 1.0 - smoothstep(0.15, 1.25, length((p - vec2(-0.08, -0.12) * uRes) / uRes.x));
+  float reach = uHouse * (1.0 - smoothstep(0.15, 1.25, length((p - vec2(-0.08, -0.12) * uRes) / uRes.x)));
   if (uFall > 0.0) reach *= 1.0 - smoothstep(uFall * 0.3, uFall, w.y);
   vec2 lp = uLamp - p;
   vec3 L = normalize(vec3(lp, OVER));
-  float lamp = uLampK * max(dot(n, L), 0.0) / (1.0 + dot(lp, lp) / (380.0 * 380.0));
+  float lamp = uHouse * uLampK * max(dot(n, L), 0.0) / (1.0 + dot(lp, lp) / (380.0 * 380.0));
   float shadeKey = 1.0, shadeLamp = 1.0, near = 1.0;
   vec2 off = -KEY.xy / KEY.z * LIFT;
   float grow = OVER / (OVER - LIFT);
   for (int i = 0; i < ${MOST}; i++) {
     if (i >= uCount) break;
     vec2 c = uCards[i].xy + uCards[i].zw * 0.5, b = uCards[i].zw * 0.5;
-    float d = sdBox(p - c, b, uRadius);
+    // Each stands on a corner of its own (uRound): the line and both shadows turn where the thing itself turns.
+    float r = uRound[i], d = sdBox(p - c, b, r);
     // Where it meets the wall it is darkest, in a narrow line. Its shadow from the raking light lies down and to
     // the right of it, sharper by the card and softer at its far edge. Its shadow from the cursor's light lies
     // away from the cursor and grows with how far off the cursor is.
     // A card that is still arriving throws as much of a shadow as there is of it (uOn).
     near = min(near, mix(1.0, smoothstep(-2.0, 14.0, d), uOn[i]));
-    float thrown = sdBox(p - c - off, b, uRadius);
+    float thrown = sdBox(p - c - off, b, r);
     shadeKey = min(shadeKey, mix(1.0, smoothstep(-14.0, 8.0 + 30.0 * smoothstep(0.0, 60.0, d), thrown), uOn[i]));
     vec2 cl = uLamp + (c - uLamp) * grow;
-    shadeLamp = min(shadeLamp, mix(1.0, smoothstep(-8.0, 12.0 + 0.06 * length(c - uLamp), sdBox(p - cl, b * grow, uRadius * grow)), uOn[i]));
+    shadeLamp = min(shadeLamp, mix(1.0, smoothstep(-8.0, 12.0 + 0.06 * length(c - uLamp), sdBox(p - cl, b * grow, r * grow)), uOn[i]));
   }
   vec3 plaster = vec3(0.30, 0.185, 0.115) * (0.82 + 0.36 * h0);
   vec3 col = GROUND * 0.9;

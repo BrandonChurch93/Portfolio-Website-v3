@@ -6,6 +6,11 @@ export const SITE_NAME = 'Brandon Church';
 // Settled, Hero, "His résumé, the domain and the striped ground"). He sets up its DNS himself.
 export const SITE_URL = 'https://brandonchurchportfolio.com';
 
+// How far down a page is still at its top, in CSS pixels. Above it the navigation has no band of its own
+// (src/components/SiteNav.tsx), and his name can be the preloader's name (src/components/Preloader.tsx): from it
+// down the navigation stands on its band, and his words stay under it.
+export const PAGE_TOP = 24;
+
 // The names the carried 3D pieces use for the palette. waterAmber3d is the stream's color as a number.
 export const COLORS = { bg: palette.bg, amber: palette.flame, accent: palette['copper-light'], text: palette.text, waterAmber3d: hex('flame') } as const;
 
@@ -23,6 +28,15 @@ export const PIECE_MOUNT = { near: 1, far: 2.5, max: 6, fade: 260 } as const;
 // from further off than a large piece (HANDHELD.small). Counted, an iPad showed three of Skills' five and left the other two as empty
 // places until one of the three was let go, seconds later or never (his iPad, Nov 16).
 export const SMALL_PIECES: readonly string[] = ['cpu', 'watch', 'palette', 'reflector', 'studio-light'];
+// When the browser takes a piece's graphics away, the piece is made again (src/components/PieceView.tsx): at once the
+// first time, and after each of these waits, in seconds, if its graphics go again or it cannot be made. A piece that
+// has then lived for calm seconds starts from the first again. After the last wait its place is left empty until
+// the page is opened again. Chrome gives a page that has lost its graphics twice no new ones for two minutes, and
+// the waits together are longer than that.
+// On a phone or an iPad nothing is made again by itself, a piece, a plate or the room: what is lost is let go, and a
+// piece is made when the visitor has left it and comes back. Memory there is measured in Safari's engine with
+// `npm run mem` and never estimated (BRIEF.md, Open 36), and the making again has not been measured there.
+export const PIECE_LOST = { waits: [1, 3, 8, 20, 60, 120], calm: 60 } as const;
 
 // What a handheld is held to (src/world/device.ts). An iPad's or a phone's browser ends a page that holds more
 // graphics memory than it allows: Safari reloads it, and after a few of those says a problem repeatedly occurred.
@@ -113,7 +127,8 @@ export const TIER_PROBE = {
   phoneWidth: PHONE_SIDE,
 } as const;
 
-export const CLOCK = { maxStep: 1 / 20 } as const;
+// faults: a frame listener that has thrown this many times is taken off the clock (src/world/clock.ts).
+export const CLOCK = { maxStep: 1 / 20, faults: 3 } as const;
 
 export const LAMP = {
   // Easing toward the cursor, per second. Higher follows faster.

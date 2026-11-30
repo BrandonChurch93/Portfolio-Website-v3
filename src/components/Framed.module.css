@@ -48,3 +48,62 @@
   background: var(--bg-2);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 70%, transparent);
 }
+
+/* What the frame holds waits for the frame's metal, as a card's words do (WorkCard.module.css; his words of Nov 17,
+   and number 275): shown first, the picture stood in a dark box on the wall until the metal came in round it. It
+   comes in with the metal, over the metal's own fade (Plate.module.css), and while it is out of sight it cannot be
+   pressed or reached with the keyboard.
+   It waits --wait at most, counted by the style alone from the frame's first drawing, and then comes in without
+   its metal, by the fade a picture has today (Viewer.module.css): so a slow machine, a plate that never says ready
+   and a page whose script never runs all show the picture. A plate with no metal to wait for (no WebGL, the
+   graphics lost) says failed, and the picture shows at once.
+   The limit is one second. On a test machine with no graphics card the page's script asked for the plate 0.07 to
+   0.60 of a second after the first frame (measured, both engines). The rest of the second is room for a real card
+   to make the metal, which could not be measured there. */
+.area {
+  --wait: 1s;
+  /* How long the fade with the metal is: nothing, once the limit has passed. A plate that said ready while the
+     limit's own fade ran handed that fade to this one in flight, and Safari ended such a one with a frame at half
+     strength. So the picture is then whole at once, as its metal begins to come in. */
+  --with: var(--dur-3);
+  animation: passed 0s linear var(--wait) forwards;
+}
+
+/* The area takes a rule of its own at ready, so its style is worked out in the same pass as the window's and the two
+   read the limit's clock alike. Safari's engine otherwise kept the area's --with as of its last drawn frame: a plate
+   that said ready just after the limit, before the next frame, met the long fade still set and was taken on by it in
+   flight (measured on a bare page: 13 of 15 such cases without this rule, none of 15 with it). */
+.area:has(.metal[data-state='ready']) {
+  --ready: 1;
+}
+
+.area:has(.metal[data-state='ready']) .window {
+  transition: opacity var(--with) var(--ease-settle);
+}
+
+/* Each figure of the limit has a stand in beside it: were one of the site's names ever missing the whole line would
+   be dropped, and with it the only thing that brings a waiting picture in. */
+.area:has(.metal[data-state='loading']) .window {
+  opacity: 0;
+  visibility: hidden;
+  animation: late var(--dur-2, 0.45s) var(--ease-settle, ease-out) var(--wait, 1s) forwards;
+}
+
+@keyframes late {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes passed {
+  to {
+    --with: 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area:has(.metal[data-state='loading']) .window {
+    animation-duration: 0s;
+  }
+}

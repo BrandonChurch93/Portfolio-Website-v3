@@ -93,7 +93,7 @@ export interface DeskExtras {
   setSwing(angle: number): void;
   // What it cost: the milliseconds each part took to build, what the first frame took, what the last frame drew, and
   // how many shader programs it has had compiled. The programs are what a visitor waits for.
-  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[] };
+  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[]; shade: ReturnType<Stage['occlusion']> };
 }
 export type DeskPiece = Piece & Struck & DeskExtras;
 
@@ -176,7 +176,7 @@ export function createDesk(): DeskPiece {
       const q = new URLSearchParams(location.search), asked = q.get('only') as PartName | null;
       only = asked && PARTS.includes(asked) ? asked : null;
       if (q.get('lights') === '0') lights = { room: 1, lamp: 0, tablet: 0, monitor: 0, keys: 0, pc: 0, word: 0 };
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 40, bloom: { strength: 0.1, threshold: 2.3, radius: 0.22 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampTarget: [0, -0.05, 0.1], lampAngle: 0.9 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 40, bloom: { strength: 0.1, threshold: 2.3, radius: 0.22 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, aoKeep: true, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampTarget: [0, -0.05, 0.1], lampAngle: 0.9 });
       trueDarks(stage.renderer);
       finish(stage, RIM);
       const s = stage.scene;
@@ -296,7 +296,7 @@ export function createDesk(): DeskPiece {
     },
     stats() {
       const info = stage?.renderer.info.render;
-      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [] };
+      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [], shade: stage?.occlusion() ?? null };
     },
     setProgress() {},
     setWaterLight() {},
