@@ -164,6 +164,8 @@ void main(){
   }
   sum *= 1.0 - uHush * hush;` : ''}
   frag = vec4(sqrt(min(sum, ${LIGHT_MAX}.0) / ${LIGHT_MAX}.0), 0.0, 0.0, 1.0);
+  // The core's own amount is kept in blue as well, apart from a streak's: the last pass reads it there (NECK).
+  frag.b = frag.r;
 }`;
 
 // ---- sparks, forks of arc and the hot point at each leading end: thin streaks and small round lights
@@ -184,7 +186,9 @@ out vec4 frag;
 void main(){
   float d2 = vLight.x * vLight.x + vLight.z * vLight.z;
   float a = max(vLight.y, 0.0) * exp(-d2 * 3.2);
-  frag = vec4(sqrt(min(a, ${LIGHT_MAX}.0) / ${LIGHT_MAX}.0), 0.0, 0.0, 1.0);
+  // A streak's amount is kept in green as well, apart from the core's: the last pass reads it there (NECK).
+  float kept = sqrt(min(a, ${LIGHT_MAX}.0) / ${LIGHT_MAX}.0);
+  frag = vec4(kept, kept, 0.0, 1.0);
 }`;
 
 // ---- the glow: the light buffer made smaller step by step, then built back up
@@ -994,6 +998,29 @@ const RAIL_FIELD = `
 float sdRail(vec2 p, vec4 r, float thick){ vec2 e = r.zw - r.xy; float k = clamp(dot(p - r.xy, e) / dot(e, e), 0.0, 1.0); return length(p - r.xy - e * k) - thick; }
 `;
 
+// Over the core's neck, above the row where the stream's ribbon begins, the stream's own light is lifted off the
+// neck (the last pass, at its end), column by column, as far as the stream's own color is pale in that column
+// where its heart has all its light. So the pale is as wide over that row as the heart is under it, and stays so
+// while the heart swells and draws in, which it does every few seconds. A lift of one width did not: as wide as the
+// neck, the pale ran down wide and narrowed to the heart in a step at that row; as wide as the heart at its
+// narrowest, the seam was back beside it each time the heart swelled. Nothing the ribbon draws is lifted.
+// pale: the amounts of light between which a color turns pale. They are the ramp's own two (ramp(), its last line)
+// and are to be changed with them. reach: to each side of the stream's middle, how far the lift goes whole and
+// where it ends: the neck is not pale further out. up: over that row, where the lift begins and from where it is
+// whole. lit: how far past its beginning the stream's heart has all its light (BORN): the lift reads the stream's
+// color no higher than that. All in units. after: the seconds since the stream set off between which the lift
+// comes on, the neck being whole by the first. past: and how far past where its heart has all its light the
+// stream's leading end has run, in units, the neck's blunt end being clear of it by the first. streak: a spark, a
+// fork or a glint that lies over the neck is not the glow, and it is left as it was: the lift gives way to a
+// streak's own light, as that light is kept (the square root of an eighth of its amount), from the first of these,
+// and by the second nothing is lifted. edge: a graphics chip rounds a shape's edge to a part of a pixel before it
+// draws, a sixteenth at the coarsest, so within this much of that row, in screen pixels, the sum here cannot say
+// which row of pixels the ribbon begins on, and what the chip drew says it. foot: the lift reads the stream's light
+// on the canvas, and has none to read while the row it reads is under the canvas's foot. On a window wide enough
+// that the lift's top is on screen by then it would have come on in one frame of a scroll: it comes on between
+// these two instead, in pixels of the page, as that row comes up over the canvas's foot.
+export const NECK = { pale: [0.7, 1.6], reach: [2, 2.5], up: [60, 25], lit: BORN.lit, after: [0.5, 1], past: [16, 40], streak: [0.012, 0.06], edge: 0.07, foot: [4, 16] } as const;
+
 export const finalFrag = (float: boolean, n: Shapes = { cards: 1, posts: 0, rails: 0 }) => `${HEAD}
 ${packing(float)}
 in vec2 vUv;
@@ -1007,6 +1034,9 @@ uniform float uRailHalves[${Math.max(1, n.rails)}];
 uniform float uPage, uRelief;
 uniform sampler2D uMask;   // how much of each pixel a project card covers`}
 uniform vec2 uLit;         // down the page: where it begins to take the stream's light, and where it takes all of it
+uniform vec4 uNeck;        // the core's neck over the stream's first row: where the stream is across the page, the row its ribbon begins at down it, how much of the stream's light is lifted off the neck, 0 to 1, and the row its heart has all its light from
+uniform sampler2D uLight;  // the light as it was kept, pixel for pixel: a streak's own amount is in its green, the core's own in its blue
+uniform float uNear;       // how much of the glow that hugs the light is laid on it, as the pass that gives the light its color has it
 out vec4 frag;
 ${CLIP}${LIT}${RAMP}${NOISE}${TITLE_FIELD}${plain(n) ? '' : RAIL_FIELD}
 float shapes(vec2 p){
@@ -1045,4 +1075,28 @@ void main(){
   // Light is laid over the page, not added to it: WebKit throws away any color brighter than its own alpha, so every
   // pixel of light carries the alpha of its brightest channel. Over a page this dark the two look the same.
   frag = vec4(col, max(scene.a, max(col.r, max(col.g, col.b))));
+  // Over the row where its ribbon begins the stream's glow lies on the core's neck, and the neck's middle is paler
+  // than the glow. Laid over it, the glow covered it: the neck's last stretch dimmed to orange, and under it the
+  // stream began paler and brighter, in a flat seam across it. So there the stream's light is lifted off the neck,
+  // in each column by the share of pale in the stream's own color in that column where its heart has all its light,
+  // and the pale runs into the heart as wide as the heart is at that instant. Nothing solid is lifted, and nothing
+  // the ribbon draws: the lift ends on the last row of pixels over the ribbon's first. Where that row's middle is
+  // within a hair of the ribbon's edge (NECK.edge) the chip's rounding says whether the ribbon took the row, so
+  // there a pixel is lifted only if the core's own light was not kept on it. A spark that crosses the neck is not
+  // lifted either: where a streak's own light lies the lift gives way to it, and where there is none the sums are
+  // the same as without it.
+  float across = abs(p.x - uNeck.x) / uUnit, up = (uNeck.y - p.y) / uUnit, over = (uNeck.y - p.y) * uDpr;
+  if (uNeck.z > 0.0 && across < ${NECK.reach[1].toFixed(1)} && up < ${NECK.up[0].toFixed(1)} && over > -${NECK.edge}){
+    ivec2 here = ivec2(gl_FragCoord.xy), size = textureSize(uLight, 0);
+    // The stream's light in this column on its second row of pixels under where its heart has all its light, summed
+    // as it is before it is given its color: the core's own amount and the glow that lies on it. Rows are counted
+    // up from the foot of the kept light. Off the canvas there is none, and nothing is lifted.
+    int under = int(floor(float(size.y) * (1.0 - (uNeck.w - uView.y) / uView.w) - 0.5 - ${NECK.edge})) - 1;
+    vec4 kept = texelFetch(uLight, here, 0);
+    if (under >= 0 && (over > ${NECK.edge} || kept.b == 0.0)){
+      float heart = texelFetch(uLight, ivec2(here.x, under), 0).b;
+      float lit = heart * heart * ${LIGHT_MAX}.0 + UNPACK(textureLod(uGlow, vec2(vUv.x, (float(under) + 0.5) / float(size.y)), 0.0).rgb).r * uNear;
+      frag *= 1.0 - uNeck.z * (1.0 - scene.a) * smoothstep(${NECK.pale[0]}, ${NECK.pale[1]}, lit) * (1.0 - smoothstep(${NECK.reach[0].toFixed(1)}, ${NECK.reach[1].toFixed(1)}, across)) * (1.0 - smoothstep(${NECK.up[1].toFixed(1)}, ${NECK.up[0].toFixed(1)}, up)) * (1.0 - smoothstep(${NECK.streak[0]}, ${NECK.streak[1]}, kept.g));
+    }
+  }
 }`;

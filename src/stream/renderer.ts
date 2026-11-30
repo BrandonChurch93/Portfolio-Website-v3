@@ -77,6 +77,7 @@ export interface Frame {
   end: number;                                   // where the second side's own core ends, if the two meet again
   from?: number;                                 // where along the route the stream begins, when that is not its top
   ground?: [number, number];                     // down the page: where the page begins to take the stream's light, and where it takes all of it
+  neck?: [number, number, number, number];       // the core's neck over the stream's first row: where the stream is across the page, the row its ribbon begins at down it, how much of the stream's light is lifted off the neck, 0 to 1, and the row its heart has all its light from
   presence: number;                              // 0 on a narrow screen to 1 on a wide one
   look: Look;
   core: Float32Array;
@@ -736,11 +737,18 @@ export class StreamRenderer {
     this.lit(P.final, f);
     this.glow(P.final);
     this.field(P.final, f.unit);
+    // The light as it was kept, on a unit of its own: over the neck the last pass reads where a streak lies, and how
+    // pale the stream is under it (NECK), for which it has the glow's share as the light pass does.
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, this.light.tex);
+    gl.uniform1i(P.final.u('uLight'), 7);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.whole.tex);
     gl.uniform1i(P.final.u('uScene'), 0);
     gl.uniform1f(P.final.u('uPage'), GLOW.page + GLOW.more.page * f.presence);
     gl.uniform2f(P.final.u('uLit'), f.ground ? f.ground[0] : -1e9, f.ground ? f.ground[1] : -1e9 + 1);
+    gl.uniform4f(P.final.u('uNeck'), f.neck ? f.neck[0] : 0, f.neck ? f.neck[1] : 0, f.neck ? f.neck[2] : 0, f.neck ? f.neck[3] : 0);
+    gl.uniform1f(P.final.u('uNear'), GLOW.nearGain);
     gl.uniform1f(P.final.u('uRelief'), this.title || this.cards.length ? 1 : 0);
     if (this.shapes.cards > 1 || this.shapes.posts || this.shapes.rails) {
       const n = this.shapes;

@@ -10,9 +10,9 @@ import { tiers } from '../world/tier';
 import { STREAM, STREAM_BUDGET, STREAM_BUDGET_HELD, STREAM_STEP, unitFor, type StreamBudget } from './config';
 import { hash, seeded } from './rand';
 import { CORE_FLOATS, INSTANCE_FLOATS, KINDS, LAYERS, STREAK_FLOATS, StreamRenderer, type Bar, type CardShape, type Frame, type PlateCard, type PostShape, type RailShape, type TitleField } from './renderer';
-import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Route } from './route';
+import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Dark, type Route } from './route';
 import { join } from './join';
-import { CORE_HALF, SWELLS } from './shaders';
+import { CORE_HALF, NECK, SWELLS } from './shaders';
 import { buildShards, facetKind, FIRST_KINDS, type Look } from './shards';
 import { FORK_FLOATS, LOOSE_FLOATS, SPARK_FLOATS, StreamSim } from './sim';
 import type { State, Swap } from './surge';
@@ -60,8 +60,10 @@ export interface PlanContext { box(el: Element): Box; width: number; bottom: num
 // stream down along a stretch where something else should hold the eye.
 // falls are places the stream's own light stands as a fall, apart from its route: across the page, from how far down
 // it to how far, and the share of the stream's width each has. They are drawn as the core is, with nothing riding.
+// neck says whether what the stream leaves is there and drawn, with the neck of light the stream begins under: the
+// stream's own light is lifted off that neck only while it is (see NECK).
 export interface Fall { x: number; from: number; to: number; wide: number }
-export interface Planned { route: Route; rails?: (since: (cue: string) => number) => RailShape[]; after?: (t: number) => void; off?: (x: number, y: number) => boolean; quiet?: (s: number) => number; falls?: Fall[] }
+export interface Planned { route: Route; rails?: (since: (cue: string) => number) => RailShape[]; after?: (t: number) => void; off?: (x: number, y: number) => boolean; quiet?: (s: number) => number; falls?: Fall[]; neck?: () => boolean }
 
 // The Work section's parts, as they are on the page. A post or the rail that is not shown is left out of the route.
 // rows are the rows of cards, top to bottom. sets holds the cards by category, sets[category][place], the places
@@ -108,6 +110,7 @@ const HOLD_TIME = 20;
 const STILL_TIME = 20;
 const TAU = Math.PI * 2;
 const tmp = new Float32Array(4);
+const smooth = (k: number): number => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
 // How much of its full size a thrown shard has: it grows as it is thrown and shrinks away over the end of its life.
 const thrownShare = (age: number, life: number) => Math.min(1, age / 0.07) * Math.min(1, (life - age) / (life * S.loose.fade));
 
@@ -452,6 +455,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         planned = pre ? {
           route: next.route,
           falls: [...(pre.falls ?? []), ...(under.falls ?? [])],
+          neck: pre.neck ?? under.neck,
           rails: pre.rails || under.rails ? (since) => [...(pre.rails?.(since) ?? []), ...(under.rails?.(since) ?? [])] : undefined,
           after: (t) => { pre.after?.(t); under.after?.(t); },
           off: (x, y) => !!pre.off?.(x, y) || !!under.off?.(x, y),
@@ -740,6 +744,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     return k;
   };
 
+  // Where the stream begins part way down its route, its ribbon begins at the first step it is as good as whole
+  // at (0.97 of its width). Opened from a point across the steps before, its heart was drawn slanted across
+  // them: a short pale hooked stroke beside the stream. From that step down it is laid as it was.
+  const firstStep = (born: Dark, step: number): number => Math.ceil((born.to + 0.97 * (born.ease?.[1] ?? 3 * unit)) / step - 1e-6);
+
   // ---- the core: a ribbon down each side, as far as its leading end
   const fillCore = (top: number, bottom: number, runs: [number, number, number, number]): void => {
     if (!route || !sim) return;
@@ -751,11 +760,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // The second side's own core runs from the parting to where the two sides meet again.
       const to = b === 1 ? Math.min(head, route.join[1]) : head;
       if (head > from + 1) {
-        // Where the stream begins part way down its route, its ribbon begins at the first step it is as good as whole
-        // at (0.97 of its width). Opened from a point across the steps before, its heart was drawn slanted across
-        // them: a short pale hooked stroke beside the stream. From that step down it is laid as it was.
         const born = b === 0 ? route.dark?.find((d) => d.source && d.core) : undefined;
-        const i0 = born ? Math.ceil((born.to + 0.97 * (born.ease?.[1] ?? 3 * unit)) / br.step - 1e-6) : Math.floor(from / br.step), i1 = Math.floor(to / br.step);
+        const i0 = born ? firstStep(born, br.step) : Math.floor(from / br.step), i1 = Math.floor(to / br.step);
         const lay = (x: number, y: number, tx: number, ty: number, s: number, hold: number) => {
           const w = (route!.dark ? CORE_HALF * unit * shownAt(s, true) : CORE_HALF * unit) * (planned?.quiet?.(s) ?? 1);
           if (surging) { shove(b, s, tx, ty, hold, y); x += push[0]; y += push[1]; }
@@ -1067,6 +1073,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const runs: [number, number, number, number] = [0, 0, 0, 0];
   const falls: number[] = [];
   const ground: [number, number] = [0, 1];
+  const neck: [number, number, number, number] = [0, 0, 0, 0];
   const GLINTS = 220;
   const glint = new Float32Array(GLINTS * 6);
   let glints = 0;
@@ -1204,8 +1211,28 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // only from there down, coming to the whole of it over a little way.
     const born = route.dark?.find((d) => d.source);
     if (born) { at(route.branches[0], born.to, tmp); ground[0] = tmp[1]; ground[1] = tmp[1] + S.hero.lit * unit; }
+    // Under the hero's core the world's neck of light runs down to the row where the stream's ribbon begins. Over
+    // that row the stream's own light is lifted off the neck's pale middle (the last pass), once the neck there
+    // is whole: the world brings it up over the half second after the stream sets off, and its blunt end follows
+    // the stream's leading end down. Nothing is lifted while the world is not there to draw it, which the page
+    // says (neck): on a narrow screen the world is one picture, and it never is.
+    neck[2] = 0;
+    if (born?.core && cueAt('off') >= 0 && planned?.neck?.()) {
+      // edge is the ribbon's first step: the lift ends over it, and takes nothing the ribbon draws. short is how far
+      // that step is short of where the stream's heart has all its light, which at four widths in ten it is: the
+      // ribbon's first rows are left as they are drawn there. The lift takes its width from the stream's color
+      // where the heart has all its light (whole), as the canvas has it, so it comes on as that row comes up over
+      // the canvas's foot.
+      const br = route.branches[0], edge = firstStep(born, br.step) * br.step, short = Math.max(0, born.to + NECK.lit * unit - edge);
+      const past = ((still ? br.len : sim.head[0]) - edge - short) / unit;
+      at(br, edge + short, tmp);
+      neck[3] = tmp[1];
+      neck[2] = smooth((sinceOf('off') - NECK.after[0]) / (NECK.after[1] - NECK.after[0])) * smooth((past - NECK.past[0]) / (NECK.past[1] - NECK.past[0])) * smooth((canvasTop + cssH - tmp[1] - NECK.foot[0]) / (NECK.foot[1] - NECK.foot[0]));
+      at(br, edge, tmp);
+      neck[0] = tmp[0]; neck[1] = tmp[1];
+    }
     const f: Frame = {
-      view: [0, canvasTop, cssW, cssH], time: now, unit, lamp: [lx, ly, lz, 0.5 + 0.5 * led], energy: [sim.energy[0], sim.energy[1]], split: route.split / unit, end: route.join[1] / unit, from: born ? born.to / unit : 0, ground: born ? ground : undefined, look, presence,
+      view: [0, canvasTop, cssW, cssH], time: now, unit, lamp: [lx, ly, lz, 0.5 + 0.5 * led], energy: [sim.energy[0], sim.energy[1]], split: route.split / unit, end: route.join[1] / unit, from: born ? born.to / unit : 0, ground: born ? ground : undefined, neck: neck[2] > 0 ? neck : undefined, look, presence,
       core, coreRuns: runs, falls, streaks, streakCount, shards, lots, plates: stood, swell, hush: swell ? hush : undefined,
       // A lit face is never quite steady: it breathes a little, as coals do. It flares as a surge passes its stone.
       lit: stones.map((i, k) => sim!.on[i] * (still ? 1 : 0.92 + 0.08 * Math.sin(now * 2.3 + i) * Math.sin(now * 1.1 + i * 1.7)) * (Z ? Math.sqrt(1 + S.change.flare * Z.stone[k ? 1 : 0]) : 1)),
