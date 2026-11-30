@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-11-30 · The rules file's line on how every other piece proves it left the stream alone names every place it lives (Fable, web chat)
+
+- **What was mended.** `RULES.md` 3.14 says that for every piece outside `src/stream` the test shot at `/lab/stream` and the approved buttons draw what they draw today, and quotes "Stills from before and after agree." Its cite named one heading, "The stream through Work" of Nov 12, whose "What stays exactly as approved" speaks of the test shot alone, and `QUALITY.md`'s part on the stream with no heading. The approved buttons join the test shot in three agreements of Nov 13, each under its own "What stays exactly as approved": "The second pass on the Work page" ("The approved buttons draw what they draw today wherever the stream is not on them."), "When the category changes" and "The fourth pass on the Work page" ("pixel for pixel"). The words quoted are number 22 of "The second pass on the Work page" in `QUALITY.md`. The cite now names all five places and says what each one carries.
+- **What did not change.** The rule's own words, and every other line of the file. Nothing built changes. Not on `main`.
+- **Why, and whose word it is.** The rules file's head: where it and the archive differ, the archive stands and the file is mended. Found by the helper that reads the records against his rules file. Each place was read here in `BRIEF.md` and `QUALITY.md` of this branch before the cite was written. What the cite says is Fable's ruling, and not his words.
+
 ## 2026-11-29 · Pull request 14 is on `main` on his word, with three more answers of his (Fable, web chat)
 
 - **What Brandon said.** Nov 29, at about 6:25 PM MT, typed in the web chat: "I’ll go with your recommendations." He was answering a message of about 6:05 PM that put three new questions to him, each with a still, and closed with Fable's recommendation: reply "merge 14, yes on 254, New A on 252, no on 253". Read as those four answers and no other: Fable's reading, his to correct. Each is in `BRIEF.md` (How we work, "How the page looks changes only from a list he has picked from", its "Four answers at once", and the four places it names) and in `RULES.md` (3.12, 4.10, 5.14, 5.52).
