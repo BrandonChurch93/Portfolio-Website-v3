@@ -21,6 +21,10 @@ const FEW = 6, MANY = 10;
 // at most to a column, and never fewer than four shares, which would be thumbnails taller than they are wide.
 const RAIL = { least: 4, most: 6 };
 const rows = (n: number, most: number) => Math.ceil(n / Math.ceil(n / most));
+// How many columns the rail is. The stylesheet makes the rail that many thumbnails wide by rule and does not take
+// its width from the thumbnails in it: a browser can draw the page before it has read as far as them, and the
+// large one was then drawn wider for that frame and narrower when they came (number 246).
+const columns = (n: number) => Math.ceil(n / Math.min(Math.max(n, RAIL.least), RAIL.most));
 
 export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: Shot[]; aspect: number; rail?: 'side' | 'under'; label: string; under?: ReactNode }) {
   const [at, setAt] = useState(0);
@@ -136,7 +140,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   const pill = <span className={styles.pill}>{words.standIn}</span>;
   const play = <span className={styles.play} aria-hidden="true" />;
   return (
-    <div className={styles.viewer} data-rail={rail} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--frame': frame(aspect), '--edge': EDGE } as CSSProperties}>
+    <div className={styles.viewer} data-rail={rail} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--columns': columns(n), '--frame': frame(aspect), '--edge': EDGE } as CSSProperties}>
       <div className={styles.stage}>
         <Framed aspect={aspect}>
           <div className={styles.window}>
