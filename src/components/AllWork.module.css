@@ -198,6 +198,22 @@
   margin-top: clamp(1.5rem, 3.4vw, 2.25rem);
 }
 
+/* While one card is awake the others step back a shade (number 98, WorkCard.module.css; AllWork.tsx marks this
+   grid as a set, number 242). On the home page they wait 0.1 s before they come back. Here a visitor runs the
+   pointer down many cards and is on none of them in every room between two: with that wait the whole wall would
+   start back and be taken again at each room. So while the pointer is inside the grid they wait 0.45 s. Off the
+   grid it is the home page's wait. --shade-woken goes with a longer wait: see the shade's own note. Only where a
+   pointer can hover, as the shade itself. */
+@media (hover: hover) {
+  .grid {
+    --shade-woken: transparent;
+  }
+
+  .grid:hover {
+    --shade-wait: 0.45s;
+  }
+}
+
 .close {
   display: grid;
   justify-items: center;
