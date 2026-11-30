@@ -114,12 +114,13 @@ const RING = 3, KEPT = 3;
 // tree the picture is left empty where it was, within KEPT less UNDER of the tree's cover. The rim is two pixels wide
 // and no longer one, and beside the open sky the picture is left empty under the inner one alone, where it was.
 const UNDER = 2;
-// A handheld is left laid out as it was before number 191, wrong arithmetic and all. Its canvas's ratio is no simple
-// number, so its buffer is a part of a pixel over in its width at almost any size: the map below is laid out by that
-// width, comes out empty, and no patch is kept round a tree. That is how an iPad given the live world has looked
-// since the map was written. What a handheld should keep round its trees is number 273. Until then: the two numbers
-// as they were, the map laid out and read as it was, and the shader's own lines as they were.
-const WAS = { kept: 2, under: 1 };
+// On a handheld nothing is kept round a tree (number 273): the trees' cover is not drawn there, so the map below is
+// empty and the picture lies under every tree's edge. The map has one reason, an edge brighter than its cover over a
+// picture, and number 192 meets it everywhere: what still leaves the canvas brighter than its cover is a pixel or
+// three, by one level of 255. A patch there would mend those and no more, and be city drawn at the canvas's density,
+// soft beside the picture. Before this rule a slip in the map's arithmetic emptied the map wherever a handheld's
+// buffer was a part of a pixel over in its width, and where it was whole (an iPad 1180 wide at the low grade, its
+// canvas's ratio 1) patches were kept.
 
 export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): Sharp | null {
   const finish = stage.composer.passes.find((p) => (p as ShaderPass).material?.name === 'finish') as ShaderPass | undefined;
@@ -172,7 +173,8 @@ void main() {
 	sharpMain();
 	if ( sharpKeep < 0.5 ) gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 );
 }`;
-  // On a handheld the shader's own lines are as they were (WAS, above).
+  // On a handheld the shader's own lines are as they were: nothing is kept there (number 273), so no cleared pixel
+  // touches a kept one.
   const hand = handheld();
   const WAS_MAIN = 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nvoid main() {\n\tif ( uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ) { gl_FragColor = vec4( 0.0, 0.0, 0.0, - 1.0 ); return; }';
   const on = { value: 0 }, keeps = { value: keep };
@@ -266,9 +268,9 @@ void main() {
   let shut: { wide: number; top: number; tall: number; at: Uint8Array; rim: Uint8Array } | null = null, shutting: Promise<void> | null = null, made = 0;
   const spread = (px: Uint8Array, cw: number, ch: number) => {
     // The canvas has whole rows and whole columns, and the buffer's size may be a part of a pixel over (a stage 1799
-    // tall at 1.5 is 2698.5): the map is laid out, and read, by the whole ones. All but on a handheld (WAS, above).
-    const read = stage.composer.readBuffer, W = hand ? read.width : Math.floor(read.width), H = read.height, k = H / stage.height, b = parts!.band;
-    const far = hand ? WAS.kept : KEPT, E = far - (hand ? WAS.under : UNDER);
+    // tall at 1.5 is 2698.5): the map is laid out, and read, by the whole ones.
+    const read = stage.composer.readBuffer, W = Math.floor(read.width), H = read.height, k = H / stage.height, b = parts!.band;
+    const far = KEPT, E = far - UNDER;
     const top = Math.floor(b[0] * k), tall = Math.ceil(b[1] * k) - top, at = new Uint8Array(W * tall), empty = new Uint8Array(W * tall);
     // The cleared pixels that touch a kept one: what is within one more pixel of a tree's cover than the kept are.
     const beside = new Uint8Array(W * tall), B = far + 1;
@@ -293,7 +295,7 @@ void main() {
     }
     keep.dispose();
     // Kept 255, cleared beside a kept one 64, cleared 0: a twin clears under a half, a still thing leaves at once under an eighth.
-    keep = new THREE.DataTexture(at.map((v, i) => (v ? 255 : hand ? 0 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
+    keep = new THREE.DataTexture(at.map((v, i) => (v ? 255 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
     keep.magFilter = keep.minFilter = THREE.NearestFilter;
     keep.unpackAlignment = 1;
     keep.needsUpdate = true;
@@ -301,8 +303,8 @@ void main() {
     keeps.value = keep;
     // Half a row over, the lookup fell on the line between two rows of the map and a drawer took either. Half a column
     // over, each row of the map lay half a pixel further along than the one above it.
-    held.set(1 / W, hand ? H : Math.floor(H), top, 1 / tall);
-    shut = { wide: W, top, tall, at: empty, rim: hand ? at : inner };
+    held.set(1 / W, Math.floor(H), top, 1 / tall);
+    shut = { wide: W, top, tall, at: empty, rim: inner };
   };
   const drawn = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine;
   const sideOf = (m: THREE.Mesh): THREE.Side => (Array.isArray(m.material) ? m.material[0] : m.material).side;
@@ -458,7 +460,8 @@ void main() {
       canvas.after(under);
       under.style.top = `${(100 * p.band[0]) / stage.height}%`;
       under.style.height = `${(100 * rows) / d / stage.height}%`;
-      // The twins that clear, and the trees' cover in the band, at a quarter of the canvas's density.
+      // The twins that clear, and the trees' cover in the band, at a quarter of the canvas's density. On a handheld
+      // no cover is drawn: the map keeps nothing there (number 273).
       for (const m of p.laid) {
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, clearer(sideOf(m)));
@@ -469,9 +472,9 @@ void main() {
         t.renderOrder = 1e6;
         twins.add(t);
       }
-      const read = stage.composer.readBuffer, W = hand ? read.width : Math.floor(read.width), H = read.height, k = H / stage.height;
+      const read = stage.composer.readBuffer, W = Math.floor(read.width), H = read.height, k = H / stage.height;
       cover.setSize(Math.max(1, Math.ceil(W * COVER)), Math.max(1, Math.ceil((p.band[1] - p.band[0]) * k * COVER)));
-      if (p.over.length) alone(p.over, cover, p.band[0], p.band[1] - p.band[0]);
+      if (p.over.length && !hand) alone(p.over, cover, p.band[0], p.band[1] - p.band[0]);
       else { const prev = r.getRenderTarget(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(); r.setRenderTarget(cover); r.setClearColor(0x000000, 0); r.clear(); r.setClearColor(clear, alpha); r.setRenderTarget(prev); }
       const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4);
       shut = null;
