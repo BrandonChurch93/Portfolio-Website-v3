@@ -532,7 +532,11 @@ class PlateRenderer {
     // Plates keep crisp words: the device's own ratio up to 3x, and never under 2x, because at 1x the cut walls of
     // small letters swallow their strokes. On a 1x screen the browser scales the plate down, which smooths it.
     // The low tier caps at 2x. Plates redraw only on change.
-    const dpr = Math.min(Math.max(devicePixelRatio || 1, 2), tiers.get() === 'low' ? 2 : 3);
+    // The one exception: between 1x and 2x (Windows at a Scale of 125, 150 or 175 percent, or a page zoomed to there)
+    // a plate is made on the screen's own pixels. Made at 2x there, the browser shrank it to fit and smoothed every
+    // stroke. His pick from trial 133, Nov 29. At 1x, and at 2x and over, nothing is changed.
+    const own = devicePixelRatio || 1;
+    const dpr = own > 1 && own < 2 ? own : Math.min(Math.max(own, 2), tiers.get() === 'low' ? 2 : 3);
     // A button is as wide as its words, 186.61 px, and a canvas in a box of part px is fitted by each browser in its
     // own way. Chrome and Firefox snap the box to the screen's px, and there a plate keeps every pixel and is made as
     // it always was. WebKit paints a 2D canvas into a box of whole CSS px (HTMLCanvasElement::paint, snappedIntRect),
@@ -670,8 +674,9 @@ class PlateRenderer {
   private raise(p: Plate, r: DOMRect): void {
     const mask = p.mask;
     const d = devicePixelRatio || 1;
-    // Only where a plate's pixels are the screen's: under 2x a plate is made at 2x and the browser brings it down,
-    // lit or not, and a second picture would be no sharper there (measured at 1x, 1.25x and 1.5x, Nov 29).
+    // Only where a plate's pixels are the screen's: at 1x a plate is made at 2x and the browser brings it down, lit
+    // or not, and a second picture would be no sharper there (measured at 1x, Nov 29). Between 1x and 2x a plate is
+    // made on the screen's own pixels (measure), so there a button is made again as it is at 2x.
     if (!mask || !this.gl || p.raised || p.dpr !== d) return;
     const cs = getComputedStyle(p.host);
     const sx = r.width / parseFloat(cs.width), sy = r.height / parseFloat(cs.height);
