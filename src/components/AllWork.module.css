@@ -230,9 +230,12 @@
    its own size (WorkCard.module.css). That is a window 667 px wide. From 780 px the grid's own rule gives two
    already, so this one ends there, and under 780 the grid is too narrow for three of them. --least is that 290
    px by one name: the columns here and the lone card's switch above both read it, so the two turn at the same
-   width. It goes by the window's width, as every rule of this grid does. The one height in it, 480 px, leaves
-   a phone held sideways as it is: that screen is another piece's (number 131). */
-@media (max-width: 779.98px) and (min-height: 480px) {
+   width. It goes by the window's width, as every rule of this grid does. The one height in it, 640 px, leaves
+   a phone held sideways and a small window that lies on its side as they are: under 780 px wide such a window is
+   another piece's up to that height (number 131, further down this file). At 480 px the two met from 700 px
+   wide: the columns were that piece's, one card on its side, while --least was still this rule's, so a lone
+   card was halved and stood upright, 290 px wide, in a window whose other categories lay on their side. */
+@media (max-width: 779.98px) and (min-height: 640px) {
   .grid {
     --least: 18.125rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
@@ -280,7 +283,10 @@
    Under 480 px tall, under a finger or under a mouse. From there to 640 px tall only where one card fits across
    anyway, which is under 780 px wide: a card alone in its row lies on its side on those screens, whatever page it
    is on (the card's own rule in WorkCard.module.css reads the card's width), and here it is no wider than the
-   home page's. A window from 480 px tall and from 780 px wide keeps its two upright cards across: one column of
+   home page's. The rule above for an open folding phone (number 156) begins at 640 px tall so that this stays
+   so: begun at 480 px it stood two cards of 290 px across from 667 px wide, and this rule, which comes later,
+   held the columns over it while a lone card still read that rule's --least and stood upright.
+   A window from 480 px tall and from 780 px wide keeps its two upright cards across: one column of
    cards on their side stood bare in it and showed no more of a card, since every card is whole in it from 509 to
    583 px tall, by its width (measured: 523 at 780 wide, 509 at 800, 540 at 900, 565 at 1024, 583 at 1099). Shorter
    than that they are not all whole, as they were not before this rule.
