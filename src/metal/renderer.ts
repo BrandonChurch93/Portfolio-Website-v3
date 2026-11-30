@@ -45,9 +45,20 @@ interface Plate extends PlateEntry {
   b1: WebGLTexture | null;
   photoTex: WebGLTexture | null;
   photoAspect: number;
+  // How much of a card's picture is in, 0 to 1. Under 1 only while a picture that came late is brought in.
+  photoIn: number;
   videoEl: HTMLVideoElement | null;
   loopEl: HTMLVideoElement | null;
   loopTex: WebGLTexture | null;
+  // The card's own colors have been whole since it was last at rest: its loop runs (frame). Once the loop has then
+  // moved on from its start it is in the window (draw), until the card is at rest again.
+  loopRuns: boolean;
+  loopShows: boolean;
+  // The loop's clock as the page last read it playing, and when, with the film it was read from (EARLY). `from` is
+  // the earliest moment the film's present turn can have begun by every reading of it, `due` that it was seen to
+  // turn early and waits for its mend, `n` how many times that film has been mended, `parked` that it stands paused
+  // while the mend's own seek runs.
+  lap: { el: HTMLVideoElement | null; t: number; at: number; from: number; due: boolean; n: number; parked: boolean };
   // A card turns as one thing, words and all: the element that holds both is turned, not the plate's own canvas.
   area: HTMLElement | null;
   visible: boolean;
@@ -138,14 +149,33 @@ function texture(gl: GL, w: number, h: number, internal: number, format: number,
   return t;
 }
 
+// Seconds for a card's picture to come in, where the card stood on the screen with its window empty before it came.
+const PHOTO_IN = 0.2;
 // Seconds for the pointer's light to come up, and to go once the pointer has left.
 const HOVER = { rise: 0.5, fall: 0.2 };
 // A card wakes quicker than a button's light comes up: its picture changing is a bigger event, and it must not drag.
 const WAKE = { rise: 0.3, fall: 0.22 };
 // The longest a put away plate waits for the page to be idle before it is made anyway, in milliseconds.
 const IDLE_MS = 1200;
+// A loop that turns back before its end. Safari's engine for Linux takes the end of its reading of a looping film
+// for the end of its showing and turns it then, so the film's last half second and more is never seen; the other
+// engines turn at the end. It is told by what the film does and not by the browser's name: while the film plays its
+// clock falls by more than `fall`, to within `margin` of the start, and by the page's own count the turn that ended
+// there had played more than `margin` less than the film's length. Seconds. The count takes the earliest start the
+// turn's readings allow, so a slow frame, a reading that lags and a page that was hidden can only make a turn look
+// longer, never shorter; a film that is paused, sought by the page or made again is not counted at all (frame,
+// seekVideos). `tries` is how often the mend is tried on one film; a film that turns early after that is left as
+// the browser plays it (mendLoop).
+const EARLY = { fall: 0.5, margin: 0.25, tries: 2 };
 
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
+
+// A plate's lean follows the pointer by the clock and not by the frame: in `pace` seconds what is left of the turn
+// falls to 1/e of itself, on a screen of any rate. 0.055 keeps what a screen at 120 frames a second showed when the
+// lean moved a set share, 0.14, of what was left each frame (0.11 would keep a 60 a second screen's). Once what is
+// left is under `rest` radians the lean steps onto its goal: a plate that is left comes back to no turn at all, and
+// whatever asks whether it is turned (the stream does, of a card) is told no.
+const LEAN = { pace: 0.055, rest: 1e-5 };
 
 // The one plate renderer: a single WebGL2 context, off the page, that draws every plate and copies it to the plate's
 // own canvas. Plates bake once per size and redraw only when the lamp, their place in the viewport, the stream or
@@ -300,7 +330,8 @@ class PlateRenderer {
     const ctx = entry.canvas.getContext('2d');
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
-      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, videoEl: null, loopEl: null, loopTex: null,
+      ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null, loopRuns: false, loopShows: false,
+      lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
@@ -351,7 +382,7 @@ class PlateRenderer {
     // And it can keep the last closure a piece of compiled code was run with, a bake's among them, long after: the
     // plate that closure holds must not hold the page it stood in.
     const gone = p as unknown as Record<string, unknown>;
-    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'photo']) gone[k] = null;
+    for (const k of ['host', 'canvas', 'ctx', 'area', 'onState', 'mask', 'b0', 'b1', 'photoTex', 'loopTex', 'videoEl', 'loopEl', 'lap', 'photo']) gone[k] = null;
   }
 
   // Tilt toward the cursor, a few degrees, eased in frame().
@@ -517,6 +548,16 @@ class PlateRenderer {
       if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
       p.photoTex = t;
       p.photoAspect = im.naturalWidth / im.naturalHeight;
+      // A card that stood on the screen with its window empty gets its picture over PHOTO_IN seconds (frame). One
+      // that was not yet drawn, is put away or is off the screen has it whole, and so has every card where less
+      // motion is asked for or the clock is frozen. settle() waits for the picture to be whole.
+      if (p.spec.kind === 'card' && p.mask && p.visible && p.shown && !this.still && !clock.isFrozen()) {
+        p.photoIn = 0;
+        registry.track(new Promise<void>((resolve) => {
+          const wait = (): void => { if (p.photoIn < 1 && this.plates.has(p) && !this.broken) requestAnimationFrame(wait); else resolve(); };
+          wait();
+        }));
+      }
       p.sig = '';
     }).catch(() => undefined));
   }
@@ -537,6 +578,24 @@ class PlateRenderer {
     v.src = p.photo.loop;
     p.loopEl = v;
     this.keep(v);
+  }
+
+  // A loop that turned early (EARLY). The mend is what the page does anyway between a card's rest and its next
+  // wake, and after which that engine turns the film at its end: pause, the clock to the start, play again once
+  // that seek is done (frame). The loop stays the browser's own and plays on from what the browser holds, so
+  // nothing is fetched. It is done while the film plays and not while the browser's own turn is still in hand
+  // (frame): a seek that meets the browser's own mends nothing, and neither does one to where the clock already
+  // stands. A film that has had EARLY.tries of that is watched no more and plays as the browser plays it (frame).
+  // The page does not take its turning over: a film the page played again at its end was fetched whole again at
+  // every turn in that engine.
+  private mendLoop(p: Plate, v: HTMLVideoElement): void {
+    const k = p.lap;
+    k.t = -1;
+    k.due = false;
+    k.n++;
+    v.pause();
+    v.currentTime = 0;
+    k.parked = true;
   }
 
   // Where the cards' loops are kept: in the page, so that every engine plays them, and where no one sees or reaches
@@ -737,7 +796,9 @@ class PlateRenderer {
     if (!this.gl || this.broken) return;
     const t0 = performance.now();
     const frozen = clock.isFrozen();
-    const k = frozen ? 1 : 0.14;
+    // The share of what is left that the lean moves in this frame. A frozen clock shows the lean whole, and a frame
+    // in which no time has passed moves nothing.
+    const k = frozen ? 1 : 1 - Math.exp(-dt / LEAN.pace);
     // Every plate's place is read before anything is written, so the page lays out once a frame, not once a plate.
     const rects = this.rects;
     rects.clear();
@@ -745,9 +806,15 @@ class PlateRenderer {
     for (const p of this.plates) {
       const dx = p.tilt.gx - p.tilt.x;
       const dy = p.tilt.gy - p.tilt.y;
-      if (Math.abs(dx) + Math.abs(dy) > 1e-5) {
-        p.tilt.x += dx * k;
-        p.tilt.y += dy * k;
+      const left = Math.abs(dx) + Math.abs(dy);
+      if (left > 0 && (k > 0 || left <= LEAN.rest)) {
+        if (k < 1 && left > LEAN.rest) {
+          p.tilt.x += dx * k;
+          p.tilt.y += dy * k;
+        } else {
+          p.tilt.x = p.tilt.gx;
+          p.tilt.y = p.tilt.gy;
+        }
         // A button leans in its light only. Turning its canvas as well moved it under half a pixel and softened its words.
         if (p.area) {
           p.area.style.setProperty('--turn-x', `${(p.tilt.x * 57.2958).toFixed(3)}deg`);
@@ -766,8 +833,15 @@ class PlateRenderer {
         h.v = h.goal > h.v ? Math.min(h.goal, h.v + dt / T.rise) : Math.max(h.goal, h.v - dt / T.fall);
       }
     }
-    // A card's loop plays while the card is awake, and goes back to its first frame once the card is at rest again.
-    // A frozen clock seeks it instead (seekVideos).
+    // A picture that came late comes in (loadPhoto). A frozen clock shows it whole, and so does a plate that has
+    // let its picture go. The plate is drawn again on each step, whatever the tier.
+    for (const p of this.plates) {
+      if (p.photoIn >= 1) continue;
+      p.photoIn = frozen || this.still || !p.photoTex ? 1 : Math.min(1, p.photoIn + dt / PHOTO_IN);
+      p.sig = '';
+    }
+    // A card's loop plays once the card's own colors are whole, and goes back to its first frame once the card is at
+    // rest again. A frozen clock seeks it instead (seekVideos).
     if (!frozen) for (const p of this.plates) {
       // A card that was put away when it was made has no loop until it is shown.
       if (!p.loopEl) this.loadLoop(p);
@@ -777,8 +851,37 @@ class PlateRenderer {
       // else. A card that is put away asks for none of it and does not play.
       const want = p.hover.goal > 0 && p.visible && p.shown && !this.still;
       if (want && v.preload !== 'auto') v.preload = 'auto';
-      if (want && v.paused) v.play().catch(() => undefined);
+      const k = p.lap;
+      if (k.el !== v) { k.el = v; k.t = -1; k.due = false; k.n = 0; k.parked = false; }
+      // A film the mend has paused plays again when the mend's seek is done and not before (mendLoop). If its card
+      // has gone back to rest meanwhile, it stays as a card at rest has it.
+      if (k.parked) { k.parked = want && v.seeking; if (k.parked) continue; }
+      // While the colors come up, the bronze of the still picture is in the window as well, and a loop that moved
+      // under it showed as two pictures at once. So the loop waits on its first frame until the colors are whole,
+      // then runs until the card is at rest again: through the fall, and on if the pointer comes back during it. A
+      // loop that has nothing yet is told to play at once, as it was, so that every browser fetches it; one whose
+      // first frame is in before the colors are whole is put back to wait.
+      if (p.hover.v >= 1) p.loopRuns = true;
+      else if (p.hover.v === 0) p.loopRuns = p.loopShows = false;
+      const run = want && (p.loopRuns || (v.readyState < 2 && !v.seeking));
+      if (run && v.paused) v.play().catch(() => undefined);
+      else if (want && !run && !v.paused) { v.pause(); if (v.currentTime > 0) v.currentTime = 0; }
       else if (!want && !v.paused && p.hover.v === 0) { v.pause(); v.currentTime = 0; }
+      if (p.loopRuns && !v.paused && v.currentTime > 0) p.loopShows = true;
+      // The watch for an early turn (EARLY), on a film that is wanted and playing and has tries left.
+      if (!want || v.paused || k.n >= EARLY.tries) { k.t = -1; k.due = false; continue; }
+      const t = v.currentTime, d = v.duration, at = performance.now() / 1000, from = at - t;
+      if (!k.due) {
+        if (k.t < 0) k.from = from;
+        else if (t < k.t - EARLY.fall) {
+          // The clock fell back: a turn. By the page's count the turn that ended had played `from - k.from` seconds.
+          k.due = d < Infinity && t <= at - k.at + EARLY.margin && d - (from - k.from) > EARLY.margin;
+          k.from = from;
+        } else if (from < k.from) k.from = from;
+        k.t = t;
+        k.at = at;
+      }
+      if (k.due && !v.seeking && t > 0.01) this.mendLoop(p, v);
     }
     this.frameMs = performance.now() - t0;
   }
@@ -809,7 +912,10 @@ class PlateRenderer {
     const r = rect ?? p.host.getBoundingClientRect();
     const L = lamp.get();
     const video = p.videoEl && p.videoEl.readyState >= 2;
-    const loop = !!p.loopEl && p.loopEl.readyState >= 2 && p.hover.v > 0 && !this.still;
+    // The loop is in the window once it runs and has moved on from its start (frame). Until then the card's own
+    // picture is there, which is the loop's first frame: no browser is asked for a frame of a film that waits. A
+    // frozen clock shows the frame the loop was sought to, as before (seekVideos).
+    const loop = !!p.loopEl && p.loopEl.readyState >= 2 && p.hover.v > 0 && !this.still && (p.loopShows || clock.isFrozen());
     const film = video ? filmMark(p.videoEl!) : '', reel = loop ? filmMark(p.loopEl!) : '';
     const sig = [Math.round(L.px), Math.round(L.py), Math.round(r.left), Math.round(r.top), clock.view.w, clock.view.h,
       p.tilt.x.toFixed(3), p.tilt.y.toFixed(3), p.stream.k.toFixed(3), Math.round(p.stream.x), Math.round(p.stream.y), p.hover.v.toFixed(3), p.blank ? `${Array.from(p.wipe, (v) => v.toFixed(1)).join(':')}:${p.burn.toFixed(3)}:${Math.round(p.end.x)}:${Math.round(p.end.y)}:${p.end.k.toFixed(2)}` : '', !!p.photoTex,
@@ -856,6 +962,9 @@ class PlateRenderer {
       gl.uniform1f(l.u('uBurn'), p.burn);
       gl.uniform3f(l.u('uEnd'), p.end.x, p.end.y, p.blank ? p.end.k : 0);
       gl.uniform3fv(l.u('uCross[0]'), BAND);
+      // How much of its picture is in: none until it has come, then eased at both ends as it comes in.
+      const pin = p.photoTex ? p.photoIn : 0;
+      gl.uniform1f(l.u('uPhotoIn'), pin * pin * (3 - 2 * pin));
     }
     gl.uniform1f(l.u('uRimH'), mask.bead * (mask.deep ? 0.42 : 0.5));
     if (card) {
@@ -948,6 +1057,8 @@ class PlateRenderer {
           continue;
         }
         v.pause();
+        p.lap.t = -1;
+        p.lap.due = false;
         const target = t % v.duration;
         if (Math.abs(v.currentTime - target) < 1e-3) continue;
         waits.push(new Promise((res) => { v.addEventListener('seeked', () => res(), { once: true }); v.currentTime = target; }));

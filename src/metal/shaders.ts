@@ -294,6 +294,11 @@ uniform float uBead, uBezel;
 uniform float uRimH;         // how far a card's edge stands above its face, device px
 uniform int uReveal;         // how a card's picture gets its colors back: 0 a fade, 1 a sweep, 2 lights first
 uniform float uPush;         // how far the picture comes closer while the card is awake, as a share of its size
+// How far behind its glass a card's picture is seen as the card leans, in design units (a card is 460 across). At the
+// lean's full turn of 3 degrees the picture shifts BEHIND * sin(3 degrees) = 1.67 units: 1.8 CSS px on a card 501
+// wide. HELD is how far in from the window's rim the picture has the whole of that shift: at the rim it has none.
+const float BEHIND = 32.0;
+const float HELD = 32.0;
 uniform vec3 uFace, uFaceLit;
 uniform vec3 uRamp[5];       // the tones a card's picture rests in, dark to light, linear
 ${card ? `uniform float uAsleep;       // 1 while any of a card is asleep: there it is a blank, an engine turned dial
@@ -301,6 +306,7 @@ uniform vec3 uWipe;          // the band that wakes it: the middle of its circle
 uniform float uBurn;         // how brightly the band burns
 uniform vec3 uEnd;           // the stream's leading end near a sleeping card: where on the screen, CSS px, and how strongly it lights the blank
 uniform vec3 uCross[3];      // the band's colors: its trail, its body and its bright line
+uniform float uPhotoIn;      // how much of the picture is in: 0 until it has come, 1 once it is whole
 uniform sampler2D uLoop;` : `uniform sampler2D uLoop;`}     // a card's loop: the picture in motion, shown in place of it while the card is awake
 uniform float uLoopOn;
 out vec4 frag;
@@ -576,7 +582,13 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
         float wa = uWin.z / uWin.w;
         vec2 span = (wa > uPhotoAspect ? vec2(1.0, uPhotoAspect / wa) : vec2(wa / uPhotoAspect, 1.0)) / max(uPhotoZoom, 1.0);
         vec2 c = clamp(uPhotoFocus, span * 0.5, 1.0 - span * 0.5);
-        puv = c + (puv - 0.5) * span / (1.0 + uPush * uHover);
+        // A card's picture lies behind its glass: as the card leans the picture is seen BEHIND design units further
+        // back than the glass, so it shifts toward the side that comes forward, as a print in a deep frame does.
+        // At the window's rim it is held where it was, and takes the whole shift HELD units in: its cut and its
+        // size are the same at any lean, so its own edge is never inside the window. With no lean the shift is
+        // nothing and the picture is drawn exactly as it was.
+        vec2 back = uCard * BEHIND * uS * vec2(sin(uTilt.y), sin(uTilt.x)) * smoothstep(0.0, HELD * uS, -dw) / (2.0 * uWin.zw);
+        puv = c + (puv - 0.5 + back) * span / (1.0 + uPush * uHover);
         still = pow(texture(uPhoto, puv).rgb, vec3(2.2));
         photo = uLoopOn > 0.5 ? pow(texture(uLoop, puv).rgb, vec3(2.2)) : still;
       }
@@ -611,7 +623,13 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
       vec2 wn = normalize(p - uWin.xy + 1e-3);
       vec3 WN = normalize(vec3(-wn.x, wn.y, 0.25));
       // The wall faces into the window; the side that faces the lamp catches it, the far side falls into shade.
-${card ? `      if (wallSeen > 0.0){
+${card ? `      // A card's window before its picture has come is the bronze a picture's middle tone rests in, lit as a resting
+      // picture is, and a picture that comes late comes in over it. A picture that is whole is drawn exactly as it was.
+      if (uPhotoIn < 1.0){
+        vec3 empty = ramp(0.4) * (0.45 + 0.8 * onPrint) * mix(0.12, 1.0, lit) * ao;
+        under = mix(empty, under, uPhotoIn);
+      }
+      if (wallSeen > 0.0){
         vec3 wall = studio(reflect(-V, WN), 0.45) * uF0a * 0.25 + uF0a * max(dot(WN, L), 0.0) * fall * 0.55 + spec(WN, V, L, T, B, 0.4, 0.0, uF0a) * fall * 0.6;
         under = mix(under, wall, wallSeen);
       }
