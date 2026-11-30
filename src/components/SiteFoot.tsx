@@ -43,7 +43,10 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
   // "Skip to content" puts it: the next Tab is the first control of the page's content, and Shift and Tab the last
   // of the navigation. Left at the foot, the next Tab left the page, and Shift and Tab threw the page back down.
   // Not to the navigation itself: it stays on the screen for as long as it holds the keyboard.
+  // The address goes up with the page. A place it still names (as /#contact after a press on Contact) comes off
+  // it as a new entry, before the page moves, so the Back button returns to that place and a reload shows the top.
   const up = () => {
+    if (location.hash) history.pushState(null, '', location.pathname + location.search);
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     land(document.querySelector<HTMLElement>('main'));
   };
