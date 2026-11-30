@@ -201,8 +201,7 @@
   box-shadow: 0 0 0 1px var(--copper-light);
 }
 
-.thumb:focus-visible,
-.open:focus-visible {
+.thumb:focus-visible {
   outline: var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -264,11 +263,13 @@
   translate: -50% -50%;
 }
 
-/* The picture fills its frame (Framed.tsx) and is never cropped: a screenshot is shown whole. */
+/* The picture fills its frame (Framed.tsx) and is never cropped: a screenshot is shown whole. The round of the
+   frame's corners is handed down to the large picture's ring, which follows it. */
 .window {
   position: relative;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
 }
 
 .start {
@@ -287,6 +288,11 @@
   outline-offset: calc(-1 * var(--focus-offset) - 2px);
 }
 
+/* Closed with the mouse or a finger, the stop the keyboard goes back to is not drawn ringed (Viewer.tsx). */
+.start[data-unringed]:focus-visible {
+  outline: none;
+}
+
 .open {
   position: relative;
   display: block;
@@ -294,8 +300,26 @@
   height: 100%;
   padding: 0;
   border: 0;
+  border-radius: inherit;
   background: none;
   cursor: zoom-in;
+}
+
+/* The large picture's ring is the same ring, in the same place. It is drawn over the picture and not on the button
+   itself: the picture's fade keeps hold of the picture (below), so the picture is painted over its button's ring.
+   Like the sign's, it is not drawn after a close with the mouse or a finger. */
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible:not([data-unringed])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: var(--focus);
+  outline-offset: calc(-1 * var(--focus-offset) - 2px);
+  pointer-events: none;
 }
 
 .window img,

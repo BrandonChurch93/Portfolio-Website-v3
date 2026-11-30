@@ -65,12 +65,72 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
   };
+  // Space and Enter on the film itself pause it and play it again, and the page stays where it is. Not every
+  // browser does that by itself: one moved the page on Space, and two did nothing on Enter. The key is taken on its
+  // way down to the film, before the browser's own way with it, so no browser acts a second time. With the keyboard
+  // on one of the browser's own controls inside the film the keys are that control's: the film wears no ring of its
+  // own then, which tells it.
+  const filmKeys = (e: KeyboardEvent<HTMLVideoElement>) => {
+    const v = e.currentTarget;
+    if ((e.key !== ' ' && e.key !== 'Enter') || e.altKey || e.ctrlKey || e.metaKey || !v.matches(':focus-visible')) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (v.paused) v.play().catch(() => {}); else v.pause();
+  };
 
+  // Opened large, it holds the page behind it where it stood. The keys, the wheel and a finger's drag that move a
+  // page moved this one, and Escape then gave the keyboard back to a button that had left the screen. The page is
+  // never stopped from scrolling and keeps its scroll bar, so nothing of it is laid out again. Whatever still moved
+  // it (its scroll bar can) is put back at closing, where the page is laid out as it was: a phone turned on its side
+  // lays it out again, and the browser keeps its own place then. The browser gives the keyboard back to the button
+  // that opened it. Where that button has left the page, closed at the film's place or after passing it, the
+  // keyboard goes to the frame's own stop, and is never left on nothing. A ring is for the keyboard: one browser's
+  // engine rings that stop after a close with the mouse as well, and that ring is left undrawn (the stylesheet's
+  // data-unringed) until a key is pressed there or the keyboard moves on. The keyboard keeps its place.
+  const open = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = dialog.current;
-    if (!d) return;
-    if (large && !d.open) { d.showModal(); d.focus(); }
-    if (!large && d.open) d.close();
+    if (!d || !large) return;
+    const root = document.documentElement;
+    const was = { x: window.scrollX, y: window.scrollY, wide: window.innerWidth, tall: root.scrollHeight };
+    // Which was used last, a key or the mouse or a finger. The opening counts as a key where its button wore a ring.
+    let keyed = !!document.activeElement?.matches(':focus-visible:not([data-unringed])');
+    const press = () => { keyed = false; };
+    if (!d.open) { d.showModal(); d.focus(); }
+    // The arrows stay the picture's own keys, and Space stays the press of one of its buttons.
+    const key = (e: globalThis.KeyboardEvent) => {
+      keyed = true;
+      const own = e.target instanceof Node && d.contains(e.target);
+      const moves = e.key.startsWith('Arrow') ? !own : e.key === ' ' ? !own || e.target === d : ['PageDown', 'PageUp', 'Home', 'End'].includes(e.key);
+      if (moves) e.preventDefault();
+    };
+    // Held with Control or Command the wheel is the browser's zoom, and two fingers are a pinch: both stay. So does
+    // one finger on a picture already zoomed, which is how it is looked round.
+    const wheel = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) e.preventDefault(); };
+    const drag = (e: TouchEvent) => { if (e.cancelable && e.touches.length === 1 && (window.visualViewport?.scale ?? 1) < 1.01) e.preventDefault(); };
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('pointerdown', press, true);
+    window.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('touchmove', drag, { passive: false });
+    return () => {
+      window.removeEventListener('keydown', key, true);
+      window.removeEventListener('pointerdown', press, true);
+      window.removeEventListener('wheel', wheel);
+      window.removeEventListener('touchmove', drag);
+      if (d.open) d.close();
+      const laid = window.innerWidth === was.wide && root.scrollHeight === was.tall;
+      if (laid && (window.scrollX !== was.x || window.scrollY !== was.y)) window.scrollTo({ left: was.x, top: was.y, behavior: 'instant' });
+      // After Escape the keyboard can still be on the closed picture, for an instant, before it is on nothing.
+      const on = document.activeElement;
+      if (!on || on === document.body || d.contains(on)) (sign.current ?? open.current)?.focus({ preventScroll: true });
+      const to = document.activeElement;
+      if (!keyed && to instanceof HTMLElement && (to === sign.current || to === open.current) && to.matches(':focus-visible')) {
+        const lift = () => { delete to.dataset.unringed; };
+        to.dataset.unringed = '';
+        to.addEventListener('keydown', lift, { once: true });
+        to.addEventListener('blur', lift, { once: true });
+      }
+    };
   }, [large]);
 
   const pill = <span className={styles.pill}>{words.standIn}</span>;
@@ -85,12 +145,13 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
               // a video by itself when it is silent (his ruling of Nov 23).
               ? (
                 <>
-                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} controls={started} tabIndex={started ? 0 : -1} playsInline preload="metadata" onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }} />
+                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} controls={started} tabIndex={started ? 0 : -1} playsInline preload="metadata" onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                    onKeyDownCapture={filmKeys} />
                   {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={keys} aria-label={`${words.play}: ${now.alt}`}>{play}</button>}
                 </>
               )
               : (
-                <button type="button" className={styles.open} onClick={() => setLarge(true)} onKeyDown={keys} aria-label={`${words.open}: ${now.alt}`}>
+                <button ref={open} type="button" className={styles.open} onClick={() => setLarge(true)} onKeyDown={keys} aria-label={`${words.open}: ${now.alt}`}>
                   <img key={`${now.src}-${at}`} src={now.src} alt={now.alt} decoding="async" />
                   {now.slot === 'video' && play}
                 </button>
