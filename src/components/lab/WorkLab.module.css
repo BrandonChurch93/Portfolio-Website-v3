@@ -301,6 +301,24 @@
   }
 }
 
+/* Narrower than 320 px (a folded phone's cover, 280 px). The bar is as wide as the stream leaves it, which falls each
+   side of it about 22 px in from the screen's edge, and at a phone's least size of letter the four words were
+   wider than it: the last ran 26 px over its rim and under the stream. Still one row of four. The letters follow
+   the screen down to 8 px where they stopped at 9, stand closer, and keep less room each side. The bar is where
+   it was, so the stream's route is too. The spacing is set through its token, so whatever is measured from it
+   inside a tab follows. The page of all his work closes its words up under the same width (AllWork.module.css). */
+@media (max-width: 319.98px) {
+  .bar {
+    padding: 0 0.1875rem;
+  }
+
+  .category {
+    --track-label: 0.04em;
+    padding: 0 var(--space-1);
+    font-size: clamp(0.5rem, 2.78vw, var(--step--1));
+  }
+}
+
 /* One of several sections on a page that has its own ground and its own stream: it does not clip what reaches out of
    it, and keeps only the room the stream needs between it and the section before. */
 .page[data-embed] {
