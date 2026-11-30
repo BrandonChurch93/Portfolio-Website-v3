@@ -54,6 +54,22 @@ const behindHead = (p: SkyPlan): ((x: number, y: number) => boolean) => {
   const most = (v: readonly [number, number]) => Math.max(v[0] * p.u, v[1]), l = (p.w - HEAD.bar * p.u) / 2, c = HEAD.clear * p.u;
   return (x, y) => y < most(HEAD.tall) && ((x > l - c && x < l + most(HEAD.name) + c) || (x > p.w - l - most(HEAD.link) - c && x < p.w - l + c));
 };
+// Whether a whole path passes behind the head's name or its link, with the same room: the path itself and not
+// places along it, so that none slips between two of them. Each test cuts the path down to the stretch of it that
+// is right of a side, left of the other and above the bar's foot, as shares of its length; some of it is left.
+const crossesHead = (p: SkyPlan): ((m: { x0: number; y0: number; x1: number; y1: number }) => boolean) => {
+  const most = (v: readonly [number, number]) => Math.max(v[0] * p.u, v[1]), l = (p.w - HEAD.bar * p.u) / 2, c = HEAD.clear * p.u;
+  const foot = most(HEAD.tall), sides = [[l - c, l + most(HEAD.name) + c], [p.w - l - most(HEAD.link) - c, p.w - l + c]];
+  return (m) => sides.some(([a, b]) => {
+    let from = 0, to = 1;
+    const cut = (d: number, room: number): boolean => {
+      if (d === 0) return room > 0;
+      if (d > 0) to = Math.min(to, room / d); else from = Math.max(from, room / d);
+      return from < to;
+    };
+    return cut(m.x0 - m.x1, m.x0 - a) && cut(m.x1 - m.x0, b - m.x0) && cut(m.y1 - m.y0, foot - m.y0);
+  });
+};
 
 export const smooth = (a: number, b: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -217,19 +233,29 @@ export function meteors(p: SkyPlan, avoid: { x: number; y: number }[]): Meteor[]
   // apart. The room that is left is mostly in the top corners, where the head of the home page stands: for the
   // first half of its tries a path keeps out from behind the head's name and its link. A meteor that finds no path
   // even so is left out.
+  // And no path passes behind the head's name or its link: one that does, as the plan had it or as it was drawn
+  // again, is drawn again in the same way from a second stream of its own, and is taken only if the whole of it is
+  // clear of both. A meteor that finds no such path keeps the one it had.
   const far = METEORS.side * p.u, g = METEORS.grid * p.u, starts: number[][] = [[], []];
-  const edged = (m: Meteor) => Math.min(m.x0, m.x1) < far || Math.max(m.x0, m.x1) > p.w - far;
-  if (out.some(edged)) for (let y = g / 2; y < low; y += g) for (let x = far; x <= p.w - far; x += g) if (ok(x, y)) starts[x < p.w / 2 ? 0 : 1].push(x, y);
+  const edged = (m: Meteor) => Math.min(m.x0, m.x1) < far || Math.max(m.x0, m.x1) > p.w - far, hidden = crossesHead(p);
+  if (out.some((m) => edged(m) || hidden(m))) for (let y = g / 2; y < low; y += g) for (let x = far; x <= p.w - far; x += g) if (ok(x, y)) starts[x < p.w / 2 ? 0 : 1].push(x, y);
   return out.flatMap((m, i) => {
-    if (!edged(m)) return [m];
-    const own = seeded(cellSeed(i, 31337, 21)), from = starts[m.x0 < p.w / 2 ? 0 : 1];
-    for (let tries = 0; tries < METEORS.again && from.length; tries++) {
-      const j = 2 * Math.floor((own() * from.length) / 2);
-      const x0 = Math.min(p.w - far, Math.max(far, from[j] + (own() - 0.5) * g)), y0 = Math.min(low, Math.max(0, from[j + 1] + (own() - 0.5) * g));
-      const at = path(own, x0, y0, far, tries < METEORS.again / 2);
-      if (at) return [{ ...m, ...at }];
-    }
-    return [];
+    const from = starts[m.x0 < p.w / 2 ? 0 : 1];
+    // Another path for this meteor, by the stream `k` of its own: `shy` says which tries keep out from behind the
+    // head, and a `whole` one is taken only if no part of it is behind the head.
+    const again = (k: number, shy: (tries: number) => boolean, whole: boolean): Meteor | null => {
+      const own = seeded(cellSeed(i, 31337, k));
+      for (let tries = 0; tries < METEORS.again && from.length; tries++) {
+        const j = 2 * Math.floor((own() * from.length) / 2);
+        const x0 = Math.min(p.w - far, Math.max(far, from[j] + (own() - 0.5) * g)), y0 = Math.min(low, Math.max(0, from[j + 1] + (own() - 0.5) * g));
+        const at = path(own, x0, y0, far, shy(tries));
+        if (at && !(whole && hidden(at))) return { ...m, ...at };
+      }
+      return null;
+    };
+    const sided = edged(m) ? again(21, (tries) => tries < METEORS.again / 2, false) : m;
+    if (!sided) return [];
+    return [hidden(sided) ? again(206, () => true, true) ?? sided : sided];
   });
 }
 
