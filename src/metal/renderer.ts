@@ -379,7 +379,8 @@ class PlateRenderer {
     this.io!.observe(entry.host);
     this.ro!.observe(entry.host);
     // Until the first word of how far it is, a plate on a handheld is taken to be far.
-    if (this.far) { p.away = true; this.far.observe(entry.host); }
+    // It holds no pixels until then, as one that has gone far holds none (away): a canvas given no size is 300 by 150.
+    if (this.far) { p.away = true; p.canvas.width = 0; p.canvas.height = 0; this.far.observe(entry.host); }
     this.close?.observe(entry.host);
     // A put away card's picture is fetched when its turn to be made comes (rebake).
     if (entry.photo && ((!p.away && p.shown) || entry.photo.video)) { this.asked.add(p); this.loadPhoto(p, entry.photo); }
