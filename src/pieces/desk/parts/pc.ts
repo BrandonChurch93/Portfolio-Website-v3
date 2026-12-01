@@ -20,6 +20,9 @@ import { ram } from './pc/ram';
 
 // How fast the fans turn when the PC is fully on, in radians a second: slow enough that nine blades never strobe.
 const SPIN = 7.5;
+// The time the fans are held at where nothing may move: reduced motion, and the grade that draws only when asked.
+// The monitor's screen is held at the same.
+const HELD = 4;
 const D2R = Math.PI / 180;
 // How far the cursor's light stands from the desk toward the eye, in millimetres.
 const LAMP_BACK = 1300;
@@ -27,7 +30,7 @@ const LAMP_BACK = 1300;
 // shadow, so they reach no further than the case, or they light the desk's top through its timber.
 const GLOW = { low: 0.045, high: 0.08, reach: 0.34 };
 
-export const build: PartFactory = async () => {
+export const build: PartFactory = async ({ tier }) => {
   const print = printSheet();
   await slice();
   const L = makeLook(print, boardSheet());
@@ -147,6 +150,9 @@ export const build: PartFactory = async () => {
   // Where the cursor's light stands: on the line from the point under it on the desk back toward the eye.
   const toEye = new THREE.Vector3(Math.sin(VIEW.az * D2R) * Math.cos(VIEW.el * D2R), Math.sin(VIEW.el * D2R), Math.cos(VIEW.az * D2R) * Math.cos(VIEW.el * D2R));
 
+  // Where nothing may move the fans stand at one angle, however often the desk is drawn again: by the clock they
+  // stood at another each time the pointer's light moved.
+  const quiet = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || tier === 'static';
   let angle = 0, last = -1, level = -1;
   const set = (k: number) => {
     if (k === level) return;
@@ -167,7 +173,7 @@ export const build: PartFactory = async () => {
       const k = Math.max(0, Math.min(1, s.lights.pc));
       set(k);
       const w = SPIN * k * k * (3 - 2 * k);
-      if (s.still) { angle = s.t * w; last = -1; }
+      if (s.still) { angle = (quiet ? HELD : s.t) * w; last = -1; }
       else { if (last >= 0) angle += Math.min(0.1, Math.max(0, s.t - last)) * w; last = s.t; }
       spin(angle);
       return w > 0 && !s.still;
