@@ -6,11 +6,12 @@ import { WAKE, advance, asleep, band, blanksOn, edge, veil, type Band, type Star
 import type { PadPiece } from '../pieces/pad/index';
 import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed, climbs } from '../pieces/pad/layout';
 import { STREAM } from '../stream/config';
-import type { Box, Rail } from '../stream/route';
+import type { Box, Rail, Route } from '../stream/route';
 import { routeThroughContact } from '../stream/route-contact';
 import type { StreamHost } from '../skills/stage';
 import { mountStream, type PlanContext, type Planned, type StreamHandle } from '../stream/stream';
 import { clock } from '../world/clock';
+import { handheld } from '../world/device';
 import { tiers } from '../world/tier';
 import { BOARD, CONTACT, LANDS, SHOW, highAt, onBoard, seatOn } from './board';
 
@@ -108,7 +109,30 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // Where the page itself is in the document, so a place on it can be told to a plate as a place on the screen.
     const pr = parts.page.getBoundingClientRect();
     origin = { x: pr.left + scrollX, y: pr.top + scrollY };
-    const way = routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat: mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k, rests });
+    // The seat: where the foot of the screen stands on the page as the stream lands. Where the page is one column,
+    // and on a handheld, the stone's foot is seatOn above it, as it was. On a desktop it is the stone's foot itself
+    // (CONTACT.whole): his words of Dec 1, "if the rocket is fully on screen and the contact form the rocket should
+    // always takeoff". The route sends its leading end to the stone a little before the seat it is given
+    // (STREAM.pad.snap, less what is left of one step between its points). So there the seat is given that much
+    // further on, the route is made, where it sends the end is read from it (the floor of its last point), and it
+    // is made again nearer. The nearest one that is not after the place is kept: within half a pixel of it where
+    // the route's steps allow.
+    const make = (seat: number): Route => routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat, rests });
+    let way: Route;
+    if (narrow || handheld()) way = make(mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k);
+    else {
+      const goal = mid.y + (CONTACT.h - CONTACT.pad.y + CONTACT.whole) * k;
+      // The foot of the screen on the page as a route sends its end to the stone.
+      const sent = (r: Route) => r.branches[0].floor[r.branches[0].n - 1] + (1 - STREAM.anchor) * c.view;
+      let seat = goal + (STREAM.pad.snap - STREAM.route.sample) * c.unit, best: Route | null = null;
+      for (let i = 0; i < 3; i++) {
+        const r = make(seat), early = goal - sent(r);
+        if (early >= 0 && (!best || sent(r) > sent(best))) best = r;
+        if (early >= 0 && early <= 0.5) break;
+        seat += early - 0.25;
+      }
+      way = best ?? make(goal);
+    }
     // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
     // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
     // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window

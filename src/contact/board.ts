@@ -21,8 +21,15 @@ export const CONTACT = {
   plate: { l: 800, t: 230, w: 520, h: 514, pad: 30 },
   // The foot of the section: the foot of the stone, where the footer begins.
   h: Math.round(734 + STONE.r * FLAT + STONE.edge),
-  // When the stream lands the screen has to hold the title, the plate, the rocket and the stone. So the stone's
-  // foot is this far above the foot of the screen as it lands. On a screen too short for all of that (a browser
+  // When the stream lands the screen has to hold the title, the plate, the rocket and the stone.
+  // On a desktop (two columns, and not a handheld) it lands as the foot of the screen meets the stone's foot: going
+  // down the page, the first place where the screen holds the whole section, so the launch never waits for the
+  // page's end. His words, Dec 1: "if the rocket is fully on screen and the contact form the rocket should always
+  // takeoff". `whole` is how far the stone's foot stands over the foot of the screen then, and the one number to
+  // move: with the plate's foot in the stone's place it is plate.t + plate.h - h, 59 units under.
+  whole: 0,
+  // Where the page is one column, and on a handheld, the stone's foot is `seat` above the foot of the screen as the
+  // stream lands, as it was on every screen until then. On a screen too short for all of that (a browser
   // window on a 1080p screen is, by about thirty units) the stone stands lower, as low as keeps `head` clear over
   // the title, and never nearer the foot of the screen than `low`: there the title was cut off as the stream landed.
   seat: 78,
@@ -31,7 +38,8 @@ export const CONTACT = {
   foot: 100,
 } as const;
 
-// How far the stone's foot stands over the foot of a screen so many units tall as the stream lands.
+// How far the stone's foot stands over the foot of a screen so many units tall as the stream lands, where the page
+// is one column and on a handheld.
 export const seatOn = (tall: number): number => Math.max(CONTACT.low, Math.min(CONTACT.seat, tall - (CONTACT.h - CONTACT.title.t) - CONTACT.head));
 
 // Where the pad's host stands: as wide as the pad draws itself, with the stone's middle where the board has it.
