@@ -62,6 +62,9 @@ let watching = false;
 // each on the card itself (src/stream/surge.ts). On a phone it asks again which card is nearest. On anything larger
 // it lets go of a card that is put away.
 let shownWatch: MutationObserver | null = null;
+// On a phone: asks, on the next frame, which cards are nearest the middle of the screen (made in watchTouch). On
+// anything larger no card wakes by itself and this stays empty.
+let askNearest: (() => void) | null = null;
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
   watching = true;
@@ -111,6 +114,7 @@ function watchTouch(): void {
     for (const [el, set] of touchCards) set(away.has(el) && away.get(el)! <= least + 8 && least < innerHeight * 0.32);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+  askNearest = ask;
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask, { passive: true });
   shownWatch = new MutationObserver(ask);
@@ -195,6 +199,15 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
     // side is the same band while its numbers are the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [held, picture, sideKey, look.edge]);
+
+  // A card that comes into the page or goes out of it with no scroll (number 299). The page of all his work changes
+  // category so: it takes the old cards out and puts the new ones in, nothing scrolls and no card's own style
+  // changes, so nobody asked which card was nearest, and on a phone every card stood at rest after a tap on a
+  // category until the page was next scrolled. Asked here, when a card comes and when it goes, and in an effect of
+  // its own: the one above runs again each time a card's band is measured, and asked from there the card awake at
+  // rest could change with no card coming or going. On a page's first frame the first card has asked already (in
+  // watchTouch), so this adds nothing there.
+  useEffect(() => { askNearest?.(); return () => { askNearest?.(); }; }, []);
 
   useEffect(() => {
     const card = el.current;
