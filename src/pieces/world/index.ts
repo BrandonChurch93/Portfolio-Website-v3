@@ -232,11 +232,8 @@ export function createWorld(): WorldPiece {
   const STILL: readonly PartName[] = ['land', 'towers', 'spire', 'pyramid', 'rest'];
   const solid = (m: THREE.Mesh, shown = m.visible) => m.isMesh && shown && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
   const glints = (m: THREE.Mesh) => [m.material].flat().some((x) => !!x.defines && 'WORLD_GLINT' in x.defines);
-  // The spire's ring is drawn after everything solid and gives each pixel its own cover: it stays the canvas's, laid
-  // over the kept picture (TRIAL 126). On the list `over` it kept the stone and the bays under it out of the picture.
-  const rides = (m: THREE.Mesh) => m.isMesh && m.visible && [m.material].flat().some((x) => !!x.defines && 'SPIRE_RING' in x.defines);
   // The still things' materials clear themselves once the picture is up: set before their programs are made.
-  const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); else if (rides(m)) sharp!.rides(m); }); };
+  const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); }); };
   const sharpParts = (): SharpParts | null => {
     if (!stage) return null;
     const statics: THREE.Mesh[] = [], laid: THREE.Mesh[] = [], behind: THREE.Mesh[] = [], over: THREE.Object3D[] = [], px = stage.width / HOST.wide;
@@ -256,7 +253,6 @@ export function createWorld(): WorldPiece {
       p.part.group.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh || !m.visible || !m.geometry.getAttribute('position')?.count) return;
-        if (rides(m)) return;
         if (!solid(m)) { over.push(m); return; }
         if (glints(m)) { behind.push(m); return; }
         statics.push(m);

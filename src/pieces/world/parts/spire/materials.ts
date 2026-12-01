@@ -872,11 +872,6 @@ gOn = 0.0; gValley = 0.0; gDetail = 0.0; gRing = 0.0; gMoonW = 0.0; gSpread = 0.
 	float m = gTrace( cam, rd, tf - 0.1, pix, at );
 	gCover = gRamp( m, pix );
 	gOver = gBehind( at, rd, pix );
-	// Over a tower the canvas has cleared (./sharp.ts, rides) the page lays this pixel on the kept picture after the
-	// screen's encoding, as it lays it on the night: weighed so.
-	#ifdef SHARP_RIDES
-		gOver *= 1.0 - sharpCleared();
-	#endif
 	// The catch line: lit where the band is covered here and not a little further toward the moon's side of up.
 	vec2 n2 = ndc + vec2( ${f(CATCH.dir[0])}, ${f(CATCH.dir[1])} ) * max( ${f(CATCH.px)}, ${f(CATCH.wide)} / pix ) * pn;
 	vec3 rd2 = inverseTransformDirection( vec3( ( n2.x + projectionMatrix[ 2 ][ 0 ] ) / projectionMatrix[ 0 ][ 0 ], ( n2.y + projectionMatrix[ 2 ][ 1 ] ) / projectionMatrix[ 1 ][ 1 ], -1.0 ), viewMatrix );
