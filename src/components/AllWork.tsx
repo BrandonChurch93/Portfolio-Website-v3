@@ -16,6 +16,7 @@ import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
 import { WorkCard } from './WorkCard';
+import { leave } from './arrive';
 import styles from './AllWork.module.css';
 
 // How long the old cards are kept for the new ones at most, in ms: a slow line never holds a visitor on them.
@@ -42,6 +43,13 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   const made = useRef<HTMLElement>(null);
 
   useRoom(page, look);
+
+  // A press on a card takes its picture along to the project's page (arrive.ts, the visual audit's 92).
+  useEffect(() => {
+    const main = page.current;
+    main?.addEventListener('click', leave);
+    return () => main?.removeEventListener('click', leave);
+  }, []);
 
   // The sub category picked within the category, or none: everything in it.
   const [sub, setSub] = useState<string | null>(null);
