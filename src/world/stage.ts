@@ -16,7 +16,7 @@ import { pixelRatioFor } from './tier-choice';
 import { pause, seeded } from './build';
 import { clock } from './clock';
 import { hideLost, sweep } from './contexts';
-import { handheld, software } from './device';
+import { ceiling, handheld, software } from './device';
 import { studioScene } from './env';
 import { keepOcclusion, type KeptOcclusion } from './occlusion';
 
@@ -629,7 +629,7 @@ export class Stage {
   resize(): void {
     const r = this.host.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-    const drawn = pixelRatioFor(this.tier, devicePixelRatio || 1, w * h) * this.resScale;
+    const drawn = pixelRatioFor(this.tier, devicePixelRatio || 1, w * h, innerWidth * innerHeight, ceiling()) * this.resScale;
     const dpr = handheld() ? Math.min(drawn, Math.sqrt((this.o.pixels ?? HANDHELD.piece) / (w * h))) : drawn;
     this.width = w;
     this.height = h;

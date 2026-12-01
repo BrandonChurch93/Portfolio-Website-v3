@@ -31,10 +31,14 @@ export function chooseTier(i: TierInputs): Tier {
 }
 
 // The pixel ratio a renderer uses at a tier: the device's, capped. Given the canvas area in CSS pixels, a canvas smaller
-// than the budget area may go past the cap, keeping the same pixel count, but never past the device's ratio.
-export function pixelRatioFor(tier: Tier, dpr: number, area?: number): number {
+// than the budget area may go past the cap, keeping the same pixel count, but never past the device's ratio. Given a
+// ceiling as well (most, a count of pixels: the trial behind ?ceiling=, TIER_PIXEL_CEILING) and the window's area in
+// CSS pixels (view), a canvas of the budget area or more comes down to the ratio that fills the window with the
+// ceiling's pixels, where its own would fill it with more. With no ceiling the ratio is as it was.
+export function pixelRatioFor(tier: Tier, dpr: number, area?: number, view?: number, most?: number): number {
   const cap = tier === 'static' ? TIER_PIXEL_RATIO.mid : TIER_PIXEL_RATIO[tier];
   const room = area ? cap * Math.sqrt(TIER_PIXEL_BUDGET_AREA / Math.max(1, area)) : cap;
-  const r = Math.min(dpr, Math.max(cap, room));
+  let r = Math.min(dpr, Math.max(cap, room));
+  if (most && view && area && area >= TIER_PIXEL_BUDGET_AREA && view * r * r > most) r = Math.min(r, Math.max(TIER_PIXEL_RATIO.mid, Math.sqrt(most / view)));
   return tier === 'static' ? r : Math.max(1, r);
 }

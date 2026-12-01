@@ -1,4 +1,4 @@
-import { HANDHELD, NET } from '../config/site';
+import { HANDHELD, NET, TIER_PIXEL_CEILING } from '../config/site';
 import { sweep } from './contexts';
 
 // A handheld: a touch screen held in the hand, an iPad or a phone. HANDHELD in config/site.ts is what one is held to.
@@ -12,6 +12,14 @@ export function handheld(): boolean {
   // An iPad with a trackpad says its pointer is fine. It still says it is a Mac with a touch screen, which no Mac is.
   known = asked !== null ? asked === '1' : matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 1 && /Mac|iP(ad|hone|od)/.test(navigator.platform));
   return known;
+}
+
+// The trial behind a word (number 73): the most pixels a large 3D canvas may fill the window with, by ?ceiling=1.75
+// or ?ceiling=1.5 in the page's address (TIER_PIXEL_CEILING in config/site.ts). No word, any other value, or a
+// handheld, which has limits of its own: none, and the page is as it is without the trial.
+export function ceiling(): number | undefined {
+  const asked = new URLSearchParams(location.search).get('ceiling');
+  return (asked === '1.75' || asked === '1.5') && !handheld() ? TIER_PIXEL_CEILING[asked] : undefined;
 }
 
 // Whether the browser can draw WebGL2 at all. Some visitors are on locked down or remote desktops with no graphics
