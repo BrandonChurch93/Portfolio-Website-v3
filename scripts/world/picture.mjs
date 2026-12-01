@@ -10,6 +10,9 @@
 // are a plain canvas under the world's own (src/pieces/world/far.ts), so the planet is taken with that canvas laid
 // under it: they are in the planet's picture, which lies on the page's sky as the live world does. Its planet is
 // written a second time without the falling sand (PICTURE.drawn.bare), a file nothing asks for.
+// With --look d the page is opened in the new look whole (?look=d&sky=deep, isNewLook in src/pieces/world/layout.ts),
+// so that look's pictures hold what stands behind both switches (the list's 169: the plan's ruling of Nov 30, not a
+// word of his). The page that shows them has this one folder for ?look=d, with the deep sky asked for or without it.
 // --only planet takes the planet again and what the stream lights of it (the rock under the core, the neck of light
 // and the shards that ride it), puts those on a page of their own (PICTURE.lit) and leaves the pages of what broke
 // away as they are, with their list. That look must have been taken whole before: what broke away is cut against
@@ -66,7 +69,7 @@ try {
     let site;
     Object.defineProperty(window, '__site', { configurable: true, get: () => site, set: (v) => { site = v; window.__tierFirst = !document.querySelector('[data-piece="world"] canvas'); if (v) v.tier(tier); } });
   }, flags.tier);
-  await page.goto(`${srv.base}/lab/piece/world?size=${HOST.tall}&wide=${HOST.wide}&label=0&ui=0&hook=1&lines=0${look ? `&look=${look}` : ''}`, { waitUntil: 'load', timeout: 240000 });
+  await page.goto(`${srv.base}/lab/piece/world?size=${HOST.tall}&wide=${HOST.wide}&label=0&ui=0&hook=1&lines=0${look ? `&look=${look}&sky=deep` : ''}`, { waitUntil: 'load', timeout: 240000 });
   await page.waitForFunction(() => Boolean(window.__site), null, { timeout: 180000 });
   if (flags.tier && !(await page.evaluate(() => window.__tierFirst === true))) throw new Error(`picture: the world was made before the tier ${flags.tier} could be asked for, so it is not that tier's world: nothing is written`);
   await page.waitForFunction(() => { try { return window.__site.piece('world').whole(); } catch { return false; } }, null, { timeout: Number(flags.wait ?? 240) * 1000 });

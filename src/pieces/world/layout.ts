@@ -95,8 +95,10 @@ export const isDrawn = (query: URLSearchParams): boolean => query.get('look') ==
 export const isHazed = (query: URLSearchParams): boolean => isDrawn(query) && !query.get('only') && !query.get('close') && query.get('was') !== '1';
 // Whether the new look is asked for whole, as his link has it (?look=d&sky=deep): that world under the deep sky
 // (src/hero/sky/deep.ts, whose switch is read here by its name). What was built into the new look after he approved
-// it on Nov 28 stands behind this and not behind ?look=d alone, so that look by itself stays as he approved it, and a
-// visitor with no switch gets neither.
+// it on Nov 28 stands behind this and not behind ?look=d alone, so that look by itself stays as he approved it where
+// the world is drawn live, and a visitor with no switch gets neither. Where kept pictures stand in the world's place
+// (a phone, an iPad, a browser with no WebGL) they are one set for ?look=d and hold the new look whole (the list's
+// 169: the plan's ruling of Nov 30, not a word of his), so there ?look=d alone shows the new look as well.
 export const isNewLook = (query: URLSearchParams): boolean => isDrawn(query) && query.get('sky') === 'deep';
 // Which build of the neighbourhood stands in that look, if any (./parts/houses.ts; HOUSES.builds in
 // ./parts/houses/design.ts): `full` is picture M's neighbourhood whole, `near` only what stands on the bare ground

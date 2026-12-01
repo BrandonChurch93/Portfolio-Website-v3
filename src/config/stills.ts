@@ -13,7 +13,10 @@ export const STILLS = {
   world: { file: '/media/world-still.webp', route: '/lab/hero?ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
   // The same world as ?look=d has it (isDrawn in src/pieces/world/layout.ts), cut the same, so the page lays the two
   // out alike. It stands in the world's place where the page is asked for with that look (DRAWN_STILLS).
-  worldD: { file: '/media/world-d-still.webp', route: '/lab/hero?look=d&sharp=0&ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
+  // It is taken in the new look whole (?look=d&sky=deep, isNewLook beside isDrawn), so that it holds what stands
+  // behind both switches (the list's 169: the plan's ruling of Nov 30, not a word of his). The page has this one
+  // picture for ?look=d, with the deep sky asked for or without it.
+  worldD: { file: '/media/world-d-still.webp', route: '/lab/hero?look=d&sky=deep&sharp=0&ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
   // The desk with its lights on and the section's title on its floor.
   desk: { file: '/media/desk-still.webp', route: '/lab/piece/desk?label=0&ui=0&size=808&wide=1460', screen: [1440, 900], top: '', t: 6, keep: { x: 236, y: 96, w: 968, h: 744 }, scale: 2, quality: 0.82, least: 430 },
   // The same desk in the room's light alone, as the page shows it just before the stream lands: the one an iPad held
