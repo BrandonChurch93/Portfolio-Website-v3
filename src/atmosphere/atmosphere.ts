@@ -2,7 +2,7 @@ import { lamp } from '../lamp/lamp';
 import { clock } from '../world/clock';
 import { hideLost, sweep } from '../world/contexts';
 import { handheld } from '../world/device';
-import { MOST, NIGHT, SHAFT, VERT, WALL } from './shaders';
+import { MOST, NIGHT, SHAFT, VERT, WALL, WALL_TURNED } from './shaders';
 
 // A room behind a page (Study 33): one canvas as large as the screen, fixed behind the page's things, drawn by one
 // shader that is told where the cards are, where the cursor's light is and how far the page is scrolled.
@@ -13,6 +13,9 @@ export const LOOKS: { name: Look; label: string }[] = [
   { name: 'night', label: 'C · The night' },
 ];
 const FRAG: Record<Look, string> = { wall: WALL, shaft: SHAFT, night: NIGHT };
+// The wall's second program (his number 270): the wall's own text with the lines for a thing the pointer has turned
+// (./shaders.ts). No other room has one.
+const TURNED: Partial<Record<Look, string>> = { wall: WALL_TURNED };
 // The most device pixels to a CSS pixel each is drawn at: the wall's grain wants them, haze and a night sky do not.
 const SHARP: Record<Look, number> = { wall: 1.5, shaft: 1, night: 1.5 };
 
@@ -34,6 +37,17 @@ const HOUSE = 2.5;
 // as it was.
 const NO_CARD = /swiftshader|basic render/i;
 
+// A frame or a card that the pointer has turned and grown is drawn past its own box, and covered the dark line on
+// its sides away from the pointer (his number 270). While one is, the wall draws with its second program, which is
+// told how to get from a place on the screen back to the thing at rest (uLean in ./shaders.ts), and lays the line
+// and both shadows round the thing as it is drawn. With nothing turned the wall draws with the program it always
+// had, and is sent what it always was.
+// rest is the turn, in degrees, under which a thing is at rest: the plate renderer writes a thing's turn on it to
+// a thousandth of a degree, and a thing the pointer has left comes back to none (LEAN in src/metal/renderer.ts).
+// watch is how long after it was last awake, turned or grown a thing's size is still read, in milliseconds: it
+// shrinks back over 0.18 s.
+const LEAN = { rest: 0.0015, watch: 600 };
+
 // corner says how round the corner of each thing on the wall is, in CSS pixels, from the thing and its width: the
 // dark line where it meets the wall and both of its shadows are drawn on that corner (his number 150).
 export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Element[], corner: (el: Element, width: number) => number = () => 14, type: () => HTMLElement[] = () => [], quiet: Quiet | null = null): Atmosphere | null {
@@ -49,6 +63,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   if (more) drawer = String(gl.getParameter(more.UNMASKED_RENDERER_WEBGL));
   if (NO_CARD.test(drawer)) canvas.style.transform = 'translateZ(1px)';
   const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getShaderInfoLog(s)}`); return s; };
+  // Where a program takes what the room sends it.
+  const places = (p: WebGLProgram) => { const u = (name: string) => gl.getUniformLocation(p, name); return { prog: p, res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), round: u('uRound[0]') }; };
   // Everything that is made in the context: with it, and again when the browser hands it back after taking it away.
   const build = () => {
     const prog = gl.createProgram()!;
@@ -64,14 +80,83 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     const at = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    const u = (name: string) => gl.getUniformLocation(prog, name);
-    return { res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), round: u('uRound[0]') };
+    return { at, ...places(prog) };
   };
-  let U = build();
+  // first is the room's own program. U is the program the room draws with and where it takes what it is sent: the
+  // first, and for the wall its second while a thing is turned or grown.
+  let first = build();
+  let U: ReturnType<typeof places> = first;
   host.prepend(canvas);
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST), round = new Float32Array(MOST);
+  const boxes = new Float32Array(MOST * 4), on = new Float32Array(MOST), round = new Float32Array(MOST), leans = new Float32Array(MOST * 6);
+  // The wall's second program is not made with the first. The first frame is drawn and shown, and after the next the
+  // browser is given the second to make. Where the browser can say when it is done (KHR_parallel_shader_compile)
+  // it is not asked for until then. Then it draws once on a pixel of its own that is never shown, so that what a
+  // browser leaves for a program's first draw is over before the pointer turns anything. It comes ready on a frame
+  // in which nothing is turned or grown, so the wall changes program only as a thing leaves rest and as the last
+  // comes back to it. Until it is ready, and if it cannot be made, the wall draws every thing as it always did.
+  // It is not made at all where no pointer hovers and none is fine: a finger turns nothing (Framed.tsx, Plate.tsx).
+  const wanted = (matchMedia('(any-hover: hover), (any-pointer: fine)').matches && TURNED[look]) || null;
+  let want = wanted, par = want ? gl.getExtension('KHR_parallel_shader_compile') : null;
+  let T: (ReturnType<typeof places> & { lean: WebGLUniformLocation; leanN: WebGLUniformLocation }) | null = null;
+  let making: WebGLProgram | null = null, shown = 0, stirred = false;
+  // One step of that, taken after each frame is drawn until the second program is ready or has failed.
+  const prepare = (text: string): void => {
+    if (!making) {
+      if (++shown < 2) return;
+      // Graphics taken this very moment give no program and no shader. The second is then let be, and is wanted
+      // again when the loss is heard (lost, below).
+      const p = gl.createProgram(), v = gl.createShader(gl.VERTEX_SHADER), f = gl.createShader(gl.FRAGMENT_SHADER);
+      if (!p || !v || !f) { want = null; return; }
+      for (const [s, src] of [[v, VERT], [f, text]] as const) { gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
+      gl.bindAttribLocation(p, first.at, 'aPos');
+      gl.linkProgram(p);
+      making = p;
+      return;
+    }
+    if (stirred || (par && !gl.getProgramParameter(making, par.COMPLETION_STATUS_KHR))) return;
+    want = null;
+    const rows = gl.getProgramParameter(making, gl.LINK_STATUS) ? gl.getUniformLocation(making, 'uLean[0]') : null, count = gl.getUniformLocation(making, 'uLeanN');
+    if (!rows || !count) { if (!gl.isContextLost()) console.warn(`atmosphere: ${gl.getProgramInfoLog(making)}`); return; }
+    const fb = gl.createFramebuffer(), rb = gl.createRenderbuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGB8, 1, 1);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+    gl.viewport(0, 0, 1, 1);
+    gl.useProgram(making);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.useProgram(U.prog);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    gl.deleteFramebuffer(fb);
+    gl.deleteRenderbuffer(rb);
+    T = { ...places(making), lean: rows, leanN: count };
+  };
+  // When each thing was last awake, turned or grown.
+  const moved = new WeakMap<Element, number>();
+  // Says whether a thing is turned or grown now and the second program is ready for it, and if so writes its six
+  // numbers of uLean from to on. Its turn is what the plate renderer wrote on it this frame, its size and its depth
+  // are the stylesheet's, as the browser has them.
+  const lean = (el: Element, plate: HTMLElement | null, to: number): boolean => {
+    if (!(want || T) || !(el instanceof HTMLElement)) return false;
+    const ax = parseFloat(el.style.getPropertyValue('--turn-x')) || 0, ay = parseFloat(el.style.getPropertyValue('--turn-y')) || 0;
+    const turned = Math.abs(ax) > LEAN.rest || Math.abs(ay) > LEAN.rest, awake = el.getAttribute('data-awake') === 'true', now = performance.now();
+    if (!turned && !awake && !(now - (moved.get(el) ?? -Infinity) < LEAN.watch)) return false;
+    const inner = plate?.parentElement;
+    const k = (inner && parseFloat(getComputedStyle(inner).scale)) || 1;
+    if (turned || awake || k !== 1) moved.set(el, now);
+    if (!turned && k === 1) return false;
+    stirred = true;
+    if (!T) return false;
+    const deep = parseFloat(getComputedStyle(el).perspective) || Infinity;
+    const a = (ax * Math.PI) / 180, b = (ay * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const a00 = 1 / (k * cb), a10 = -(sa * sb) / (k * cb * ca), a11 = 1 / (k * ca);
+    leans.set([a00, a10, a11, -(ca * sb * a00 - sa * a10) / deep, (sa * a11) / deep, k * Math.sqrt(ca * cb)], to);
+    return true;
+  };
   // When each card's plate was first seen ready: a card comes onto the wall over as long as its plate fades in.
   const since = new WeakMap<Element, number>();
   const ARRIVE = 0.9;
@@ -93,10 +178,19 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   // asked for, and when it comes it is empty: the room is made in it again. Not on a phone or an iPad, where it
   // stays as it was: what the page holds there while its graphics are handed back has not been measured in Safari's
   // engine (PIECE_LOST in src/config/site.ts).
-  const lost = (e: Event) => { if (!handheld()) e.preventDefault(); };
+  // The wall's second program (his number 270) goes with the graphics it was made in. At the loss it and where it
+  // takes what it is sent are forgotten, with one still being made and the browser's way of saying when it is done,
+  // and it is wanted again. When the graphics are handed back the first program is made again, and the second is
+  // made late again, as on a first visit (prepare). No frame is drawn while the graphics are gone, and the first
+  // program is made again before the next, so nothing is drawn with a program of the graphics that are gone. If the
+  // first cannot be made again, the second is not wanted.
+  const lost = (e: Event) => {
+    if (!handheld()) e.preventDefault();
+    U = first; T = null; making = null; par = null; shown = 0; want = wanted;
+  };
   const back = () => {
     if (gone) return;
-    try { U = build(); size(); } catch { /* the page keeps its own ground */ }
+    try { U = first = build(); size(); par = want ? gl.getExtension('KHR_parallel_shader_compile') : null; } catch { want = null; /* the page keeps its own ground */ }
   };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', back);
@@ -108,14 +202,16 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     if (hid || document.hidden) return;
     const to = quiet && film?.isConnected && !film.paused && !film.ended && !film.error ? quiet.film : 1;
     house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);
-    let n = 0;
+    // n counts the things at rest, from the front of the lists, and m the things turned or grown, from the far end.
+    let n = 0, m = 0;
+    stirred = false;
     for (const el of cards()) {
       // A card made ready out of sight (his number 144) has no place on the wall yet, and has arrived when it is shown.
       if (el.closest('[data-waits]')) {
         if (el.querySelector<HTMLElement>('[data-kind="card"]')?.dataset.state === 'ready') since.set(el, -Infinity);
         continue;
       }
-      if (n >= MOST) continue;
+      if (n + m >= MOST) continue;
       const r = el.getBoundingClientRect();
       if (r.bottom < -400 || r.top > h + 400 || r.width < 2) continue;
       const plate = el.querySelector<HTMLElement>('[data-kind="card"]');
@@ -124,10 +220,10 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
         if (plate.dataset.state !== 'ready') k = 0;
         else { if (!since.has(el)) since.set(el, performance.now()); k = still ? 1 : Math.min(1, (performance.now() - since.get(el)!) / 1000 / ARRIVE); }
       }
-      boxes.set([r.left, r.top, r.width, r.height], n * 4);
-      on[n] = k * k * (3 - 2 * k);
-      round[n] = corner(el, r.width);
-      n++;
+      const row = lean(el, plate, m * 6) ? MOST - 1 - m++ : n++;
+      boxes.set([r.left, r.top, r.width, r.height], row * 4);
+      on[row] = k * k * (3 - 2 * k);
+      round[row] = corner(el, r.width);
     }
     for (const el of type()) {
       const r = el.getBoundingClientRect();
@@ -137,6 +233,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       if (el.style.getPropertyValue('--sx') !== sx) el.style.setProperty('--sx', sx);
       if (el.style.getPropertyValue('--sy') !== sy) el.style.setProperty('--sy', sy);
     }
+    const now = m ? T! : first;
+    if (now !== U) gl.useProgram((U = now).prog);
     gl.uniform2f(U.res, w, h);
     gl.uniform1f(U.dpr, dpr);
     gl.uniform1f(U.scroll, scrollY);
@@ -150,7 +248,10 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.uniform1f(U.fall, quiet ? quiet.fall * h : 0);
     gl.uniform1f(U.lampK, quiet ? quiet.lamp : 1);
     gl.uniform1f(U.house, house);
+    // The rows of the things turned or grown, and how many there are: sent to the second program alone.
+    if (m) { gl.uniform3fv(T!.lean, leans, 0, m * 6); gl.uniform1i(T!.leanN, m); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (want) prepare(want);
   });
 
   return {
