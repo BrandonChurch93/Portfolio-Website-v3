@@ -29,12 +29,50 @@ type Ctx = CanvasRenderingContext2D & { letterSpacing: string };
 
 function font(g: Ctx, px: number, weight = 500, f = SANS) { g.font = `${weight} ${px}px ${f}`; g.textAlign = 'center'; g.textBaseline = 'middle'; }
 
+// The mono face's delta is drawn as a shape and never as a letter. The face keeps it in a file of its own, which is
+// not there when this sheet is lettered, and a canvas draws at once with what it has: as a letter it came out in the
+// machine's own face at the first making and in the site's at a making again, and the page then fetched that file too
+// late to use it. These are the outlines that file holds for it at weights 400 and 500, in thousandths of the
+// letter's size, x from the left of the letter's place and y up from the line the letters stand on: the two legs
+// with the opening between them (13 points), then the bar across the foot (4).
+const DELTA = [
+  [50, 0, 240, 730, 361, 730, 550, 0, 459, 0, 336, 495, 323, 547, 305, 638, 300, 660, 296, 638, 277, 548, 264, 496, 142, 0, 109, 0, 109, 80, 499, 80, 499, 0],
+  [42.5, 0, 229.2, 730, 370.9, 730, 557.5, 0, 447.6, 0, 332.1, 484.8, 320.9, 530.2, 304.4, 616.4, 299.4, 639, 295.4, 616.4, 278.2, 530.9, 267, 485.8, 152.5, 0, 124.3, 0, 124.3, 95, 484.3, 95, 484.3, 0],
+];
+
+// Drawn about x = 0 in a letter's place, standing where this engine stands the letters beside it.
+function delta(g: Ctx, px: number, weight: number) {
+  const k = Math.min(1, Math.max(0, (weight - 400) / 100)), s = px / 1000;
+  // How far under the line it is given an engine sets a letter's foot: each has its own rule for "middle".
+  const line = g.textBaseline;
+  g.textBaseline = 'alphabetic';
+  const up = g.measureText('A').fontBoundingBoxAscent;
+  g.textBaseline = line;
+  const under = up - g.measureText('A').fontBoundingBoxAscent, foot = Number.isFinite(under) ? under : px * 0.273;
+  const p = (i: number) => DELTA[0][i] + (DELTA[1][i] - DELTA[0][i]) * k;
+  const x = (i: number) => (p(i * 2) - 300) * s, y = (i: number) => foot - p(i * 2 + 1) * s;
+  g.beginPath();
+  g.moveTo(x(0), y(0));
+  for (let i = 1; i < 6; i++) g.lineTo(x(i), y(i));
+  for (const i of [6, 9]) {   // each side of the opening's top is a curve past two points
+    g.quadraticCurveTo(x(i), y(i), (x(i) + x(i + 1)) / 2, (y(i) + y(i + 1)) / 2);
+    g.quadraticCurveTo(x(i + 1), y(i + 1), x(i + 2), y(i + 2));
+  }
+  g.lineTo(x(12), y(12));
+  g.closePath();
+  g.moveTo(x(13), y(13));
+  for (let i = 14; i < 17; i++) g.lineTo(x(i), y(i));
+  g.closePath();
+  g.fill();
+}
+
 // Characters set round a circle. Along the top the tops of the letters face out, along the bottom they face in, so
 // both read left to right.
 function arc(g: Ctx, s: string, cx: number, cy: number, r: number, mid: number, px: number, o: { inward?: boolean; weight?: number; f?: string; space?: number } = {}) {
   font(g, px, o.weight ?? 500, o.f ?? SANS);
   const sp = (o.space ?? 0.12) * px;
-  const ws = [...s].map((c) => g.measureText(c).width + sp);
+  // The delta takes a letter's place, and is never measured or drawn as a letter.
+  const ws = [...s].map((c) => g.measureText(c === 'Δ' ? 'A' : c).width + sp);
   const total = ws.reduce((a, b) => a + b, 0);
   const dir = o.inward ? -1 : 1;
   let a = mid - dir * (total / r) / 2;
@@ -44,7 +82,7 @@ function arc(g: Ctx, s: string, cx: number, cy: number, r: number, mid: number, 
     g.save();
     g.translate(cx + Math.cos(at) * r, cy + Math.sin(at) * r);
     g.rotate(at + (o.inward ? -Math.PI / 2 : Math.PI / 2));
-    g.fillText(c, 0, 0);
+    if (c === 'Δ') delta(g, px, o.weight ?? 500); else g.fillText(c, 0, 0);
     g.restore();
     a += dir * da;
   }
@@ -142,8 +180,18 @@ export async function cameraArt(maxAniso: number): Promise<CameraArt> {
   const [qx, qy, qw, qh] = REG.code;
   font(g, qh * 0.55, 500, MONO);
   g.letterSpacing = `${qh * 0.08}px`;
-  g.fillText('Δ 07', qx + qw / 2, qy + qh * 0.52);
+  // Four letters' places, set where the engine set the four letters: the delta's shape in the first, an empty one,
+  // then the two figures as letters. The places are measured with figures, which the face has from the start.
+  const four = g.measureText('0 07').width, pitch = g.measureText('00').width - g.measureText('0').width;
+  const left = qx + qw / 2 - four / 2;
+  g.textAlign = 'left';
+  g.fillText('07', left + pitch * 2, qy + qh * 0.52);
   g.letterSpacing = '0px';
+  g.save();
+  g.translate(left + g.measureText('0').width / 2, qy + qh * 0.52);
+  delta(g, qh * 0.55, 500);
+  g.restore();
+  g.textAlign = 'center';
 
   const ink = new THREE.CanvasTexture(c);
   ink.wrapS = THREE.RepeatWrapping;
