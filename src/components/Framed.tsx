@@ -198,7 +198,7 @@ export function Framed({ aspect, className, light, children }: { aspect: number;
   return (
     <div className={`${styles.area} ${className ?? ''}`} style={{ aspectRatio: String(frame(aspect)), '--grow': CARD_LOOK.grow, '--inset': `${INSET * 100}cqw` } as React.CSSProperties} data-plate-area="" data-stands="" data-awake={hover.on} onPointerEnter={enter} onPointerLeave={() => setHover((h) => ({ ...h, on: false }))}>
       <div className={styles.turn}>
-        <Plate finish="card" kind="card" card={{ aspect: frame(aspect), edge: 'deep', plain: true }} turn={TURN} hover={hover} tilt={false} className={styles.metal} />
+        <Plate finish="card" kind="card" card={{ aspect: frame(aspect), edge: 'deep', plain: true, near: true }} turn={TURN} hover={hover} tilt={false} className={styles.metal} />
         {light && <canvas ref={glow} className={styles.glow} width={0} height={0} data-on={on} aria-hidden="true" onTransitionEnd={gone} onTransitionCancel={gone} />}
         <div className={styles.window}>{children}</div>
       </div>

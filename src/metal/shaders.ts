@@ -285,6 +285,7 @@ uniform float uPhotoAspect, uPhotoOn;
 uniform vec2 uPhotoFocus;
 uniform float uPhotoZoom;
 uniform float uHover;        // 0 to 1: the pointer is on the plate, or it has focus
+uniform float uNear;         // 1 on a project page's frame: the part of its edge nearer the lamp is a little brighter
 uniform vec3 uGlow;          // the light's color, linear
 uniform float uRing;         // design units from the edge to the cut border; 0 when the plate has none
 uniform float uSoft;         // 0 to 1: the room holds one large soft light, as metal plates are photographed
@@ -459,6 +460,17 @@ ${card ? `  // Most of a card is not metal: its face, and its picture under glas
       vec3 least = uF0b * uInlay;
       vec3 W = vec3(0.2126, 0.7152, 0.0722);
       col += least * exp(-dot(col, W) / dot(least, W)) * metal2;
+    }
+
+    // A project page's frame (his number 55): its light was even all the way round at rest. The part of its edge
+    // that is nearer the lamp than the frame's middle is a little brighter, by how much nearer it is: nothing at the
+    // middle's distance, 46 parts in a hundred where it is nearer by half the frame's corner to corner. Never past
+    // what the plate can show, so nothing clips, and not under the pointer, where the lamp has come in close already.
+    if (uNear > 0.5){
+      vec2 nearMid = uOrigin + uRes * 0.5 / uDpr;
+      float nearBy = (length(uLamp.xy - nearMid) - length(uLamp.xy - css)) / (length(uRes) * 0.5 / uDpr);
+      float nearLift = 1.0 + 0.46 * smoothstep(0.0, 1.0, nearBy) * (1.0 - uHover);
+      col *= clamp(2.6 / max(max(col.r, max(col.g, col.b)), 1e-4), 1.0, nearLift);
     }
   }
 

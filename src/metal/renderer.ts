@@ -1045,6 +1045,7 @@ class PlateRenderer {
     // A card's glass throws no glare back: a spot or a streak of light crossing the picture read as decoration.
     gl.uniform1f(l.u('uGlare'), p.spec.kind === 'frame' ? 0.06 : card ? 0 : 1);
     gl.uniform1f(l.u('uCard'), card ? 1 : 0);
+    gl.uniform1f(l.u('uNear'), card && p.spec.card?.near ? 1 : 0);
     gl.uniform1i(l.u('uReveal'), card ? REVEALS[p.look?.reveal ?? 'fade'] : 0);
     gl.uniform1f(l.u('uPush'), card ? p.look?.push ?? 0 : 0);
     if (card) {

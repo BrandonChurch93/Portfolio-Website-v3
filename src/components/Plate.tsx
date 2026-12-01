@@ -134,7 +134,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, f
     return off;
     // The spec is fixed for a plate's life; a new photo or new words make a new plate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finish, kind, label, out, big, facts, photoKey, card?.aspect, card?.stripH, card?.edge, card?.plain, card?.beside?.join(), look?.reveal, look?.push]);
+  }, [finish, kind, label, out, big, facts, photoKey, card?.aspect, card?.stripH, card?.edge, card?.plain, card?.near, card?.beside?.join(), look?.reveal, look?.push]);
 
   useEffect(() => {
     const h = host.current;
