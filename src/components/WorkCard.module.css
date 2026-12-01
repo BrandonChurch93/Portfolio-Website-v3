@@ -48,9 +48,9 @@
 }
 
 /* While one card of a set is awake, the others step back a shade (number 98). Whoever lays the cards out marks the
-   set (data-shades: Work's grid on the home page, lab/WorkLab.tsx). A card steps back by its plate alone, which goes
-   one fifth of the way to the page's ground. Its words stay as they are, on a plate that is darker, so they read
-   as well as before or better. The stream is drawn over the cards and is not dimmed.
+   set (data-shades: Work's grid on the home page, All Work's grid, lab/WorkLab.tsx). A card steps back by its plate
+   alone, which goes one fifth of the way to the page's ground. Its words stay as they are, on a plate that is
+   darker, so they read as well as before or better. The stream is drawn over the cards and is not dimmed.
    It is the ground's own color laid over the plate, and not a filter on it: a filter has the browser draw the plate
    a second time on its way to the screen, and where this outline and the plate's differ by a part of a pixel, the
    ground's color over the ground shows nothing.
@@ -59,7 +59,15 @@
    wholly asleep under a pointer the page was scrolled under, which was asked for nothing.
    The shade comes in the time a card takes to wake and goes in the time one takes to rest (WAKE in
    src/metal/renderer.ts). It waits a moment before it goes, so a pointer that crosses from one card to the next
-   does not let the other two go and take them again. A card that wakes drops its own at once. */
+   does not let the other two go and take them again. A card that wakes drops its own at once.
+   A set may ask for a longer wait (--shade-wait). All Work's grid does while the pointer is inside it (number 242,
+   AllWork.module.css). A set that does must give --shade-woken too: the ground of the awake card's shade, which
+   is transparent. A card that wakes inside the wait is already on its way to no shade, after the wait, and a
+   browser begins no new change toward where a thing is already going: the card under the pointer would keep its
+   shade for what is left of the wait. Its ground going clear is a second change, and that one starts at once.
+   The shade's opacity is left to the letter: a figure near 0 for the awake card, in the ground's place, had
+   Chrome's engine draw that card's words a pixel aside. A set that gives no --shade-woken keeps the ground it
+   has, and nothing of its changes. */
 .card .plate::after {
   content: '';
   position: absolute;
@@ -68,17 +76,18 @@
   background: var(--bg);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s linear 0.1s;
+  transition: opacity 0.22s linear var(--shade-wait, 0.1s), background-color 0.22s linear;
 }
 
 .card[data-awake='true'] .plate::after {
-  transition: opacity 0.3s linear;
+  background-color: var(--shade-woken, var(--bg));
+  transition: opacity 0.3s linear, background-color 0.3s linear;
 }
 
 @media (hover: hover) {
   [data-shades]:has(.card[data-awake='true']:not([data-asleep])) .card:not([data-awake='true']) .plate::after {
     opacity: 0.2;
-    transition: opacity 0.3s linear;
+    transition: opacity 0.3s linear, background-color 0.3s linear;
   }
 }
 
@@ -241,7 +250,11 @@
   padding-bottom: calc(var(--u) * 4);
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: max(10.5px, calc(var(--u) * 11));
+  /* 12.84 units is 14 px on a MacBook's card (501 px wide), where 11 units was 12 (number 25). The fullest foot
+     there is, Kestrel's on All Work (three links and Case study, 29 em and the gap), takes 384 of the foot's 416
+     units at this size, so the foot is one row on every card wide enough to leave the floor, 376 px and over. A
+     narrower card keeps 10.5 px, and 10 under 290, to the pixel. */
+  font-size: max(10.5px, calc(var(--u) * 12.84));
   letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
@@ -311,6 +324,10 @@
 .arrow {
   display: inline-block;
   font-family: var(--font-body);
+  /* Heavier than the words beside it: at 400 the shaft of Inter's arrow is 0.081 of the type's size, thinner than
+     the stems of the capitals it follows (0.09). At 600 it is 0.105. Where a machine's own typeface draws the
+     arrow, it is asked for the same weight. */
+  font-weight: 600;
   letter-spacing: 0;
   transition: translate var(--dur-2) var(--ease-settle);
 }

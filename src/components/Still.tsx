@@ -78,7 +78,7 @@ export function Still({ name, className, style, below = false }: { name: StillNa
   // run every waiting effect of the page first, and the file was asked for no sooner and came later (measured).
   // The page's main block is no part of it: a page sent there (the link that skips to it) is at its top.
   useLayoutEffect(() => {
-    const el = img.current, part = below && el ? document.getElementById(location.hash.slice(1)) : null;
+    const el = img.current, id = location.hash.slice(1), part = below && el && id ? document.getElementById(id) : null;
     if (el && part && part.tagName !== 'MAIN' && part.contains(el)) el.loading = 'eager';
   }, [below]);
   useEffect(() => {

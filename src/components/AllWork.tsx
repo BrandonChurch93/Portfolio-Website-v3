@@ -121,7 +121,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
           is not yet shown (src/atmosphere/atmosphere.ts). */}
       <div className={styles.cell} aria-busy={next !== null}>
         {grids.map(({ cat, items, waits }) => (
-          <section key={cat.name} ref={waits ? made : undefined} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined}>
+          <section key={cat.name} ref={waits ? made : undefined} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined} data-shades="">
             {!waits && <h2 id="work-shown" className="visually-hidden">{cat.name}{sub ? `, ${sub}` : ''}</h2>}
             {/* beside: on a phone held sideways the card lies on its side, so one is whole on the screen (WorkCard). */}
             {items.map((item) => <WorkCard key={item.slug} item={item} beside />)}

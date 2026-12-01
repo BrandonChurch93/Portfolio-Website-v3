@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { Shot } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
@@ -37,6 +37,24 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   const film = useRef<HTMLVideoElement>(null);
   const sign = useRef<HTMLButtonElement>(null);
   const [started, setStarted] = useState(false);
+  // While the film plays its frame takes its light (his number 100), from the film's first picture on.
+  const [plays, setPlays] = useState(false);
+  // The film has moved: it has a picture of its own to show (the film's own lines, below, say what waits on it).
+  const [moved, setMoved] = useState(false);
+  // The film's facts are asked for at the first sign that a visitor means the film, and no sooner: the pointer
+  // moving inside the film's window, or the keyboard coming to the play sign. A move is the pointer met in two
+  // places of the browser's window while it is inside the film's. A browser can tell a page of a pointer that
+  // nothing moved, when the page was scrolled under it or opened under it, and that is one place however often
+  // it is told. A finger is not a pointer here: its press is the first sign it gives, and until then nothing of
+  // the film is asked for.
+  const [meant, setMeant] = useState(false);
+  const met = useRef<[number, number] | null>(null);
+  const moving = (e: PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const was = met.current;
+    met.current = [e.clientX, e.clientY];
+    if (was && (was[0] !== e.clientX || was[1] !== e.clientY)) setMeant(true);
+  };
   // The focus goes with the controls, so the key that started the film can stop it, and comes back with the sign.
   const start = () => {
     setStarted(true);
@@ -46,7 +64,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   // At once: the sign must be on the page to take the focus, and React left the end of a film waiting for seconds.
   const rest = () => {
     const held = document.activeElement === film.current;
-    flushSync(() => setStarted(false));
+    flushSync(() => { setStarted(false); setPlays(false); });
     if (held) sign.current?.focus({ preventScroll: true });
   };
   // A film that ends while it fills the screen keeps its controls, the way out of there, until it is back.
@@ -56,7 +74,9 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     return () => document.removeEventListener('fullscreenchange', back);
   }, []);
   const show = (to: number) => {
-    if (to !== at) setStarted(false);
+    if (to !== at) { setStarted(false); setPlays(false); }
+    if (to !== at) setMoved(false);
+    if (to !== at) { setMeant(false); met.current = null; }
     setAt(to);
   };
   // An arrow key moves to the next one, and takes the keyboard's focus with it when the focus was on a thumbnail.
@@ -142,16 +162,25 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   return (
     <div className={styles.viewer} data-rail={rail} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--columns': columns(n), '--frame': frame(aspect), '--edge': EDGE } as CSSProperties}>
       <div className={styles.stage}>
-        <Framed aspect={aspect}>
+        <Framed aspect={aspect} light={now.slot === 'video' && now.video ? { on: plays, film } : undefined}>
           <div className={styles.window}>
             {now.slot === 'video' && now.video
               // It waits to be played, with its sound: his films are cut to their music, and a browser only starts
-              // a video by itself when it is silent (his ruling of Nov 23).
+              // a video by itself when it is silent (his ruling of Nov 23). Until a visitor means it (meant, above)
+              // it asks the server for nothing (preload none) and its poster stands for it: how much of a film an
+              // engine takes when it is asked for the film's facts alone is the engine's own choice, and one took
+              // tens of megabytes (number 187). From the press until the film has moved, the poster is the film's
+              // background as well: WebKit lets go of a poster at the press, before the film's first picture has
+              // come, and its window stood dark for that wait. It is taken away once the film moves: left behind a
+              // film that fills a screen of another shape, a line of it showed beside the film's own picture.
               ? (
                 <>
-                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} controls={started} tabIndex={started ? 0 : -1} playsInline preload="metadata" onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                    style={started && !moved ? { background: `url(${JSON.stringify(now.src)}) center / contain no-repeat` } : undefined}
+                    onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />
-                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={keys} aria-label={`${words.play}: ${now.alt}`}>{play}</button>}
+                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={keys} aria-label={`${words.play}: ${now.alt}`}
+                    onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>{play}</button>}
                 </>
               )
               : (

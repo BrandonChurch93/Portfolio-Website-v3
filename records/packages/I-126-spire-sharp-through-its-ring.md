@@ -1,0 +1,127 @@
+# Trial 126: note for Fable (the cut on a12541a)
+
+The spire sharp where its ring crosses it. A trial for his word, not for the branch.
+From work_fittings_builder, Nov 30, 20:06 UTC. It takes the place of my note of 11:32 UTC, which went with the first sheet.
+
+## What is sent
+- The sheet: `I-126-trial-spire-sharp-through-its-ring-corrected.png`, 1472 by 11,074, 994,772 bytes (MEASURED).
+  sha256 60f55eb2aa6f3852ff78abb4ca7dc48a86d3d2c3cb397393b72552cfc8cdbe8d. Passed by sheet_checker at that sha256. It took the place of the first sheet of Still 277.
+- The patch: `trial-126-on-a12541a.patch`, 6,330 bytes, 97 lines, 3 files, 37 lines in, 1 out (MEASURED).
+  sha256 eebbbdf17d26c15e12cd21673693e041de1ef51f342e3b3c7f6ab9eacf6e9db9.
+- Files: `src/pieces/world/index.ts`, `src/pieces/world/sharp.ts`, `src/pieces/world/parts/spire/materials.ts`. Nothing under src/stream (MEASURED).
+
+## The tip, and sharp.ts
+- Cut again on a12541a, the tip of group I's branch when the order came (16:33 UTC). git status read empty in that tree before a12541a's own build, and again before the trial was laid (MEASURED).
+- It is the first patch but for one place, `holes` in sharp.ts: 82's lines stand whole there and the trial's one line comes last. Every other line is the first patch's (MEASURED, the two lined up).
+- On a12541a with the patch: typecheck 0, test 0 (157 pass, 0 fail), build 0 (MEASURED).
+- It lies clean after A's third cut (cc91f416) and 83's mend (058ebcab) and shares no file with either (Fable's measure, his mail of 18:15 UTC, not mine).
+- The sheet's two sides are 737f923 and 737f923 with the trial. Its pictures with the light on the notch and its rows at Windows' Scales are the trial laid on 92395ae. The trial on a12541a against a12541a itself draws the sheet's figures: see "The sheet's loads again on a12541a".
+
+## The cause, proved on my page first
+All MEASURED on the first cut, his MacBook's size at 2, Chrome's engine, a test machine with no graphics card, not his Mac.
+- With the ring on the list `over` the map keeps live 8,032 canvas pixels more than with it off, at the middle grade, and 4,352 at the low: the ring's own hull, in one piece. Kept only with it off: 0.
+- How it gets there (STATED, from the code, as the court wrote): that list is drawn alone at a quarter of the canvas's density, and the spread keeps live every canvas pixel within 2 of any cover.
+- With the ring taken off that list in the page and nothing else changed, the kept picture fills both bands, and no other pixel of it changes.
+- The trial's kept picture against that one: 0 pixels differ, at both grades and in both looks.
+- The two bands: 2,269 pixels at the middle grade (957 upper, 1,312 lower), 2,812 at the low (1,182 and 1,630). The same in both looks. The same counts, rows and columns on a12541a (MEASURED, today's look).
+
+## The change, against the court's words
+- It is the court's change as written, in its three parts. Nothing of what it does differs.
+- Lines: mine is 37 in and 1 out, 12 of the 37 comment (MEASURED). The court's record says 38 added and 2 changed. Which lines differ is UNKNOWN: its file is on the machine that does not answer.
+- Each part is needed (MEASURED on the first cut, with one part taken off in the page, not built):
+  - Without part 3: 379 window pixels differ from the trial at the middle grade and 531 at the low, nearly all brighter.
+  - Without part 2: 392 and 699, and the canvas draws nothing at 21 and 25 pixels where the trial draws.
+- Nothing in it is timed (STATED, from the code).
+
+## Its three UNKNOWNs, and the fringe
+1. The ring's edge over the live gold trim (its sum: up to about 25 levels darker on a line one pixel wide).
+   - MEASURED: 22 canvas pixels differ at the middle grade (23 in the new look). 8 by more than 8 levels: 5 darker, 3 brighter. None by more than 24, the most 23. At the low grade 0.
+2. The notch where the far half passes behind the spire's edge (its words: two places).
+   - One place shows (STATED, by my eye): the right edge. A row is counted where its darkest pixel at the edge reads more than 3 levels of 255 darker than what lies on each side. Before has none there. All MEASURED, today's look:
+   - His MacBook's size, the light well above the spire: 6 pixels at the middle grade (4, a gap of two rows, then 2 more) by 4 to 11 levels; 6 tall at the low grade by 4 to 27.
+   - His MacBook's size, the light on the notch, its worst there: 8 tall at both grades, by 7 to 36 at the middle grade and 5 to 29 at the low, two wide in 2 of the 8 rows. Looked for with the light at 27 places at each grade: none deeper, none taller.
+   - His monitor from his PC, at 4K, the low grade, Chrome's engine started at the Scale itself: at 125 percent 5 tall by 4 to 40 with the light well above, and 6 tall by 20 to 55, two wide in 3 of the 6 rows, with the light on it: the deepest counted. At 150 percent none, and 1 pixel by 9. At a window size not drawn it is UNKNOWN: drawing it would say.
+   - With the page's clock it does not move: the same pixels by the same levels at five stops of the clock.
+   - Firefox's engine, a test browser: the same column; 5 of the same 6 pixels at the middle grade by 5 to 11, the same 6 at the low by 6 to 28; with the light on it, middle grade, 8 tall by 6 to 34.
+   - At the left edge the count reads 4 to 13 levels on 3 pixels at the middle grade, where Before reads 0 to 7, and 9 on 1 pixel at the low, where Before reads 6. No notch shows there (STATED, by my eye, at 12 times). Those pixels read as the top grade reads them: 40, 42, 45 against 40, 40, 44.
+   - At the top grade no picture is kept and the two sides are one picture. One pixel in those 8 rows reads 51 levels darker than each side there, before and trial alike.
+   - Where the near half crosses in front, the count finds three single pixels at the middle grade and four at the low. None shows as a notch (STATED, by my eye, at 18 times). The deepest, 25 at the middle grade and 38 at the low, is the spire's own step: the top grade reads 26 there.
+   - Not mended. The court's reasons: the ring on `behind` would blank the picture in front of the tower, and the picture's own drawing would have to know the ring. Mine, on the sheet: a mend of a few lines would put the ring's light into the kept picture, which is made once while the ring's light follows the pointer (STATED, from the code and my sums on the measured pixels).
+3. The tips, near half over far half (the larger cover, not the sum).
+   - MEASURED: 0 canvas pixels differ at his MacBook's size, both grades, both looks.
+   - MEASURED: at 1812 by 1250 with the switch, 1 canvas pixel at the right tip differs in how much of that pixel the ring covers, not in its colour: 43 then 40 at the low grade, 32 then 30 at the middle. In the window that is 9 pixels and 3, each by 1 level.
+- The bright fringe: none. 0 canvas pixels are brighter than their cover, before and trial (MEASURED: Chrome's engine in the band's box and at each of the 27 places; Safari's engine and Firefox's engine over the whole canvas).
+
+## The pairs on the sheet
+All MEASURED. Errors in the browser's record: 0 on every load.
+- His MacBook's size at 2: 3,096 pixels differ at the middle grade, 3,853 at the low, 3,098 and 3,850 in the new look, of 7,720,704. All inside the spire's box.
+- Before opened twice: 0 at each of the four.
+- Top grade at 2: 0 of 7,720,704. Ratio 1, middle grade: 0 of 1,930,176.
+- His monitor from his PC, at 4K, Chrome's engine started at the Scale: 125 percent, low grade: 2,073 of 8,294,400, all on the spire. 150 percent: 3,062 at the low grade, all on the spire; 0 of 8,290,560 at the middle.
+- In one line: ratio 1: 0 at the middle grade. Ratio 1.25: 2,073 at the low grade. Ratio 1.5: 3,062 at the low grade, 0 at the middle. 240 frames a second: nothing in the trial is timed (STATED, from the code).
+- The low grade at ratio 1 was not drawn. No picture is kept there (STATED, from the code).
+- Safari's engine, by the Safari rule (the hero's lab page at 2, a time limit on every load and still): 3,071 at the middle grade, 3,846 at the low. Before opened twice there: 0. It is a test browser of that engine, not Safari on his Mac.
+- Firefox's engine, a test browser, not Firefox on his Mac: 3,118 at the middle grade, 3,853 at the low, all on the spire; Before opened twice: 0.
+- The stream: every value the same before and trial, 8,038 values at each of two states, desk there, two reads agree (low grade). Read again on a12541a: the same.
+
+## The sheet's loads again on a12541a
+Fable's order of 18:15 UTC. All MEASURED but where marked, Nov 30, 18:20 to 19:43 UTC (the floor's three more openings to 19:54).
+- Before is a12541a as it is. The trial is a12541a with this patch: the tree's diff read to the patch's sha256 again at 20:01 UTC, after the last load. Production builds, today's look.
+- 32 loads, one at a time. Chrome's engine on a test machine with no graphics card: not his Mac, not his PC, not an iPad.
+- Start settings, typed as they are: `--ignore-gpu-blocklist`, `--enable-gpu-rasterization`, `--use-gl=angle`, `--use-angle=gl`, `--font-render-hinting=none`, `--autoplay-policy=no-user-gesture-required`, and the test driver's own, `--no-sandbox` and `--enable-unsafe-swiftshader` among them. The rows at Windows' Scales also: `--force-device-scale-factor`, `--window-position=0,0`, `--window-size`. The sheet's own loads in Chrome's engine were started the same. Firefox's engine and Safari's engine were started with none of mine. No figure about a film is read from any of them.
+- The browser opened this site's own pages and one blank page.
+- The pointer is not parked: my tool does not move it. It rests at the test screen's middle on both sides, as in the sheet's own loads, which is why a still can be the sheet's own file. At his MacBook's size that is on "Download résumé", drawn grown on both sides.
+
+The rows. Each count is of pixels that differ, Before against the trial.
+1. Top grade at 2, his MacBook's size, the light well above the spire: 0 of 7,720,704. Both stills are the sheet's files, byte for byte.
+2. Top grade, the light on the notch: 0 of 7,720,704. Both stills are the sheet's files. The one pixel 51 levels darker stands, before and trial alike.
+3. Ratio 1, middle grade: 0 of 1,930,176. Both stills are one file, the sheet's.
+4. His monitor from his PC, at 4K, 125 percent, the browser started at a true 1.25, low grade, the light well above: 2,073 on the spire, the sheet's figure, and 2 letter pixels of the floor outside it (the pair counts 2,075). The notch is 5 tall by 4 to 40 levels. Before has none. Before's still is the sheet's file; the trial's differs from the sheet's in those 2 pixels and no other.
+5. The same, the light on the notch and 8 screen pixels to each side of it: 2,070 on the spire at each of the five, and 1 letter pixel of the floor outside it (2,071). The notch is 6 tall by 20 to 55, two wide in 3 of the 6 rows. Before has none. All ten stills are the sheet's files.
+6. 150 percent, a true 1.5. Low grade: 3,062, all on the spire, no notch. The light on its place and 8 screen pixels to each side: 3,054 at each of the five, all on the spire, 1 pixel by 9. Middle grade: 0 on the spire; the pair counts 2 of 8,290,560, both letter pixels of the floor (the sheet's pair there read 0).
+7. An iPad's sizes with the live switch, a test browser at those sizes: 1812 by 1250: 970 at the low grade, 1,041 at the middle, 1,041 at the top. 1488 by 2038: 653 at the low grade, 710 at the middle. All ten stills are the sheet's files. At each, the pixels that differ lie in one box where the ring crosses the spire, 158 by 81 pixels at the most.
+8. A visitor's iPad, 1180 by 820 at 2: 0 of 3,870,400. The stills are the sheet's file.
+9. The world's graphics taken away and given back once, his MacBook's size at 2, the middle and the low grade: on each side every still after is the same file as before. The pair after is the pair before: 3,096 pixels with the light well above and 3,118 with it on the notch at the middle grade, 3,853 and 3,857 at the low, none outside the spire's box. The notch's rows and depths are the same.
+10. The browser's record: 0 errors at all 32 loads. 1 warning at each of row 9's four loads, the browser's answer to my test asking the old drawing back ("context restoration not allowed"). 0 warnings at the other 28.
+
+Row 9, how.
+- Taken by the browser's own test order on the world's drawing, `WEBGL_lose_context.loseContext()`, with the page's clock running: 83's way (a), its record's line 8. Nothing else was touched. Middle and low are the two grades that keep a picture.
+- Given back by the page itself: it let the old drawing go and made the world again on a new one, as 83's piece has it. My test asked the old drawing back once, as 83's did (`restoreContext()`): the browser refused, and the old drawing stayed lost and out of the page.
+- The same files after as before, on each side at each grade: the window with the light well above, the window with the light on the notch, the kept picture, the canvas's bands in both lights, the map.
+- The notch after, as before and as on the sheet: 6 pixels by 4 to 11 levels and, with the light on it, 8 tall by 7 to 36 at the middle grade; 6 tall by 4 to 27 and 8 tall by 5 to 29 at the low.
+- Programs, draws and triangles a frame, the same after as before on each side: 39, 31 and 514,726 at the middle grade; 38, 28 and 514,723 at the low. The trial's one program that rides the ring is there once, before and after.
+- From the loss to the world whole again: 36.0 s (Before) and 36.2 s (trial) at the middle grade, 23.8 and 23.9 at the low. A software machine's seconds, not his Mac's.
+- UNKNOWN: the same after the browser's whole graphics process ends (83's way (b)). Not drawn: that takes the stream's drawing too, which does not come back by itself (83's record, lines 5 and 8: 937,228 pixels of the first screen 1 level darker after), so no still after could be the same file as before on either side. One load a side would say. The step for it is written in my tool and has not been run.
+- STATED, from the code (PieceView.tsx): the page lets a piece go and makes it again by one road, whatever took its graphics.
+
+The floor of the test machine at Windows' Scales, counted apart in rows 4 to 6: single pixels of the letters of his name that read 4 to 10 levels lighter or darker from one opening to the next (number 281's kind).
+- 150 percent: the sheet's two pixels, on the edge of the c of "Church", at (2658, 535) and (2658, 614). They move together, by 8 and 10 levels. Each side reads either. Over the sheet's loads and these, Before read the darker pair at 4 openings and the lighter at 3; the trial the darker at 5 and the lighter at 2. In row 6: both sides the darker at the low grade; at the middle grade Before the lighter and the trial the darker, which is that pair's 2.
+- 125 percent: the sheet's one pixel, on the edge of the a of "Brandon", at (1446, 555). It reads 82 or 91 of 255. Before read 82 at 8 openings of 8. The trial read 91 at 3 of 4, and 82 at 1.
+- Three of Before's eight were opened for this alone, beyond the order, 19:43 to 19:54 UTC: errors 0, and each still is the sheet's own file of Before, byte for byte.
+- 125 percent, new: a second pixel, on the edge of the d of "Brandon", at (1660, 570). It read 4 levels darker at one opening of the trial, row 4's, and the same at the other 11.
+- One build of the trial read 82 at one opening and 91 at another (the sheet's loads), so the build does not fix which. Row 4's still of the trial differs from the sheet's still of the trial in these 2 pixels and no other: the world is drawn the same to the pixel under either reading.
+- The trial's three files draw the world and not his name (STATED, from the patch).
+- The sheet says of 125 percent that it is the same floor and not the trial's doing, STATED from 150 percent. These openings do not bear that out further: at 125 Before has not read the lighter value once. Whether the trial moves the odds of it on this machine is UNKNOWN: ten openings a side would say. Whether these pixels move at all on his PC is UNKNOWN: the pair opened there would say.
+- The sheet's words "8 to 10 levels" and "At 125 percent there is one" do not carry the second pixel. The sheet has not been cut again.
+
+## Handhelds: a thing the list's words did not carry
+- A visitor's phone or iPad: 0 of 3,870,400 pixels differ at 1180 by 820 at 2 (MEASURED). They are shown a picture made ahead of time (STATED, from the code).
+- His own iPad with the live switch: the spire under the ring is the kept picture already, before and trial. The trial's part 3 changes how the ring is weighed over it: fainter.
+  - 1812 by 1250: 970 pixels differ at the low grade, 1,041 at the middle and at the top. 1488 by 2038: 653 and 710 (MEASURED, a test browser at those sizes, not an iPad).
+  - Mean brightness over them at the low grade: 115 before, 109 in the trial.
+- Which is right: the fainter one, going by a computer's top grade, where the 3D draws the ring over its own spire: 102 at the top grade, 102 in the trial, 108 weighed as it was (middle grade; 104, 108 and 115 at the low) (MEASURED at his MacBook's size, over the pixels where part 3 changes the trial).
+- Two copies that run the same code there (737f923, and 737f923 with 273) differ in 0 pixels at both sizes, low and middle (MEASURED). So those counts are not the machine's own noise.
+
+## If he says yes
+- My own count for 191 of pixels where the canvas and the kept picture differ much reads 106 at the middle grade and 73 at the low with the trial, against 0 and 1 before (MEASURED; the same in the new look, against 0 and 0). They are the ring's pixels over the kept tower, all darker. That count must leave the ring's pixels out. Not changed yet: it comes as a patch of its own on his yes.
+
+## Words on the sheet that are mine
+- The foot's trial sentence, made from RULES.md rule 8 and BRIEF.md's "a trial on a test copy". The proof sentence after it is sheet_checker's, word for word.
+- The one question is sheet_checker's wording.
+- Beyond the ordered rows: the left edge row, the near half's line and the iPad row.
+
+## Not done
+- Motion and speed: not judged. This machine draws in software. The ring's light follows the pointer: how the notch reads as it moves cannot be judged here.
+- His Mac, his monitors, his PC's Scale, and which grade his screens are given: UNKNOWN. One typed line on each machine says the grade.
+- On a12541a, not drawn: the new look; Safari's engine and Firefox's engine; the 27 places and the five stops. The sheet's loads of those run again would find it out.
+- The notch: not mended.
