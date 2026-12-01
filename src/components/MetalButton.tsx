@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { Plate } from './Plate';
+import { useAway } from './useAway';
 import styles from './MetalButton.module.css';
 
 interface Props {
@@ -28,6 +29,7 @@ const OUT_CHARS = 1.6;
 // and it grows a little.
 export function MetalButton({ label, variant = 'primary', href, out, download, onClick, submit, disabled, className }: Props) {
   const [hover, setHover] = useState({ on: false, x: 0, y: 0 });
+  const away = useAway();
   const on = {
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -58,5 +60,6 @@ export function MetalButton({ label, variant = 'primary', href, out, download, o
     );
   }
   if (download || /^mailto:/.test(href)) return <a href={href} download={download || undefined} {...shared}>{face}</a>;
-  return <Link href={href} {...shared}>{face}</Link>;
+  // A link to another page of this site, pressed as a link of the foot is (./useAway.ts): it opens in its place.
+  return <Link href={href} onClick={away(href)} {...shared}>{face}</Link>;
 }
