@@ -16,6 +16,7 @@ import { keep, type Kept } from './kept';
 import { sharpen, type Sharp, type SharpParts } from './sharp';
 import type { Far } from './far';
 import { ahead, type Ahead } from './ahead';
+import { firstScreen } from './files';
 import { ABOVE, LOADING, PARTS, type PartFactory, type PartName, type PartState, type WorldPart } from './part';
 import { STEP, TOWERS } from './placed';
 
@@ -475,7 +476,10 @@ export function createWorld(): WorldPiece {
         root.children.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
       };
       const last = names.includes('rest') ? (['rest'] as PartName[]) : [];
-      await Promise.all(above.map(make));
+      // While the first of two helpings is made its files are unpacked in one go (./files.ts). Made in one helping
+      // the visitor may be anywhere on the page, and the cut stays fine.
+      firstScreen(under.length > 0);
+      try { await Promise.all(above.map(make)); } finally { firstScreen(false); }
       if (!stage) return;
       note(above);
       if (under.length && canvas) early = ahead(canvas, q);
