@@ -8,12 +8,14 @@ export type PlateKind = 'plate' | 'bar' | 'placard' | 'control' | 'frame' | 'car
 // its words needed more room than the design gives. edge: a thin bead, or a wide rim that turns in to a lower face.
 // plain: a plate of the cards' family that holds no picture, as Contact's does: the edge and the dark face alone,
 // with no window and no band.
+// near: at rest the part of its edge that is nearer the lamp is a little brighter (his number 55: a project page's
+// frame). It is light only: nothing of the shape is made from it.
 // beside: the band as the page laid it out on a card whose picture stands beside its words and not over them, as a
 // phone held sideways has it: how far from the card's left it ends, how far from the card's top it begins, and its
 // height, in CSS pixels. The window stands on it in the card's corner, as wide as it is, and aspect is not asked.
 export type CardEdge = 'thin' | 'deep';
 export type CardBeside = readonly [end: number, top: number, height: number];
-export interface CardShape { aspect: number; stripH?: number; edge?: CardEdge; plain?: boolean; beside?: CardBeside }
+export interface CardShape { aspect: number; stripH?: number; edge?: CardEdge; plain?: boolean; near?: boolean; beside?: CardBeside }
 
 export const CARD = {
   width: 460,

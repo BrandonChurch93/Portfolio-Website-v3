@@ -32,7 +32,15 @@ export interface WorkItem {
   // loop: a short video of the same view, which plays while the card is awake. Its first frame is the picture.
   // share: where the picture a shared link shows (sharePicture, below) differs from the card's view: another part
   // of the picture, or another of the project's own pictures (src).
-  picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number } };
+  // beside: where the part kept differs on a card that lies on its side (a phone held sideways, WorkCard.tsx). Its
+  // window is less wide there than upright, 1.57 to 1 at the card's full width and 2 to 1 upright, so it shows
+  // less of a wide picture's width. What this names takes the place of the card's focus and zoom there.
+  // flat: where the part kept differs when the picture is drawn with no wall over its edges, which is on the
+  // upright card with no WebGL (Plate.tsx) and on the way on at the foot of a project's page (ProjectView.tsx).
+  // The lit card's wall hides the picture's last few pixels at each side, so a part set for the lit card can end
+  // on the first pixel of the next word, and a window with no wall then shows a speck of it at its edge. What
+  // this names takes the place of the card's focus and zoom there. On its side a card keeps what beside names.
+  picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number }; beside?: { focus?: [number, number]; zoom?: number }; flat?: { focus?: [number, number]; zoom?: number } };
   page: string;
   links: WorkLink[];
   // The sub categories it is under on the page of all his work. A project is in one category and may be under
@@ -83,10 +91,24 @@ export const software: WorkItem[] = [
     picture: {
       src: '/media/work/glasses.webp',
       alt: 'The view through the glasses on a city street: a card for the Grace Theater pinned at its storefront, with a label for Trattoria da Lia beside it',
-      focus: [0.5, 0.5],
+      // Wider than its window: its right side, cropped in by a hundredth, so that no word is cut through. The
+      // buttons at its right edge are whole and the clock at its left edge is left out whole. About its middle
+      // the window cut Pause through its last letter, and at its right side with no crop it cut through the clock.
+      focus: [1, 0.5],
+      zoom: 1.01,
       // Wider than a link preview: its right side, where the buttons at its right edge are whole and the clock at
-      // its left edge is left out whole.
-      share: { focus: [1, 0.5] },
+      // its left edge is left out whole. Not cropped in as the card is: a link preview's shape leaves the clock
+      // out by itself.
+      share: { focus: [1, 0.5], zoom: 1 },
+      // On its side the window shows 1,164 of the picture's 1,600 across. Held at the picture's right side as the
+      // upright card holds it, its left edge would cut through the letters of the street's shop sign. About the
+      // picture's middle, with no crop, no word is cut through: the sign's letters are inside, and the buttons at
+      // the right edge and the clock at the left edge are both left out whole.
+      beside: { focus: [0.5, 0.5], zoom: 1 },
+      // With no wall the window begins at 136.6 of the picture's 1,600 across, where the clock's last digit ends,
+      // and on an iPad the way on showed a speck of that digit at its left edge. Cropped in by half a hundredth
+      // more it begins at 143.8, with six clear pixels of the street between the digit and the window.
+      flat: { zoom: 1.015 },
     },
     page: `${ALL_WORK}/proactive-ui-for-ai-glasses`,
     links: [
@@ -104,10 +126,24 @@ export const software: WorkItem[] = [
     picture: {
       src: '/media/work/claude-docs.webp',
       alt: 'The Ask the Claude Docs type specimen: an answer set in a serif with a cited passage, and a question set in a sans',
-      focus: [0.43, 0.4],
+      // The window's right edge falls in the space after "a design language", and the words after it on that
+      // line, "in three voices", are left out whole. At 0.43 it cut the last letter of "language".
+      focus: [0.44, 0.4],
       // Wider than a link preview by a quarter: cut to it, the words at its right edge are cut through. Its page's
       // own picture is the same specimen with all three voices, and fills the frame from its top.
       share: { src: '/media/work/claude-docs-full.webp', focus: [0.5, 0] },
+      // On its side the window shows 1,014 of the picture's 1,600 across, and its longest line is 1,132. Here every
+      // line begins with its first letter and the window's right edge falls in the space after "with": the last
+      // word of that line, "receipts.", is left out whole, and so are the words at the right of the top line.
+      // That is so on a card at its full width of 640, which a window from 740 wide has. A narrower card's window
+      // is less wide again, and this one place does not keep every word whole there: in a window 667 wide it
+      // shows 145 to 965, and cuts through the lines' first words and through "with".
+      beside: { focus: [0.347, 0.4] },
+      // With no wall the window ends at 1,348, on the first pixel of "in", and showed a speck of it at its right
+      // edge. "language" ends at 1,337 and "in" begins at 1,348: here the window shows 54.4 to 1,342.4, and its
+      // edge falls in the middle of the space between them. The lit card cannot take this place: its wall hides
+      // as much as the last 12 pixels, and on a phone it would cut "language".
+      flat: { focus: [0.4365, 0.4] },
     },
     page: `${ALL_WORK}/ask-the-claude-docs`,
     links: [

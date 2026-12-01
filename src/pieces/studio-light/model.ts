@@ -167,14 +167,20 @@ const GLINT = {
   yoke: { tint: 'copper', sharp: 700, k: 0.8, pale: 0.1, edge: 0.25, mask: '1.0 - smoothstep(0.996, 0.9995, abs(vObjN.z))' },
 } as const;
 
+// A barn door leaf's flats are blackened steel: this share is kept of the steel's own color, of the brown the lamp's
+// heat gives it, and of the lamp's light on the pressed panel of the inner face. A flat is then near black, and its
+// turned rim, its crease and the bare metal at its corners are what draw the leaf. The steel's color alone is not
+// enough: with the lamp on, most of what an inner flat shows is the lamp's light on it, and that kept it brown.
+const BLACKENED = 0.2;
+
 // A barn door leaf's face, read in the leaf's own millimetres (its uv: across the hinge, and out from it) and its sizes
-// (cell: half the hinge, half the tip, its length, and 1 on a leaf). Steel goes a warm brown toward the hinge where
-// the lamp heats it, and is rubbed back to bare metal at the corners and round the tab. The inner face takes the
-// lamp's light falling off from the hinge out.
+// (cell: half the hinge, half the tip, its length, and 1 on a leaf). The blackened steel goes a little brown toward
+// the hinge where the lamp heats it, and is rubbed back to bare metal at the corners and round the tab. The inner
+// face takes the lamp's light falling off from the hinge out.
 function leafMaterial(name: string, color: number, rough: number, coat: number, inner: boolean): THREE.MeshPhysicalMaterial {
   const bare = new THREE.Color(hex('bronze')), ember = new THREE.Color(hex('flame'));
   const v3 = (c: THREE.Color) => `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`;
-  const m = dielectric(name, color, rough, {
+  const m = dielectric(name, new THREE.Color(color).multiplyScalar(BLACKENED).getHex(), rough, {
     coat, vary: 0.18, scale: 0.08,
     extra: {
       vhead: 'attribute vec4 cell; varying vec2 vLeafUv; varying vec4 vLeaf;',
@@ -187,7 +193,7 @@ function leafMaterial(name: string, color: number, rough: number, coat: number, 
   float dw = min(min(length(q - vec2(vLeaf.x, 2.0)), length(q - vec2(vLeaf.y, vLeaf.z))), length(vec2(lu, lv) - vec2(vLeaf.y * 0.62, vLeaf.z - 2.0)) * 1.15);
   float rub = wNoise(vec3(vLeafUv * 0.42, 7.0)) * 0.7 + wNoise(vec3(vLeafUv * 1.3, 2.0)) * 0.3;
   float wear = (1.0 - smoothstep(5.0, ${inner ? '16.0' : '26.0'}, dw)) * smoothstep(0.36, 0.55, rub + (1.0 - smoothstep(0.0, 12.0, dw)) * 0.35) * vLeaf.w;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.05, 0.012) * (0.75 + 0.5 * rub), heat * ${inner ? '0.85' : '0.8'});
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.05, 0.012) * ${BLACKENED.toFixed(3)} * (0.75 + 0.5 * rub), heat * ${inner ? '0.85' : '0.8'});
   diffuseColor.rgb = mix(diffuseColor.rgb, ${v3(bare)}, wear);`,
       rough: 'roughnessFactor = mix(roughnessFactor, 0.26, wear); roughnessFactor = mix(roughnessFactor, 0.3, heat * 0.8);',
       metal: 'metalnessFactor = mix(metalnessFactor, 1.0, wear);',
@@ -206,7 +212,7 @@ function leafMaterial(name: string, color: number, rough: number, coat: number, 
     float onCrease = step(14.0, lv) * step(lv, vLeaf.z - 16.0);
     float creaseDark = (1.0 - smoothstep(0.8, 2.6, abs(lu))) * onCrease;
     float creaseLit = smoothstep(2.4, 3.2, lu) * (1.0 - smoothstep(3.2, 4.6, lu)) * onCrease;
-    float form = (1.0 - 0.45 * hollow) * (1.0 - 0.6 * creaseDark) + rim * mix(0.15, 1.4, near) + creaseLit * 0.7;
+    float form = (1.0 - 0.45 * hollow) * mix(1.0, ${BLACKENED.toFixed(3)}, hollow) * (1.0 - 0.6 * creaseDark) + rim * mix(0.15, 1.4, near) + creaseLit * 0.7;
     float fall = exp(-lv / 15.0) + exp(-lv / 46.0) * 0.12;
     totalEmissiveRadiance += ${v3(ember)} * uLeafLit * fall * form * 0.085 * vLeaf.w;
   }` : '',

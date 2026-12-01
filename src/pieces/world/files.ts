@@ -30,23 +30,30 @@ const NAMES: Record<string, string> = { light: 'aLight', bounce: 'aBounce' };
 const VERSION = 2;
 // How many numbers are put back before the page is given the chance of a frame.
 const SHARE = 1 << 16;
+// Whether the first screen's own parts are being made now: ./index.ts says when. Their blocks are then put back in
+// one go, since the visitor is waiting for the first screen. A hand back after every 6 ms of it let a frame take
+// its turn each time, and on a machine that draws a frame slowly the first screen's parts waited behind them all
+// (number 297). What is under the first screen keeps the fine cut: by then the visitor may be scrolling.
+let waitedFor = false;
+export function firstScreen(on: boolean): void { waitedFor = on; }
 
 // Puts a block back as it was before pack.mjs kept it some way to pack smaller, where it lies in the file's bytes:
 // pack.mjs says what the ways are, and its own back() is this, for the scripts. Exact: no number comes back changed.
-// A share at a time, since the largest block holds over a million numbers and the page may be scrolling.
+// A share at a time, since the largest block holds over a million numbers and the page may be scrolling: but not
+// while the first screen is waited for (above).
 async function back(buf: ArrayBuffer, base: number, b: Stored, count: number, across: number): Promise<void> {
   if (!b.kept) return;
   const wide = VIEW[b.as].BYTES_PER_ELEMENT, long = wide * across, n = count / across, at = base + b.offset;
   // Byte by byte: each row of bytes back to its place in every vertex.
   const bytes = new Uint8Array(buf, at, count * wide), rows = bytes.slice();
-  for (let c = 0; c < long; c++) { row(bytes, rows, c, long, n); await slice(); }
+  for (let c = 0; c < long; c++) { row(bytes, rows, c, long, n); if (!waitedFor) await slice(); }
   // The numbers as the whole numbers their bytes spell, which wrap round as the steps and the climbs did.
   const v = wide === 1 ? bytes : wide === 2 ? new Uint16Array(buf, at, count) : new Uint32Array(buf, at, count);
   for (let from = b.kept === 'steps' ? across : 0, high = 0; from < count; from += SHARE) {
     const to = Math.min(count, from + SHARE);
     if (b.kept === 'steps') steps(v, across, from, to);
     else high = climb(v, from, to, high);
-    await slice();
+    if (!waitedFor) await slice();
   }
 }
 // The three loops of it, each a plain function: written inside one that waits, they run at half the speed.

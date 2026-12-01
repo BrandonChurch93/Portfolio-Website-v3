@@ -72,6 +72,8 @@
   margin: 0;
   font-size: var(--step-1);
   line-height: var(--lead-body);
+  /* Even lines, as the headings have: under the page's own rule for paragraphs each browser broke it elsewhere. */
+  text-wrap: balance;
   color: var(--text-2);
 }
 
@@ -188,14 +190,44 @@
   color: var(--text-2);
 }
 
-/* Two columns wherever each card has 340 px, and one where it has not. Never three: the grid is no wider than two
-   of the home page's cards and the room between them. */
+/* Two columns wherever each card has 340 px, and one where it has not: under 1600 wide the grid is no wider than
+   two of the home page's cards and the room between them. */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 21.25rem), 1fr));
   gap: clamp(2.6rem, 5vw, 4.4rem) var(--gap);
   width: var(--grid);
   margin-top: clamp(1.5rem, 3.4vw, 2.25rem);
+}
+
+/* Three across on a wide screen (the visual audit's 51). His ruling of Nov 17 was two columns and not three. His
+   yes of Nov 30 changes it for windows 1600 wide and wider, and under that it stands. From 1600 wide the grid is
+   as wide as three of those cards and the room between them, so a card is the size it was wherever the window has
+   the width, and a little narrower where it has not. The columns are set and not fitted to the count: six half
+   columns, of which a card takes two. So a sub category with two cards shows them at a card's size in the middle
+   of the page, where a grid fitted to the count stretches them to fill it, and a lone card's place is the middle
+   two half columns (number 208's rule, further down, leaves it as wide as its place). A short last row starts at
+   the left, as in any grid. */
+@media (min-width: 1600px) {
+  .page {
+    --grid: min(91.25rem, 100vw - 2 * var(--gut));
+  }
+
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .grid > article {
+    grid-column: span 2;
+  }
+
+  .grid > article:only-of-type {
+    grid-column: 3 / span 2;
+  }
+
+  .grid > article:first-of-type:nth-last-of-type(2) {
+    grid-column: 2 / span 2;
+  }
 }
 
 /* While one card is awake the others step back a shade (number 98, WorkCard.module.css; AllWork.tsx marks this

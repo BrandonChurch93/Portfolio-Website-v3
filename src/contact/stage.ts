@@ -143,7 +143,13 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     const since = whole ? 0 : stream!.since('land'), d = since - before, jump = Math.abs(d) > JUMP;
     before = since;
     on = since > 0 && (d > 0 || (d === 0 && on));
-    lit = Math.max(0, Math.min(full, lit + (d > 0 ? d : d * (lit > FILL.run ? LAUNCH.back : FILL.back))));
+    // The stream's own count stops at its ceiling (STREAM.pad.follow, which the stream keeps in 32 bits). Standing
+    // there it no longer says that time passes, and a count of the page's that came down on a short trip away got
+    // back only what the stream's count got back: it stood short of `full` for as long as the visitor stayed, the
+    // rocket hung over its table. With the stream on the stone and its count at the ceiling, the page's count runs
+    // on by the frame's own time. Under the ceiling a frame in which the stream's count did not move adds nothing:
+    // a screen that draws more often than the stream steps has such frames, and they must not be counted twice.
+    lit = Math.max(0, Math.min(full, lit + (d > 0 ? d : d < 0 ? d * (lit > FILL.run ? LAUNCH.back : FILL.back) : on && since >= Math.fround(STREAM.pad.follow) ? dt : 0)));
     if (jump) lit = on ? full : 0;
 
     // With the stream not running, the plate is awake, the stone is lit and the rocket stands on its table.

@@ -113,6 +113,14 @@ function watch(gl: GL): void {
   }
   const made: Made = { sets, shown: false };
   known.set(gl, made);
+  // What a context held goes with its graphics. The graphics a browser hands back are new and empty, and nothing made
+  // in the old ones can be deleted in them: at a page's leaving the browser said "object does not belong to this
+  // context" once for each such thing swept. Measured Nov 30 on a project page, the wall's graphics taken and handed
+  // back once and the page then left by its own link: 8 such lines in Chrome's engine and 8 in Safari's, one for
+  // each of the 8 things the wall had made before the taking. So a context's book is emptied as its loss is heard,
+  // which is before anything can be made in its place. A context sweep() has let go is no longer in the books by
+  // then: nothing is done for it.
+  (gl.canvas as HTMLCanvasElement).addEventListener('webglcontextlost', () => { known.get(gl)?.sets.forEach((set) => set.clear()); }, true);
   // A canvas is put on the page a moment after its context is made.
   for (const ms of [0, 200, 1000]) setTimeout(() => { if ((gl.canvas as HTMLCanvasElement).isConnected) made.shown = true; }, ms);
 }
@@ -148,7 +156,9 @@ export function sweep(gl: GL | null | undefined): void {
     }
     const canvas = gl.canvas, ext = gl.getExtension('WEBGL_lose_context');
     if (!ext || typeof HTMLCanvasElement === 'undefined' || !(canvas instanceof HTMLCanvasElement)) { ext?.loseContext(); return; }
-    // Heard first and by nobody else: whoever made the context has finished with it and must not answer these.
+    // Heard first and by nobody else on the canvas but this file's own listeners, which are on it before this one
+    // (watch's finds the context out of the books and does nothing; others()'s strikes the canvas from its list):
+    // whoever made the context has finished with it and must not answer these.
     // Only the first loss is held open for a restore. Holding the last one open would keep the context waiting.
     const hear = (name: string, fn: (e: Event) => void) => canvas.addEventListener(name, (e) => { e.stopImmediatePropagation(); fn(e); }, { once: true, capture: true });
     const small = () => { canvas.width = 1; canvas.height = 1; };

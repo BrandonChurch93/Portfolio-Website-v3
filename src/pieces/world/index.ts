@@ -16,6 +16,7 @@ import { keep, type Kept } from './kept';
 import { sharpen, type Sharp, type SharpParts } from './sharp';
 import type { Far } from './far';
 import { ahead, type Ahead } from './ahead';
+import { firstScreen } from './files';
 import { ABOVE, LOADING, PARTS, type PartFactory, type PartName, type PartState, type WorldPart } from './part';
 import { STEP, TOWERS } from './placed';
 
@@ -475,7 +476,10 @@ export function createWorld(): WorldPiece {
         root.children.sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
       };
       const last = names.includes('rest') ? (['rest'] as PartName[]) : [];
-      await Promise.all(above.map(make));
+      // While the first of two helpings is made its files are unpacked in one go (./files.ts). Made in one helping
+      // the visitor may be anywhere on the page, and the cut stays fine.
+      firstScreen(under.length > 0);
+      try { await Promise.all(above.map(make)); } finally { firstScreen(false); }
       if (!stage) return;
       note(above);
       if (under.length && canvas) early = ahead(canvas, q);
@@ -525,6 +529,10 @@ export function createWorld(): WorldPiece {
         note(under);
         for (const name of last) await make(name);
         if (stage !== live) return;
+        // A picture of the city that came whole in the last frame is owed one frame more, the one that clears the
+        // canvas in front of it. That frame is drawn here: none is drawn while the rest is warmed, and where the
+        // warming began before it the soft city stayed over the whole picture until the warming was over (number 296).
+        if (sharp?.ready() && stale) frame();
         add([...under, ...last]);
         if (sharp?.wanted()) ownStill();
         warming = true;

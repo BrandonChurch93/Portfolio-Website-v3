@@ -151,6 +151,17 @@
   print-color-adjust: exact;
 }
 
+/* A picture that is cropped in (WorkItem.picture's zoom) is larger than its window both ways. Plain CSS can draw
+   a background at that size and hold it by a place, and the picture proper only by scaling its whole box, which
+   would take its hairline and its corners with it. So it is drawn as its own background as well, from the first
+   (Plate.tsx gives it its address, its size and its place), with nothing held over it unless it needs a ceiling
+   too, and the picture proper is never seen at another size. A forced palette and a printer as above. */
+.plain > .plainPhoto[data-zoomed] {
+  object-position: 0 300vmax !important;
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
 [data-plate-area][data-awake='true'] .plain > .plainPhoto {
   box-shadow: 0 0 0 1px rgb(calc(150 + 462 * var(--warm, 0.12)) calc(96 + 242 * var(--warm, 0.12)) calc(47 + 64 * var(--warm, 0.12)) / 0.45);
   filter: grayscale(0) brightness(1) brightness(var(--room, 0.9596)) sepia(var(--warm, 0.12)) hue-rotate(0deg) saturate(1) brightness(var(--lit, 0.7691));
@@ -171,7 +182,9 @@
 /* A forced palette takes the hairline away, and a picture told to leave the palette be would keep its own. */
 @media (forced-colors: active) {
   .plain > .plainPhoto[data-capped],
-  [data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped] {
+  [data-plate-area][data-awake='true'] .plain > .plainPhoto[data-capped],
+  .plain > .plainPhoto[data-zoomed],
+  [data-plate-area][data-awake='true'] .plain > .plainPhoto[data-zoomed] {
     box-shadow: none;
   }
 }

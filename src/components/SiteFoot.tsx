@@ -8,6 +8,7 @@ import { hero } from '../content/hero';
 import { foot as words, nav } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
 import { FootLight } from './FootLight';
+import { aside, useAway } from './useAway';
 import styles from './SiteFoot.module.css';
 
 // The id the Contact section carries (src/components/lab/ContactLab.tsx).
@@ -38,6 +39,7 @@ function land(place: HTMLElement | null) {
 // every page. On the home page it is sized on the page's own board, so it grows with the screen as everything
 // over it does.
 export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' }) {
+  const away = useAway();
   const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
   // The page goes up and the keyboard goes up with it, to the start of the page's main block, where the page's own
   // "Skip to content" puts it: the next Tab is the first control of the page's content, and Shift and Tab the last
@@ -59,14 +61,13 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
   // the foot's, by the call the router itself makes, and the address stays as it is. A press that asks for a new
   // tab or window stays the browser's. The keyboard goes where the page goes: to the Contact section, on the
   // router's press as on the foot's.
-  const aside = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
   const top = (e: MouseEvent) => {
     if (aside(e)) return;
     e.preventDefault();
     up();
   };
   const toContact = (e: MouseEvent) => {
-    if (here !== 'home' || aside(e)) return;
+    if (aside(e)) return;
     const place = document.getElementById(CONTACT);
     land(place);
     if (!(location.hash || location.search)) return;
@@ -76,7 +77,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
   const site = [
     { label: nav.home, href: HOME, now: here === 'home' },
     { label: nav.work, href: ALL_WORK, now: here === 'work' },
-    { label: words.contact, href: `${HOME}#${CONTACT}`, now: false, press: toContact },
+    { label: words.contact, href: `${HOME}#${CONTACT}`, now: false, press: here === 'home' ? toContact : undefined },
   ];
   return (
     <footer className={styles.foot} data-here={here}>
@@ -89,7 +90,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
       <div className={styles.group}>
         <p className={styles.label} id="foot-site">{words.site}</p>
         <ul aria-labelledby="foot-site">
-          {site.map((l) => <li key={l.label}><Link href={l.href} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : l.press}>{l.label}</Link></li>)}
+          {site.map((l) => <li key={l.label}><Link href={l.href} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : l.press ?? away(l.href)}>{l.label}</Link></li>)}
         </ul>
       </div>
       <div className={styles.group}>

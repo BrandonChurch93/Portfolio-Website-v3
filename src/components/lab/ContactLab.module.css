@@ -661,6 +661,27 @@
   }
 }
 
+/* Narrower than 320 px (a folded phone's cover, 280 px), the plate's column is 170 px.
+   The two buttons were held to 11rem, 6 px wider than it, and stood out of line with the fields under them: they
+   are as wide as the column, as on any phone.
+   The label between them and the form is 146 px long and keeps 14 px clear each side, 4 px more than the column
+   has, so it broke in two. It keeps one line and stands in the middle. Its two lines get what room is left, as
+   they always did: nothing at 280 px, and from 285 px what they had. */
+@media (max-width: 319.98px) {
+  .book.book,
+  .copy.copy {
+    min-width: 0;
+  }
+
+  .rule {
+    justify-content: center;
+  }
+
+  .rule span {
+    white-space: nowrap;
+  }
+}
+
 /* A browser with no WebGL (data-plain on <html>): no stream and no live pad. The title is there, the plate is in
    plain paint (Plate.module.css) and awake, so its form can be used, and on a wide screen the pad's picture stands
    where the pad would, with less room above it, which was the stream's. */

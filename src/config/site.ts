@@ -115,6 +115,11 @@ export const TIER_PIXEL_RATIO: Record<Exclude<Tier, 'static'>, number> = { high:
 // A 3D canvas may go past its tier's ratio, up to the screen's own, while its pixel count stays inside the count the
 // tier's ratio gives a 1440 by 900 canvas: a phone's small canvas gets the screen's full density, a large one does not.
 export const TIER_PIXEL_BUDGET_AREA = 1440 * 900;
+// A trial behind a word (number 73), for a look on the monitor itself: ?ceiling=1.75 or ?ceiling=1.5. With it a large
+// 3D canvas in a window that its tier's ratio would fill with more pixels than the value's count is drawn at the ratio
+// that fills the window with that many, and never under the middle tier's ratio. The counts are a 2560 by 1440 window
+// at the value. A canvas smaller than the budget area keeps its ratio. No word, or any other value: no ceiling.
+export const TIER_PIXEL_CEILING = { '1.75': 4480 * 2520, '1.5': 3840 * 2160 } as const;
 // A screen whose shorter side is under this many CSS px is a phone. An iPad is not one, held either way.
 export const PHONE_SIDE = 600;
 // The GPU timing test draws a fixed load and measures milliseconds per frame. These are the limits per tier.

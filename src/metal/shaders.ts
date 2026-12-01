@@ -285,6 +285,7 @@ uniform float uPhotoAspect, uPhotoOn;
 uniform vec2 uPhotoFocus;
 uniform float uPhotoZoom;
 uniform float uHover;        // 0 to 1: the pointer is on the plate, or it has focus
+uniform float uNear;         // 1 on a project page's frame: the part of its edge nearer the lamp is a little brighter
 uniform vec3 uGlow;          // the light's color, linear
 uniform float uRing;         // design units from the edge to the cut border; 0 when the plate has none
 uniform float uSoft;         // 0 to 1: the room holds one large soft light, as metal plates are photographed
@@ -460,6 +461,17 @@ ${card ? `  // Most of a card is not metal: its face, and its picture under glas
       vec3 W = vec3(0.2126, 0.7152, 0.0722);
       col += least * exp(-dot(col, W) / dot(least, W)) * metal2;
     }
+
+    // A project page's frame (his number 55): its light was even all the way round at rest. The part of its edge
+    // that is nearer the lamp than the frame's middle is a little brighter, by how much nearer it is: nothing at the
+    // middle's distance, 46 parts in a hundred where it is nearer by half the frame's corner to corner. Never past
+    // what the plate can show, so nothing clips, and not under the pointer, where the lamp has come in close already.
+    if (uNear > 0.5){
+      vec2 nearMid = uOrigin + uRes * 0.5 / uDpr;
+      float nearBy = (length(uLamp.xy - nearMid) - length(uLamp.xy - css)) / (length(uRes) * 0.5 / uDpr);
+      float nearLift = 1.0 + 0.46 * smoothstep(0.0, 1.0, nearBy) * (1.0 - uHover);
+      col *= clamp(2.6 / max(max(col.r, max(col.g, col.b)), 1e-4), 1.0, nearLift);
+    }
   }
 
 ` : `  // Under the one soft light the room is seen from straight in front, so the band it makes on a domed face stays
@@ -573,9 +585,22 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
       float depthPx = uWinDepth;
       vec2 seeOff = vec2(-Vd.x, Vd.y) / max(Vd.z, 0.3) * depthPx;
       float wallSeen = smoothstep(-0.6 * uS, 0.6 * uS, winD(p + seeOff));
-      vec2 lampOff = vec2(L.x, -L.y) / max(L.z, 0.15) * depthPx * 3.2;
-      float pen = 0.8 * uS + length(lampOff) * 0.1;
-      float lit = 1.0 - smoothstep(-pen, pen, winD(p + lampOff) + 0.6 * uS);
+      // The near wall's shadow on the picture. The first three lines are the shadow as it was: as long as the lamp's
+      // lean makes it, with an edge a tenth of its length. Under a lamp far off that was a long band with a hard edge
+      // across the picture. Past a lean of a half the new shadow grows no longer than the lean of one would throw,
+      // and its edge widens with the distance, by as much as the light falls into the wall that casts there. The
+      // picture takes the lighter of the two, so it is nowhere darker than it was. Under a lean of a half the two
+      // are one.
+      vec2 lampWas = vec2(L.x, -L.y) / max(L.z, 0.15) * depthPx * 3.2;
+      float penWas = 0.8 * uS + length(lampWas) * 0.1;
+      float litWas = 1.0 - smoothstep(-penWas, penWas, winD(p + lampWas) + 0.6 * uS);
+      float lampLean = length(L.xy) / max(L.z, 0.15);
+      float lampFar = 1.0 - exp(-max(lampLean - 0.5, 0.0) / 0.5);
+      vec2 lampOff = lampWas * (lampLean > 0.5 ? (0.5 + 0.5 * lampFar) / lampLean : 1.0);
+      float lampD = winD(p + lampOff);
+      float lampInto = clamp((lampD - dw) / max(length(lampOff), 1e-4), 0.0, 1.0);
+      float pen = 0.8 * uS + length(lampOff) * (0.1 + 0.5 * lampFar * lampFar * lampInto);
+      float lit = max(litWas, 1.0 - smoothstep(-pen, pen, lampD + 0.6 * uS));
       float ao = smoothstep(0.0, 14.0 * uS, -dw) * 0.3 + 0.7;
       vec3 photo = vec3(0.05, 0.045, 0.04);
       vec3 still = photo;

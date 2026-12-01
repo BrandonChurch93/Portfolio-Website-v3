@@ -62,6 +62,9 @@ let watching = false;
 // each on the card itself (src/stream/surge.ts). On a phone it asks again which card is nearest. On anything larger
 // it lets go of a card that is put away.
 let shownWatch: MutationObserver | null = null;
+// On a phone: asks, on the next frame, which cards are nearest the middle of the screen (made in watchTouch). On
+// anything larger no card wakes by itself and this stays empty.
+let askNearest: (() => void) | null = null;
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
   watching = true;
@@ -111,6 +114,7 @@ function watchTouch(): void {
     for (const [el, set] of touchCards) set(away.has(el) && away.get(el)! <= least + 8 && least < innerHeight * 0.32);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
+  askNearest = ask;
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask, { passive: true });
   shownWatch = new MutationObserver(ask);
@@ -151,6 +155,12 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge, beside: side ?? undefined };
   const picture = cardPicture(shape);
   const sideKey = side?.join();
+  // On its side the card may keep another part of its picture, which its window there shows less of the width of
+  // (WorkItem.picture.beside). The lit card and the card with no WebGL are both handed it, and cut alike.
+  const photo = side && item.picture.beside ? { ...item.picture, ...item.picture.beside } : item.picture;
+  // Upright, the card with no WebGL may keep a part of its own, since it has no wall over its picture's edges
+  // (WorkItem.picture.flat). The lit card is never handed it.
+  const flat = side ? undefined : item.picture.flat;
 
   // The plate draws the band where the page laid it out: on a narrow card its words wrap and it grows, and on a
   // card whose picture is beside its words it lies under the picture and stops short of the card's far side.
@@ -189,6 +199,15 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
     // side is the same band while its numbers are the same.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [held, picture, sideKey, look.edge]);
+
+  // A card that comes into the page or goes out of it with no scroll (number 299). The page of all his work changes
+  // category so: it takes the old cards out and puts the new ones in, nothing scrolls and no card's own style
+  // changes, so nobody asked which card was nearest, and on a phone every card stood at rest after a tap on a
+  // category until the page was next scrolled. Asked here, when a card comes and when it goes, and in an effect of
+  // its own: the one above runs again each time a card's band is measured, and asked from there the card awake at
+  // rest could change with no card coming or going. On a page's first frame the first card has asked already (in
+  // watchTouch), so this adds nothing there.
+  useEffect(() => { askNearest?.(); return () => { askNearest?.(); }; }, []);
 
   useEffect(() => {
     const card = el.current;
@@ -258,7 +277,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   return (
     <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-beside={beside ? '' : undefined} data-plate-area="" style={vars} {...on}>
       <div className={styles.turn}>
-        <Plate finish="card" kind="card" card={shape} photo={item.picture} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
+        <Plate finish="card" kind="card" card={shape} photo={photo} flat={flat} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
           <span role="img" aria-label={item.picture.alt} />
         </Plate>
         <div className={styles.inner}>

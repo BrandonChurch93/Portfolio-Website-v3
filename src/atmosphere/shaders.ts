@@ -41,6 +41,39 @@ vec2 place() { return vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDp
 float dither() { return (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 7.3) - 1.0) / 255.0; }
 `;
 
+// What the wall's second program has that its first does not (his number 270). A frame or a card that the pointer
+// has turned and grown is drawn past its own box, and the line and the shadows laid round the box were covered on
+// its sides away from the pointer. Such a thing is taken out of the things at rest and stands at the far end of the
+// same lists, the last place first, and uLeanN says how many there are. Each has two rows of uLean: the first takes
+// a place on the screen, measured from the thing's middle, back to the thing at rest, the second is the depth of
+// that turn across and down, and how much larger the thing is drawn.
+// says: how far a place s is from a turned thing as it is drawn. The place is taken back to the thing at rest,
+// measured there, and the measure is brought out to the screen again by how large the thing is drawn at that place.
+// does: the things turned and grown, gone through after the things at rest: the same line and the same two shadows,
+// all three measured from the thing as it is drawn.
+const TURNED = {
+  says: `uniform vec3 uLean[${MOST * 2}];
+uniform int uLeanN;
+float drawn(vec2 s, vec2 b, float r, vec3 A, vec3 E) {
+  float den = max(1.0 + dot(E.xy, s), 0.25);
+  return sdBox(vec2(A.x * s.x, A.y * s.x + A.z * s.y) / den, b, r) * den * sqrt(den) * E.z;
+}
+`,
+  does: `  for (int j = 0; j < uLeanN; j++) {
+    int i = ${MOST - 1} - j;
+    vec2 c = uCards[i].xy + uCards[i].zw * 0.5, b = uCards[i].zw * 0.5;
+    float r = uRound[i];
+    vec3 A = uLean[2 * j], E = uLean[2 * j + 1];
+    float d = drawn(p - c, b, r, A, E);
+    near = min(near, mix(1.0, smoothstep(-2.0, 14.0, d), uOn[i]));
+    float thrown = drawn(p - c - off, b, r, A, E);
+    shadeKey = min(shadeKey, mix(1.0, smoothstep(-14.0, 8.0 + 30.0 * smoothstep(0.0, 60.0, d), thrown), uOn[i]));
+    vec2 cl = uLamp + (c - uLamp) * grow;
+    shadeLamp = min(shadeLamp, mix(1.0, smoothstep(-8.0, 12.0 + 0.06 * length(c - uLamp), drawn((p - cl) / grow, b, r, A, E) * grow), uOn[i]));
+  }
+`,
+};
+
 // A · The wall. The page is a plastered wall in a dim room. One large soft light rakes it from the upper left, so
 // its grain shows, and every card stands off it and throws a soft shadow down and to the right. The cursor's light
 // is a second, warm light close to the wall: the cards' shadows swing away from it as it moves.
@@ -48,13 +81,17 @@ float dither() { return (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 7.3) - 1
 // person reads, the wall is lit where the thing to look at stands and is nearly dark behind the words. uLampK is
 // how much of the cursor's light the wall takes. uHouse is how much of both lights the room has: 1, and less
 // while a film plays.
-export const WALL = `${HEAD}
+// The wall has two programs, both from this one text (his number 270). wall(false) is the wall with every thing at
+// rest: its text is what it always was, and it is the only one the page draws with until the pointer turns a thing.
+// wall(true) is the same text with TURNED put in at the two places marked, and the page draws with it only while a
+// thing is turned or grown.
+const wall = (turned: boolean) => `${HEAD}
 uniform float uFall, uLampK, uHouse;
 const vec3 KEY = normalize(vec3(-0.72, -0.5, 0.48));
 const float LIFT = 24.0;
 const float OVER = 210.0;
 float relief(vec2 w) { return fbm(w * 0.011) * 0.62 + fbm(w * 0.07 + 40.0) * 0.26 + noise(w * 0.55) * 0.07; }
-void main() {
+${turned ? TURNED.says : ''}void main() {
   vec2 p = place(), w = p + vec2(0.0, uScroll);
   float e = 1.5, h0 = relief(w);
   vec3 n = normalize(vec3((h0 - relief(w + vec2(e, 0.0))) * 5.2, (h0 - relief(w + vec2(0.0, e))) * 5.2, 1.0));
@@ -82,7 +119,7 @@ void main() {
     vec2 cl = uLamp + (c - uLamp) * grow;
     shadeLamp = min(shadeLamp, mix(1.0, smoothstep(-8.0, 12.0 + 0.06 * length(c - uLamp), sdBox(p - cl, b * grow, r * grow)), uOn[i]));
   }
-  vec3 plaster = vec3(0.30, 0.185, 0.115) * (0.82 + 0.36 * h0);
+${turned ? TURNED.does : ''}  vec3 plaster = vec3(0.30, 0.185, 0.115) * (0.82 + 0.36 * h0);
   vec3 col = GROUND * 0.9;
   col += plaster * vec3(1.0, 0.84, 0.66) * key * reach * 1.05 * mix(0.16, 1.0, shadeKey);
   col += plaster * mix(HOT, PALE, 0.35) * lamp * 0.78 * mix(0.12, 1.0, shadeLamp);
@@ -96,6 +133,8 @@ void main() {
   col *= 1.0 - 0.38 * smoothstep(0.35, 1.05, length((p - uRes * 0.5) / uRes));
   frag = vec4(max(col + dither(), 0.0), 1.0);
 }`;
+export const WALL = wall(false);
+export const WALL_TURNED = wall(true);
 
 // B · The shaft. The room is dark and full of haze, and light comes down through it in shafts from a high window
 // at the upper right. Every card stands in that light and throws a shadow down through the haze behind it, and

@@ -1045,6 +1045,7 @@ class PlateRenderer {
     // A card's glass throws no glare back: a spot or a streak of light crossing the picture read as decoration.
     gl.uniform1f(l.u('uGlare'), p.spec.kind === 'frame' ? 0.06 : card ? 0 : 1);
     gl.uniform1f(l.u('uCard'), card ? 1 : 0);
+    gl.uniform1f(l.u('uNear'), card && p.spec.card?.near ? 1 : 0);
     gl.uniform1i(l.u('uReveal'), card ? REVEALS[p.look?.reveal ?? 'fade'] : 0);
     gl.uniform1f(l.u('uPush'), card ? p.look?.push ?? 0 : 0);
     if (card) {
@@ -1102,8 +1103,11 @@ class PlateRenderer {
   }
 
   // The frame the film shows now, unless it is known by its frame and the texture already holds that one.
-  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null, mark: string): WebGLTexture {
+  private uploadFrame(v: HTMLVideoElement, tex: WebGLTexture | null, mark: string): WebGLTexture | null {
     const gl = this.gl!;
+    // A film can say it has a frame before it has a size. Handed over then, Safari's engine refuses it and writes
+    // "no video" in the console. Nothing is sent until it has both: the texture keeps what it holds.
+    if (!v.videoWidth || !v.videoHeight) return tex;
     if (tex && mark.startsWith('f') && held.get(tex) === mark) return tex;
     let t = tex;
     if (!t) {
