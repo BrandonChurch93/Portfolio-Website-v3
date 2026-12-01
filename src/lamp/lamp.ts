@@ -28,11 +28,19 @@ class Lamp {
   private listeners = new Set<Listener>();
   private bound = false;
   private state: LampState = { x: this.pos.x, y: this.pos.y, px: 0, py: 0, led: 0 };
+  // The light a plate may take in place of the lamp. Where the main pointer hovers it is led as the lamp is, and at
+  // rest it stays where the pointer left it, as strong as it was, and does not drift. By touch, and with reduced
+  // motion, it is the lamp itself.
+  private hovers = false;
+  private rest: Point = { ...this.pos };
+  private restLed = 0;
+  private plate: LampState = this.state;
 
   bind(): void {
     if (this.bound || typeof window === 'undefined') return;
     this.bound = true;
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.hovers = !this.still && matchMedia('(hover: hover)').matches;
     const vw = () => Math.max(1, innerWidth);
     const vh = () => Math.max(1, innerHeight);
     addEventListener('pointermove', (e) => {
@@ -61,6 +69,10 @@ class Lamp {
     return this.state;
   }
 
+  plates(): LampState {
+    return this.plate;
+  }
+
   subscribe(fn: Listener): () => void {
     this.listeners.add(fn);
     fn(this.state);
@@ -87,6 +99,13 @@ class Lamp {
     const w = clock.view.w;
     const h = clock.view.h;
     this.state = { x: this.pos.x, y: this.pos.y, px: this.pos.x * w, py: this.pos.y * h, led: this.led };
+    // It comes to the pointer from where it rested, at the lamp's own pace, so the first move after a rest has no jump.
+    if (led) {
+      const held = this.forced || clock.isFrozen();
+      this.rest = held ? { ...p } : { x: approach(this.rest.x, p.x, LAMP.follow, dt), y: approach(this.rest.y, p.y, LAMP.follow, dt) };
+      this.restLed = clock.isFrozen() ? 1 : approach(this.restLed, 1, 3, dt);
+    }
+    this.plate = this.hovers ? { x: this.rest.x, y: this.rest.y, px: this.rest.x * w, py: this.rest.y * h, led: this.restLed } : this.state;
     for (const fn of this.listeners) fn(this.state);
   }
 }
