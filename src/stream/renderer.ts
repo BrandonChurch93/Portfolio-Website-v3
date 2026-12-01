@@ -468,7 +468,7 @@ export class StreamRenderer {
     if (!this.ok || !this.budget || !this.light || !this.scene || !this.behind || !this.whole) return;
     const { w, h } = this;
     const P = this.prog;
-    let cored = f.coreRuns[0] + f.coreRuns[1] + f.coreRuns[2] + f.coreRuns[3];
+    let cored = Math.max(f.coreRuns[0] + f.coreRuns[1], f.coreRuns[2] + f.coreRuns[3]);
     if (f.falls) for (let i = 0; i < f.falls.length; i += 2) cored = Math.max(cored, f.falls[i] + f.falls[i + 1]);
     this.fill('core', f.core, cored * G.CORE_FLOATS);
     this.fill('streaks', f.streaks, f.streakCount * G.STREAK_FLOATS);
