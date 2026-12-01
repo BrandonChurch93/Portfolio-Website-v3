@@ -2,6 +2,7 @@
 
 The spire sharp where its ring crosses it. A trial for his word, not for the branch.
 From work_fittings_builder, Nov 30, 20:06 UTC. It takes the place of my note of 11:32 UTC, which went with the first sheet.
+One part was added Dec 1, 01:46 UTC (6:46 PM MT Nov 30) and mended Dec 1, 02:09 and 02:13 UTC (7:09 and 7:13 PM MT Nov 30): "On release 3, the new look with the deep sky". Every other line stands as it was.
 
 ## What is sent
 - The sheet: `I-126-trial-spire-sharp-through-its-ring-corrected.png`, 1472 by 11,074, 994,772 bytes (MEASURED).
@@ -103,6 +104,136 @@ The floor of the test machine at Windows' Scales, counted apart in rows 4 to 6: 
 - The trial's three files draw the world and not his name (STATED, from the patch).
 - The sheet says of 125 percent that it is the same floor and not the trial's doing, STATED from 150 percent. These openings do not bear that out further: at 125 Before has not read the lighter value once. Whether the trial moves the odds of it on this machine is UNKNOWN: ten openings a side would say. Whether these pixels move at all on his PC is UNKNOWN: the pair opened there would say.
 - The sheet's words "8 to 10 levels" and "At 125 percent there is one" do not carry the second pixel. The sheet has not been cut again.
+
+## On release 3, the new look with the deep sky
+Added Dec 1, 01:46 UTC (6:46 PM MT Nov 30), on Fable's orders of 3:37 PM to 6:19 PM MT Nov 30. Mended Dec 1, 02:09 and 02:13 UTC (7:09 and 7:13 PM MT Nov 30), on Fable's orders of 6:50 and 7:11 PM MT: rows 8 and 9, and the rulings of 6:49, 6:50 and 7:04 PM MT. All MEASURED but where marked STATED or UNKNOWN. Each ruling named is Fable's, but the one of the chat he keeps his projects in, which Fable passed on.
+
+In one line: release 3 carries the trial as cut, and today's look and look=d alone read there as the sheet has them. At 125 percent today's look reads the sheet's own figure at the low grade, 55.3, which the sheet prints as 55: not deeper than the sheet's own files, which is the stop said exactly, see row 8. At the middle grade there is no notch. In the new look with the deep sky, first drawn here, the notch's deepest pixel reads deeper than the sheet's: by 10.4 levels at his MacBook's size, by 4.8 at 125 percent and by 0.2 at 150 percent. Fable ruled the first a new figure to be named, not a fail of release 3 and not a pass. The second, 60.1, is an open item tied to the new look and not closed: see row 5.
+
+The trees
+- Release 2 is 54593ce (pull request 16), the Before here. Release 3 as it merges is 0c53917 (pull request 17). The trial is in it as Still 277, commit 59c79e1.
+- The base: this note's patch (sha256 eebbbdf1, above) laid on release 2 gives the trial's three files as release 3 has them, to the byte. The same three blobs are in 719ad67 and in 0c53917. Against release 2 they change 37 lines in and 1 out. One place sits lower than in the patch, materials.ts at line 872 for 842: release 2 has others' lines above it. So the trial lies as meant.
+- The patch lies clean on release 2 and on a12541a. It does not lie on d9badf6, main when the order came: `git apply --check` stops at sharp.ts line 61. Main reads cb541de since 6:28 PM MT, the merge of pull request 16. Its tree is release 2's to the byte, and the patch lies clean on it.
+- His MacBook's size was drawn on 719ad67, release 3's head when the order came. That head still carried Still 286, which Fable took out of release 3 at 5:56 PM MT. The six loads were drawn again on release 3 without 286: each still and each kept picture is 719ad67's file, byte for byte. So those rows are the merging tree's.
+- Windows wider than 2400 were drawn on release 3 without 286: 719ad67 with f46cc4a's change under src reversed. Under src that tree is 0c53917's: `git diff --quiet` between the two under src ends 0.
+- Release 3 without the trial, 719ad67 with 59c79e1's change under src reversed, was built to tell the trial's pixels from the other pieces'.
+- Production builds, build 0 on all four trees, typecheck 0 on the three of release 3. git status read empty before release 2's build and before 719ad67's. Before the builds of the two cut trees it read the cut files and no other: 3 lines without the trial, 5 without 286.
+- Chrome's engine on a test machine with no graphics card: not his Mac, not his PC. Errors and warnings in the browser's record: 0 on every load of this part.
+
+The two looks
+- The sheet's rows of the new look (3,098 and 3,850) were drawn with look=d alone: each load's address reads `?trace=1&look=d`.
+- Fable's order of 3:37 PM names the new look as look=d with sky=deep. The trial had not been drawn with the deep sky before.
+
+The rows. Release 2 beside release 3. Each count is of window pixels that differ, the light well above the spire and then on the notch. Release 2 has no notch in any of these stills. The notch is given by both counts: see "The two counts".
+
+His MacBook's size at 2
+1. look=d alone, the sheet's new look, middle grade: 3,098 and 3,206.
+   - The light well above: 6 rows by 3 to 11.
+   - The light on the notch: 8 rows by 6 to 36 (5.8 to 35.6), two wide in 2 of the 8 rows.
+   - By the wider count: three wide in row 1603, 56.0 there.
+   - No pixel is deeper than the sheet's deepest at that screen (35.9). Second deepest: 23.5.
+2. The same, low grade: 3,850 and 3,908.
+   - The light well above: 6 rows by 4 to 27.
+   - The light on the notch: 8 rows by 5 to 28 (5.3 to 28.0), two wide in 2 of the 8 rows.
+   - By the wider count: two wide at the most, 28.0.
+   - No pixel is deeper than 35.9. Second deepest: 26.4.
+- Rows 1 and 2 read as the sheet has them.
+3. The new look with the deep sky, middle grade: 3,089 and 3,152.
+   - The light well above: 5 rows by 4 to 11.
+   - The light on the notch: 8 rows by 6 to 46 (6.1 to 46.3), two wide in 3 of the 8 rows (1604 to 1606), where the sheet has 2.
+   - Two pixels are deeper than the sheet's deepest (35.9), both in column 1748: row 1604 by 46.3 and row 1607 by 37.9. Second deepest: 37.9.
+   - By the wider count: 8 rows, three wide in row 1603, 47.6 there; two wide in rows 1602 and 1604 to 1606. The sheet's own state by that count: 8 rows, three wide in row 1603, 57.0; two wide in rows 1602, 1604 and 1606. Row 1604 reads 46.3 where that state reads 21.7.
+   - By my eye (STATED): at 5 times I cannot pick the deepest pixel out; at 22 times it is one browner pixel.
+4. The same, low grade: 3,852 and 3,914.
+   - The light well above: 7 rows by 3 to 28, where the sheet has 6 by 4 to 27. The seventh row is 3.1 deep; the count starts over 3.
+   - The light on the notch: 8 rows by 8 to 31 (8.4 to 30.8), where the sheet has 8 by 5 to 29, two wide in 3 of the 8 rows.
+   - No pixel is deeper than 35.9. One is deeper than the sheet's own low row (28.9): 30.8. Second deepest: 27.9.
+   - By the wider count: two wide at the most, 30.8, in 8 rows. The sheet's own low state counts 7 by it: its row 1605 is in the sheet's count (5.3) and not in the wider one. The rows spanned are the same, 1601 to 1608.
+- The deep sky makes the 46, not release 3: rows 1 and 3 are the same two trees at the same size and differ in the sky alone.
+- The bands in rows 1 to 4: 2,269 pixels at the middle grade (957 and 1,312) and 2,812 at the low, the sheet's. 0 pixels outside the spire's box.
+- Today's look on release 3: the sheet's figures to the pixel. 3,096 and 3,118 at the middle grade, 3,853 and 3,857 at the low. The notch 6 by 4 to 11 and 8 by 7 to 36; 6 by 4 to 27 and 8 by 5 to 29.
+- Fable's ruling of 4:34 PM MT on rows 3 and 4: not a fail of release 3 and not rounded to a pass; a new figure, named to him. Release 3 keeps the piece.
+- Fable's ruling of 6:49 PM MT on rows 3 and 4: named, not a stop. Row 3: a second pixel over the sheet's deepest (37.9 against 35.9), and the notch two wide in 3 of its 8 rows where the sheet says 2. Row 4: by the wider count one row more inside the same span (1601 to 1608), and one pixel 1.9 deeper (30.8 against 28.9). All of it stands in the new look alone, which no visitor has without the word in the address. Nothing is taller in span or wider at its widest.
+- The ruling of the chat he keeps his projects in, 6:50 PM MT, passed on by Fable and not his words: the two figures at his MacBook's size (37.9 against 35.9, 30.8 against 28.9) stop nothing.
+
+His monitor from his PC, at 4K, the browser started at the Scale itself, the new look with the deep sky
+5. 125 percent, low grade, the sheet's grade there. In Fable's terms of 5:04 PM MT: at a true 1.25 in the new look with the deep sky, low grade, the light on the notch, 6 rows, 23 to 60 (60.1 where the sheet at that screen has 55.3), three pixels in column 1928, rows 1613 to 1615; not taller, not wider; release 2 has no notch.
+   - Those three read 56.8, 59.4 and 60.1. In the sheet's files they read 52.4, 54.1 and 55.3. Second deepest: 59.4.
+   - Two wide in 3 of the 6 rows, the sheet's 3. The wider count reads the same: two wide at the most, 60.1.
+   - The light well above: 5 rows by 6 to 42, where the sheet has 5 by 4 to 40. No pixel over 55.3. Second deepest: 33.5.
+   - Pixels that differ: 2,074 and 2,135 in the spire's box, and 1 letter pixel of the floor outside it. The kept picture: 1,788 pixels empty in release 2 and filled in release 3 (789 and 999), 0 the other way.
+   - By my eye (STATED): at 5 times a short dim line at the spire's edge beside the lit part of the ring, as on the sheet's picture at this Scale. At 22 times I cannot tell its three pixels from the sheet's.
+   - Fable's ruling of 5:04 PM MT: deeper than 55 was one of his three; it is named and does not stop the merge.
+   - The ruling of the chat he keeps his projects in, 6:50 PM MT, passed on by Fable and not his words: the three pixels at 60.1 are an open item tied to the new look and not closed. Before the new look goes to every visitor, the notch at Scale 125 is mended to 55 or under, or put in front of him on a sheet.
+6. 150 percent, low grade: no notch with the light well above. With the light on its place, 1 pixel by 9.3 at column 1930, row 1502, where the sheet has 1 pixel by 9.1. One wide by both counts.
+   - Pixels that differ: 3,049 and 3,131 in the spire's box, and the floor's 2 letter pixels outside it. The kept picture: 2,541 filled (1,129 and 1,412), 0 the other way.
+7. 150 percent, middle grade: 0 pixels in the spire's box in both lights. No notch. The pair counts 2, the floor's letter pixels. The page keeps no picture there (the page's own account).
+   - By my eye (STATED), rows 6 and 7: at 5 times nothing is picked out. At 22 times row 6's pixel is not told from the sheet's.
+- The eye's lines of rows 5 to 7 were given on 719ad67's pictures. In the notch's rows the merging tree's stills read the same to the level.
+
+The same screen at 125 percent, today's look (no word in the address), release 2 beside the merging tree
+8. Low grade, the light on the notch: 6 rows, 1611 to 1616, by 20 to 55 (20.0 to 55.3). They read 40.3, 49.9, 52.4, 54.1, 55.3 and 20.0. Deepest: 55.3, at column 1928, row 1615. Second deepest: 54.1. Two wide in 3 of the 6 rows, 1613 to 1615. By the wider count the same: two wide at the most, 20.0 to 55.3.
+   - The light well above: 5 rows by 4 to 40 (3.7 to 40.3), one wide.
+   - Pixels that differ: 2,073 and 2,070, all in the spire's box, 0 outside it. The kept picture: 1,789 filled (789 and 1,000), 0 the other way.
+   - These are the sheet's figures, and its files. In the notch's rows and columns (rows 1604 to 1622, columns 1921 to 1933) 0 pixels differ: release 2 against the sheet's Before file, the merging tree against the sheet's New file. Both kept pictures are the sheet's files to the pixel. In the whole spire's box 3 pixels are not the sheet's: rows 1595 and 1596, columns 1932 and 1933, 1 or 2 levels lighter, the same on both sides, so not the trial's.
+   - The sheet's row at this screen was drawn in today's look: its files' address reads `?trace=1&hook=1`. Its "20 to 55" is 20.0 to 55.3 to one decimal.
+   - The ruling of the chat he keeps his projects in on this row, 7:04 PM MT, passed on by Fable at 7:11 PM MT and not his words: not a stop. In its words: "My "55" was the sheet's rounded number; the stop, said exactly, is "deeper than the sheet's own files", which is 55.3 at that pixel on that screen." Row 8 reads 55.3 at that pixel, the sheet's own file to the pixel: not deeper. So the stop of 55 that stays in force for the look his site has today (the same chat, 6:50 PM MT) is read as: deeper than the sheet's own files.
+9. Middle grade: 0 pixels in the spire's box in both lights. No notch. The pair counts 2, the floor's letter pixels. The page keeps no picture there (the page's own account).
+- Rows 8 and 9, the grade each side opened at: the ball's rings and the root's strands were read back after the stills. 40 rings at the low grade, 48 at the middle, 7 strands at both, the same on both sides.
+
+The two counts
+- The sheet's count is mine. It looks at two columns, the spire's edge pixel and the one outside it, and measures a pixel against the pixels right beside it. So it cannot say three wide, and a dark run two or three wide reads shallower by it than it lies under what is outside the run.
+- The wider count, made Nov 30: the dark run at the edge, up to six columns, measured under the darker of the two pixels just outside the run. The same tests against Before as the sheet's count.
+- The sheet's words "two wide in 2 of the 8 rows" and "7 to 36" came from the two-column count.
+- By the wider count the sheet's own state (his MacBook's size, middle grade, today's look, the light on the notch) is three wide in 1 of the 8 rows, row 1603, and 7 to 57 (6.7 to 57.0). The same on the sheet's own files and on release 3 beside release 2.
+- The top grade, where no picture is kept and release 2 and 719ad67 are one file, read alone by the wider count: its own row 1603 is three wide, 44 deep (44.0). Its one deep pixel, 51 by the sheet's count, reads 49.0.
+- Row 1603's three pixels, luminance of 255. Release 3: 92.5, 117.0, 134.6. The top grade: 118.5, 115.4, 141.2. The most levels apart: 26.0, the first, release 3 the darker. The others: 1.6 brighter and 6.6 darker. Release 2 reads 167.5, 152.5, 145.7.
+- Over the sheet's 27 places of the light, by the wider count. Middle grade: never taller than 8, row 1603 three wide at 14 of the 27, deepest 57.0. Low grade: never taller than 8, two wide at the most, deepest 28.9.
+- At 125 and 150 percent the sheet's own files read by the wider count as by the sheet's: two wide at the most and 55.3; 1 pixel by 9.1.
+- The sheet has not been cut again (Fable's ruling of 4:56 PM MT). Its two figures are corrected here.
+
+Outside the spire's box
+- His MacBook's size: 0 in every look.
+- Windows wider than 2400, the merging tree: the floor's letter pixels and nothing else, 1 at 125 percent and 2 at 150.
+- Today's look at 125 percent, rows 8 and 9: 0 at the low grade, the floor's 2 letter pixels at the middle.
+- On 719ad67 the pair counted 112,319 and 112,348 pixels outside the box at 125 percent. None is Still 277's: release 3 without the trial beside release 3 differs in 0 pixels outside the box at 125 and at 150 percent, low grade. They were Still 286's, which is out of release 3.
+
+The floor in these loads
+- 125 percent, the pixel at (1446, 555): release 2 read 91 and so did release 3 without the trial. Release 3 without 286 read 82. 719ad67 read 91 at both of its openings. So the lighter value comes without the trial too, on two trees. That bears out the sheet's words there. Whether the trial moves the odds of it stays UNKNOWN.
+- 125 percent, the second pixel, at (1660, 570): the same on both sides of row 5.
+- Rows 8 and 9: the two pixels read 91 and 8 at three of the four loads, and 82 and 4 at the fourth, the merging tree's at the middle grade. So row 8 counts 0 outside the box and row 9 counts 2.
+- 150 percent, new: three pixels in column 1141, rows 489, 541 and 622, read 2, 11 and 1 levels lighter at one opening of the eight in the new look, that of release 3 without the trial at the middle grade. That opening is in no pair of rows 1 to 7.
+
+The stream
+- Still 277 changes no pixel where the stream lies. Release 2 beside release 3 without 286, at 2560 by 1439 at a true 1.5, today's look, low grade: 0 window pixels differ at Skills, at the core and under it. At the core and under it also with the stream's canvas hidden by my tool: 0.
+- At the top of that page 3,062 differ, all in the spire's box: 277's own bands, and this note's figure at that screen.
+- The stream's own canvas read back as bytes (1272 by 830): one sha256 on both sides at each of the four places.
+- The stream's own account, desk there: route, landings and cues the same on both sides. 8,628 values at that size, at Skills and at the top. 8,038 at his MacBook's size, read on 719ad67 beside release 2.
+- Nothing under src/stream is touched: its tree is one and the same in release 2, 719ad67 and 0c53917.
+
+Start settings and the pointer
+- Typed as they are: `--ignore-gpu-blocklist`, `--enable-gpu-rasterization`, `--use-gl=angle`, `--use-angle=gl`, `--font-render-hinting=none`, `--autoplay-policy=no-user-gesture-required`. The rows at Windows' Scales also: `--force-device-scale-factor`, `--window-position=0,0`, `--window-size`. The test driver adds `--no-sandbox` and `--enable-unsafe-swiftshader`. No figure about a film is read.
+- The browser opened this site's own pages and one blank page. The site's icon.svg was blocked on both sides.
+- The pointer is not parked: my tool cannot. It rests at the test screen's middle on both sides.
+- Reading the stream's canvas back and hiding it are my test tool's, in the test page. No switch was added for them.
+- The grade is fixed with the page: my tool asks for it inside the page's own setting of window.__site, before any piece is made, and a load's log says so if a piece came first. None did, on any load of this part. So the two sides of every pair opened at one grade.
+
+In one line by ratio, the new look with the deep sky, the deepest pixel with the light on the notch
+- Ratio 1: not drawn in that look. In today's look at 3840 by 2160 at 1, release 2 and the merging tree draw one file at both grades and in both lights: 0 of 8,294,400 pixels. No picture is kept there (the page's own account; for the new look STATED, from the code). Ratio 1.25: 60.1 at the low grade. Ratio 1.5: 9.3 at the low grade, none at the middle. Ratio 2: 46.3 at the middle grade, 30.8 at the low. 240 frames a second: nothing in the trial is timed (STATED, from the code).
+
+In one line by ratio, today's look, the deepest pixel with the light on the notch, by the sheet's count
+- Ratio 1: none, 0 of 8,294,400 pixels, no picture kept. Ratio 1.25: 55.3 at the low grade, none at the middle. Ratio 1.5: the merging tree is not drawn in that look as this is written; the sheet's own files read 1 pixel by 9.1. Ratio 2: 35.9 at the middle grade, 28.9 at the low (by the wider count 57.0 and 28.9). 240 frames a second: nothing in the trial is timed (STATED, from the code).
+
+Not done, and UNKNOWN
+- The notch at 125 percent in the new look, row 5: open, by the ruling under that row. Not mended.
+- Which grade his PC is given at Scale 125: UNKNOWN. One typed line on that machine says it. Row 8's notch stands at the low grade alone.
+- Today's look at 150 percent on the merging tree: not drawn as this is written. It is in the queue.
+- In the new look with the deep sky the light was drawn at two places, well above and on the notch. Whether another place reads deeper is UNKNOWN: the sheet's 27 places drawn in that look would say.
+- Safari's engine, Firefox's engine and the handhelds in that look: not drawn. A pair each would say.
+- Memory: not read. The figure his rule names is read on a Mac alone and is UNKNOWN from our machines.
+- His Mac and his PC: UNKNOWN. The pair opened there would say.
+- No mend of the notch is ordered, and I see none in the trial's own lines (STATED, from the code, not proven by a drawing).
+- 191's count, under "If he says yes": his yes has come. The patch that leaves the ring's pixels out is owed and follows on its own.
 
 ## Handhelds: a thing the list's words did not carry
 - A visitor's phone or iPad: 0 of 3,870,400 pixels differ at 1180 by 820 at 2 (MEASURED). They are shown a picture made ahead of time (STATED, from the code).
