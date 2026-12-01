@@ -6,10 +6,15 @@ export const pages = {
 } as const;
 
 // The navigation: his name, which is the hero's own, and one link. On the page of all his work the link goes home.
+// Its link to Contact says what the foot's does (foot.contact, below).
 export const nav = { label: 'Site', work: 'All work', home: 'Home', skip: 'Skip to content' } as const;
 
 // The foot of every page: the names of its two groups of links and its way back up. Stand ins, his to rewrite.
 export const foot = { site: 'Site', elsewhere: 'Elsewhere', contact: 'Contact', top: 'Back to top' } as const;
+
+// The page Contact has to itself (number 175 of the review of Nov 28). The bar's link and the foot's lead here. Its
+// name in the tab is Contact's own title (src/content/contact.ts), a stand in as that is.
+export const CONTACT_PAGE = '/contact';
 
 // The page of all his work. The lead is his live site's own line. The rest are stand ins, his to rewrite.
 export const allWork = {
