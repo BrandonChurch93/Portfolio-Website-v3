@@ -65,6 +65,21 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
 
   const unit = (c: PlanContext, el: HTMLElement) => { const b = c.box(el); return (b.r - b.l) / SKILLS_BOARD.w; };
 
+  // A section hands its plan over when its stage is made, and its stage is made again when the window crosses the
+  // line between the narrow layout and the wide one. A stream that is there then was mounted with the plan of a
+  // stage that is gone: it runs the other layout's route, and the new stage is told nothing by it. So it is let go
+  // here, and mount() makes the stream again once the sections of this layout have handed over, as on a page just
+  // opened at this width. Where the layout is another than at the last hand over, the plans held are of stages that
+  // are gone too, and each section that has a stage in this layout hands over again.
+  let laid: boolean | null = null;
+  const handed = () => {
+    const now = wide();
+    if (laid !== null && laid !== now) plans.skills = plans.contact = plans.hero = null;
+    laid = now;
+    real?.dispose();
+    real = null;
+  };
+
   const mount = () => {
     const host = page();
     if (real && !wide() && !planned && plans.contact && !gone) { real.dispose(); real = null; }
@@ -115,9 +130,9 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
   return {
     page,
     work(parts) { work = parts; mount(); return () => { work = null; real?.dispose(); real = null; }; },
-    skills(top) { tops.skills = top; return (plan) => { plans.skills = plan; mount(); return handle; }; },
-    contact(top) { tops.contact = top; return (plan) => { plans.contact = plan; mount(); return handle; }; },
-    hero() { return (plan) => { plans.hero = plan; mount(); return handle; }; },
+    skills(top) { tops.skills = top; return (plan) => { handed(); plans.skills = plan; mount(); return handle; }; },
+    contact(top) { tops.contact = top; return (plan) => { handed(); plans.contact = plan; mount(); return handle; }; },
+    hero() { return (plan) => { handed(); plans.hero = plan; mount(); return handle; }; },
     workTop: () => work?.title ?? null,
     wake() { gone = false; mount(); },
     dispose() { gone = true; real?.dispose(); real = null; },
