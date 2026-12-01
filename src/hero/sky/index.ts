@@ -7,7 +7,6 @@ import { loading } from '../../world/loading';
 import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
 import { CRATER, LONG, METEORS, SECOND, SPARK, SPLAT, TILT, TINT, craters, longMeteor, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
-import { mountSides } from './sides';
 import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
 
 // The night sky of the hero, on its own canvas: the stars, the bright few with four points, a moon, a band of far
@@ -109,13 +108,12 @@ function target(gl: WebGL2RenderingContext, w: number, h: number, float: boolean
 
 // On a handheld the sky is drawn once, as it is for a visitor who asks for reduced motion, and kept as a picture in a
 // plain 2D canvas: its WebGL context is let go once it has drawn (HANDHELD.sky). A new plan draws it again.
-// beside: the page's block for the field's stars beside the board, on a screen wider than it (sides.ts).
-export function mountSky(host: HTMLElement, plan: () => SkyPlan, beside: HTMLElement | null = null): Sky {
-  if (!handheld() || HANDHELD.sky !== 'still') return mountLive(host, plan, false, handheld() ? null : beside);
+export function mountSky(host: HTMLElement, plan: () => SkyPlan): Sky {
+  if (!handheld() || HANDHELD.sky !== 'still') return mountLive(host, plan, false);
   const sized = () => { const p = plan(); return `${Math.round(p.w)}:${Math.round(p.h)}:${Math.round(p.end)}`; };
-  let made = sized(), now = mountLive(host, plan, true, null);
+  let made = sized(), now = mountLive(host, plan, true);
   return {
-    replan() { const k = sized(); if (k === made) return; made = k; now.dispose(); now = mountLive(host, plan, true, null); },
+    replan() { const k = sized(); if (k === made) return; made = k; now.dispose(); now = mountLive(host, plan, true); },
     meteor() {},
     dispose() { now.dispose(); },
   };
@@ -134,7 +132,7 @@ const longMark = (): void => {
   try { sessionStorage.setItem(LONG_FLAG, '1'); } catch { /* storage may be off: it has still fallen here */ }
 };
 
-function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside: HTMLElement | null): Sky {
+function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean): Sky {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   Object.assign(canvas.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', pointerEvents: 'none', display: 'block' });
@@ -171,9 +169,6 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
   const white = scale3(TINT.pale, CEIL);
   // The sky's ceiling as the screen shows it, channel by channel: what the fine stars' breath is held under.
   const top: V3 = [shownAs(white[0]), shownAs(white[1]), shownAs(white[2])];
-  // The field's stars beside the board (sides.ts): painted whenever the sky is built, and taken away when the
-  // browser takes the sky's graphics away. Only where the sky is added to the page as light.
-  const sides = beside && add ? mountSides(beside, white) : null;
 
   const init = () => {
     floatOk = !!gl.getExtension('EXT_color_buffer_float');
@@ -689,8 +684,6 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
       stats.skyDeepBright = answers.filter((k) => k > 0).length;
     }
     dirty = true;
-    // The sides are the sky's own stars only where its light is added up as the shaders mean it to be.
-    if (floatOk) sides?.paint(p, s, W, H); else sides?.hide();
   };
 
   // The meteors are counted from the moment the page is shown (loading.shownAt) and none falls while the preloader
@@ -915,7 +908,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
     }
   });
 
-  const lost = (e: Event) => { e.preventDefault(); sky = null; plate = null; gas = null; sides?.hide(); };
+  const lost = (e: Event) => { e.preventDefault(); sky = null; plate = null; gas = null; };
   const restored = () => { init(); build(); };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', restored);
@@ -967,7 +960,6 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
       canvas.removeEventListener('webglcontextrestored', restored);
       sweep(gl);
       canvas.remove();
-      sides?.dispose();
       if (picture) { picture.width = 0; picture.height = 0; picture.remove(); picture = null; }
       unliven?.();
     },
