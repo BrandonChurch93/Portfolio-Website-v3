@@ -3,6 +3,7 @@
 The spire sharp where its ring crosses it. A trial for his word, not for the branch.
 From work_fittings_builder, Nov 30, 20:06 UTC. It takes the place of my note of 11:32 UTC, which went with the first sheet.
 One part was added Dec 1, 01:46 UTC (6:46 PM MT Nov 30) and mended Dec 1, 02:09 and 02:13 UTC (7:09 and 7:13 PM MT Nov 30): "On release 3, the new look with the deep sky". Every other line stands as it was.
+A second part was added Dec 1, 03:29 UTC (8:29 PM MT Nov 30): "Out of release 3, Dec 1: what Still 277 waits on". Still 277 is out of release 3 and waits whole; read that part first. Five lines outside it were mended to say so: three under "Not done, and UNKNOWN", one under "If he says yes" and one under "Not done".
 
 ## What is sent
 - The sheet: `I-126-trial-spire-sharp-through-its-ring-corrected.png`, 1472 by 11,074, 994,772 bytes (MEASURED).
@@ -227,13 +228,88 @@ In one line by ratio, today's look, the deepest pixel with the light on the notc
 Not done, and UNKNOWN
 - The notch at 125 percent in the new look, row 5: open, by the ruling under that row. Not mended.
 - Which grade his PC is given at Scale 125: UNKNOWN. One typed line on that machine says it. Row 8's notch stands at the low grade alone.
-- Today's look at 150 percent on the merging tree: not drawn as this is written. It is in the queue.
+- Today's look at 150 percent: the merging tree's side was drawn (low and middle grade) and release 2's was not when 277's rows were closed (Fable, 7:56 PM MT Nov 30). No row of it is read.
 - In the new look with the deep sky the light was drawn at two places, well above and on the notch. Whether another place reads deeper is UNKNOWN: the sheet's 27 places drawn in that look would say.
 - Safari's engine, Firefox's engine and the handhelds in that look: not drawn. A pair each would say.
 - Memory: not read. The figure his rule names is read on a Mac alone and is UNKNOWN from our machines.
 - His Mac and his PC: UNKNOWN. The pair opened there would say.
-- No mend of the notch is ordered, and I see none in the trial's own lines (STATED, from the code, not proven by a drawing).
-- 191's count, under "If he says yes": his yes has come. The patch that leaves the ring's pixels out is owed and follows on its own.
+- A mend of the notch: none was ordered when this part was written, and I saw none in the trial's own lines. Since ordered, as a trial on no branch: see "Out of release 3, Dec 1".
+- 191's count, under "If he says yes": his yes has come. The patch that leaves the ring's pixels out was sent Dec 1, 03:25 UTC: see "Out of release 3, Dec 1".
+
+## Out of release 3, Dec 1: what Still 277 waits on
+Added Dec 1, 03:29 UTC (8:29 PM MT Nov 30), on Fable's mails of 7:47, 7:56 and 8:21 PM MT Nov 30.
+
+In one line: on a test of his monitor from his Mac, at 1440p, the notch at the middle grade read taller and deeper than Still 277's sheet showed. Still 277 came out of pull request 17 and waits whole.
+
+Where it stands
+- origin/release/3 is 96ec423; it was 0c53917. Its one commit puts the trial's three files back as on main, cb541de (MEASURED: the three files do not differ between the two; eight files under src do, none of them the world's).
+- The ruling is that of the chat he keeps his projects in, 7:46 PM MT Nov 30, in his place, passed on by Fable and not his words: "Still 277 at 1440p: way (a). It comes out of pull request 17 by the one commit, the first screen is read again on the new head at his three screens, and the rest merges on its gate."
+- Its reason, the same chat: "it is his own monitor, the notch there is taller than the sheet's words (11 rows against "5 to 8") and one pixel is deeper than anything he or I was shown. My yes was given on the sheet, and the sheet drew no file at this size."
+- How it comes back, the same chat: "It comes back only on a sheet that draws 1440p at the middle grade and 4K at Scale 125, read three openings a side, true size beside enlarged. I answer it from that sheet if the notch cannot be seen at true size; if it can, it is his."
+- This note is filed on release 4. The piece itself is not laid there.
+- Every row above was read while the trial was in release 3. The figures stand as they were read and are not read again.
+
+Part one: his monitor from his Mac, at 1440p
+All MEASURED, in levels of 255, Dec 1, 01:42 to 02:31 UTC. A test machine: Chrome's engine, software drawing. Not his Mac, not his monitor.
+- The window started at its real scale, 2560 by 1440 at 2. Today's look. Scroll 0, the page's clock held at 20 s.
+- Release 2 (54593ce) beside the merging tree: release 3 without Still 286, under src the same as 0c53917, the trial in it.
+- One opening a side. The merging tree's middle grade opened twice. Five loads; errors 0 and warnings 0 on each.
+- The desk was not read at these stills. At the end of the merging tree's second opening it was there.
+- Start settings and the pointer as under "Start settings and the pointer", with the three settings of the rows at Windows' Scales. The grade is fixed with the page.
+- "The sheet's state" is his MacBook's size, the same grade, by the same count. Release 2 has no notch in any of these stills.
+
+Middle grade: FAIL
+1. The notch, the light on it.
+   - By the wider count: 11 rows, 9.6 to 69.6, three wide in 1 row and four wide in 1. The sheet's state: 8 rows, 6.7 to 57.0, three wide in 1.
+   - 1 pixel is deeper than the sheet's deepest, by 12.6: column 2573, row 2005, luminance 98.6 under 168.3. Release 2 reads 167.2 there. The next deepest is 44.9.
+   - The four-wide row is the first row under the ring, row 2000: 31.6 deep.
+   - By the sheet's count: 12 rows, 6.4 to 33.1, two wide in 4. The sheet's state: 8 rows, 6.7 to 35.9, two wide in 2. It reads low here: the dark run reaches the column that count measures against. With the edge taken one column to the right it reads 64.0.
+2. The notch, the light well above.
+   - By the wider count: 7 rows, 10.5 to 32.8, four wide in row 2000. The sheet's state: 6 rows, 3.6 to 11.1, one wide.
+   - By the sheet's count: 8 rows, 5.9 to 21.8. The sheet's state: 6 rows, 3.6 to 11.1.
+3. The rows: the world is drawn 2,400 wide on this screen against 1,728 on his MacBook's, 1.39 times. 8 rows there are 11 here.
+4. The bands pass: 3,718 picture pixels empty before and filled now (1,640 upper, 2,078 lower), 0 the other way.
+5. Outside the spire's box: 981 pixels, all on the letters of his name, 881 of them by 1 level in one colour, the most 16. Elsewhere 0.
+   - A floor of the test machine, not called the piece's: the merging tree opened twice differs from itself there in 635 pixels, the most 17, and nowhere else. Its two openings keep one picture and draw one spire.
+   - Those letters are desktop_proof_runner's to read on the new head, three openings a side (Fable, 7:56 PM MT Nov 30).
+
+Low grade: PASS
+- The bands: 4,428 empty before and filled now (1,960 and 2,468), 0 the other way.
+- The notch, the light on it: 10 rows by 3.4 to 24.4, two wide in 2. The sheet's state: 8 rows, 5.3 to 28.9, two wide in 2. By the wider count 24.4 against 28.9, two wide at the most on both.
+- The light well above: 7 rows by 4.9 to 23.6. The sheet's state: 6 rows by 3.7 to 27.3.
+- Outside the spire's box: 0. The pair: 5,443 of 14,745,600 in both lights.
+
+The working picture
+- `work-1440-notch.png`, 1002 by 838, 37,052 bytes, sha256 ef1dfb6a045a075a052656bc4c9e6618519ba91c3c9ac86ff5002ffa22ace566.
+- The notch 12 times larger, both trees, both grades, the light on it. A working picture, not a sheet.
+
+Not drawn at this size
+- The light at two places alone, well above and on the notch. Whether another place reads deeper is UNKNOWN: the sheet's 27 places drawn at this size would say. They are not drawn (Fable, 7:56 PM MT Nov 30).
+- The new look, Safari's engine and Firefox's engine: not drawn at this size.
+- On his Mac: UNKNOWN. This machine draws in software.
+
+The top grade at this size
+- STATED, no load. From the code: at a screen ratio of 2 the top grade's canvas is at 2 at any size, so no picture is kept and the ring never takes the trial's lines. MEASURED at his MacBook's size: 0 of 7,720,704 in both lights.
+- STATED, from the code: on a page 2560 by 1440 at 2 the top grade is given only if the graphics test reads 3 ms a frame or under (6 ms on his MacBook's screen). From 3 to 6 ms it is the middle grade, the grade the FAIL was read at.
+- Which grade he is given there: UNKNOWN. On his Mac, the page opened with ?hook=1 in its address and window.__site.info() in the console says (tier, probeMs). He is not asked for it as this is written (Fable, 8:21 PM MT Nov 30).
+
+By ratio, today's look, the deepest with the light on the notch, by the wider count
+- Ratio 1 (3840 by 2160): none, 0 pixels differ. Ratio 1.25: 55.3 at the low grade, none at the middle. Ratio 1.5: the sheet's own files read 1 pixel by 9.1 at the low grade; the middle keeps no picture. Ratio 2: his MacBook's size 57.0 at the middle grade and 28.9 at the low; 2560 by 1440, 69.6 and 24.4. 240 frames a second: nothing in the trial is timed (STATED, from the code).
+
+Part two: the three new-look pixels at Scale 125
+- Row 5 of "On release 3, the new look with the deep sky". His monitor from his PC, at 4K, the browser started at a true 1.25, the new look with the deep sky, low grade, the light on the notch: column 1928, rows 1613 to 1615 read 56.8, 59.4 and 60.1 (MEASURED). In the sheet's files, today's look, they read 52.4, 54.1 and 55.3.
+- The term of the chat he keeps his projects in goes with the piece (6:50 PM MT Nov 30, passed on by Fable and not his words): before the new look goes to every visitor, the notch at Scale 125 is mended to 55 or under, or put in front of him on a sheet. Its "55" is read as "deeper than the sheet's own files", 55.3 at that pixel (the same chat, 7:04 PM MT).
+- Open. It is answered on the sheet the piece comes back on, which draws 4K at Scale 125.
+
+The cause, and a mend
+- The cause (MEASURED, his MacBook's size, middle grade): the kept picture ends at the spire's edge and holds nothing of the ring. The canvas's edge smoothing thins the ring's last pixels beside a cleared pixel, and the sky shows through. Row 1603, the light on it, columns 1747 to 1751: release 2 reads 177, 167, 152, 146, 152; the trial reads 151, 93, 117, 135, 150.
+- A mend (STATED, not drawn as this is written): where the ring's far half meets the spire's edge, the spire's outermost pixels stay the canvas's, one spot in the map kept as a tree's patch is kept. It leaves a soft spot there, about 60 to 190 screen pixels by my estimate.
+- Fable's order of 8:21 PM MT Nov 30: it is drawn as a trial on no branch, and the sheet shows his site today beside 277 as it was beside 277 with the mend. Its figures are not in this note yet.
+- Not built: the far half put into the kept picture at its light at rest. By sums on stills already taken (STATED, sums and not drawings) it clears the notch at rest and leaves it when lit, and the picture would have to know the ring.
+
+191's count
+- The patch that leaves the ring's pixels out was sent Dec 1, 03:25 UTC: `I-191-count-without-the-riders.patch`, 2,653 bytes, sha256 5f42265fcf127fe9c4ee81759a8cf4edb619b6d95a88143871c3b7bcdf55b12e. One line added to point 9 of 191's record. `git apply --check` exits 0 on main, cb541de.
+- MEASURED, his MacBook's size at 2, today's look, errors 0 on the six loads: with the ring shown the count reads 106 at the middle grade and 73 at the low. With the riding things hidden on both sides it reads 0 and 1. Release 2, where nothing rides: 0 and 1, the same pixel.
 
 ## Handhelds: a thing the list's words did not carry
 - A visitor's phone or iPad: 0 of 3,870,400 pixels differ at 1180 by 820 at 2 (MEASURED). They are shown a picture made ahead of time (STATED, from the code).
@@ -244,7 +320,7 @@ Not done, and UNKNOWN
 - Two copies that run the same code there (737f923, and 737f923 with 273) differ in 0 pixels at both sizes, low and middle (MEASURED). So those counts are not the machine's own noise.
 
 ## If he says yes
-- My own count for 191 of pixels where the canvas and the kept picture differ much reads 106 at the middle grade and 73 at the low with the trial, against 0 and 1 before (MEASURED; the same in the new look, against 0 and 0). They are the ring's pixels over the kept tower, all darker. That count must leave the ring's pixels out. Not changed yet: it comes as a patch of its own on his yes.
+- My own count for 191 of pixels where the canvas and the kept picture differ much reads 106 at the middle grade and 73 at the low with the trial, against 0 and 1 before (MEASURED; the same in the new look, against 0 and 0). They are the ring's pixels over the kept tower, all darker. That count must leave the ring's pixels out. Changed since: the patch was sent Dec 1, 03:25 UTC (see "Out of release 3, Dec 1").
 
 ## Words on the sheet that are mine
 - The foot's trial sentence, made from RULES.md rule 8 and BRIEF.md's "a trial on a test copy". The proof sentence after it is sheet_checker's, word for word.
@@ -255,4 +331,4 @@ Not done, and UNKNOWN
 - Motion and speed: not judged. This machine draws in software. The ring's light follows the pointer: how the notch reads as it moves cannot be judged here.
 - His Mac, his monitors, his PC's Scale, and which grade his screens are given: UNKNOWN. One typed line on each machine says the grade.
 - On a12541a, not drawn: the new look; Safari's engine and Firefox's engine; the 27 places and the five stops. The sheet's loads of those run again would find it out.
-- The notch: not mended.
+- The notch: not mended. A mend is ordered as a trial on no branch (Fable, 8:21 PM MT Nov 30); its figures are not in this note yet.
