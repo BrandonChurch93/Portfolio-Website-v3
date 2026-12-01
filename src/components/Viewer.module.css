@@ -335,6 +335,31 @@
   animation: shown var(--dur-2) var(--ease-settle) both;
 }
 
+/* A pale picture's sheet (Viewer.tsx, PALE; number 148): one flat colour over the picture and under the play sign,
+   which dims the picture a little and warms it. Nothing is blended, and no sums are set on the picture: under
+   those it was drawn softer than today while the frame turned under the pointer, in two engines. The colour is
+   78, 50, 0 and 36 parts in 255 of it show, the least that keeps the picture's blue where the pick has it: white
+   then stands at 230, 226, 219 (the pick on Still 288) and black at 11, 7, 0.
+   Viewer.tsx gives it the picture's shape, which is the size of what it holds and not of its box. It comes in by
+   the picture's own fade, takes no press, and the keyboard's ring is drawn over it. */
+.dim {
+  position: absolute;
+  inset: 0;
+  box-sizing: content-box;
+  margin: auto;
+  background: #4e320024;
+  pointer-events: none;
+  animation: shown var(--dur-2) var(--ease-settle) both;
+}
+
+/* A forced palette is the visitor's own, and the page's dark is gone from under the picture: the picture stands
+   there as its file has it. */
+@media (forced-colors: active) {
+  .dim {
+    display: none;
+  }
+}
+
 /* The film's fade lets go at its end: one that kept hold of the film left the browser's controls painted on it
    once they had been taken away. A picture's keeps hold as it did, and is drawn as it was. */
 .window video {
@@ -349,7 +374,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .window img,
-  .window video {
+  .window video,
+  .dim {
     animation: none;
   }
 }
