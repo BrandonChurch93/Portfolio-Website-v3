@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { MouseEvent } from 'react';
 import { HOME } from '../config/site';
 import { contact } from '../content/contact';
@@ -38,6 +39,7 @@ function land(place: HTMLElement | null) {
 // every page. On the home page it is sized on the page's own board, so it grows with the screen as everything
 // over it does.
 export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' }) {
+  const router = useRouter();
   const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
   // The page goes up and the keyboard goes up with it, to the start of the page's main block, where the page's own
   // "Skip to content" puts it: the next Tab is the first control of the page's content, and Shift and Tab the last
@@ -66,17 +68,29 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
     up();
   };
   const toContact = (e: MouseEvent) => {
-    if (here !== 'home' || aside(e)) return;
+    if (aside(e)) return;
     const place = document.getElementById(CONTACT);
     land(place);
     if (!(location.hash || location.search)) return;
     e.preventDefault();
     place?.scrollIntoView();
   };
+  // A link of the foot that leads to another page. The keyboard's arrival on it glides the page down to it
+  // (src/styles/global.css), and a press before that glide had ended opened the new page off its place: Chrome's
+  // engine adds the step the glide has just made to the place the router puts the page at, so Contact stood past its
+  // place, and Home and All work below their top. The page is told to stand where it is, and the foot does the going
+  // one frame of the page later: told to stand and put with no frame between, the page still lands a step off. A
+  // page that is not being drawn makes no frame, so there the link goes as it always has.
+  const away = (href: string) => (e: MouseEvent) => {
+    if (aside(e) || document.hidden) return;
+    e.preventDefault();
+    scrollTo({ top: scrollY, left: scrollX, behavior: 'instant' });
+    requestAnimationFrame(() => router.push(href));
+  };
   const site = [
     { label: nav.home, href: HOME, now: here === 'home' },
     { label: nav.work, href: ALL_WORK, now: here === 'work' },
-    { label: words.contact, href: `${HOME}#${CONTACT}`, now: false, press: toContact },
+    { label: words.contact, href: `${HOME}#${CONTACT}`, now: false, press: here === 'home' ? toContact : undefined },
   ];
   return (
     <footer className={styles.foot} data-here={here}>
@@ -89,7 +103,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' })
       <div className={styles.group}>
         <p className={styles.label} id="foot-site">{words.site}</p>
         <ul aria-labelledby="foot-site">
-          {site.map((l) => <li key={l.label}><Link href={l.href} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : l.press}>{l.label}</Link></li>)}
+          {site.map((l) => <li key={l.label}><Link href={l.href} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : l.press ?? away(l.href)}>{l.label}</Link></li>)}
         </ul>
       </div>
       <div className={styles.group}>
