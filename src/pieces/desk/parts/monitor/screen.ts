@@ -18,8 +18,17 @@ export const WAKE = {
   back: [0, 0.2], wall: [0.12, 0.4], editor: [0.3, 0.56], page: [0.46, 0.72], live: [0.6, 0.9], panel: [0.7, 0.9], pointer: [0.86, 1],
 } as const;
 
-// How bright the picture is, in the renderer's linear light: the windows' own pixels, and the stream's core.
-const GAIN = { ui: 0.78, wall: 0.8, core: 3.2 } as const;
+// How bright the picture is, in the renderer's linear light: the windows' own pixels, the wallpaper, and the stream's
+// core. The windows and the wallpaper are twice what they were (0.78 and 0.8): number 34 of the list, the stronger of
+// the two lifts shown.
+const GAIN = { ui: 1.56, wall: 1.6, core: 3.2 } as const;
+// The running page keeps the light it had where its own stream's glow falls, by as much as the glow is strong. The
+// glow multiplies the page's own pixel: by 1 where none of it falls, by up to 3 beside the stream, by more inside the
+// three things it strikes. Where it multiplies by `under` or less the page's pixels are at GAIN.ui; where by `over` or
+// more they are at `ui`, as they were; between the two the page's light goes from one to the other with no edge, and
+// the pixel with the glow on it never darkens as the glow grows, so the page is nowhere darker for being nearer the
+// stream. The bar is lifted whole: the stream starts under it.
+const HELD = { ui: 0.78, under: 1.16, over: 3.57 } as const;
 
 const vertexShader = /* glsl */ `
 varying vec2 vS;
@@ -128,22 +137,36 @@ vec3 stream(vec2 lp, out float lit){
 
 vec3 page(vec2 pp, float bias){
   vec2 uv = uvOf(pp, RP);
-  vec3 c = texture2D(tPg, uv, bias).rgb * ${f(GAIN.ui)};
+  vec3 c = texture2D(tPg, uv, bias).rgb;
   vec2 lp = pp - RP.xy;
   if (lp.y < ${f(art.pageTop)} && uLive > 0.0){
     float lit;
     vec3 s = stream(lp, lit);
-    // The page round the stream takes its light.
-    c = c * (1.0 + lit * 2.0) + s;
-    // The things the stream strikes, one at the left of each row, glow while it runs past them.
+    // The things the stream strikes, one at the left of each row, glow while it runs past them: how much brighter each
+    // is drawn, and the light it throws round itself.
+    float body[3];
+    vec3 halo[3];
+    // How many times the glow multiplies the page's own pixel here: the page round the stream, and the three things.
+    float m = 1.0 + lit * 2.0;
     for (int i = 0; i < 3; i++){
       float cy = ${f(art.pageTop)} - (75.0 + 70.0 * float(i));
       float sd = sdBox(lp, vec4(90.0, cy - 9.0, 108.0, cy + 9.0), 1.6);
       float k = smoothstep(${f(art.pageTop)} - cy - 8.0, ${f(art.pageTop)} - cy + 6.0, uLive * (${f(art.pageTop)} + 20.0));
       float flick = 0.85 + 0.15 * sin(uT * 2.3 + float(i) * 2.0);
-      c *= 1.0 + (1.0 - smoothstep(-0.3, 0.3, sd)) * k * 2.6 * flick;
-      c += vec3(0.105, 0.028, 0.0) * exp(-max(sd, 0.0) / 3.5) * k * 1.6;
+      body[i] = 1.0 + (1.0 - smoothstep(-0.3, 0.3, sd)) * k * 2.6 * flick;
+      halo[i] = vec3(0.105, 0.028, 0.0) * exp(-max(sd, 0.0) / 3.5) * k * 1.6;
+      m *= body[i];
     }
+    // The page's own light: HELD.
+    c *= mix(${f(HELD.ui)}, ${f(GAIN.ui)}, smoothstep(${f(1 / HELD.over)}, ${f(1 / HELD.under)}, 1.0 / m));
+    // The page round the stream takes its light.
+    c = c * (1.0 + lit * 2.0) + s;
+    for (int i = 0; i < 3; i++){
+      c *= body[i];
+      c += halo[i];
+    }
+  } else {
+    c *= ${f(GAIN.ui)};
   }
   return c;
 }
