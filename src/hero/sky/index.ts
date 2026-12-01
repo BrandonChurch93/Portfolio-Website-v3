@@ -44,7 +44,7 @@ export interface Sky { replan(): void; dispose(): void; meteor(): void }
 export { isDeep };
 
 const MAX_DPR = 2;
-const TWINKLE = { hz: 20, amp: 0.22 } as const;
+const TWINKLE = { hz: 20, amp: 0.44 } as const;
 // The fine stars breathe: each brightens a little and comes back, slowly and in its own time, in a small square
 // drawn over it once the sky's picture is copied to the canvas, as often as the bright few twinkle already. None is
 // ever dimmer than it is drawn, and none is taken over the sky's ceiling. lift is how far a star may brighten, as a
