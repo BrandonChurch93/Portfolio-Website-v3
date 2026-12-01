@@ -88,7 +88,10 @@
   padding: 0 var(--space-2);
   border: 0;
   background: none;
-  color: var(--text-3);
+  /* A tone lighter than the quietest text, the one a card's foot has (.go in WorkCard.module.css): the stream lights
+     the two ends of the bar behind these words, and at that text's own color the letters nearest an end fell under
+     4 to 1 there. An unlit tab is still dimmer than the lit one and than one under the pointer. */
+  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
   font-family: var(--font-mono);
   font-size: var(--step--1);
   letter-spacing: var(--track-label);
@@ -105,6 +108,50 @@
 
 .category[aria-pressed='true'] {
   color: var(--copper-light);
+}
+
+/* The lit tab is told by more than its color: a copper hairline under its word, the mark All Work draws under a
+   picked word (.sub in AllWork.module.css). It is the page's own line and stands over the stream's canvas as the
+   words do, so the stream draws the bar as it did. The word's box is an inline one, so its letters stand in the
+   tab's own line, where they stand with no box round them: as an inline block, the test browser with Safari's engine
+   laid them 1/128 px to the left on an iPad laid wide. */
+.word {
+  position: relative;
+}
+
+.word::after {
+  content: '';
+  position: absolute;
+  /* As wide as the letters: the spacing after the last one is left out. */
+  inset: auto var(--track-label) -0.3em 0;
+  /* A border and not a ground: CSS snaps a border's width to whole screen pixels, never under one, in every
+     browser. Measured in Chrome's engine: one row at a scale of 1 to 1.75, two at 2 and 2.625, three at 3. */
+  border-top: 1px solid var(--copper-light);
+  scale: 0 1;
+  transition: scale var(--dur-2) var(--ease-settle);
+}
+
+.category[aria-pressed='true'] .word::after {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::after {
+    transition: none;
+  }
+}
+
+/* A forced palette gives no tab a color of its own. It sets a plate of its ground behind each word and none behind
+   the hairline, which would stand in the palette's ink on the stream's dark bar. There the lit word is underlined,
+   on its plate. */
+@media (forced-colors: active) {
+  .word::after {
+    display: none;
+  }
+
+  .category[aria-pressed='true'] .word {
+    text-decoration: underline;
+  }
 }
 
 .category:focus-visible {

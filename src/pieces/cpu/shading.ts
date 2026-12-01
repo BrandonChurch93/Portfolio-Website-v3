@@ -28,6 +28,9 @@ export interface Shared {
   uEye: { value: THREE.Vector3 };
   // The rim light, as the eye sees it: the way to it in view space, and how strong it is.
   uRim: { value: THREE.Vector4 };
+  // 1 where the stage draws the scene with several samples a pixel (Stage.samples), 0 where it draws it with one.
+  // With one, every line of these shaders that reads it is passed over and the picture is what it was without them.
+  uFine: { value: number };
 }
 
 export const PARTS_MAX = 256;
@@ -43,6 +46,7 @@ export function shared(pulse: THREE.Texture): Shared {
   return {
     uParts: { value: tex }, uPulse: { value: pulse }, uTime: { value: 0 }, uGlow: { value: 0 }, uLit: { value: -1e4 }, uStatic: { value: 0 },
     uBand: { value: new THREE.Vector4(0, 0, -1e5, 0) }, uBandOn: { value: 0 }, uEye: { value: new THREE.Vector3(0, 500, 0) }, uRim: { value: new THREE.Vector4(0, 1, 0, 0) },
+    uFine: { value: 0 },
   };
 }
 
@@ -53,6 +57,8 @@ varying vec3 vCpuP;
 varying vec3 vCpuN;
 varying vec3 vCpuR;
 varying float vHeat;
+// The normal for the rim's line, read where the face lies in the pixel and not at the pixel's middle (cpuRimLight()).
+centroid varying vec3 vCpuRimN;
 float cpuVh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float cpuVn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(cpuVh(i), cpuVh(i + vec3(1,0,0)), f.x), mix(cpuVh(i + vec3(0,1,0)), cpuVh(i + vec3(1,1,0)), f.x), f.y),
@@ -81,6 +87,7 @@ ${MOVE}
   vCpuN = cpuN;
   #ifndef FLAT_SHADED
   vNormal = normalize(normalMatrix * cpuN);
+  vCpuRimN = vNormal;
   #endif
 }`;
 
@@ -115,13 +122,21 @@ const MIDDLE_LIST = BUNDLES.map((b) => ((b.n - 1) / 2).toFixed(1)).join(', ');
 
 export const FHEAD = /* glsl */ `
 uniform sampler2D uPulse;
-uniform float uTime, uGlow, uLit, uStatic, uBandOn;
+uniform float uTime, uGlow, uLit, uStatic, uBandOn, uFine;
 uniform vec4 uBand, uRim;
 uniform vec3 uEye;
 varying vec3 vCpuP;
 varying vec3 vCpuN;
 varying vec3 vCpuR;
 varying float vHeat;
+centroid varying vec3 vCpuRimN;
+// The face's own normal at the pixel's middle, for main(): three declares vNormal after this head, and only for a
+// material that is not flat shaded, which has no such normal to read.
+#ifdef FLAT_SHADED
+#define CPU_FACE normal
+#else
+#define CPU_FACE normalize(vNormal)
+#endif
 vec3 cpuRamp(float i){
   vec3 c = mix(${C('ember')}, ${C('flame')}, smoothstep(0.04, 0.42, i));
   c = mix(c, ${C('hot')}, smoothstep(0.42, 0.85, i));
@@ -218,12 +233,31 @@ vec3 cpuHeat(){
   return cpuRamp(vHeat) * vHeat * 2.2 * side;
 }
 // The rim: a light behind, low, drawing a crisp pale line along the top edge of every part that faces it, as the
-// PC Builder's dark parts are drawn.
-vec3 cpuRimLight(vec3 n, vec3 v){
+// PC Builder's dark parts are drawn. face is the face's own normal as the pixel's middle reads it.
+//
+// The edge the line lies on is narrower than a pixel. Drawn with one sample a pixel, a pixel shows it only where its
+// middle falls on the edge, and the line is what it has been. Drawn with several (uFine), the edge is read once for
+// every pixel a sample of it lies in, and at the pixel's middle, which is then mostly off the edge: the normal read
+// there is the edge's carried on past its end, the seventh power makes that a spark or nothing, and the line breaks
+// into dots. So there the normal is read where the edge lies in the pixel (vCpuRimN), and the line's brightness is
+// its mean over as much of the normal's turn as one pixel holds, never past the turn's end where the face looks
+// away. The mean of (1 - g)^7 from a to b is ((1 - a)^8 - (1 - b)^8) / (8 (b - a)); where the turn across a pixel is
+// too small to divide by, the line is read as it is.
+float cpuGrazeSum(float g){ return -pow(1.0 - clamp(g, 0.0, 1.0), 8.0) / 8.0; }
+vec3 cpuRimLight(vec3 n, vec3 v, vec3 face){
+  float turn = fwidth(dot(face, v));
   if (uRim.w <= 0.0) return vec3(0.0);
-  float graze = 1.0 - clamp(dot(n, v), 0.0, 1.0);
+  float graze = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 7.0);
   float toward = clamp(dot(n, uRim.xyz), 0.0, 1.0);
-  return ${C('pale')} * pow(graze, 7.0) * pow(toward, 2.0) * uRim.w;
+  #ifndef FLAT_SHADED
+  if (uFine > 0.5) {
+    vec3 m = normalize(n + normalize(vCpuRimN) - face);
+    float g = dot(m, v), a = max(g - 0.5 * turn, 0.0), b = g + 0.5 * turn;
+    graze = b - a > 1e-3 ? (cpuGrazeSum(b) - cpuGrazeSum(a)) / (b - a) : pow(1.0 - clamp(g, 0.0, 1.0), 7.0);
+    toward = clamp(dot(m, uRim.xyz), 0.0, 1.0);
+  }
+  #endif
+  return ${C('pale')} * graze * pow(toward, 2.0) * uRim.w;
 }
 // The light the lit traces and the seam throw on what stands beside them: low down, on faces that look sideways or
 // down, soft, and capped so it is never a bead.
@@ -251,7 +285,7 @@ export function partChunks(own: Chunks = {}, o: { bounce?: boolean; rim?: number
     vert: `${VERT}\n${own.vert ?? ''}`,
     head: `${FHEAD}\n${own.head ?? ''}`,
     color: `${CUT}\n${own.color ?? ''}`,
-    emissive: `totalEmissiveRadiance += cpuHeat() + cpuEdgeLight()${rim > 0 ? ` + cpuRimLight(normal, normalize(vViewPosition)) * ${rim.toFixed(2)}` : ''}${o.bounce === false ? '' : ' + cpuBounce(diffuseColor.rgb)'};\n${own.emissive ?? ''}`,
+    emissive: `totalEmissiveRadiance += cpuHeat() + cpuEdgeLight()${rim > 0 ? ` + cpuRimLight(normal, normalize(vViewPosition), CPU_FACE) * ${rim.toFixed(2)}` : ''}${o.bounce === false ? '' : ' + cpuBounce(diffuseColor.rgb)'};\n${own.emissive ?? ''}`,
   };
 }
 

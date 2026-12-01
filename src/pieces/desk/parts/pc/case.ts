@@ -165,7 +165,9 @@ export async function atrium(b: Adds, L: Look): Promise<void> {
   }
   for (const y of sides) {
     await slice();
-    b.add(torus(57.6, 1.3, 4, 40), L.sinkDark, at(140, y, trayF + 0.3));
+    // The dark rim round each opening reaches out past the ring of light in the fan's own face behind it, which
+    // stands a twentieth of a millimetre proud of the tray: at 57.6 and 1.3 that sliver showed past the rim as dots.
+    b.add(torus(57.9, 1.6, 4, 40), L.sinkDark, at(140, y, trayF + 0.3));
     for (const [dx, dy] of [[52.5, 52.5], [52.5, -52.5], [-52.5, 52.5], [-52.5, -52.5]]) b.add(lathe([[0, 0], [2.6, 0], [2.6, 0.8], [0, 1.4]], 8), L.sinkDark, at(140 + dx, y + dy, trayF));
   }
 
@@ -189,6 +191,8 @@ export async function atrium(b: Adds, L: Look): Promise<void> {
   b.add(led(rbox(3.2, 3, frontLen, 1, 2), 0.22, 1), L.led, at(s.x1 + 0.6, s.y, (s.z0 + s.z1) / 2), { shadow: false });
 }
 
+// How wide the pale line down a glass panel's upright edge is drawn: see glass().
+const PALE = 3.4;
 // The two glass panels: a tinted sheet, its reflection, a dark fired border on the inside and four low caps.
 export async function glass(b: Adds, L: Look): Promise<void> {
   const { basin, trayB, frontIn, glassIn } = A;
@@ -207,8 +211,11 @@ export async function glass(b: Adds, L: Look): Promise<void> {
     if (p.inner !== glassIn) edges.push([p.u0 + 0.6, cy, 1.2, h - 2]);
     for (const [ex, ey, ew, eh] of edges) {
       b.add(new THREE.BoxGeometry(ew, eh, t - 0.2), L.edge, on(at(ex, ey, (p.inner + p.outer) / 2)), { shadow: false });
-      // The light inside the case runs along the glass and shows at its edge as a thin pale line.
-      b.add(fxOf(new THREE.PlaneGeometry(Math.max(ew, 2.4), Math.max(eh, 2.4)), FX.flat, 0.95, 0.6), L.fx, on(at(ex, ey, p.outer + 0.06)), { shadow: false });
+      // The light inside the case runs along the glass and shows at its edge as a thin pale line, 2.4 wide along the
+      // top and the bottom. An upright's is PALE wide: at 2.4 the uprights were about one pixel of the page wide from
+      // across the desk and drew as dashes. It reaches as far past the glass's edge as it did, and the rest lies inward.
+      const up = eh > ew, lx = up ? Math.sign(cx - ex) * (PALE - 2.4) / 2 : 0;
+      b.add(fxOf(new THREE.PlaneGeometry(up ? PALE : Math.max(ew, 2.4), Math.max(eh, 2.4)), FX.flat, 0.95, 0.6), L.fx, on(at(ex + lx, ey, p.outer + 0.06)), { shadow: false });
     }
     // A narrow fired border: a wide one hid the rear fan and the board's edge behind it.
     await slice();

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { hex } from '../../config/palette';
 import type { Tier } from '../../config/site';
+import { STILLS_UNDER } from '../../config/stills';
 import { clock } from '../../world/clock';
+import { handheld } from '../../world/device';
 import { studioScene } from '../../world/env';
 import type { Piece, PieceOptions } from '../../world/piece';
 import { Stage } from '../../world/stage';
@@ -28,6 +30,9 @@ const ALONE = { fill: 0.62, fov: 12 };
 // The cursor's light: how far in front of the pad it stands, in metres, how far it ranges across and up as shares
 // of what the host shows, and how strong it is.
 const LAMP = { back: 1.5, across: 1.25, up: 1, power: 16 };
+// A handheld's making (see mount): how long the frame after the stone's making is waited for, in milliseconds,
+// before the pad's making goes on without it.
+const RIDE = { frame: 1000 };
 // The floor: how far out along and toward the visitor it has gone to nothing, in units, and the share of that
 // reach inside which it is whole.
 const FLOOR = { reach: [392, 470] as [number, number], whole: 0.3, color: 0x060504 };
@@ -43,15 +48,28 @@ const ROOM = {
     { power: 5, size: [2.6, 1.4], at: [-1.6, 1.3, 2.4], to: [0, 0.3, 0] },
   ] as { power: number; size: [number, number]; at: [number, number, number]; to: [number, number, number] }[],
 };
+// The stream's light on what stands on the pad. The stream comes straight down onto the stone at the pad's right, a
+// lit line as tall as the tower, and what shows a lit line is its reflection: a long warm streak down the rocket's
+// skin and on the steel that faces it. A light of the stage's cannot make that, being a point, and one more of them
+// is paid for by every pixel of the pad on every frame. So the stream is put into the room the pad reflects, as the
+// two pale lights are: its `line` and the lit `air` around it, each as bright as its first number and as wide as its
+// second, in metres, `tall` and `away` to the right. That is a second picture of the room, made once as the pad is
+// made and never drawn again. The pad reflects it from the first frame the stream touches the stone, whole, so a
+// landing draws nothing it did not draw before; and reflects the room's own picture, as it did before this was
+// here, once the stream has left and its warmth on the stone has fallen under `gone`.
+const FALL = { line: [30, 0.15], air: [1.5, 1.2], tall: 3, away: 2.4, gone: 0.5 };
 // The light the lit stone throws up onto the table, the tower and the rocket. It stands on the stone's middle and
 // shines up in a wide cone, so it lights what stands on the stone and never the stone itself, which lights its own
 // carving: a light close over a surface burns a white spot into it. How wide the cone is, in degrees, how far it
 // reaches, in metres, and how strong it is with the stone full.
 const GLOW = { cone: 72, reach: 1.8, power: 2.2 };
-// The engine's light: how far over the engine's mouth it stands, in units, and how strong it is at full thrust. It
-// stands clear of the stone: any nearer, it burned a white spot into the stone's middle that the bloom spread into
-// a dome over the whole pad.
-const FIRE = { over: 30, power: 0.3 };
+// The engine's light: how far over the engine's mouth it stands, in units, how strong it is at full thrust, and the
+// share by which it wavers with the flame. It stands clear of the stone: any nearer, it burned a white spot into the
+// stone's middle that the bloom spread into a dome over the whole pad.
+// `more` and the waver are for while the rocket is near: they fall away over `near` units of climb, so the pad under
+// the rocket that has gone is lit as it was.
+// `sand` is the launch's count by which the sand blown off the stone is gone (DUST.thins in parts/rocket/fire.ts).
+const FIRE = { over: 30, power: 0.3, more: 0.2, wavers: 0.14, near: 400, sand: 4.8 };
 
 function room(): THREE.Scene {
   const s = studioScene();
@@ -62,6 +80,23 @@ function room(): THREE.Scene {
     s.add(m);
   }
   return s;
+}
+
+// The room with the stream in it: what the pad reflects while the stream is on the stone. The stream's line and the
+// lit air around it stand to the right, on the ground, and are added to the room: they hide nothing of it and
+// nothing of it hides them. It is made the way the stage makes the room's own picture, and is the same kind.
+function streamRoom(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+  const s = room();
+  [FALL.line, FALL.air].forEach(([power, wide]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wide, FALL.tall), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex('flame')).multiplyScalar(power / ROOM.env), side: THREE.DoubleSide, blending: THREE.AdditiveBlending, transparent: true, depthTest: false, depthWrite: false }));
+    m.position.set(FALL.away, FALL.tall / 2, 0);
+    m.lookAt(0, FALL.tall / 2, 0);
+    s.add(m);
+  });
+  const pmrem = new THREE.PMREMGenerator(renderer), made = pmrem.fromScene(s, 0.04);
+  s.traverse((x) => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); (x.material as THREE.Material).dispose(); } });
+  pmrem.dispose();
+  return made;
 }
 
 function floorMaterial(): THREE.MeshStandardMaterial {
@@ -94,7 +129,7 @@ export interface PadExtras {
   where(x: number, y: number, z: number): Anchor;
   // What it cost: the milliseconds each part took to build, what the first frame took, what the last frame drew, and
   // how many shader programs it has had compiled.
-  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[] };
+  stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[]; shade: ReturnType<Stage['occlusion']> };
 }
 export type PadPiece = Piece & Struck & PadExtras;
 
@@ -105,6 +140,9 @@ export function createPad(): PadPiece {
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
   let glow: THREE.SpotLight | null = null, fire: THREE.PointLight | null = null;
+  // The room's own picture and the one with the stream in it, whether the pad reflects the second, and how much the
+  // stream was on the stone at the last frame.
+  let own: THREE.Texture | null = null, fall: THREE.WebGLRenderTarget | null = null, shone = false, was = 0;
   const built: Record<string, number> = {};
   let first = 0;
   const stream = { on: 0, since: 60 };
@@ -153,16 +191,30 @@ export function createPad(): PadPiece {
     urgent = false;
     stale = false;
     place();
+    if (fall) {
+      // On with the stream's first touch. Off once it has left: its warmth on the stone only falls from then.
+      if (stream.on <= 0) shone = false;
+      else if (stream.on > was) shone = true;
+      else if (stream.on < was && stream.on < FALL.gone) shone = false;
+      was = stream.on;
+      stage.scene.environment = shone ? fall.texture : own;
+    }
     const now = hold ?? clock.now(), b = burn(launch), climb = climbed(launch);
     const s: PartState = { t: now, fill, launch, burn: b, climb, stream, cursor, still: reduced || frozen || stage.tier === 'static' };
     if (glow) glow.intensity = GLOW.power * fill;
-    if (fire) { fire.intensity = FIRE.power * b; fire.position.y = (ROCKET.mouth + FIRE.over + climb) * M; }
+    if (fire) {
+      const near = Math.exp(-climb / FIRE.near);
+      fire.intensity = b * (FIRE.power + FIRE.more * near) * (s.still ? 1 : 1 + FIRE.wavers * near * Math.sin(now * 61) * Math.sin(now * 23.7));
+      fire.position.y = (ROCKET.mouth + FIRE.over + climb) * M;
+    }
     moving = false;
     for (const { name, part } of parts) {
       if (name === 'rocket') {
         part.group.position.y = climb;
-        // Once it is over the top of what the host shows, with its fire, it is not drawn.
-        part.group.visible = only !== null || climb < shows + 260;
+        // Once it is over the top of what the host shows, with its fire, it is not drawn. Its fire reaches 316 units
+        // under its mouth (PLUME.long in parts/rocket/fire.ts), and 30 are spare.
+        // The sand it blew off the stone is drawn with it, so it is kept until the sand is gone.
+        part.group.visible = only !== null || climb < shows + 346 || (launch > 0 && launch < FIRE.sand);
       }
       if (part.update?.(s) && !s.still) moving = true;
     }
@@ -181,7 +233,7 @@ export function createPad(): PadPiece {
       only = asked && PARTS.includes(asked) ? asked : null;
       if (q.get('fill')) fill = Math.min(1, Math.max(0, Number(q.get('fill'))));
       if (q.get('launch')) { launch = Number(q.get('launch')); fill = 1; }
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: ALONE.fov, near: 0.3, far: 40, bloom: { strength: 0.22, threshold: 2.2, radius: 0.3 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampAngle: 0.9 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: ALONE.fov, near: 0.3, far: 40, bloom: { strength: 0.22, threshold: 2.2, radius: 0.3 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, aoKeep: true, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampAngle: 0.9 });
       trueDarks(stage.renderer);
       finish(stage, RIM);
       const s = stage.scene;
@@ -198,11 +250,63 @@ export function createPad(): PadPiece {
       }
       const names = only ? [only] : [...PARTS];
       parts = [];
-      for (const name of names) {
-        const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer: stage.renderer });
-        built[name] = Math.round(performance.now() - from);
-        parts.push({ name, part });
-        root.add(part.group);
+      const kept = !only && handheld() && matchMedia(`(max-width: ${STILLS_UNDER - 0.02}px)`).matches;
+      if (!kept) {
+        for (const name of names) {
+          const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer: stage.renderer });
+          built[name] = Math.round(performance.now() - from);
+          parts.push({ name, part });
+          root.add(part.group);
+        }
+      } else {
+        // A handheld makes the pad while the page is being scrolled (HANDHELD.reach). The stone's carving is sixteen
+        // tiles with a zero timer between them, and those timers came due before a frame could be drawn: the page
+        // stood still until the tiles were done. So where a picture of the pad stands in its place until the pad is
+        // on (components/Still, a handheld under STILLS_UNDER wide), the carving is begun first, as before, and from
+        // its first tile on the table, the tower and the rocket are built while it goes on, one tile in each frame
+        // that their building lets through. Once those three are built, what is left of the carving is drawn at
+        // once, by the timer as before, and its wait for a frame is let go, so a hidden tab, which draws no frame,
+        // holds nothing up. Then a frame is drawn before anything else is done: it is waited for (RIDE.frame at
+        // most) unless one has been drawn since the stone was made. The debris is built after it, last as it was
+        // before, so what is left of the carving and the pad's own first frame are two stops and never one. The
+        // parts go into the scene in the order they had.
+        // Every frame let through costs its own drawing, so where frames are slow the pad is on a little later than
+        // it was, and the picture stands until it is. A handheld STILLS_UNDER wide or wider has no picture there,
+        // only the bare place: it makes the pad as a computer does, by the loop above.
+        const renderer = stage.renderer;
+        let riding = true, wake = (): void => {}, begun = (): void => {};
+        const started = new Promise<void>((r) => { begun = r; });
+        const between = (): Promise<void> | undefined => {
+          begun();
+          return riding ? new Promise((r) => { wake = r; requestAnimationFrame(() => r()); }) : undefined;
+        };
+        const one = async (name: PartName): Promise<PadPart> => {
+          const make = await loaders[name](), from = performance.now(), part = await make({ tier: opts.tier, renderer, between: name === 'stone' ? between : undefined });
+          built[name] = Math.round(performance.now() - from);
+          return part;
+        };
+        const made = new Map<PartName, PadPart>();
+        let after: Promise<void> | undefined;
+        const stone = one('stone').then((part) => {
+          after = new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, RIDE.frame); });
+          return part;
+        });
+        // A failure of the carving is met at the await below, as it was, and is not left unheard until then.
+        stone.catch(() => undefined);
+        await Promise.race([started, stone]);
+        const rest = names.filter((name) => name !== 'stone'), last = rest.pop();
+        for (const name of rest) made.set(name, await one(name));
+        riding = false;
+        wake();
+        made.set('stone', await stone);
+        await after;
+        if (last) made.set(last, await one(last));
+        for (const name of names) {
+          const part = made.get(name);
+          if (!part) continue;
+          parts.push({ name, part });
+          root.add(part.group);
+        }
       }
 
       // The stone's light on what stands on it, and the engine's. Then the room. A light is turned down by its
@@ -229,6 +333,16 @@ export function createPad(): PadPiece {
       const from = performance.now();
       await stage.warm();
       first = Math.round(performance.now() - from);
+      // The stream's light, made once here so that nothing is made or compiled in the frame the stream lands. It is
+      // made after the pad's own first frame: made before it, the table's painted code was drawn a little softer.
+      // An iPad and a phone do not make it and draw the pad as they did: what it adds to the memory they hold has
+      // not been measured on one.
+      own = s.environment;
+      if (own && !only && !handheld()) {
+        const at = performance.now();
+        fall = streamRoom(stage.renderer);
+        built.stream = Math.round(performance.now() - at);
+      }
       watch = new ResizeObserver(() => { stage?.resize(); stale = true; frame(); });
       watch.observe(h);
       near = new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); if (seen) { stale = true; frame(); } });
@@ -274,7 +388,7 @@ export function createPad(): PadPiece {
     },
     stats() {
       const info = stage?.renderer.info.render;
-      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [] };
+      return { built, first, calls: info?.calls ?? 0, triangles: info?.triangles ?? 0, programs: stage?.renderer.info.programs?.length ?? 0, passes: stage?.composer.passes.map((x) => x.constructor.name + (x.enabled ? '' : ' off')) ?? [], shade: stage?.occlusion() ?? null };
     },
     setProgress() {},
     setWaterLight() {},
@@ -288,6 +402,11 @@ export function createPad(): PadPiece {
       near?.disconnect();
       for (const { part } of parts) part.dispose?.();
       parts = [];
+      fall?.dispose();
+      fall = null;
+      own = null;
+      shone = false;
+      was = 0;
       stage?.dispose();
       stage = null;
       glow = fire = null;

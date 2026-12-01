@@ -1,4 +1,4 @@
-import { BRIGHT, DEEP, FAINT, FIND, FIND_TONE, FINDS, GAS, GAS_HAZE, GATHER, STARS, gasRamp } from './deep';
+import { BRIGHT, CUTS, DEEP, FAINT, FIND, FIND_TONE, FINDS, GAS, GAS_HAZE, GATHER, STARS, gasRamp } from './deep';
 
 // The sky's shaders. Everything is worked out in linear light in device pixels, y down, and turned into the
 // palette's tones only at the end (TONE): what is too bright goes to pale gold, never to white.
@@ -459,6 +459,51 @@ uniform sampler2D uTex;
 out vec4 o;
 void main() { o = texelFetch(uTex, ivec2(gl_FragCoord.xy), 0); }`;
 
+// The fine stars breathe. Once the sky's picture is copied to the canvas a small square is drawn over each of them
+// (aPos, six times over: two triangles), and in it a point of light brightens a little and comes back, in the
+// star's own time. uShim: how far a star may brighten, the time, and half the square's side in pixels. uRate: how
+// many times a second a star brightens and comes back, from the slowest to the quickest, and the same for how
+// often its swells come and go. uFar: how far to each side, in pixels, the sky is read that a point must stand
+// above: a haze does not, so a haze takes no part. uTop: the sky's own ceiling, which no channel is taken over.
+// Of what is there and what is drawn the greater is kept (index.ts), so nothing is ever dimmer than the picture.
+export const BREATH_VS = HEAD + /* glsl */ `
+layout(location = 0) in vec2 aPos;
+uniform vec2 uSize;
+uniform vec3 uShim;
+uniform vec4 uRate;
+flat out float vLift;
+float breathHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+void main() {
+  vec2 at = floor(aPos);
+  float a = breathHash(at), b = breathHash(at + 37.0);
+  float swell = 0.5 + 0.5 * sin(6.2831853 * (mix(uRate.x, uRate.y, a) * uShim.y + b));
+  float spell = 0.5 + 0.5 * sin(6.2831853 * (mix(uRate.z, uRate.w, b) * uShim.y + a));
+  vLift = uShim.x * swell * swell * spell;
+  int k = gl_VertexID % 6;
+  vec2 p = at + 0.5 + vec2(k == 1 || k == 2 || k == 4 ? 1.0 : -1.0, k == 2 || k == 4 || k == 5 ? 1.0 : -1.0) * (uShim.z + 0.5);
+  gl_Position = vec4(p.x / uSize.x * 2.0 - 1.0, 1.0 - p.y / uSize.y * 2.0, 0.0, 1.0);
+}`;
+
+export const BREATH_FS = HEAD + /* glsl */ `
+uniform sampler2D uTex;
+uniform vec3 uTop;
+uniform int uFar;
+flat in float vLift;
+out vec4 o;
+float breathLight(ivec2 at) { vec3 c = texelFetch(uTex, clamp(at, ivec2(0), textureSize(uTex, 0) - 1), 0).rgb; return max(c.r, max(c.g, c.b)); }
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  vec4 c = texelFetch(uTex, at, 0);
+  float l = max(c.r, max(c.g, c.b));
+  if (l > 0.07) {
+    float nearby = max(max(breathLight(at + ivec2(uFar, 0)), breathLight(at - ivec2(uFar, 0))), max(breathLight(at + ivec2(0, uFar)), breathLight(at - ivec2(0, uFar))));
+    vec3 room = uTop / max(c.rgb, vec3(1e-4));
+    float m = max(1.0, min(1.0 + vLift * smoothstep(0.03, 0.12, l - nearby), min(room.r, min(room.g, room.b))));
+    c = vec4(c.rgb * m, max(c.a, l * m));
+  }
+  o = c;
+}`;
+
 // A hidden star of the deep sky (deep.ts), drawn once into its own picture in display levels: its light is added,
 // and where it is plain the picture's fourth channel keeps how early the reveal shows it, the earliest of any there.
 export const DEEP_STAR_FS = HEAD + COMMON + /* glsl */ `
@@ -551,15 +596,34 @@ void main() {
   o = uInto * (vLight * (uGauss.x * exp(-q * uGauss.y) + uGauss.z * exp(-q * uGauss.w)));
 }`;
 
+// How early the reveal shows a place where a soft thing (a galaxy, the cluster's glow: its light c, its own
+// earliness e) lies with stars (their light s, their earliness a). A place keeps one earliness for all of its light.
+// Where a star was the earlier, the place had the star's over the whole of the star's round, so the soft thing's
+// light came up inside that round before the rest of it: a disc with a hard rim round the star, at the edge of what
+// the pointer shows. Here the place keeps the star's earliness where half of its light or more is the star's, so
+// the star itself comes up as it did. Below a half it goes toward the soft thing's own in step with the star's
+// share of the light, and it is the soft thing's own where none of the light is the star's, at the rim of the
+// round. Where no star is the earlier the place is left as it was: the 0.002 is more than a float picture rounds an
+// earliness by, which the cluster's glow is read back from. No light is changed, and no place is shown sooner than
+// it was. In the cluster the star's light is one star's own, and the other stars' is the soft thing's with the glow
+// (DEEP_LAY_FS): its stars stand on each other's light, and each made the same disc of that.
+const EARLY = /* glsl */ `
+float starEarly(vec3 s, float a, vec3 c, float e) {
+  float ls = max(s.r, max(s.g, s.b)), lc = max(c.r, max(c.g, c.b));
+  return e > 0.0 && a > e + 0.002 ? mix(e, a, min(1.0, 2.0 * ls / max(ls + lc, 1e-4))) : a;
+}
+`;
+
 // A thing laid over the hidden stars is summed with what their picture held under its square (uUnder, a copy, with
 // its first row at the square's foot). The sum is held at the most the picture keeps in the sum's own color: added a
-// channel at a time, a bright star over a bright heart would go to white.
-const OVER = /* glsl */ `
+// channel at a time, a bright star over a bright heart would go to white. How early the place shows is the thing's
+// own, or the stars' under it where the light there is theirs (EARLY).
+const OVER = EARLY + /* glsl */ `
 uniform sampler2D uUnder;
 vec4 over(vec3 c, float early, vec2 q, float size) {
   vec4 under = texelFetch(uUnder, ivec2(q.x, size - q.y), 0);
   vec3 sum = under.rgb + c;
-  return vec4(sum * min(1.0, 1.0 / max(max(sum.r, max(sum.g, sum.b)), 1e-4)), max(under.a, early));
+  return vec4(sum * min(1.0, 1.0 / max(max(sum.r, max(sum.g, sum.b)), 1e-4)), max(starEarly(under.rgb, under.a, c, early), early));
 }
 `;
 
@@ -592,44 +656,67 @@ void main() {
 }`;
 
 // A soft oval of light (Smudge in deep.ts): the cluster's glow, summed into the cluster's own picture, and each far
-// galaxy, added to the hidden stars' picture. uOff is where the picture it is drawn into begins in the hidden
-// stars'. Its grain is the same from one pixel to the next but one, so it reads as stars too far to be points. Its
-// fourth channel is written as a galaxy's is.
-export const DEEP_SMUDGE_FS = HEAD + COMMON + /* glsl */ `
+// galaxy, added to the hidden stars' picture. This is its light at a place of the hidden stars' picture. Its grain is
+// the same from one pixel to the next but one, so it reads as stars too far to be points. Its fourth channel is
+// written as a galaxy's is, and is -1 where the oval is too faint to be drawn at all.
+const SMUDGE = /* glsl */ `
 uniform sampler2D uMask;
 uniform vec3 uGrid;
 uniform float uS;
-uniform vec2 uOff;
 uniform vec4 uAt;
 uniform vec2 uLong;
 uniform vec3 uTone;
 uniform vec4 uFalls;
 uniform vec4 uWide;
 uniform float uGrain;
-out vec4 o;
-void main() {
-  vec2 t = P() + uOff, d = t - uAt.xy;
+vec4 smudge(vec2 t) {
+  vec2 d = t - uAt.xy;
   float rr = length(vec2(d.x * uAt.z + d.y * uAt.w, (d.y * uAt.z - d.x * uAt.w) / uLong.y)) / uLong.x;
   float lum = uFalls.x * exp(-pow(rr / uWide.x, uFalls.y)) + uFalls.z * exp(-pow(rr / uWide.y, uFalls.w));
   lum *= 1.0 + uGrain * (0.5 * (h2(t) + h2(t + vec2(1.0, 0.0)) + h2(t + vec2(0.0, 1.0)) + h2(t + vec2(1.0, 1.0))) - 1.0);
   vec3 c = uTone * lum * texture(uMask, (t / uS / uGrid.z + 0.5) / uGrid.xy).r;
   float most = max(c.r, max(c.g, c.b)) * 255.0;
-  if (most < 0.25) discard;
+  if (most < 0.25) return vec4(0.0, 0.0, 0.0, -1.0);
   float grain = (h2(t + vec2(4171.0, 1931.0)) + h2(t + vec2(977.0, 5527.0)) - 1.0) / 255.0;
-  o = vec4(max(c + grain * step(0.5 / 255.0, c), 0.0), most > 0.6 ? 1.0 - mix(uWide.z, uWide.w, 1.0 - pow(clamp(lum, 0.0, 1.0), 0.45)) : 0.0);
+  return vec4(max(c + grain * step(0.5 / 255.0, c), 0.0), most > 0.6 ? 1.0 - mix(uWide.z, uWide.w, 1.0 - pow(clamp(lum, 0.0, 1.0), 0.45)) : 0.0);
+}
+`;
+
+// The oval drawn. uOff is where the picture it is drawn into begins in the hidden stars'. Told a square of the hidden
+// stars' picture (uUnder, a copy as OVER has it, the square's corner and size in uPlace), its fourth channel is how
+// early the stars under it show beside its light (EARLY): a far galaxy's first pass, which writes that channel
+// alone (index.ts). Told none, a size of 0, it is the oval as it always was.
+export const DEEP_SMUDGE_FS = HEAD + COMMON + SMUDGE + EARLY + /* glsl */ `
+uniform sampler2D uUnder;
+uniform vec3 uPlace;
+uniform vec2 uOff;
+out vec4 o;
+void main() {
+  vec2 t = P() + uOff, q = t - uPlace.xy;
+  o = smudge(t);
+  if (o.a < 0.0) discard;
+  if (uPlace.z > 0.0) {
+    vec4 under = texelFetch(uUnder, ivec2(q.x, uPlace.z - q.y), 0);
+    o.a = starEarly(under.rgb, under.a, o.rgb, o.a);
+  }
 }`;
 
 // The cluster laid into the hidden stars' picture from its own, where its stars and its glow were summed and no
-// channel was cut short.
-export const DEEP_LAY_FS = HEAD + COMMON + OVER + /* glsl */ `
+// channel was cut short. Its stars lie on each other's light as well as on its glow, so here the star's light at a
+// place is the most that any one of them gives there (uOne, index.ts), and the soft thing is all the rest: the glow
+// and the crowd of the other stars (EARLY). The glow is worked out once more for its own earliness.
+export const DEEP_LAY_FS = HEAD + COMMON + SMUDGE + OVER + /* glsl */ `
 uniform sampler2D uAcc;
+uniform sampler2D uOne;
 uniform vec3 uPlace;
 out vec4 o;
 void main() {
-  vec2 q = P() - uPlace.xy;
-  vec4 acc = texelFetch(uAcc, ivec2(q.x, uPlace.z - q.y), 0);
+  vec2 t = P(), q = t - uPlace.xy;
+  ivec2 at = ivec2(q.x, uPlace.z - q.y);
+  vec4 acc = texelFetch(uAcc, at, 0);
   if (max(acc.r, max(acc.g, acc.b)) * 255.0 < 0.25) discard;
-  o = over(acc.rgb, acc.a, q, uPlace.z);
+  vec3 one = texelFetch(uOne, at, 0).rgb;
+  o = over(acc.rgb, starEarly(one, acc.a, max(acc.rgb - one, 0.0), smudge(t).a), q, uPlace.z);
 }`;
 
 // The deep sky's warm gas (GAS in deep.ts), drawn once into its own picture in display levels, a texel for each CSS
@@ -690,7 +777,13 @@ void main() {
   vec2 dc = X - vec2(${n(GATHER.cloud.x)}, ${n(GATHER.cloud.y)});
   vec2 cu = vec2(dot(dc, vec2(${n(Math.cos(CLOUD_TURN))}, ${n(Math.sin(CLOUD_TURN))})) / ${n(GATHER.cloud.rx)}, dot(dc, vec2(${n(-Math.sin(CLOUD_TURN))}, ${n(Math.cos(CLOUD_TURN))})) / ${n(GATHER.cloud.ry)});
   float low = exp(-0.5 * dot(cu, cu));
-  float open = may * smoothstep(${n(GAS.clear[0])} * uU, ${n(GAS.clear[1])} * uU, length(max(abs(off) - vec2(${n(STARS.block[0])}, ${n(STARS.block[1])}) * uWords.zw, 0.0)));
+  float past = ${STARS.rows.map(([half, up, down]) => `length(max(vec2(abs(off.x) - ${n(half)} * uWords.z, max(${n(up)} * uWords.w - off.y, off.y - ${n(down)} * uWords.w)), 0.0))`).reduce((x, y) => `min(${x}, ${y})`)};
+  ${CUTS.length ? `const vec2 cuts[${CUTS.length}] = vec2[${CUTS.length}](${CUTS.map(([half, at]) => `vec2(${n(half)}, ${n(at)})`).join(', ')});
+  for (int i = 0; i < ${CUTS.length}; i++) past = min(past, length(vec2(max(abs(off.x) - cuts[i].x * uWords.z, 0.0), off.y - cuts[i].y * uWords.w)));` : ''}
+  float bay = clamp((octaves(off / uU, ${n(STARS.wander.cell)}, ${STARS.wander.octaves}, ${n(STARS.wander.gain)}, ${n(STARS.wander.seed)}, false) + ${n(STARS.wander.fine.share)} * (octaves(off / uU, ${n(STARS.wander.fine.cell)}, 1, 1.0, ${n(STARS.wander.fine.seed)}, false) - 0.5) - ${n(STARS.wander.reach[0])}) / ${n(STARS.wander.reach[1] - STARS.wander.reach[0])}, 0.0, 1.0);
+  float lean = smoothstep(${n(STARS.wander.side[0])} * uWords.z, ${n(STARS.wander.side[1])} * uWords.z, off.x) * smoothstep(${n(STARS.wander.under[0])} * uWords.w, ${n(STARS.wander.under[1])} * uWords.w, off.y);
+  float near = ${n(GAS.clear[0])} + ${n(GAS.wander[0])} * (${n(STARS.wander.out)} * bay + ${n(STARS.wander.lean)} * lean);
+  float open = may * smoothstep(near * uU, (near + ${n(GAS.clear[1] - GAS.clear[0])} + ${n(GAS.wander[1])} * bay) * uU, past);
   float far = exp(-0.5 * (a * a / ${sq(GATHER.band.haze[0])} + b * b / ${sq(GATHER.band.haze[1])})) * smoothstep(1.0, 1.65, length(off / uWords.zw)) * top * may;
   vec2 q = fr * uBand.zw / (uU * vec2(${n(GATHER.band.stretch)}, 1.0));
   float gas = 0.0, dark = 0.0;

@@ -69,7 +69,7 @@ const ROWS = 5;
 export const build: PartFactory = async () => {
   // ?paddebris=0 leaves the field out, to measure the pad without it.
   if (new URLSearchParams(location.search).get('paddebris') === '0') return { group: new THREE.Group() };
-  const file = await load('debris.bin');
+  const file = await load('debris.bin', true);
   const pieces = lay();
 
   // The table, as a texture: a column for each piece and a row for each thing about it.

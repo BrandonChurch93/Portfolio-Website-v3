@@ -33,8 +33,10 @@ export const ABOUT = {
   // How far his portrait moves as the cursor crosses the screen.
   lean: 40,
   // The reflector: the middle of its face, how its face looks on the screen (degrees above level, to the right),
-  // and its host's height.
-  reflector: { x: 124, y: 40, face: 43, host: 260 },
+  // and its host's height. On a narrower screen its share of the board made it small, so there its host is never
+  // under so many pixels, which is the most units a laptop's screen gives it: up to a third larger than its share,
+  // and as it was on a wide screen. Its face stays where it is, and it grows round that.
+  reflector: { x: 124, y: 40, face: 43, host: 260, least: 409, most: 346 },
   // The line he drew for the stream behind him: it leaves the middle of the studio light's lens at this angle, down
   // and to the left, and goes in under his outline this far down his portrait. through is a point of that line, and
   // the lens stands this far along it from there.
@@ -52,6 +54,9 @@ export const ABOUT = {
   // spreads, as a share of how far it reaches.
   beam: { past: 330, wide: 0.46 },
 } as const;
+
+// The reflector's host as the page sizes it (the rule above), for the page that makes it and the stage that puts it.
+export const REFLECTOR_HOST = `clamp(calc(var(--u) * ${ABOUT.reflector.host}), ${ABOUT.reflector.least}px, calc(var(--u) * ${ABOUT.reflector.most}))`;
 
 export const TAIL = 260;
 

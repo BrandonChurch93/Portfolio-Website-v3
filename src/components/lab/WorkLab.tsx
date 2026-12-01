@@ -72,16 +72,16 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
         <h2 ref={title} id="work-title" className={styles.title}>Work</h2>
         <div ref={bar} className={styles.bar} role="group" aria-label="Categories">
           {categories.map((cat, index) => (
-            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}>{cat.name}</button>
+            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}><span className={styles.word}>{cat.name}</span></button>
           ))}
         </div>
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
-        <div ref={grid} className={styles.grid}>
+        <div ref={grid} className={styles.grid} data-shades="">
           {ROWS.map((row) => (
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (
                 <div key={cat.name} className={styles.layer} data-part="layer" data-current={index === 0}>
-                  {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} />)}
+                  {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} beside />)}
                 </div>
               ))}
               {row === 0 && <span className={styles.stone} data-part="stone" data-side="left" aria-hidden="true" />}

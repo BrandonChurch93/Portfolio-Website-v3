@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { color, lit, stone } from '../light';
 import { load, mesh } from '../files';
 import type { PartFactory, PartState } from '../part';
+import { stamped } from '../stamp';
 import { HOST } from '../layout';
 import { GIVES_WAY, GROUNDED, HOSTED, LAMPED, isDrawn, lampOf } from './rock/drawn';
 import { TOWERS } from '../placed';
@@ -47,7 +48,7 @@ const after = (src: string, chunk: string, add: string): string => {
 };
 
 function picture(file: string, nearest: boolean): Promise<THREE.Texture> {
-  return new THREE.TextureLoader().loadAsync(`/world/${file}`).then((t) => {
+  return new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).then((t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.flipY = false;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -90,7 +91,7 @@ function heights(renderer: THREE.WebGLRenderer, mapA: THREE.Texture, crest: THRE
 
 export const build: PartFactory = async ({ query, renderer }) => {
   if (query.get('landdebug') === 'off') return { group: new THREE.Group() };
-  const [file, a, b, lots, light] = await Promise.all([load('land.bin'), picture('land-a.png', false), picture('land-b.png', false), picture('land-lots.png', true), picture('land-light.png', false)]);
+  const [file, a, b, lots, light] = await Promise.all([load('land.bin'), picture('land-a.webp', false), picture('land-b.webp', false), picture('land-lots.webp', true), picture('land-light.webp', false)]);
   const ground = file.meshes.get('ground');
   if (!ground) throw new Error('land.bin holds no ground: make it again with scripts/world/parts/land/make.mjs');
   const crest = floats(crestTexels(), ROW, DUNES.length);
@@ -137,6 +138,12 @@ export const build: PartFactory = async ({ query, renderer }) => {
   lit(m, { key: 'land', core: false, glint: false });
 
   const o = mesh(ground, m);
+  // Drawn before every other solid thing of the world, as its kept picture is laid before them (../kept.ts). three
+  // draws solid things of one renderOrder in the order their materials were made in, which is the order their files
+  // came down in, and where the pyramid's foot and the ground are at one depth the later of the two shows: a frame
+  // with the land drawn had one of two feet, by the load, and a frame with it laid always the one. Still after
+  // what is drawn at -1 (the debris' depth, ./debris.ts), as it was.
+  o.renderOrder = -0.5;
   o.castShadow = true;
   o.receiveShadow = true;
   const group = new THREE.Group();

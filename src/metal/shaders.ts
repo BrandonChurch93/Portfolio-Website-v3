@@ -18,11 +18,12 @@ float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a *
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 `;
 
-// The window a picture sits in. A card's window may have other corners at its foot than at its head.
+// The window a picture sits in. A card's window may have other corners at its foot than at its head, and another
+// at its upper right where its picture stands beside its words.
 const WINDOW = `
 uniform vec4 uWin;           // center x, y, half w, half h (device px)
-uniform float uWinOn, uWinR, uWinRb, uWinDepth;
-float winD(vec2 p){ vec2 q = p - uWin.xy; return sdBox(q, uWin.zw, q.y > 0.0 ? uWinRb : uWinR); }
+uniform float uWinOn, uWinR, uWinRb, uWinRs, uWinDepth;
+float winD(vec2 p){ vec2 q = p - uWin.xy; return sdBox(q, uWin.zw, q.y > 0.0 ? uWinRb : q.x > 0.0 ? uWinRs : uWinR); }
 `;
 
 // ---- bake --------------------------------------------------------------------------------------
@@ -114,6 +115,8 @@ float height(vec2 p){
     float ds = stripD(p);
     h = max(h, (1.1 * uS + (fbm(p / uS * 0.014 + uSeed) - 0.5) * 0.5 * uS) * smoothstep(0.4 * uS, -0.9 * uS, ds));
   }
+  // A card's play mark is cut into its rim, after the frame is laid on it: the cut goes through both.
+  if (uFinish == 4) h -= uCutDepth * cut;
   for (int i = 0; i < 6; i++){
     vec4 s = uScrew[i];
     if (s.z <= 0.0) continue;
@@ -158,7 +161,8 @@ void main(){
     if (uWinOn > 0.5) dwc = winD(p);
     float inStrip = clamp(0.5 - stripD(p), 0.0, 1.0) * clamp(-plateD(p) - uBead + 0.5, 0.0, 1.0);
     face = clamp(-plateD(p) - uBead + 0.5, 0.0, 1.0) * clamp(dwc - uBezel + 0.5, 0.0, 1.0) * (1.0 - inStrip);
-    ink = face;
+    // The floor of a card's play mark is of the face, not of the metal.
+    ink = max(face, cov);
     inMetal2 = inStrip * clamp(dwc - uBezel + 0.5, 0.0, 1.0);
   }
   float blast = (uFinish == 3) ? inMetal2 : 0.0;
@@ -293,6 +297,11 @@ uniform float uBead, uBezel;
 uniform float uRimH;         // how far a card's edge stands above its face, device px
 uniform int uReveal;         // how a card's picture gets its colors back: 0 a fade, 1 a sweep, 2 lights first
 uniform float uPush;         // how far the picture comes closer while the card is awake, as a share of its size
+// How far behind its glass a card's picture is seen as the card leans, in design units (a card is 460 across). At the
+// lean's full turn of 3 degrees the picture shifts BEHIND * sin(3 degrees) = 1.67 units: 1.8 CSS px on a card 501
+// wide. HELD is how far in from the window's rim the picture has the whole of that shift: at the rim it has none.
+const float BEHIND = 32.0;
+const float HELD = 32.0;
 uniform vec3 uFace, uFaceLit;
 uniform vec3 uRamp[5];       // the tones a card's picture rests in, dark to light, linear
 ${card ? `uniform float uAsleep;       // 1 while any of a card is asleep: there it is a blank, an engine turned dial
@@ -300,6 +309,7 @@ uniform vec3 uWipe;          // the band that wakes it: the middle of its circle
 uniform float uBurn;         // how brightly the band burns
 uniform vec3 uEnd;           // the stream's leading end near a sleeping card: where on the screen, CSS px, and how strongly it lights the blank
 uniform vec3 uCross[3];      // the band's colors: its trail, its body and its bright line
+uniform float uPhotoIn;      // how much of the picture is in: 0 until it has come, 1 once it is whole
 uniform sampler2D uLoop;` : `uniform sampler2D uLoop;`}     // a card's loop: the picture in motion, shown in place of it while the card is awake
 uniform float uLoopOn;
 out vec4 frag;
@@ -311,6 +321,13 @@ vec3 ramp(float l){
   c = mix(c, uRamp[3], smoothstep(0.62, 0.86, l));
   return mix(c, uRamp[4], smoothstep(0.86, 1.0, l));
 }
+
+// A light picture under the pointer: the most of the lamp's light it is shown in, and how light a picture's average
+// has to be, 0 to 1 as its file has it, for the hold to begin and to be whole. A white page then stands as paper,
+// under the page's own off white and well under the stream's light.
+const float CEILING = 0.65;
+const float LIGHT_FROM = 0.45;
+const float LIGHT_WHOLE = 0.85;
 
 vec3 rotX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, c * v.y - s * v.z, s * v.y + c * v.z); }
 vec3 rotY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }
@@ -568,7 +585,13 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
         float wa = uWin.z / uWin.w;
         vec2 span = (wa > uPhotoAspect ? vec2(1.0, uPhotoAspect / wa) : vec2(wa / uPhotoAspect, 1.0)) / max(uPhotoZoom, 1.0);
         vec2 c = clamp(uPhotoFocus, span * 0.5, 1.0 - span * 0.5);
-        puv = c + (puv - 0.5) * span / (1.0 + uPush * uHover);
+        // A card's picture lies behind its glass: as the card leans the picture is seen BEHIND design units further
+        // back than the glass, so it shifts toward the side that comes forward, as a print in a deep frame does.
+        // At the window's rim it is held where it was, and takes the whole shift HELD units in: its cut and its
+        // size are the same at any lean, so its own edge is never inside the window. With no lean the shift is
+        // nothing and the picture is drawn exactly as it was.
+        vec2 back = uCard * BEHIND * uS * vec2(sin(uTilt.y), sin(uTilt.x)) * smoothstep(0.0, HELD * uS, -dw) / (2.0 * uWin.zw);
+        puv = c + (puv - 0.5 + back) * span / (1.0 + uPush * uHover);
         still = pow(texture(uPhoto, puv).rgb, vec3(2.2));
         photo = uLoopOn > 0.5 ? pow(texture(uLoop, puv).rgb, vec3(2.2)) : still;
       }
@@ -591,13 +614,25 @@ ${card ? `    col = mix(col, faceCol * seat, ink);
           // The lights of the picture come back first and its darks last.
           shown = smoothstep(0.0, 0.35, uHover * 1.35 - (1.0 - l));
         }
-        under = mix(rest, under, shown);
+        // Its own colors come back under a ceiling of brightness (his ruling of Nov 12: true colors under the
+        // pointer). On a light picture the lamp's light is held to CEILING: every color of it by one share, so its
+        // hues are its own and only its brightness is less, and a white page reads as warm paper and not as a lamp.
+        // How light a picture is comes from its average, as its resting weight does: none of the hold under
+        // LIGHT_FROM, all of it over LIGHT_WHOLE. A picture under LIGHT_FROM is drawn exactly as it was.
+        float hold = mean > LIGHT_FROM ? mix(1.0, min(1.0, CEILING / (0.42 + 0.95 * onPrint)), smoothstep(LIGHT_FROM, LIGHT_WHOLE, mean)) : 1.0;
+        under = mix(rest, under * hold, shown);
       }
       // The wall: brass, facing into the window, lit by the lamp when it faces it.
       vec2 wn = normalize(p - uWin.xy + 1e-3);
       vec3 WN = normalize(vec3(-wn.x, wn.y, 0.25));
       // The wall faces into the window; the side that faces the lamp catches it, the far side falls into shade.
-${card ? `      if (wallSeen > 0.0){
+${card ? `      // A card's window before its picture has come is the bronze a picture's middle tone rests in, lit as a resting
+      // picture is, and a picture that comes late comes in over it. A picture that is whole is drawn exactly as it was.
+      if (uPhotoIn < 1.0){
+        vec3 empty = ramp(0.4) * (0.45 + 0.8 * onPrint) * mix(0.12, 1.0, lit) * ao;
+        under = mix(empty, under, uPhotoIn);
+      }
+      if (wallSeen > 0.0){
         vec3 wall = studio(reflect(-V, WN), 0.45) * uF0a * 0.25 + uF0a * max(dot(WN, L), 0.0) * fall * 0.55 + spec(WN, V, L, T, B, 0.4, 0.0, uF0a) * fall * 0.6;
         under = mix(under, wall, wallSeen);
       }

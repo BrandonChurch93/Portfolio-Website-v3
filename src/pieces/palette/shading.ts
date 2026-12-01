@@ -78,6 +78,10 @@ const N = DABS.length, S = SWATCHES.length;
 // When each dab comes on after the lights, in seconds: one after another along the arc from the strike, the steps a
 // little uneven so it reads as a hand lighting them and not a meter.
 const DAB_AT = DABS.map((_, k) => (0.04 + k * 0.105 + 0.018 * Math.sin(k * 2.7 + 1)).toFixed(3));
+// The two palest steps are nearly the light's own color as paint. Lit as hard as the others they burn flat and their
+// coil is lost, so each burns at a share of the others' strength, and its creases stay darker than its ridges.
+export const PALEST = { from: 7, share: [0.45, 0.35], crease: 0.6 } as const;
+const DAB_SHARE = DABS.map((_, k) => (k < PALEST.from ? 1 : PALEST.share[k - PALEST.from]).toFixed(2));
 const SWATCH_AT = SWATCHES.map((_, k) => 1.05 + k * 0.12 + 0.03 * Math.sin(k * 1.9));
 // The loaded tip of the brush comes on last.
 export const HAIR_AT = 1.6;
@@ -151,6 +155,7 @@ vec4 palArt(vec2 xz){ return texture2D(uArt, vec2(xz.x / ${ART_MM.w.toFixed(1)} 
 const vec3 PAL_DAB[${N}] = vec3[${N}](${DAB_LIST});
 const float PAL_DAB_H[${N}] = float[${N}](${DAB_H});
 const float PAL_DAB_AT[${N}] = float[${N}](${DAB_AT.join(', ')});
+const float PAL_DAB_SHARE[${N}] = float[${N}](${DAB_SHARE.join(', ')});
 const float PAL_FOOT[${N * FOOT_N}] = float[${N * FOOT_N}](${FOOT.join(', ')});
 float palFoot(int k, float a){
   float f = fract(a / 6.2831853) * ${FOOT_N.toFixed(1)};
@@ -252,12 +257,12 @@ float palBeat(float fk, float delay){
   }
   return s;
 }
-// How brightly dab k burns now. Old paint, dried through, only smoulders.
+// How brightly dab k burns now. The two palest burn at a share of the others' strength (PALEST, above).
 float palDab(int k){
   float since = uTime - uLit;
   if (uGlow <= 0.001 || since < 0.0) return 0.0;
-  float fk = float(k), at = PAL_DAB_AT[k], old = 1.0;
-  if (uStatic > 0.5) return 0.75 * uGlow;
+  float fk = float(k), at = PAL_DAB_AT[k], old = PAL_DAB_SHARE[k];
+  if (uStatic > 0.5) return 0.75 * uGlow * old;
   float up = smoothstep(at, at + 0.07, since);
   float flare = exp(-pow((since - at - 0.06) / 0.07, 2.0)) * 1.1;
   float breath = 0.68 + 0.17 * sin(uTime * (1.1 + 0.9 * palH(fk + 1.0)) + 6.28 * palH(fk + 2.0)) + 0.08 * sin(uTime * (2.9 + 1.7 * palH(fk + 3.0)) + 6.28 * palH(fk + 4.0));

@@ -29,7 +29,8 @@ export async function pump(parent: Adds, L: Look, m: THREE.Matrix4): Promise<voi
   b.add(lathe([[34.4, 14], [35.2, 14], [35.2, 15.2], [34.4, 15.2]], 64), L.copper, undefined);
   b.add(lathe([[0, 0], [29.4, 0], [29.4, 0.9], [28.9, 1.4], [0, 1.4]], 64), L.satin, at(0, 0, 46.2));
   b.add(led(torus(31.6, 1.35, 8, 72), 0.95, 1.0), L.led, at(0, 0, 46.9), { shadow: false });
-  b.add(led(torus(23, 0.6, 6, 64), 0.7, 0.9), L.led, at(0, 0, 47.6), { shadow: false });
+  // The inner ring is 2 mm of light: at 1.2 it was under a pixel of the page and drew as dashes.
+  b.add(led(torus(23, 1.0, 6, 64), 0.7, 0.9), L.led, at(0, 0, 47.6), { shadow: false });
   // The cap's print, and the rings' light on the cap round them.
   b.add(printDisc(28.9, SHEET.cap), L.print, at(0, 0, 47.62), { shadow: false });
   b.add(fxOf(new THREE.PlaneGeometry(72, 72), FX.ring, 0.9, 0.3, 0.86), L.fx, at(0, 0, 47.72), { shadow: false });

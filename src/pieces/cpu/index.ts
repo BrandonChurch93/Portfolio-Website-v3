@@ -190,6 +190,7 @@ export function createCpu(): StruckPiece {
     u.uLit.value = t - L.lit;
     u.uTime.value = t;
     u.uStatic.value = quiet() ? 1 : 0;
+    u.uFine.value = stage.samples > 0 ? 1 : 0;
     u.uBandOn.value = L.band ? 1 : 0;
     if (L.band) u.uBand.value.set(L.band.c[0], L.band.c[1], L.band.r, L.band.k);
     u.uEye.value.copy(model.root.worldToLocal(eye.copy(stage.camera.position)));
@@ -248,7 +249,7 @@ export function createCpu(): StruckPiece {
     placeLamp();
   };
 
-  let held = false, owed = 0;
+  let held = false, owed = 0, built = 0, first = 0;
   const frame = (step = 0, force = false) => {
     if (!stage || !model || !life || !visible) return;
     owed += step;
@@ -294,7 +295,7 @@ export function createCpu(): StruckPiece {
       h.appendChild(canvas);
       await Promise.all([`500 20px ${MONO}`, `600 20px ${MONO}`, `700 20px ${MONO}`, `300 20px ${SANS}`, `600 20px ${SANS}`].map((f) => document.fonts.load(f).catch(() => null)));
       if (!areaLib) { RectAreaLightUniformsLib.init(); areaLib = true; }
-      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15 });
+      stage = new Stage(h, canvas, { tier: opts.tier, fov: VIEW.fov, near: 0.05, far: 3, env: 'studio', envIntensity: ENV, bloom: { strength: 0.3, threshold: 3.4, radius: 0 }, lampTarget: [0, 0, 0], lampAngle: 0.62, exposure: 1.15, samples: 4 });
       trueDarks(stage.renderer);
       balance(stage);
       noAO();
@@ -307,7 +308,9 @@ export function createCpu(): StruckPiece {
       stage.lamp.shadow.bias = -0.0004;
       stage.lamp.shadow.normalBias = 0.0006;
       stage.lamp.shadow.radius = 3;
+      const t0 = performance.now();
       model = await buildCpu();
+      built = Math.round(performance.now() - t0);
       life = new Life(model.parts);
       shadowU = (model.shadow.material as THREE.ShaderMaterial).uniforms.uShadow as { value: number };
       const s = stage.scene;
@@ -351,6 +354,7 @@ export function createCpu(): StruckPiece {
       shards = shardMeshes(su, SHARDS_MOST);
       for (const m of shards) model.root.add(m);
       stage.resize();
+      const t1 = performance.now();
       apply(life.at(lifeIn.way, lifeIn.age, partData), 0, 60, time());
       await stage.warm();
       // Draws every state it can be in once, so no program is first needed in the middle of a strike.
@@ -361,6 +365,7 @@ export function createCpu(): StruckPiece {
       }
       apply(life.at(lifeIn.way, lifeIn.age, partData), 0, 60, time());
       stage.render();
+      first = Math.round(performance.now() - t1);
       ro = new ResizeObserver(() => { stage?.resize(); frame(0, true); });
       ro.observe(h);
       io = new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); if (visible) frame(0, true); });
@@ -400,7 +405,9 @@ export function createCpu(): StruckPiece {
     },
     // A close look at a point of the model, in millimetres, for building it.
     look(x: number, y: number, z: number, az = VIEW.az, el = VIEW.el, dist = 0.12) { forced = { az, el, d: dist, at: new THREE.Vector3(x, y, z).multiplyScalar(MM) }; frame(0, true); },
-    info() { const i = stage?.renderer.info.render; return { triangles: i?.triangles ?? 0, calls: i?.calls ?? 0, frameMs: stage?.frameMs ?? 0, anchor: CPU.strike }; },
+    // built and first: the milliseconds its model took to make and its first pictures took to draw, as the watch and
+    // the palette say theirs.
+    info() { const i = stage?.renderer.info.render; return { triangles: i?.triangles ?? 0, calls: i?.calls ?? 0, built, first, frameMs: stage?.frameMs ?? 0, anchor: CPU.strike }; },
   });
   return piece;
 }

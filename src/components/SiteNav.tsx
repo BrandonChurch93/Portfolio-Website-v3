@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { HOME } from '../config/site';
+import { HOME, PAGE_TOP } from '../config/site';
 import { hero } from '../content/hero';
 import { nav as words } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
@@ -14,7 +14,7 @@ import styles from './SiteNav.module.css';
 // Nothing else, and no box: a rule of copper under it, as the foot has over it. It stands at the top of a page,
 // leaves as the page is scrolled down so nothing lies over the stream or the work, and comes back the moment the
 // page is scrolled up or something in it takes the keyboard's focus.
-const NAV = { top: 24, slack: 6 };
+const NAV = { top: PAGE_TOP, slack: 6 };
 
 // The id a page's main block carries, for the link that skips to it.
 export const MAIN = 'main';
@@ -51,9 +51,13 @@ export function SiteNav({ here }: { here: 'home' | 'work' | 'project' }) {
   // The arrow says which way the link goes: on to the page of all his work, or back to where a visitor came from.
   const to = here === 'work' ? { href: HOME, label: words.home, way: 'back' } : { href: ALL_WORK, label: words.work, way: here === 'project' ? 'back' : 'on' };
   const arrow = <span className={styles.arrow} aria-hidden="true">{to.way === 'back' ? '\u2190' : '\u2192'}</span>;
+  // On the home page his name takes the page to its top, and the address goes up with it: a place it still names
+  // (as /#contact) comes off it as a new entry, before the page moves, as in the foot (SiteFoot.tsx). A press that
+  // asks for a new tab or window stays the browser's.
   const up = (e: MouseEvent) => {
-    if (here !== 'home') return;
+    if (here !== 'home' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    if (location.hash) history.pushState(null, '', location.pathname + location.search);
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   return (

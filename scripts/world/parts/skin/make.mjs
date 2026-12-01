@@ -18,6 +18,7 @@ import { bake } from '../../lib/bake.mjs';
 import { build as buildBvh, closest } from '../../lib/bvh.mjs';
 import { creased } from '../../lib/mesh.mjs';
 import { pack } from '../../lib/pack.mjs';
+import { shade } from '../../shade.mjs';
 import { simplify } from '../../lib/surface.mjs';
 import { L, light, linear, stone as planetStone, storeBounce } from '../../lib/plan.mjs';
 import { BLOCK_CODE, CRUST, DARK_LIGHT, MAP, STONE, UNDER, blockTop } from '../../../../src/pieces/world/parts/skin/look.ts';
@@ -405,4 +406,6 @@ for (let i = 0; i < n; i++) {
   bounceOf.set([storeBounce(baked.skin.bounce[i * 3]), storeBounce(baked.skin.bounce[i * 3 + 1]), storeBounce(baked.skin.bounce[i * 3 + 2]), CODE[i]], i * 4);
 }
 pack('public/world/skin.bin', [{ name: 'skin', positions: lit.positions, indices: lit.indices, attributes: { normal: { data: lit.normals, size: 3, as: 'i8' }, light: { data: lightOf, size: 4, as: 'u8' }, bounce: { data: bounceOf, size: 4, as: 'u8' }, atlas: { data: map, size: 2, as: 'u16' } }, info: { map: [MW, MH, rects[0].w, k], dark: [rects[0].x0, rects[0].y0], knot: KNOT_LIGHT, torn: TORN_LINE, cracks: lines.flat().map((v) => +v.toFixed(3)) } }], { draft });
+// In picture 10's look the moon's shadow is cast by this file's shape, kept apart: made again from it.
+shade();
 say(`written: ${(fs.statSync('public/world/skin.bin').size / 1e6).toFixed(2)} MB, ${(lit.indices.length / 3).toLocaleString('en-US')} triangles`);

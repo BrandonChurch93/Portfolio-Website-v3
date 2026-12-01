@@ -16,6 +16,10 @@ export const PANEL = {
   glassFront: -0.35,
   // The chin under the glass, and the black border printed round the inside of the glass.
   chin: 11,
+  // The round along the top of the chin's front, under the glass, which carries the pale line along the screen's
+  // lower edge. At the chin's other edges' 1.2 that line was a little over half of one of the screen's own pixels
+  // from across the desk, where the page has two to a pixel, and drew as dots. At this it is one.
+  chinRound: 2.1,
   frit: 7,
 } as const;
 

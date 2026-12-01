@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HOST, PYRAMID, SCALE, WORLD, ground } from '../layout';
+import { HOST, PYRAMID, SCALE, WORLD, ground, isNewLook } from '../layout';
 import { GLINT, METAL, color, lit } from '../light';
 import { load, mesh } from '../files';
 import type { PartFactory } from '../part';
@@ -49,6 +49,12 @@ const LOOK = {
   // How much of the moon's own light the faces take as a light: none, for they mirror the moon where their night has
   // it, and as a light it laid one even sheen over each face.
   moon: 0,
+  // The new look whole (isNewLook in ../layout.ts), where these take the place of the ones above: picture 10's
+  // pyramid is a deeper gold than this one was beside it, so the face toward the moon is a richer gold where it
+  // mirrors the dark sky (the list's 15, built on his word of Nov 28 on the list as a whole, at the amounts of the
+  // trial he had seen; the polished gold is his ruling, and to every other visitor it is as it was). The glare's own
+  // level is with the faces' night, NIGHT_DEEPER in ./pyramid/shaders.ts.
+  deeper: { sat: { lit: 0.9 } },
 };
 
 type Shader = THREE.WebGLProgramParametersWithUniforms;
@@ -65,9 +71,17 @@ function tint(sat: number, turn = 0): THREE.Vector3 {
   return new THREE.Vector3(1, c.g / c.r, c.b / c.r);
 }
 
-// Sets NIGHT's numbers by path from ?pyrn=, for judging.
-function tuned(asked: string): S.Night {
+// NIGHT's numbers as a look has them: in the new look whole (`deeper`) NIGHT_DEEPER's take the place of NIGHT's own.
+// Then any set by path from ?pyrn=, for judging.
+function tuned(asked: string, deeper: boolean): S.Night {
   const N = structuredClone(S.NIGHT) as S.Night;
+  const laid = (into: Record<string, unknown>, from: Record<string, unknown>): void => {
+    for (const [k, v] of Object.entries(from)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) laid(into[k] as Record<string, unknown>, v as Record<string, unknown>);
+      else into[k] = v;
+    }
+  };
+  if (deeper) laid(N as unknown as Record<string, unknown>, S.NIGHT_DEEPER);
   for (const kv of asked.split(',').filter(Boolean)) {
     const [path, value] = kv.split('='), keys = path.split('.'), last = keys.pop() as string;
     let o: Record<string, unknown> = N as unknown as Record<string, unknown>;
@@ -82,7 +96,8 @@ function tuned(asked: string): S.Night {
 export const build: PartFactory = async (ctx) => {
   const asked = new Map((ctx.query.get('pyr') ?? '').split(',').filter(Boolean).map((kv) => kv.split('=') as [string, string]));
   const t = (name: string, v: number): number => (asked.has(name) ? Number(asked.get(name)) : v);
-  const F = S.frag(tuned(ctx.query.get('pyrn') ?? ''));
+  const deeper = isNewLook(ctx.query), sat = deeper ? { ...LOOK.sat, ...LOOK.deeper.sat } : LOOK.sat;
+  const F = S.frag(tuned(ctx.query.get('pyrn') ?? '', deeper));
   const file = await load('pyramid.bin');
   const gold = file.meshes.get('gold');
   if (!gold) throw new Error('pyramid.bin holds no gold: make it again with scripts/world/parts/pyramid/make.mjs');
@@ -107,7 +122,7 @@ export const build: PartFactory = async (ctx) => {
       uBodyC: { value: tint(t('sb', LOOK.sat.body), t('bt', LOOK.sat.bodyTurn)) },
       uMidC: { value: tint(t('sm', LOOK.sat.mid), t('mt', LOOK.sat.midTurn)) },
       uWarmC: { value: tint(t('sw', LOOK.sat.warm), t('wt', LOOK.sat.warmTurn)) },
-      uLitC: { value: tint(t('sl', LOOK.sat.lit), t('lt', LOOK.sat.litTurn)) },
+      uLitC: { value: tint(t('sl', sat.lit), t('lt', sat.litTurn)) },
       uHotC: { value: tint(t('sh', LOOK.sat.hot), t('ht', LOOK.sat.hotTurn)) },
       uHotAt: { value: new THREE.Vector4(t('h0', LOOK.hot[0]), t('h1', LOOK.hot[1]), t('h2', LOOK.hot[2]), t('h3', LOOK.hot[3])) },
       uPaleC: { value: new THREE.Vector3(1, pale.g / pale.r, (pale.b * t('cream', LOOK.cream)) / pale.r) },

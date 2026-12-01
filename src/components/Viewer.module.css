@@ -22,8 +22,8 @@
    two columns of a wide one are not touched. */
 @media (max-width: 959.98px) {
   .viewer[data-rail='side'] {
-    max-width: max(16rem, calc((100vh - var(--nav) - var(--space-4)) * 1.584));
-    max-width: max(16rem, calc((100svh - var(--nav) - var(--space-4)) * 1.584));
+    max-width: max(16rem, calc((100vh - var(--nav) - var(--space-4)) * var(--frame)));
+    max-width: max(16rem, calc((100svh - var(--nav) - var(--space-4)) * var(--frame)));
   }
 }
 
@@ -86,22 +86,93 @@
 @media (min-width: 1100px), (min-width: 960px) and (max-height: 820px) {
   .viewer[data-rail='side'] {
     --thumb: clamp(3.6rem, 6vw, 5.2rem);
-    grid-template-columns: max-content minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    /* The rail's room is given by rule: as many thumbnails wide as it has columns (Viewer.tsx), and the gaps
+       between them. Taken from the thumbnails in it, it was nothing until they were read, and a browser can draw
+       the page before it has read that far: the large one has the rest of the width, so it was drawn wider for
+       that frame and narrower when they came (number 246). */
+    grid-template-columns: calc(var(--columns) * var(--thumb) + (var(--columns) - 1) * var(--space-2)) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
     grid-template-areas:
+      '. top'
       'thumbs stage'
-      'thumbs caption'
-      'thumbs under';
+      '. foot'
+      '. caption'
+      '. under';
     column-gap: var(--space-4);
   }
 
+  /* The frame's copper begins a little inside its box (--edge, a share of the frame's width: Framed.tsx), and a
+     rail level with the box stood that much over the copper's top and under its foot. So the row the two share is
+     the copper's own height: a strut of that share above it and below it, in the frame's column, where a
+     percentage is a share of the frame's width, and the frame let out over both. */
+  .viewer[data-rail='side']::before,
+  .viewer[data-rail='side']::after {
+    content: '';
+    padding-top: calc(var(--edge) * 100%);
+  }
+
+  .viewer[data-rail='side']::before {
+    grid-area: top;
+  }
+
+  .viewer[data-rail='side']::after {
+    grid-area: foot;
+  }
+
+  .viewer[data-rail='side'] .stage {
+    margin-block: calc(var(--edge) * -100%);
+  }
+
+  /* The thumbnails share the frame's own height, so the rail ends level with the frame whatever its shape (his
+     pick 7): at 4 to 3 each, six ran past its foot. A thumbnail's picture is laid over it, so it cannot push the
+     row. A row is never less than a finger's target less the gap: on a screen under about 1000px wide six of those
+     are taller than the frame, and there the rail runs a little past it. */
   .viewer[data-rail='side'] .thumbs {
-    grid-template-rows: repeat(6, auto);
+    grid-template-rows: repeat(var(--rail), minmax(calc(var(--touch) - var(--space-2)), 1fr));
     grid-template-columns: none;
     grid-auto-columns: var(--thumb);
     grid-auto-flow: column;
-    align-self: start;
+    align-self: stretch;
     margin-top: 0;
+  }
+
+  .viewer[data-rail='side'] .thumbs li {
+    display: grid;
+  }
+
+  .viewer[data-rail='side'] .thumb {
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+
+  .viewer[data-rail='side'] .thumb img {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--radius-1) - 1px);
+  }
+
+  /* The chosen one's ring is drawn inside it here: outside, it stood a pixel over the copper's top. It is one
+     ring laid over the border, as thick as the two were: a second ring inside the border left a dark seam between
+     the two at the corners. */
+  .viewer[data-rail='side'] .thumb[aria-pressed='true'] {
+    box-shadow: none;
+  }
+
+  .viewer[data-rail='side'] .thumb[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--copper-light);
+    border-radius: var(--radius-1);
+    pointer-events: none;
+  }
+
+  /* A finger's target is the thumbnail and half the gap above and below it: six in a short frame are each under
+     the 44px a target is to have. */
+  .viewer[data-rail='side'] .thumb::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--space-2) / -2 - 1px) -1px;
   }
 
   .viewer[data-rail='side'] .under {
@@ -134,8 +205,7 @@
   box-shadow: 0 0 0 1px var(--copper-light);
 }
 
-.thumb:focus-visible,
-.open:focus-visible {
+.thumb:focus-visible {
   outline: var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -145,6 +215,29 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Six thumbnails in a row on a phone held upright are each shorter than the 44px a finger's target is to have: at
+   390px wide, 51px by 38px. There the target is the thumbnail and as much of the room around it as makes 44px
+   each way. Nothing is drawn in that room and nothing moves; a thumbnail that is 44px or more is its own target.
+   The thumbnail no longer cuts what stands past it, so its picture is laid over it and given the corners the cut
+   gave it, as on the rail. */
+@media (max-width: 699.98px) {
+  .thumb {
+    overflow: visible;
+  }
+
+  .thumb img {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--radius-1) - 1px);
+  }
+
+  .thumb::before {
+    content: '';
+    position: absolute;
+    inset: min(-1px, calc((100% - var(--touch)) / 2));
+  }
 }
 
 /* A video's place, on its thumbnail and on its still. */
@@ -174,10 +267,34 @@
   translate: -50% -50%;
 }
 
-/* The picture fills its frame (Framed.tsx) and is never cropped: a screenshot is shown whole. */
+/* The picture fills its frame (Framed.tsx) and is never cropped: a screenshot is shown whole. The round of the
+   frame's corners is handed down to the large picture's ring, which follows it. */
 .window {
+  position: relative;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
+}
+
+.start {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Inside the picture: the frame's window cuts off a ring drawn outside it. */
+.start:focus-visible,
+.window video:focus-visible {
+  outline: var(--focus);
+  outline-offset: calc(-1 * var(--focus-offset) - 2px);
+}
+
+/* Closed with the mouse or a finger, the stop the keyboard goes back to is not drawn ringed (Viewer.tsx). */
+.start[data-unringed]:focus-visible {
+  outline: none;
 }
 
 .open {
@@ -187,8 +304,26 @@
   height: 100%;
   padding: 0;
   border: 0;
+  border-radius: inherit;
   background: none;
   cursor: zoom-in;
+}
+
+/* The large picture's ring is the same ring, in the same place. It is drawn over the picture and not on the button
+   itself: the picture's fade keeps hold of the picture (below), so the picture is painted over its button's ring.
+   Like the sign's, it is not drawn after a close with the mouse or a finger. */
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible:not([data-unringed])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: var(--focus);
+  outline-offset: calc(-1 * var(--focus-offset) - 2px);
+  pointer-events: none;
 }
 
 .window img,
@@ -198,6 +333,12 @@
   height: 100%;
   object-fit: contain;
   animation: shown var(--dur-2) var(--ease-settle) both;
+}
+
+/* The film's fade lets go at its end: one that kept hold of the film left the browser's controls painted on it
+   once they had been taken away. A picture's keeps hold as it did, and is drawn as it was. */
+.window video {
+  animation-fill-mode: backwards;
 }
 
 @keyframes shown {

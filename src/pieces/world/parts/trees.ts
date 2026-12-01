@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../config/palette';
-import { D2R, MOONWARD, PYRAMID, ROW, drawn, ground, housed, noise, pyramidal, seeded, within } from '../layout';
+import { D2R, DRAWN as LOOK_D, MOONWARD, PYRAMID, ROW, drawn, ground, housed, isNewLook, noise, pyramidal, seeded, within } from '../layout';
 import { load } from '../files';
 import type { PartFactory } from '../part';
 import { TOWERS, TREES } from '../placed';
@@ -8,7 +8,7 @@ import { HOUSES } from './houses/design';
 import { isDrawn, lampOf } from './rock/drawn';
 import { leaves, release } from './trees/atlas';
 import { CROWN, DRAWN, FAR, FILES, MODELS, SHADE } from './trees/design';
-import { AIR, JITTER, treeDepth, treeMaterial, treeUniforms } from './trees/material';
+import { AIR, BROKEN, JITTER, treeDepth, treeMaterial, treeUniforms } from './trees/material';
 
 // The trees: the belt along the city's front and the few among the buildings, each where TREES has it (./placed.ts)
 // and as wide. Models of one kind of tree, made ahead by scripts/world/parts/trees/ with their stored light, each
@@ -109,7 +109,7 @@ function blocked(px: number, py: number, pz: number): boolean {
 
 // Which crowns the fixed view sees, and which of those are mostly hidden (VIEWED).
 type Placed = readonly [number, number, number, number, number];
-function viewed(trees: readonly Placed[], tall: readonly number[], seat: (x: number, z: number) => { y: number }): { kept: number[]; back: boolean[] } {
+function viewed(trees: readonly Placed[], tall: readonly number[], seat: (x: number, z: number) => { y: number }): { kept: number[]; back: boolean[]; seen: number[] } {
   const discs = trees.map(([x, z, s], i) => {
     const g = seat(x, z).y, h = s * tall[i], [cx, cy] = drawn(x, g + VIEWED.up * h, z), [ex] = drawn(x + VIEWED.wide * s, g + VIEWED.up * h, z), [, ty] = drawn(x, g + (VIEWED.up + VIEWED.tall) * h, z);
     return { cx, cy, rx: Math.abs(ex - cx), ry: Math.abs(cy - ty), z };
@@ -155,13 +155,14 @@ function viewed(trees: readonly Placed[], tall: readonly number[], seat: (x: num
       if (u * u + v * v <= VIEWED.solid * VIEWED.solid) held[gy * W + gx] = 1;
     }
   }
-  const kept: number[] = [], back: boolean[] = [];
+  const kept: number[] = [], back: boolean[] = [], seen: number[] = [];
   trees.forEach((_, i) => {
     if (share[i] < VIEWED.least) return;
     kept.push(i);
     back.push(share[i] < VIEWED.back);
+    seen.push(share[i]);
   });
-  return { kept, back };
+  return { kept, back, seen };
 }
 // The convex outline of points on the screen, and whether a place is inside it.
 function convex(p: [number, number][]): [number, number][] {
@@ -211,8 +212,18 @@ export const build: PartFactory = async ({ query }) => {
     return { light, s, stand, rel: rel[i], la: r() * Math.PI * 2, lean: DIFFER.lean * r(), id: r() };
   });
   const sized = ground0.map(([x, z, , tone, turn], i) => [x, z, own[i].s, tone, turn] as const);
-  const look = query.get('treecull') === '0' ? { kept: sized.map((_, i) => i), back: sized.map(() => false) } : viewed(sized, own.map((o) => o.stand), seat);
+  const look = query.get('treecull') === '0' ? { kept: sized.map((_, i) => i), back: sized.map(() => false), seen: sized.map(() => 0) } : viewed(sized, own.map((o) => o.stand), seat);
   const kept = look.kept.map((i) => sized[i]), mine = look.kept.map((i) => own[i]), back = look.back;
+  // The new look whole breaks the outline of the crowns the view sees nearly whole (BROKEN in ./trees/material.ts):
+  // the belt's nearest row and the few that stand alone. In every other look no crown is, and no tree carries the
+  // mark. (?treecull=0 works out no view, so it breaks none.)
+  // A crown that reaches where the look's own picture of the sand is whole keeps its outline (LOOK_D.sand, which is
+  // DRAWN in ../layout.ts: there the land gives way to the picture's dunes, which stand before the trees, and the
+  // view worked out above knows nothing of the picture). They are the row behind the dunes and one crown at the
+  // sand's edge. The dunes hide them, and with its outline broken a tuft of one showed over a crest where none had.
+  const newLook = isNewLook(query);
+  const sanded = (i: number): boolean => { const [x, z, s] = kept[i]; return drawn(x + VIEWED.wide * s, seat(x, z).y + VIEWED.up * s * mine[i].stand, z)[0] > LOOK_D.sand[1]; };
+  const broken = look.seen.map((share, i) => newLook && share >= BROKEN.seen && !sanded(i));
   // The ground the neighbourhood takes from the belt, where it stands (HOUSES.builds in ./houses/design.ts). A tree
   // there is left out last of all, after the view, the models and the shade were worked out with it, so every tree
   // that stays is drawn as it was. It is still there for the moon's shadows: the houses are a picture and cast none,
@@ -221,6 +232,7 @@ export const build: PartFactory = async ({ query }) => {
   const build = housed(query), rows: readonly (readonly number[])[] = build ? HOUSES.builds[build].cleared : [];
   const cleared = (x: number, z: number): boolean => rows.some(([from, to, toward]) => x >= from && x < to && z >= toward);
   if (query.get('treecount')) console.error(`trees: ${TREES.length} planned, ${ground0.length} with ground, ${kept.length} drawn, ${kept.filter(([x, z]) => cleared(x, z)).length} of them left out for the houses, ${back.filter(Boolean).length} far, ${kept.filter((t) => t[1] === ROW.z).length} of the ${TREES.filter((t) => t[1] === ROW.z).length} behind the dunes`);
+  if (query.get('treecount') && newLook) console.error(`trees: the outline of ${broken.filter((b, i) => b && !cleared(kept[i][0], kept[i][1])).length} of the ${kept.filter(([x, z]) => !cleared(x, z)).length} crowns drawn is broken; ${look.seen.filter((share, i) => share >= BROKEN.seen && sanded(i)).length} more that the view counts as seen stand in the picture's sand and keep theirs`);
   // The way a tree's shade lies on the ground: away from the moon.
   const away = new THREE.Vector2(-MOONWARD[0], -MOONWARD[2]).normalize();
 
@@ -241,7 +253,7 @@ export const build: PartFactory = async ({ query }) => {
     modelOf[i] = m;
   }
 
-  const byModel: { m: THREE.Matrix4; tone: THREE.Color; tree: [number, number, number, number]; reach: number[]; gone: boolean }[][] = MODELS.map(() => []);
+  const byModel: { m: THREE.Matrix4; tone: THREE.Color; tree: [number, number, number, number]; reach: number[]; gone: boolean; broken: boolean }[][] = MODELS.map(() => []);
   kept.forEach(([x, z, size, tone, turn], i) => {
     let behind = 0, cover = 0;
     for (const [bx, bz, w, , tall] of TOWERS) if (bz < z - 4 && z - bz < BEHIND.deep && Math.abs(bx - x) < w / 2 + BEHIND.side) behind += tall * (1 - (z - bz) / BEHIND.deep);
@@ -270,13 +282,13 @@ export const build: PartFactory = async ({ query }) => {
     const { la, lean } = mine[i];
     const m = new THREE.Matrix4().makeTranslation(x, g, z).multiply(new THREE.Matrix4().set(1, Math.cos(la) * lean, 0, 0, 0, 1, 0, 0, 0, Math.sin(la) * lean, 1, 0, 0, 0, 0, 1))
       .multiply(new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), new THREE.Vector3(s, s * tall, s)));
-    byModel[modelOf[i]].push({ m, tone: shade, tree: [mine[i].id, Math.min(1, behind / BEHIND.full), Math.min(1.2, Math.max(0, cover)), room], reach, gone: cleared(x, z) });
+    byModel[modelOf[i]].push({ m, tone: shade, tree: [mine[i].id, Math.min(1, behind / BEHIND.full), Math.min(1.2, Math.max(0, cover)), room], reach, gone: cleared(x, z), broken: broken[i] });
   });
 
   const uniforms = treeUniforms();
   uniforms.uShade.value.copy(away);
   const lamp = isDrawn(query) ? { value: new THREE.Vector3() } : undefined;
-  const passes = [treeMaterial(map, 0, uniforms, query.get('treelook'), lamp), treeMaterial(map, 1, uniforms, query.get('treelook'), lamp)], depth = treeDepth(map, uniforms);
+  const passes = [treeMaterial(map, 0, uniforms, query.get('treelook'), lamp, newLook), treeMaterial(map, 1, uniforms, query.get('treelook'), lamp, newLook)], depth = treeDepth(map, uniforms);
   made.push(passes[0], passes[1], depth);
   let cube = 1;
   for (let k = 0; k < MODELS.length; k++) {
@@ -289,9 +301,13 @@ export const build: PartFactory = async ({ query }) => {
     // drawn after the trunk, the shade, which stands nearer the viewer than the ground it lies on, darkened the
     // trunk's foot and left a black band between the crown and the ground.
     const g = l.geometry, from = Number(l.info.soft ?? 0), shade = Number(l.info.shade ?? 0) * 3, n = trees.length, own = new THREE.Matrix4().compose(l.at, new THREE.Quaternion(), new THREE.Vector3().setScalar(l.size));
-    const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), tone = new Float32Array(n * 3), tree = new Float32Array(n * 4), reach = new Float32Array(n * 4), m = new THREE.Matrix4();
-    trees.forEach((t, i) => { m.multiplyMatrices(t.m, own).toArray(at.array, i * 16); tone.set([t.tone.r, t.tone.g, t.tone.b], i * 3); tree.set(t.tree, i * 4); reach.set(t.reach, i * 4); });
-    g.setAttribute('aTone', new THREE.InstancedBufferAttribute(tone, 3));
+    // In the new look whole a tree's tone carries a fourth number: 1 for a crown whose outline is broken (BROKEN), 0 for
+    // the rest. It rides there because the trees' shader has no attribute to spare: it reads sixteen, the most a
+    // browser is sure to give, and with one more the trees are not drawn at all.
+    const wide = newLook ? 4 : 3;
+    const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), tone = new Float32Array(n * wide), tree = new Float32Array(n * 4), reach = new Float32Array(n * 4), m = new THREE.Matrix4();
+    trees.forEach((t, i) => { m.multiplyMatrices(t.m, own).toArray(at.array, i * 16); tone.set(newLook ? [t.tone.r, t.tone.g, t.tone.b, t.broken ? 1 : 0] : [t.tone.r, t.tone.g, t.tone.b], i * wide); tree.set(t.tree, i * 4); reach.set(t.reach, i * 4); });
+    g.setAttribute('aTone', new THREE.InstancedBufferAttribute(tone, wide));
     g.setAttribute('aTree', new THREE.InstancedBufferAttribute(tree, 4));
     g.setAttribute('aReach', new THREE.InstancedBufferAttribute(reach, 4));
     const index = g.getIndex();
