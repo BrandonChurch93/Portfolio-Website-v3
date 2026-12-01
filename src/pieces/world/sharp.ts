@@ -37,6 +37,9 @@ export interface SharpParts {
   behind: THREE.Mesh[];
   // What may stand over them with a soft edge: where any of it is, nothing is cleared.
   over: THREE.Object3D[];
+  // What rides over them and is the canvas's alone (TRIAL 126). Where one goes behind a still thing and comes out
+  // beside it against the open sky, that much of the still thing's edge stays the canvas's too (meet, in sharpen).
+  rides: THREE.Mesh[];
   // How much of the canvas they cover, from this far down it to this far, in CSS pixels of the stage.
   band: [number, number];
   // Sets the camera to show this much of the stage, from this far down it, in its CSS pixels, or puts it back.
@@ -61,6 +64,9 @@ export interface Sharp {
   // Lets a still thing's own material clear itself where the canvas clears: called before its program is made. Drawn
   // by a twin over it, a thing gilded on the same face (the spire's gold on its stone) was cleared with it.
   own(m: THREE.Mesh): void;
+  // Lets a thing with a cover of its own (the spire's ring) be laid by the canvas over a cleared pixel: called before
+  // its program is made (TRIAL 126).
+  rides(m: THREE.Mesh): void;
   // One strip of the picture, after a frame. Or all of them, waited for.
   step(all?: boolean): void;
   // The clearing on or off, for the frame about to be drawn. Turned on, a new picture that waited takes the old
@@ -154,6 +160,19 @@ export function sharpen(stage: Stage, canvas: HTMLCanvasElement, most: number): 
 
   // The clearing: each still thing drawn again over itself, a hair nearer, clear and where no tree is.
   const cover = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  // TRIAL 126, the mend. A riding thing is in no picture. Where it goes behind a still thing, its last pixel beside
+  // that thing's edge stands next to a cleared one, and the canvas's edge smoothing thins it as it thins a kept
+  // pixel at a patch's rim. Under a kept pixel the picture holds the same stone. Under the rider it holds nothing:
+  // the sky showed through, a dark notch in the ring where it comes out from behind the spire's lit side. So that
+  // place is taken as a tree's cover is: round it the still thing stays the canvas's, which draws its edge and the
+  // rider together as it did before the trial. It is found by drawing, once with each picture and never in a frame:
+  // the still things, flat and white, and over them the riders only where they are behind one, each taking from a
+  // pixel the share of it it covers (touch). At the canvas's own pixels, in the riders' own rows. Not on a
+  // handheld, where the map keeps nothing (number 273).
+  const touch = new THREE.WebGLRenderTarget(1, 1);
+  const HIDDEN = { depthTest: true, depthFunc: THREE.GreaterDepth, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor } as const;
+  const LAID = Object.keys(HIDDEN) as (keyof typeof HIDDEN)[];
+  let met: { left: number; top: number; wide: number; tall: number; px: Uint8Array } | null = null;
   const band = new THREE.Vector4(), held = new THREE.Vector4();
   // Which of the canvas's pixels keep their still things: one byte a pixel of the band, made from the trees' cover.
   let keep = new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat, THREE.UnsignedByteType);
@@ -212,6 +231,28 @@ void main() {
         else if (sh.fragmentShader.split(MAIN).length === 2) sh.fragmentShader = sh.fragmentShader.replace(MAIN, OWN) + CLEARS;
       };
       m.customProgramCacheKey = () => `${key.call(m)}:sharp`;
+      m.needsUpdate = true;
+    }
+  };
+  // A thing laid over the still things with a cover of its own. A cleared pixel is marked by a cover of minus 1, and
+  // laid on it as on anything else (its cover, plus what is there times the rest) a half covered edge came out at
+  // twice its cover less 1: under nothing below half, and with more light than cover above it. So while the clearing
+  // is on the larger of the two covers is taken (holes): its own over a mark or over the night, 1 over anything the
+  // canvas draws. And its material is told where the canvas clears (sharpCleared): there the page lays it on the
+  // picture after the screen's encoding, as it lays it on the night.
+  const riding = new Set<THREE.Material>();
+  const rides = (mesh: THREE.Mesh) => {
+    for (const m of [mesh.material].flat()) {
+      if (riding.has(m)) continue;
+      riding.add(m);
+      const was = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, renderer) => {
+        was.call(m, sh, renderer);
+        Object.assign(sh.uniforms, { uSharpKeep: keeps, uSharpHeld: { value: held }, uSharpOn: on });
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform sampler2D uSharpKeep; uniform vec4 uSharpHeld; uniform float uSharpOn;\nfloat sharpCleared() { return uSharpOn > 0.5 && texture2D( uSharpKeep, vec2( gl_FragCoord.x * uSharpHeld.x, ( uSharpHeld.y - gl_FragCoord.y - uSharpHeld.z ) * uSharpHeld.w ) ).r < 0.5 ? 1.0 : 0.0; }\nvoid main() {');
+      };
+      m.customProgramCacheKey = () => `${key.call(m)}:rides`;
+      m.defines = { ...m.defines, SHARP_RIDES: '' };
       m.needsUpdate = true;
     }
   };
@@ -316,12 +357,29 @@ void main() {
         if (a > 0.002) seen[y * W + x] = 1;
       }
     }
+    // And where a rider comes out from behind a still thing (touch): a pixel with no still thing in it, beside one
+    // behind which more than half a pixel of a rider is hidden. Its rows are read from the bottom up. Marked 2, and
+    // only where no tree is.
+    if (met) {
+      const m = met, of = (x: number, y: number) => ((m.tall - 1 - y) * m.wide + x) * 4;
+      const hides = (x: number, y: number) => x >= 0 && x < m.wide && y >= 0 && y < m.tall && m.px[of(x, y) + 3] > 127 && m.px[of(x, y)] < 128;
+      for (let y = Math.max(0, top - m.top); y < Math.min(m.tall, top + tall - m.top); y++) for (let x = 0; x < m.wide; x++) {
+        const c = (m.top + y - top) * W + m.left + x;
+        if (seen[c] || m.px[of(x, y) + 3] > 127) continue;
+        if (hides(x - 1, y) || hides(x + 1, y) || hides(x, y - 1) || hides(x, y + 1)) seen[c] = 2;
+      }
+    }
     for (let y = 0; y < tall; y++) for (let x = 0; x < W; x++) {
-      if (!seen[y * W + x]) continue;
+      const s = seen[y * W + x];
+      if (!s) continue;
       for (let v = Math.max(0, y - far); v <= Math.min(tall - 1, y + far); v++) at.fill(1, v * W + Math.max(0, x - far), v * W + Math.min(W, x + far + 1));
       for (let v = Math.max(0, y - E); v <= Math.min(tall - 1, y + E); v++) empty.fill(1, v * W + Math.max(0, x - E), v * W + Math.min(W, x + E + 1));
       for (let v = Math.max(0, y - B); v <= Math.min(tall - 1, y + B); v++) beside.fill(64, v * W + Math.max(0, x - B), v * W + Math.min(W, x + B + 1));
-      for (let v = Math.max(0, y - I); v <= Math.min(tall - 1, y + I); v++) inner.fill(1, v * W + Math.max(0, x - I), v * W + Math.min(W, x + I + 1));
+      // Round a tree the rim's inner pixel is as it was. Round the place a rider comes out the rim lies across the
+      // still thing's lit edge, and with the picture left empty under its inner pixel a dark line ran down the stone
+      // beside the patch, with a dark pixel on the edge at the patch's foot (number 191's dash, on a lit face). There
+      // the picture stays under both pixels of the rim: what the canvas leaves is held to its cover (number 192).
+      if (s === 1) for (let v = Math.max(0, y - I); v <= Math.min(tall - 1, y + I); v++) inner.fill(1, v * W + Math.max(0, x - I), v * W + Math.min(W, x + I + 1));
     }
     // Kept 255, cleared beside a kept one 64, cleared 0: a twin clears under a half, a still thing leaves at once under an eighth.
     const kept = new THREE.DataTexture(at.map((v, i) => (v ? 255 : beside[i])), W, tall, THREE.RedFormat, THREE.UnsignedByteType);
@@ -335,6 +393,35 @@ void main() {
     next = { keep: kept, held: [1 / W, Math.floor(H), top, 1 / tall] };
     if (!up) clearBy();
     shut = { wide: W, top, tall, at: empty, rim: inner };
+  };
+  // Where the riders go behind a still thing (touch): drawn in the riders' box on the canvas, in its whole pixels
+  // and within the map's rows, so that a pixel of it is a pixel of the canvas. The still things alone: what the
+  // picture holds behind their edges (a thing that glints, the rock) clears nothing of the canvas's.
+  const meet = (p: SharpParts, W: number, H: number) => {
+    met = null;
+    if (!p.rides.length || hand) return;
+    const rows = Math.floor(H), k = H / stage.height, box = new THREE.Box3(), v = new THREE.Vector3();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    stage.camera.updateMatrixWorld();
+    for (const m of p.rides) {
+      box.setFromObject(m);
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(stage.camera);
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, -v.y); y1 = Math.max(y1, -v.y);
+      }
+    }
+    const left = Math.max(0, Math.floor(((x0 + 1) / 2) * W) - 2), right = Math.min(W, Math.ceil(((x1 + 1) / 2) * W) + 2);
+    const top = Math.max(Math.floor(p.band[0] * k), Math.floor(((y0 + 1) / 2) * rows) - 2), foot = Math.min(Math.ceil(p.band[1] * k), rows, Math.ceil(((y1 + 1) / 2) * rows) + 2);
+    if (!(right > left && foot > top)) return;
+    const mats = [...new Set(p.rides.flatMap((m) => [m.material].flat()))], lay = mats.map((m) => Object.fromEntries(LAID.map((key) => [key, m[key]])));
+    const was = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+    for (const m of p.statics) { was.set(m, m.material); m.material = flat(sideOf(m), true); }
+    for (const m of mats) Object.assign(m, HIDDEN);
+    touch.setSize(W, foot - top);
+    alone([...p.statics, ...p.rides], touch, (top * stage.height) / rows, ((foot - top) * stage.height) / rows);
+    mats.forEach((m, i) => Object.assign(m, lay[i]));
+    for (const [m, own] of was) m.material = own;
+    met = { left, top, wide: right - left, tall: foot - top, px: new Uint8Array((right - left) * (foot - top) * 4) };
   };
   const drawn = (o: THREE.Object3D) => (o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine;
   const sideOf = (m: THREE.Mesh): THREE.Side => (Array.isArray(m.material) ? m.material[0] : m.material).side;
@@ -479,10 +566,12 @@ void main() {
     twins.visible = yes && shown;
     on.value = twins.visible ? 1 : 0;
     late.value = twins.visible && since >= need ? 1 : 0;
+    for (const m of riding) m.blendEquationAlpha = twins.visible ? THREE.MaxEquation : null;
   };
 
   return {
     own,
+    rides,
     edges,
     state: () => ({
       shown,
@@ -536,9 +625,10 @@ void main() {
       if (p.over.length && !hand) alone(p.over, cover, p.band[0], p.band[1] - p.band[0]);
       else { const prev = r.getRenderTarget(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(); r.setRenderTarget(cover); r.setClearColor(0x000000, 0); r.clear(); r.setClearColor(clear, alpha); r.setRenderTarget(prev); }
       const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4);
+      meet(p, W, H);
       shut = null;
-      const one = ++made;
-      shutting = r.readRenderTargetPixelsAsync(cover, 0, 0, cw, ch, px).then(() => { if (one === made && !shut && parts) spread(px, cw, ch); }, () => { if (one === made && job) job.gone = true; });
+      const one = ++made, m = met;
+      shutting = Promise.all([r.readRenderTargetPixelsAsync(cover, 0, 0, cw, ch, px), m && r.readRenderTargetPixelsAsync(touch, m.left, 0, m.wide, m.tall, m.px)]).then(() => { if (one === made && !shut && parts) spread(px, cw, ch); }, () => { if (one === made && job) job.gone = true; });
       band.set(1 / W, H - p.band[1] * k, 1 / ((p.band[1] - p.band[0]) * k), 0);
       job = { no: one, density: d, rows, wide, next: 0, pending: 0, done: false, whole: false, gone: false };
     },
@@ -548,7 +638,7 @@ void main() {
       if (j.gone) { this.drop(); return; }
       // No strip before the smoothing pass has its two lookup pictures: it would be drawn with hard edges.
       if (lookups > 0) return;
-      if (all && !shut) { const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4); r.readRenderTargetPixels(cover, 0, 0, cw, ch, px); spread(px, cw, ch); }
+      if (all && !shut) { const cw = cover.width, ch = cover.height, px = new Uint8Array(cw * ch * 4); r.readRenderTargetPixels(cover, 0, 0, cw, ch, px); if (met) r.readRenderTargetPixels(touch, met.left, 0, met.wide, met.tall, met.px); spread(px, cw, ch); }
       if (all) while (j.next < j.rows) strip(j, true);
       else if (j.next < j.rows) strip(j, false);
       if (!j.done) return;
@@ -583,6 +673,7 @@ void main() {
       for (const m of clears.values()) m.dispose();
       for (const m of flats.values()) m.dispose();
       cover.dispose();
+      touch.dispose();
       keep.dispose();
       tone.dispose();
       quad.dispose();

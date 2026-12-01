@@ -233,11 +233,14 @@ export function createWorld(): WorldPiece {
   const STILL: readonly PartName[] = ['land', 'towers', 'spire', 'pyramid', 'rest'];
   const solid = (m: THREE.Mesh, shown = m.visible) => m.isMesh && shown && !!m.geometry.getAttribute('position')?.count && ![m.material].flat().some((x) => x.transparent || x.blending !== THREE.NormalBlending);
   const glints = (m: THREE.Mesh) => [m.material].flat().some((x) => !!x.defines && 'WORLD_GLINT' in x.defines);
+  // The spire's ring is drawn after everything solid and gives each pixel its own cover: it stays the canvas's, laid
+  // over the kept picture (TRIAL 126). On the list `over` it kept the stone and the bays under it out of the picture.
+  const rides = (m: THREE.Mesh) => m.isMesh && m.visible && [m.material].flat().some((x) => !!x.defines && 'SPIRE_RING' in x.defines);
   // The still things' materials clear themselves once the picture is up: set before their programs are made.
-  const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); }); };
+  const ownStill = () => { if (sharp) for (const p of parts) if (STILL.includes(p.name)) p.part.group.traverse((o) => { const m = o as THREE.Mesh; if (solid(m) && !glints(m)) sharp!.own(m); else if (rides(m)) sharp!.rides(m); }); };
   const sharpParts = (): SharpParts | null => {
     if (!stage) return null;
-    const statics: THREE.Mesh[] = [], laid: THREE.Mesh[] = [], behind: THREE.Mesh[] = [], over: THREE.Object3D[] = [], px = stage.width / HOST.wide;
+    const statics: THREE.Mesh[] = [], laid: THREE.Mesh[] = [], behind: THREE.Mesh[] = [], over: THREE.Object3D[] = [], riders: THREE.Mesh[] = [], px = stage.width / HOST.wide;
     let lo = Infinity, hi = -Infinity;
     for (const p of parts) {
       if (p.name === 'trees') over.push(p.part.group);
@@ -254,6 +257,7 @@ export function createWorld(): WorldPiece {
       p.part.group.traverse((o) => {
         const m = o as THREE.Mesh;
         if (!m.isMesh || !m.visible || !m.geometry.getAttribute('position')?.count) return;
+        if (rides(m)) { riders.push(m); return; }
         if (!solid(m)) { over.push(m); return; }
         if (glints(m)) { behind.push(m); return; }
         statics.push(m);
@@ -266,7 +270,7 @@ export function createWorld(): WorldPiece {
     const band: [number, number] = [Math.max(0, Math.floor(lo * px)), Math.min(stage.height, Math.ceil(hi * px))];
     if (!statics.length || band[1] <= band[0]) return null;
     return {
-      statics, laid, behind, over, band,
+      statics, laid, behind, over, rides: riders, band,
       view(top, tall = 0) {
         if (!stage || top === null) { place(); return; }
         const cam = stage.camera, k = stage.width / HOST.wide;
