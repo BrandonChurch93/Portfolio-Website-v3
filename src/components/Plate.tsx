@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Finish } from '../metal/finishes';
-import { CARD, type CardShape, type PlateKind } from '../metal/mask';
+import { besideWindow, CARD, type CardShape, type PlateKind } from '../metal/mask';
 import { plates, type PlateLook, type PlatePhoto } from '../metal/renderer';
 import styles from './Plate.module.css';
 
@@ -14,6 +14,8 @@ export interface PlateProps {
   big?: string;
   facts?: string;
   photo?: PlatePhoto;
+  // Where the part of its picture a card keeps with no WebGL differs from the lit card's (WorkItem.picture.flat).
+  flat?: Pick<PlatePhoto, 'focus' | 'zoom'>;
   // A project card: its shape, how its picture's colors come back, and how far it turns under the pointer, in
   // radians at its edge. A turn below zero leans toward the pointer and not away from it.
   card?: CardShape;
@@ -81,15 +83,41 @@ function tone(img: HTMLImageElement): { gain: number; cap: number | null; room: 
     return null;
   }
 }
+// The part of its picture a card's window keeps with no WebGL, worked out as the lit card's shader works it out
+// (src/metal/shaders.ts, uPhotoFocus): the picture covers the window, cropped in by its zoom, with its focus point
+// at the window's middle but never so far that the window runs past the picture's edge. aspect is the window's
+// width over its height, and own the picture's. at: the place plain CSS holds a picture by so that it keeps that
+// part. CSS counts a place as a share of what hangs over and the shader as a point of the picture, so the two
+// numbers are not the same: held at its focus point by CSS's own count, a picture kept another part than its lit
+// card does, and one was cut through its title. size: how large it is against the window, drawn as a background.
+// Along a direction in which the window shows the picture's whole length nothing hangs over, and the place stays
+// the focus point itself, as it was: a browser fits a picture to whole screen pixels and can leave a hair over,
+// and a picture that is not cut another way is not to shift by a share of that hair either.
+function kept(photo: PlatePhoto, aspect: number, own: number): { at: string; size: string } {
+  const focus = photo.focus ?? [0.5, 0.3], zoom = Math.max(photo.zoom ?? 1, 1);
+  const [x, y] = focus.map((f, i) => {
+    // span: how much of the picture's width (i 0) or height (i 1) the window shows. from: where that part starts.
+    const span = Math.min(1, i ? own / aspect : aspect / own) / zoom;
+    const from = Math.min(Math.max(f, span / 2), 1 - span / 2) - span / 2;
+    return 1 - span > 1e-6 ? from / (1 - span) : f;
+  });
+  return { at: `${x * 100}% ${y * 100}%`, size: own > aspect ? `auto ${zoom * 100}%` : `${zoom * 100}% auto` };
+}
+// Where a picture lies that is not to be seen yet: out of its box, as the stylesheet puts one there.
+const OUT = '0 300vmax';
 // One picture at a time, each in a turn of its own, so a page of cards is never decoded all at once for this.
 let reading: Promise<void> = Promise.resolve();
 
 // A lit metal plate. Its words are painted into the metal and also kept in the DOM.
-export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, card, look, turn = 0, pinned, className, style, tilt = true, hover, children }: PlateProps) {
+export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, flat, card, look, turn = 0, pinned, className, style, tilt = true, hover, children }: PlateProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const photoKey = photo ? `${photo.src}|${photo.video ? 'v' : 'i'}|${photo.loop ?? ''}|${photo.focus?.join() ?? ''}|${photo.zoom ?? ''}` : '';
+  // The picture as it is drawn with no WebGL: the lit card's, or the part named for a window with no wall. The lit
+  // card is given the picture as it came, and its key is its own, so nothing of it changes with this.
+  const plain = photo && flat ? { ...photo, ...flat } : photo;
+  const plainKey = `${plain?.focus?.join() ?? ''}|${plain?.zoom ?? ''}`;
 
   useEffect(() => {
     const h = host.current;
@@ -155,12 +183,49 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
     if (host.current) plates.setHover(host.current, !!hover?.on, hover?.x, hover?.y, hover?.meant ?? true);
   }, [hover?.on, hover?.x, hover?.y, hover?.meant, state]);
 
-  // No WebGL: the picture's numbers go onto the picture itself once it has loaded, for the stylesheet's filter. A
-  // picture with a ceiling is from then on drawn as its own background (the stylesheet says why). It is given its
-  // address and its place first, and the picture proper stays until the background has come. A page is not told
-  // when that is, so a twin is asked for by the same address after it: a browser answers the two as one from what
-  // it has, or the twin later, and the twin does tell. Then two frames, and the two change places.
-  useEffect(() => {
+  // No WebGL: a card's picture is cut as its lit card cuts it (kept, above). That wants the picture's own shape,
+  // which only the picture has, and the window's. A card that stands upright has its window's shape by rule. One
+  // that lies on its side (a phone held sideways) has the window the page laid out for it (besideWindow in
+  // src/metal/mask.ts, which the lit card cuts by too), on the card's width as it is laid out and not as it is
+  // drawn: an awake card is drawn a little larger. So the picture lies out of its box until it has loaded and is
+  // put in its place then, and is never seen cut another way: this runs before the page is painted, and a picture
+  // that is not here yet says when it is. A picture that is cropped in is drawn as its own background from the
+  // first (the stylesheet says why), so it is given its address and its size with its place. When the window's
+  // shape changes, as when a phone is turned, the picture is put in its place again and nothing else of it is
+  // touched.
+  useLayoutEffect(() => {
+    const img = state === 'failed' ? (host.current?.getElementsByClassName(styles.plainPhoto)[0] as HTMLImageElement | undefined) : undefined;
+    if (!img || !plain || !card) return;
+    const place = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const [, , w, h] = card.beside && host.current ? besideWindow(card.beside, host.current.offsetWidth, card.edge) : [0, 0, 0, 0];
+      const k = kept(plain, w > 0 && h > 0 ? w / h : card.aspect, img.naturalWidth / img.naturalHeight);
+      img.style.objectPosition = img.style.backgroundPosition = k.at;
+      if ((plain.zoom ?? 1) > 1) {
+        img.style.backgroundImage = `url(${JSON.stringify(img.currentSrc || img.src)})`;
+        img.style.backgroundSize = k.size;
+      }
+    };
+    if (img.complete) place(); else img.addEventListener('load', place, { once: true });
+    return () => {
+      img.removeEventListener('load', place);
+      for (const k of ['background-position', 'background-size']) img.style.removeProperty(k);
+      img.style.objectPosition = OUT;
+    };
+    // The picture and the window are the same while these are: the window's numbers are the plate's own (above).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, photoKey, plainKey, card?.aspect, card?.edge, card?.beside?.join()]);
+
+  // Then the picture's numbers go onto the picture itself once it has loaded, for the stylesheet's filter. A
+  // picture with a ceiling is from then on drawn as its own background too (the stylesheet says why). It is given
+  // its address first, where it has its place already (above), and the picture proper stays until the background
+  // has come. A page is not told when that is, so a twin is asked for by the same address after it: a browser
+  // answers the two as one from what it has, or the twin later, and the twin does tell. Then two frames, and the
+  // two change places. This runs with the one above and not after the page is painted, so that what it takes away
+  // at its end is gone before the one above gives a cropped picture its address again. The numbers are the whole
+  // picture's, so they stand for as long as the picture is the same file: a card that lies on its side may keep
+  // another part of it (WorkItem.picture.beside), and a phone that is turned changes the part and not the picture.
+  useLayoutEffect(() => {
     const img = state === 'failed' ? (host.current?.getElementsByClassName(styles.plainPhoto)[0] as HTMLImageElement | undefined) : undefined;
     if (!img) return;
     let live = true;
@@ -176,7 +241,6 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
             else {
               const src = img.currentSrc || img.src;
               img.style.backgroundImage = `url(${JSON.stringify(src)})`;
-              img.style.backgroundPosition = getComputedStyle(img).objectPosition;
               const twin = document.createElement('img');
               twin.onload = () => requestAnimationFrame(() => requestAnimationFrame(() => {
                 if (!live) return;
@@ -197,10 +261,10 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
     return () => {
       live = false;
       img.removeEventListener('load', read);
-      for (const k of ['--gain', '--cap', '--room', '--warm', '--lit', 'background-image', 'background-position']) img.style.removeProperty(k);
+      for (const k of ['--gain', '--cap', '--room', '--warm', '--lit', 'background-image']) img.style.removeProperty(k);
       delete img.dataset.capped;
     };
-  }, [state, photoKey]);
+  }, [state, photo?.src]);
 
   return (
     <div ref={host} className={`${styles.plate} ${className ?? ''}`} style={style} data-kind={kind} data-finish={finish} data-state={state}>
@@ -209,7 +273,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, c
       <div className={state === 'failed' ? styles.plain : 'visually-hidden'} data-plate-text="">
         {state === 'failed' && photo && !photo.video && card && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.src} alt="" decoding="async" className={styles.plainPhoto} data-beside={card.beside ? '' : undefined} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, '--bezel': CARD.bezel / CARD.width, '--end': card.beside ? `${card.beside[0]}px` : undefined, '--top': card.beside ? `${card.beside[1]}px` : undefined, aspectRatio: card.beside ? undefined : String(card.aspect), objectPosition: `${(photo.focus?.[0] ?? 0.5) * 100}% ${(photo.focus?.[1] ?? 0.3) * 100}%` } as CSSProperties} />
+          <img src={photo.src} alt="" decoding="async" className={styles.plainPhoto} data-beside={card.beside ? '' : undefined} data-zoomed={((plain ?? photo).zoom ?? 1) > 1 ? '' : undefined} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, '--bezel': CARD.bezel / CARD.width, '--end': card.beside ? `${card.beside[0]}px` : undefined, '--top': card.beside ? `${card.beside[1]}px` : undefined, aspectRatio: card.beside ? undefined : String(card.aspect), objectPosition: OUT } as CSSProperties} />
         )}
         {children ?? (
           <>

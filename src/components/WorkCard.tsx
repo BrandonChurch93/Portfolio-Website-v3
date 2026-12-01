@@ -151,6 +151,12 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge, beside: side ?? undefined };
   const picture = cardPicture(shape);
   const sideKey = side?.join();
+  // On its side the card may keep another part of its picture, which its window there shows less of the width of
+  // (WorkItem.picture.beside). The lit card and the card with no WebGL are both handed it, and cut alike.
+  const photo = side && item.picture.beside ? { ...item.picture, ...item.picture.beside } : item.picture;
+  // Upright, the card with no WebGL may keep a part of its own, since it has no wall over its picture's edges
+  // (WorkItem.picture.flat). The lit card is never handed it.
+  const flat = side ? undefined : item.picture.flat;
 
   // The plate draws the band where the page laid it out: on a narrow card its words wrap and it grows, and on a
   // card whose picture is beside its words it lies under the picture and stops short of the card's far side.
@@ -258,7 +264,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   return (
     <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-beside={beside ? '' : undefined} data-plate-area="" style={vars} {...on}>
       <div className={styles.turn}>
-        <Plate finish="card" kind="card" card={shape} photo={item.picture} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
+        <Plate finish="card" kind="card" card={shape} photo={photo} flat={flat} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
           <span role="img" aria-label={item.picture.alt} />
         </Plate>
         <div className={styles.inner}>

@@ -97,8 +97,11 @@ const WAY_ASPECT = PICTURE_ASPECT;
 // edge. shape is the picture's own width over its height, and 0 until it has loaded. Placed at the focus point by
 // the browser's own rule, as it is until then, a picture that is cropped keeps another part than its card does, and
 // three screenshots were cut through their words.
+// A way on's picture has no wall over its edges, so where a picture names a part for that (WorkItem.picture.flat)
+// the way on keeps it, as the card with no WebGL does.
+const wayPart = (to: WorkItem) => ({ ...to.picture, ...to.picture.flat });
 const kept = (to: WorkItem, shape: number): CSSProperties => {
-  const focus = to.picture.focus ?? [0.5, 0.3], zoom = Math.max(to.picture.zoom ?? 1, 1);
+  const part = wayPart(to), focus = part.focus ?? [0.5, 0.3], zoom = Math.max(part.zoom ?? 1, 1);
   const [x, y] = focus.map((f, i) => {
     if (!shape) return f;
     // span: how much of the picture's width (i 0) or height (i 1) the window shows. from: where that part starts.
@@ -128,7 +131,7 @@ function WayPicture({ to }: { to: WorkItem }) {
   useEffect(() => {
     const i = img.current;
     if (!shape || !i) return;
-    const pointer = matchMedia(POINTER), zoom = Math.max(to.picture.zoom ?? 1, 1);
+    const pointer = matchMedia(POINTER), zoom = Math.max(wayPart(to).zoom ?? 1, 1);
     let wait = 0, made = false, live = true, of = '', held: string | null = null, fine: MediaQueryList | null = null;
     // The page is given the next rest picture, or none, and the one before it is let go.
     const show = (next: string | null) => {
