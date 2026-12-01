@@ -1,7 +1,7 @@
-/* The head of every page, flush with the top of the screen and as wide as it: his name at the left, one link at the
-   right, and under them a rule of copper that dies away to each side, as the foot's does. No box. At the top of a
-   page it has no ground of its own, so the sky or the wall is seen through it, and at the top of the home page no
-   rule either. Brought back part way down a page it
+/* The head of every page, flush with the top of the screen and as wide as it: his name at the left, Contact and
+   one link at the right, and under them a rule of copper that dies away to each side, as the foot's does. No box.
+   At the top of a page it has no ground of its own, so the sky or the wall is seen through it, and at the top of
+   the home page no rule either. Brought back part way down a page it
    stands on a band of the page's ground from edge to edge. The cursor's light pools on the rule, and whatever the
    pointer or the keyboard is on lights the stretch of rule under it. */
 .nav {
@@ -23,14 +23,16 @@
 /* On the home page a screen too narrow for the board keeps every section to one column, and the head's two words
    stand on that column's edges. */
 @media (max-width: 1099.98px) {
-  .nav[data-here='home'] {
+  .nav[data-here='home'],
+  .nav[data-board] {
     --w: var(--narrow);
   }
 }
 
 /* On the home page everything is drawn on a board that grows with the screen, and the head grows with it. */
 @media (min-width: 1100px) {
-  .nav[data-here='home'] {
+  .nav[data-here='home'],
+  .nav[data-board] {
     --k: calc(min(100vw, 2400px) / 1460);
     --w: calc(var(--k) * 1160);
     --h: max(var(--nav), calc(var(--k) * 66));
@@ -182,6 +184,26 @@
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--text-2);
+}
+
+/* Contact stands just before the page's own link and is set as that link is. The room between the two is in the
+   link's own size, so it grows with the board as the words do and closes up on a narrow screen. */
+.contact {
+  margin-right: clamp(1.5em, 3.6vw, 2.4em);
+  margin-left: auto;
+}
+
+/* A screen narrower than 360 px keeps the one link: there his name stood nearer to Contact than Contact to that
+   link. Contact is still in the foot of every page. */
+@media (max-width: 359.98px) {
+  .contact {
+    display: none;
+  }
+}
+
+/* The page a visitor is on, as the foot marks it. */
+.link[aria-current='page'] {
+  color: var(--text);
 }
 
 .arrow {

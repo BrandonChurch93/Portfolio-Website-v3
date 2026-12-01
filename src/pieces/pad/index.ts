@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { hex } from '../../config/palette';
 import type { Tier } from '../../config/site';
-import { STILLS_UNDER } from '../../config/stills';
+import { STILLS, STILLS_UNDER } from '../../config/stills';
+import { driftAt } from '../../lamp/drift';
 import { clock } from '../../world/clock';
 import { handheld } from '../../world/device';
 import { studioScene } from '../../world/env';
@@ -12,6 +13,7 @@ import { finish, trueDarks } from '../../world/tone';
 import { SIDE, myTurn } from '../../world/turn';
 import { HOST, ROCKET, SCALE, STONE, VIEW, burn, climbed } from './layout';
 import { PARTS, type PadPart, type PartFactory, type PartName, type PartState } from './part';
+import { MOTION } from './parts/debris/look';
 
 // The launch pad in Contact, as one piece: the Sun stone laid flat, the table on it, the tower and the rocket. Each
 // is a part (./part.ts), built in its own file in ./parts and driven from here. This file is the stage they stand
@@ -30,6 +32,14 @@ const ALONE = { fill: 0.62, fov: 12 };
 // The cursor's light: how far in front of the pad it stands, in metres, how far it ranges across and up as shares
 // of what the host shows, and how strong it is.
 const LAMP = { back: 1.5, across: 1.25, up: 1, power: 16 };
+// The pad's kept picture (STILLS.pad, scripts/world/still.mjs) is taken on the pad's own page, which puts a host
+// `wide` by `size` in the middle of the screen, with the clock held: the cursor's light stands where it drifts to
+// at that time. Where that is over that host, as setLamp is told it; how tall that host is, in units; and how many
+// seconds the light takes from there to its own place once a page lets it go (fromStill, toLamp).
+const KEPT = (() => {
+  const s = STILLS.pad, q = new URLSearchParams(s.route.split('?')[1]), wide = Number(q.get('wide')), tall = Number(q.get('size')), at = driftAt(s.t, null, 0);
+  return { x: (at.x * s.screen[0] - (s.screen[0] - wide) / 2) / wide, y: (at.y * s.screen[1] - (s.screen[1] - tall) / 2) / tall, tall: (tall * HOST.wide) / wide, glide: 1.6 };
+})();
 // A handheld's making (see mount): how long the frame after the stone's making is waited for, in milliseconds,
 // before the pad's making goes on without it.
 const RIDE = { frame: 1000 };
@@ -130,6 +140,17 @@ export interface PadExtras {
   // What it cost: the milliseconds each part took to build, what the first frame took, what the last frame drew, and
   // how many shader programs it has had compiled.
   stats(): { built: Record<string, number>; first: number; calls: number; triangles: number; programs: number; passes: string[]; shade: ReturnType<Stage['occlusion']> };
+  // The pad as its kept picture has it, for a page that shows the picture until the pad is made and then puts the
+  // pad in its place (Contact's own page, src/components/lab/ContactLab.tsx). Its time goes on from the moment the
+  // picture was taken at (MOTION.still), in place of the page's clock, so what broke away stands where the picture
+  // has it and drifts on from there. And the cursor's light stands where the picture has it (KEPT), whatever the
+  // page's lamp says, until toLamp: not with reduce motion, where nothing may glide and the light is the lamp's
+  // from the first. It is drawn at once. Nothing on the home page calls it: there the pad's time is the page's
+  // clock and its light the page's lamp, as before.
+  fromStill(): void;
+  // Lets the cursor's light go from where the kept picture has it to the page's lamp, over KEPT.glide seconds: for
+  // when the picture has gone. Nothing, unless fromStill holds it.
+  toLamp(): void;
 }
 export type PadPiece = Piece & Struck & PadExtras;
 
@@ -139,6 +160,13 @@ export function createPad(): PadPiece {
   let off: (() => void) | null = null, watch: ResizeObserver | null = null, near: IntersectionObserver | null = null;
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
+  // How far the pad's time stands from the page's clock, in seconds: nothing, unless a page asks (fromStill).
+  let shift = 0;
+  // From its kept picture (fromStill): how far the cursor's light has come from where the picture has it to the
+  // page's lamp, 0 to 1, and the time on the page's clock it was let go at (null while it is held, and once it is
+  // there).
+  let come = 1, freed: number | null = null;
+  const lampWas = new THREE.Vector3(), midWas = new THREE.Vector3();
   let glow: THREE.SpotLight | null = null, fire: THREE.PointLight | null = null;
   // The room's own picture and the one with the stream in it, whether the pad reflects the second, and how much the
   // stream was on the stone at the last frame.
@@ -180,6 +208,15 @@ export function createPad(): PadPiece {
     const wide = tall * (stage.width / stage.height);
     stage.lamp.position.copy(mid).addScaledVector(right, (lampUV.x - 0.5) * wide * LAMP.across).addScaledVector(up, (0.5 - lampUV.y) * tall * LAMP.up).addScaledVector(back, LAMP.back);
     stage.lamp.target.position.copy(only ? aim : mid).multiplyScalar(only ? 1 : 0.6);
+    // From its kept picture: the light and what it is aimed at are where the picture's host had them, and come
+    // from there to their own places.
+    if (come < 1 && !only) {
+      const was = KEPT.tall * M;
+      midWas.copy(aim).addScaledVector(up, was / 2 - HOST.up * M);
+      lampWas.copy(midWas).addScaledVector(right, (KEPT.x - 0.5) * wide * LAMP.across).addScaledVector(up, (0.5 - KEPT.y) * was * LAMP.up).addScaledVector(back, LAMP.back);
+      stage.lamp.position.lerpVectors(lampWas, stage.lamp.position, come);
+      stage.lamp.target.position.lerpVectors(midWas.multiplyScalar(0.6), stage.lamp.target.position, come);
+    }
     cursor.copy(stage.lamp.position).divideScalar(M);
   };
 
@@ -190,6 +227,13 @@ export function createPad(): PadPiece {
     if (!urgent && !frozen && !myTurn(SIDE.desk)) return;
     urgent = false;
     stale = false;
+    // The light on its way from where the kept picture has it (toLamp): drawn again each frame until it is there.
+    if (freed !== null && !frozen) {
+      const k = Math.min(1, Math.max(0, (clock.now() - freed) / KEPT.glide));
+      come = k * k * (3 - 2 * k);
+      if (k >= 1) freed = null; else stale = true;
+      cast = true;
+    }
     place();
     if (fall) {
       // On with the stream's first touch. Off once it has left: its warmth on the stone only falls from then.
@@ -199,7 +243,7 @@ export function createPad(): PadPiece {
       was = stream.on;
       stage.scene.environment = shone ? fall.texture : own;
     }
-    const now = hold ?? clock.now(), b = burn(launch), climb = climbed(launch);
+    const now = hold ?? clock.now() + shift, b = burn(launch), climb = climbed(launch);
     const s: PartState = { t: now, fill, launch, burn: b, climb, stream, cursor, still: reduced || frozen || stage.tier === 'static' };
     if (glow) glow.intensity = GLOW.power * fill;
     if (fire) {
@@ -395,6 +439,8 @@ export function createPad(): PadPiece {
     setMaking(on: boolean) { if (stage) { stage.setMaking(on, stage.scene); stale = true; } },
     setTier(tier: Tier) { if (!stage) return; stage.setTier(tier); finish(stage, RIM); cast = true; stale = true; },
     freeze(t: number | null) { hold = t; stale = true; frame(); },
+    fromStill() { shift = MOTION.still - clock.now(); come = reduced ? 1 : 0; freed = null; cast = true; urgent = true; stale = true; frame(); },
+    toLamp() { if (come < 1 && freed === null) { freed = clock.now(); stale = true; } },
     view() {},
     dispose() {
       off?.();

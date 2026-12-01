@@ -684,7 +684,8 @@
 
 /* A browser with no WebGL (data-plain on <html>): no stream and no live pad. The title is there, the plate is in
    plain paint (Plate.module.css) and awake, so its form can be used, and on a wide screen the pad's picture stands
-   where the pad would, with less room above it, which was the stream's. */
+   where the pad would, with less room above it, which was the stream's. The picture stands the same way on the
+   page Contact has to itself (data-alone, at the foot of this file), until the live pad is made. */
 :global(html[data-plain]) .title {
   opacity: 1 !important;
 }
@@ -696,7 +697,8 @@
 }
 
 @media (min-width: 1100px) {
-  :global(html[data-plain]) .still {
+  :global(html[data-plain]) .still,
+  .page[data-alone] .still {
     position: absolute;
     left: calc(var(--u) * var(--still-x));
     top: calc(var(--u) * var(--still-y));
@@ -712,7 +714,8 @@
     mask-composite: intersect;
   }
 
-  :global(html[data-plain]) .still img {
+  :global(html[data-plain]) .still img,
+  .page[data-alone] .still img {
     display: block;
     width: 100%;
     height: auto;
@@ -767,5 +770,145 @@
 @media (min-width: 3600px) and (pointer: fine) {
   .page[data-embed] .board {
     --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
+  }
+}
+
+/* The page Contact has to itself (number 175 of the review of Nov 28, src/components/ContactPage.tsx): this
+   section alone under the site's bar, with no stream. It is first the page a browser with no WebGL is shown above,
+   with the lit plate: the title and the form are there from the start and stay, whatever is made after them, and
+   the pad's kept picture stands where the pad will (the rules for it are with the plain page's, above). */
+.page[data-alone] .title {
+  opacity: 1 !important;
+}
+
+.page[data-alone] .content {
+  pointer-events: auto !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* The live pad is made once that page stands on the screen, and takes its picture's place: it comes on over the
+   whole picture, with the page's own ground behind it, and only then does the picture go. So every place on the
+   page goes from what the picture has there to what the pad has there and passes nothing brighter or darker than
+   the two on the way. The pad's own ground is clear: over the picture without the page's ground behind it, the
+   picture's glow showed through the pad's glow, and round the stone the two together were brighter than either
+   (measured). Under the picture, as the two stand in the page, every edge showed twice. The ground is the page's
+   own colour, and behind the live pad it is not seen. Where the pad is let go (a phone or an iPad that needs its
+   memory back) the picture is there again at once.
+   The picture does not fade. By the time the pad is whole nothing of the picture is seen, and it is cut a tenth
+   of a second after. While it faded the browser kept it as a layer of its own, and the letters the page draws
+   after it lost their coloured edges for as long as the fade took: the foot's small labels on a wide screen, the
+   form's on a narrow one (Chrome's engine on the test machine, measured). */
+.page[data-alone] .pad {
+  opacity: 0;
+}
+
+.page[data-alone] .board[data-live] .pad {
+  opacity: 1;
+  transition: opacity 500ms ease-out;
+}
+
+.page[data-alone] .board[data-live] .still {
+  visibility: hidden;
+  transition: visibility 0s linear 600ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[data-alone] .board[data-live] .pad,
+  .page[data-alone] .board[data-live] .still {
+    transition: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* The board keeps the room the stream had over it on the home page only as far as the screen has room: the
+     stone's foot stands as far over the foot of the screen as it does when the stream lands there (CONTACT.seat in
+     src/contact/board.ts, 78 units under a section 803 tall), and on a screen too short for that the section
+     starts at the top of the page. --bar is how tall the site's bar is over a page drawn on this board
+     (SiteNav.module.css: the same sum). */
+  .page[data-alone] .board,
+  :global(html[data-plain]) .page[data-alone] .board {
+    --screen: 100vh;
+    --lead: max(0px, calc(var(--screen) - var(--u) * 881));
+    --bar: calc(max(var(--nav), calc(min(100vw, 2400px) / 1460 * 66)) + env(safe-area-inset-top, 0px));
+    padding-top: var(--lead);
+  }
+
+  @supports (height: 100svh) {
+    .page[data-alone] .board,
+    :global(html[data-plain]) .page[data-alone] .board {
+      --screen: 100svh;
+    }
+  }
+
+  /* The pad's host ends at the bar's foot. On the home page it reaches up past the top of the screen, which the
+     stream has brought down to the pad by then. This page stands at its top, where the bar has no ground of its
+     own: what rose over the bar's foot stood behind his name. Nothing that broke away is drawn at its host's edge
+     (src/pieces/pad/parts/debris), and the rocket climbs out of its picture at the bar's foot. */
+  .page[data-alone] .pad {
+    top: calc(var(--bar) - var(--lead));
+    height: auto;
+    /* Over its picture, which is after it in the page, and under the plate and the title as before. */
+    z-index: 2;
+    background: var(--bg);
+  }
+
+  /* The picture is drawn lighter only, against the page's ground (the plain page's rule, above). On this page that
+     is done inside the picture's own box, which is given the page's ground for it: pixel for pixel the picture is
+     the same (measured). Drawn lighter against the page itself, the browser holds everything the page drew before
+     it to be under it, the foot among it: while the picture stood, Chrome's engine drew the foot's small labels
+     with plain grey edges, and gave them their coloured edges back the moment the picture went (1,690 pixels by up
+     to 65 levels on the test machine). So the fading at its sides is the image's, and the box is whole. */
+  .page[data-alone] .still {
+    mix-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: var(--bg);
+  }
+
+  .page[data-alone] .still img {
+    mix-blend-mode: lighten;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+@media (max-width: 1099.98px) {
+  /* One column: the title clears the bar. */
+  .page[data-alone] .board {
+    padding-top: calc(var(--nav) + var(--space-6));
+  }
+
+  /* No stream comes down the right edge of this page, so the plate is as wide as its column: kept clear of the
+     stream as on the home page, it stood 314 px wide in a column of 346 on a phone. */
+  .page[data-alone] .plate {
+    margin-right: 0;
+  }
+
+  /* The picture keeps 10 of its 820 units of ground under the foot of the pad's host, and the live pad's host ends
+     where the picture does: the live pad stood that much lower than its picture (5 px on a phone, measured). The
+     picture is drawn that much lower, where the pad will stand. What of it is then under the page's foot is that
+     ground. */
+  .page[data-alone] .still {
+    transform: translateY(calc(100% * 10 / 820));
+  }
+
+  /* The page's ground behind the pad, as far up as its picture stands and a hair over: the picture is 820 units
+     tall to its 700 wide and is drawn 10 lower (above), so its top is 1.157 of its width over the host's foot.
+     The host fades the pad out toward the plate, over the picture's top. On this page that fading is done on the
+     pad's own drawing, which fills the host, and the ground behind it is whole: faded with the pad, the ground
+     let the picture's top show through the pad's, and at the tower's lamp the two together were brighter than
+     either while the pad came (60 levels on a phone, measured). */
+  .page[data-alone] .pad {
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: linear-gradient(to top, var(--bg) calc(var(--w) * 1.16), transparent calc(var(--w) * 1.16));
+  }
+
+  .page[data-alone] .piece.piece {
+    -webkit-mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
+    mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
   }
 }

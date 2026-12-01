@@ -31,6 +31,8 @@ const swap = (file: string): string =>
 // of the window: a screen ahead in every browser, and the browser's own rule where this script has not run.
 // Its room is kept by its width and height, so nothing moves when it comes. The sky and the world are of the first
 // screen and are fetched with it.
+// `shown` is a picture a wide screen is shown too, at once: Contact's own page stands on the pad's picture until
+// the live pad is made (src/components/lab/ContactLab.tsx).
 // Once the first screen is shown (the preloader has left the page and says so, src/world/loading.ts, and a frame has
 // been drawn without it) and the page is next idle, the ones still held back are fetched all the same, one after
 // another in the page's order: a visitor sent far down the page (a find in the page, a dragged scroll bar) lands on a
@@ -64,7 +66,7 @@ if (typeof window !== 'undefined') loading.subscribe(() => {
   gone = is;
 });
 
-export function Still({ name, className, style, below = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean }) {
+export function Still({ name, className, style, below = false, shown = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean; shown?: boolean }) {
   const other = DRAWN_STILLS[name];
   const [drawn, setDrawn] = useState(false);
   const [plain, setPlain] = useState(false);
@@ -95,7 +97,7 @@ export function Still({ name, className, style, below = false }: { name: StillNa
         <source media={`(max-width: ${STILLS_UNDER - 0.02}px)`} srcSet={s.file} suppressHydrationWarning={!!other} />
         {other && <span hidden dangerouslySetInnerHTML={{ __html: `<script>${swap(STILLS[other].file)}</script>` }} />}
         {/* loading stands before src: a page made in the browser sets them in this order, and Firefox fetches at once where it meets src first. It is told to fetch by the word eager, not by taking the mark away: Chromium, until lately, fetched a picture it had held back only at that word. */}
-        <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
+        <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain || shown ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
       </picture>
     </div>
   );
