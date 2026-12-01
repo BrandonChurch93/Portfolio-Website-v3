@@ -1001,7 +1001,8 @@ class PlateRenderer {
     const gl = this.gl!;
     const mask = p.mask!;
     const r = rect ?? p.host.getBoundingClientRect();
-    const L = lamp.get();
+    // A Work card takes the light that rests. Every other plate takes the lamp itself.
+    const L = p.spec.kind === 'card' && p.spec.window ? lamp.plates() : lamp.get();
     const video = p.videoEl && p.videoEl.readyState >= 2;
     // The loop is in the window once it runs and has moved on from its start (frame). Until then the card's own
     // picture is there, which is the loop's first frame: no browser is asked for a frame of a film that waits. A
