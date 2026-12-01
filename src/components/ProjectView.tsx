@@ -13,7 +13,6 @@ import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
 import { Viewer } from './Viewer';
 import { PICTURE_ASPECT } from './WorkCard';
-import { ARRIVE, READ } from './arrive';
 import { POINTER, restPicture, restSize } from './restPicture';
 import styles from './ProjectView.module.css';
 
@@ -76,11 +75,6 @@ function Page({ children }: { children: ReactNode }) {
   }, []);
   return (
     <>
-      {/* Arriving from a card on the page of all his work, its picture grows into the frame (arrive.ts, the
-          visual audit's 92). First in the page, and the link holds the page's first frame until the part after
-          the words has been read: so the words run before anything is drawn. */}
-      <link rel="expect" href={`#${READ}`} blocking="render" />
-      <span hidden dangerouslySetInnerHTML={{ __html: `<script>${ARRIVE}</script><i id="${READ}"></i>` }} />
       <SiteNav here="project" />
       <main ref={page} id={MAIN} className={styles.page} data-room={room.look ?? undefined}>{children}</main>
       <SiteFoot />
