@@ -529,6 +529,10 @@ export function createWorld(): WorldPiece {
         note(under);
         for (const name of last) await make(name);
         if (stage !== live) return;
+        // A picture of the city that came whole in the last frame is owed one frame more, the one that clears the
+        // canvas in front of it. That frame is drawn here: none is drawn while the rest is warmed, and where the
+        // warming began before it the soft city stayed over the whole picture until the warming was over (number 296).
+        if (sharp?.ready() && stale) frame();
         add([...under, ...last]);
         if (sharp?.wanted()) ownStill();
         warming = true;
