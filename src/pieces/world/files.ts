@@ -106,8 +106,10 @@ export async function load(file: string, twice = false): Promise<WorldFile> {
   const both = twice && !handheld();
   let buf = await (both ? shared(file) : fetched(file));
   // A packed file (the letters WRLZ) is unpacked first. One written before files were packed is read as it is,
-  // where it lies: of a file two pieces read, each then takes a copy of its own.
-  if (new DataView(buf).getUint32(0, true) === 0x5a4c5257) buf = await new Response(new Blob([buf.slice(8)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  // where it lies: of a file two pieces read, each then takes a copy of its own. It is unpacked from memory and not
+  // through a Blob: where measured, Safari's engine refused every read of a Blob for as long as it refused new
+  // requests (./asked.ts, number 349), and a part whose file had arrived was left out when it unpacked it then.
+  if (new DataView(buf).getUint32(0, true) === 0x5a4c5257) buf = await new Response(new Response(buf.slice(8)).body!.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
   else if (both) buf = buf.slice(0);
   const head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x444c5257) throw new Error(`${file} is not a world file`);

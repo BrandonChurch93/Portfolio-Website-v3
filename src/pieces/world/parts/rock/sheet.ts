@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { hex, type PaletteName } from '../../../../config/palette';
 import { slice } from '../../../../world/build';
+import { ask } from '../../asked';
 import { CORE, D2R, HOST, SPIRE, VIEW, drawn } from '../../layout';
-import { stamped } from '../../stamp';
 
 // What the rock as pictures of the one view (./pictured.ts, ./drawn.ts) is laid on: a sheet behind the world, which
 // the view's own rays cross where the pictures say, and the reader of those pictures.
@@ -76,7 +76,7 @@ export function sheet(window: readonly [number, number, number, number]): THREE.
 export interface Picture { wide: number; tall: number; data: Uint8Array<ArrayBuffer> }
 
 export async function picture(file: string, madeBy: string): Promise<Picture> {
-  const res = await fetch(stamped(`/world/${file}`));
+  const res = await ask(file);
   if (!res.ok) throw new Error(`The rock's picture ${file} is missing (${res.status}). Make it with: ${madeBy}`);
   const buf = new Uint8Array(await res.arrayBuffer()), head = new DataView(buf.buffer);
   let at = 8, wide = 0, tall = 0;
@@ -91,7 +91,8 @@ export async function picture(file: string, madeBy: string): Promise<Picture> {
     else if (kind === 'IEND') break;
     at += 12 + long;
   }
-  const raw = new Uint8Array(await new Response(new Blob(packed).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  // Unpacked from memory and not through a Blob, as a world file is (../../files.ts).
+  const raw = new Uint8Array(await new Response(new ReadableStream<Uint8Array<ArrayBuffer>>({ start(to) { for (const p of packed) to.enqueue(p); to.close(); } }).pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const row = wide * 4, data = new Uint8Array(row * tall);
   if (raw.length !== (row + 1) * tall) throw new Error(`${file} is not the size it says it is`);
   for (let y = 0; y < tall; y++) {
