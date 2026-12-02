@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type 
 import { PHONE_SIDE } from '../config/site';
 import { cardLinks, type WorkItem } from '../content/work';
 import { besideWindow, CARD, cardPicture, type CardBeside, type CardEdge } from '../metal/mask';
+import { useCarry } from './ending';
 import { Plate } from './Plate';
 import styles from './WorkCard.module.css';
 
@@ -141,6 +142,9 @@ const extra = (label: string, i: number) => i > 0 && first(label) !== label;
 export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Props) {
   const el = useRef<HTMLElement>(null);
   const band = useRef<HTMLDivElement>(null);
+  // A page opened with the address's ending keeps it on the way to the case study (./ending.tsx). The links at the
+  // card's foot leave the site and are as they were.
+  const keep = useCarry();
   const [hover, setHover] = useState({ on: false, x: 0, y: 0, meant: true });
   // How many times the pointer had moved when it came onto the card without moving, or -1 once it was put there.
   const came = useRef(-1);
@@ -292,7 +296,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
             <div className={styles.say}>
               <h3 className={styles.title}>
                 {item.page ? (
-                  <a href={item.page} className={styles.open}>
+                  <a href={keep(item.page)} className={styles.open}>
                     {item.name}
                     <span className="visually-hidden">, case study</span>
                   </a>

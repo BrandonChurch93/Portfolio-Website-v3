@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { Carried } from '../components/ending';
 import { pages } from '../content/site-pages';
 import styles from './plain.module.css';
 
@@ -15,7 +15,7 @@ export default function Broken({ reset }: { error: Error & { digest?: string }; 
       <p className={styles.note}>{p.note}</p>
       <div className={styles.links}>
         <button type="button" className={styles.link} onClick={reset}>{p.again}</button>
-        <Link href="/" className={styles.link}>{p.home} →</Link>
+        <Carried href="/" className={styles.link}>{p.home} →</Carried>
       </div>
     </main>
   );

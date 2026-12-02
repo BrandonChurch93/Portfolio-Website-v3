@@ -7,6 +7,7 @@ import { hero } from '../content/hero';
 import { CONTACT_PAGE, foot, nav as words } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
 import { lamp } from '../lamp/lamp';
+import { useCarry } from './ending';
 import styles from './SiteNav.module.css';
 
 // The navigation (BRIEF.md, Open 34 and 36): the head of the page, flush with the top of the screen, with his name
@@ -27,6 +28,8 @@ export const MAIN = 'main';
 export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | 'contact'; board?: boolean }) {
   const [state, setState] = useState<'top' | 'shown' | 'away'>('top');
   const bar = useRef<HTMLElement>(null);
+  // A page opened with the address's ending keeps it on its links (./ending.tsx).
+  const keep = useCarry();
 
   // The cursor's light as CSS variables, for the rule to catch. On the navigation itself, which is all that reads
   // them: written on the page's root, every element of the page was styled again in every frame the light moved,
@@ -73,11 +76,11 @@ export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | '
       <span className={styles.ground} aria-hidden="true" />
       <span className={styles.rule} aria-hidden="true" />
       <div className={styles.bar}>
-        <Link href={HOME} className={styles.name} aria-current={here === 'home' ? 'page' : undefined} onClick={up(here === 'home')}>{hero.name}</Link>
+        <Link href={keep(HOME)} className={styles.name} aria-current={here === 'home' ? 'page' : undefined} onClick={up(here === 'home')}>{hero.name}</Link>
         {/* It has no arrow: the arrow is the one link's way on or back. On its own page it is marked as the page a
             visitor is on, as the foot marks its links. */}
-        <Link href={CONTACT_PAGE} className={`${styles.link} ${styles.contact}`} aria-current={here === 'contact' ? 'page' : undefined} onClick={up(here === 'contact')}>{foot.contact}</Link>
-        <Link href={to.href} className={styles.link} data-way={to.way}>{to.way === 'back' && arrow}{to.label}{to.way === 'on' && arrow}</Link>
+        <Link href={keep(CONTACT_PAGE)} className={`${styles.link} ${styles.contact}`} aria-current={here === 'contact' ? 'page' : undefined} onClick={up(here === 'contact')}>{foot.contact}</Link>
+        <Link href={keep(to.href)} className={styles.link} data-way={to.way}>{to.way === 'back' && arrow}{to.label}{to.way === 'on' && arrow}</Link>
       </div>
     </nav>
   );
