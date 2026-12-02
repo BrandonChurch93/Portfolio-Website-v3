@@ -1,0 +1,57 @@
+The browser that drew number 287's pictures and reads, read from the running browser's own command line at 08:07:38 UTC on Dec 2 (process 22714, started Wed Dec  2 05:39:15 2026 UTC by rev/b/init31.js, line 47).
+Chrome's engine 158.0.8127.18, headless. No switch of mine is on it: the list below is the test driver's own.
+On it, named and ruled in J-113: --no-sandbox, --enable-unsafe-swiftshader.
+It opened nothing but the site's own pages on 127.0.0.1, port 5353, and one blank page.
+
+45 words:
+
+/home/user/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome
+--disable-field-trial-config
+--disable-background-networking
+--disable-background-timer-throttling
+--disable-backgrounding-occluded-windows
+--disable-back-forward-cache
+--disable-breakpad
+--disable-component-extensions-with-background-pages
+--disable-component-update
+--no-default-browser-check
+--disable-default-apps
+--disable-dev-shm-usage
+--disable-edgeupdater
+--disable-extensions
+--disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion
+--enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies
+--allow-pre-commit-input
+--disable-hang-monitor
+--disable-ipc-flooding-protection
+--disable-popup-blocking
+--disable-prompt-on-repost
+--disable-renderer-backgrounding
+--disable-updater-scheduler
+--force-color-profile=srgb
+--metrics-recording-only
+--no-first-run
+--password-store=basic
+--use-mock-keychain
+--no-service-autorun
+--disable-search-engine-choice-screen
+--unsafely-disable-devtools-self-xss-warnings
+--enable-unsafe-swiftshader
+--edge-skip-compat-layer-relaunch
+--disable-stack-profiler
+--disable-infobars
+--disable-sync
+--do-not-de-elevate
+--headless
+--hide-scrollbars
+--mute-audio
+--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4
+--no-sandbox
+--user-data-dir=/tmp/playwright_chromiumdev_profile-IttedP
+--remote-debugging-pipe
+--no-startup-window
+
+The drawing processes on the machine at that hour (pid, parent, started, command):
+22747 22721 Wed Dec  2 05:39:15 2026 /home/user/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome --type=gpu-process --gpu-recent-crash-count=0 --no-sandbox --disable-dev-shm-usage --disable-breakpad --headless --ozone-platform=headless --use-angle=swif
+25616 25586 Mon Nov 30 05:40:28 2026 /home/user/.cache/ms-playwright/chromium-1254/chrome-linux64/chrome --type=gpu-process --gpu-recent-crash-count=0 --no-sandbox --disable-dev-shm-usage --disable-breakpad --enable-gpu-rasterization --headless --ozone-platfor
+
