@@ -57,6 +57,8 @@ export function PieceView({ name, entrance = false, once, making = false, classN
     let offs: (() => void)[] = [];
     let mounted: Extra | null = null;
     let loading: Promise<void> | null = null;
+    // The piece whose making is in flight, so that it can be let go part way (the clean up at the foot).
+    let half: Extra | null = null;
     let played = false;
     let again = false;
     // For a piece whose graphics the browser takes away (PIECE_LOST). taken: they went while it was being made.
@@ -88,13 +90,19 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       };
       taken = false;
       let failed = false;
+      half = p;
       try {
         await p.mount(h, { tier: tiers.get(), entrance: play, onReady: ready, frame, entranceFrom: play ? entranceFrom : 0 });
       } catch (e) {
         // A making that fails is not tried again, as it never was, unless the graphics have gone from this place.
-        if (!taken && !lost) throw e;
+        // One let go part way may end by failing: that is its end, and it is not thrown on.
+        if (!taken && !lost && alive) throw e;
         failed = true;
       }
+      half = null;
+      // Its place left the page while it was being made, and it was let go then (the clean up at the foot): whatever
+      // it went on to make is let go here. Its place in the budget was given up there, and is not given up again.
+      if (!alive) { try { p.dispose(); } catch { /* half made */ } return; }
       // Its graphics went while it was being made, or it could not be made after they had gone: what there is of it
       // is let go, and it is made again in its turn.
       if (taken || failed) {
@@ -263,6 +271,9 @@ export function PieceView({ name, entrance = false, once, making = false, classN
       clearTimeout(timer);
       offSeen?.();
       beside?.();
+      // A piece still being made is let go now, and not when its making ends: until then it held a context the page
+      // no longer wanted, and the pieces of the layouts that had gone filled the browser's limit.
+      try { half?.dispose(); } catch { /* half made */ }
       stop();
     };
   }, [name, entrance, once]);
