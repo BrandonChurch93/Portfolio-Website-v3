@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-12-02 · No long sheet goes to him: a still is sent in three or four short parts, on his word (Fable, web chat)
+
+- **What he said (11:12 AM, in the web chat, two messages).** "I cannot see the screenshots you're sharing. They are so long that I have to zoom in on them and at that resolution the text is unreadable and everything on there is extremely pixelated instead of sending these ultra long screenshots, you should break them up into three or four." And: "Until then, I can't review the footers and other pics that you're asking for" Recorded whole in `BRIEF.md` (How we work, "No long sheet goes to him") and in `RULES.md` 1.19.
+- **What was done.** The footer's question, number 362, went to him again as four parts of Still 329 (1472 wide; 2633, 3216, 3288 and 3258 tall), cut at the sheet's own section lines with no word and no picture changed, the recommendation moved up into the first part (MEASURED). The chat he keeps his projects in sent him its own three sheets again as nine parts (STATED by that chat). This entry's commit changes `BRIEF.md`, `RULES.md` and this file, and no file the site is built from.
+- **Fable's ruling, and not his words.** What he is sent is at most four parts. A sheet that would take more is not cut for him: a short still is made for him from it and the long sheet stays in the records. That chat set the height: "Where the section lines allow, keep a part to about 2,100 tall or less."
+- **Half finished.** The four parts of Still 329 are taller than that. They stand unless he says they are still hard to read, and then they are cut again (that chat's word). Still 330, the footer on the other screens, has not gone to him in parts. Not yet done when this was written: the new form told to every helper that draws a sheet.
+
 ## 2026-12-01 · Fantasy Weapon Pack 1 moves to 3D art, on his word (Fable, web chat)
 
 - **What he said (about 6:17 PM, in the web chat).** "Also fantasy weapons pack one should be within 3-D assets category not software? Go ahead and get that fixed for me." Recorded in `BRIEF.md` (Work, "Every project that has a film or a build", its "In 3D art, not under Software") and `RULES.md` 5.52.
