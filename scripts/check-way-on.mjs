@@ -7,20 +7,29 @@
 //   node scripts/check-way-on.mjs
 //
 // Prints PASS or FAIL for each page and exits with 1 on any failure.
-import { registerHooks } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-// projects.ts asks for './work' with no ending, as the site's sources do, and Node wants the ending: a file of the
-// site's own that is not found is asked for again as .ts.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    try { return nextResolve(specifier, context); } catch (error) {
-      if (/^\.\.?\//.test(specifier)) return nextResolve(`${specifier}.ts`, context);
-      throw error;
-    }
-  },
-});
-const { projectOf, projects } = await import('../src/content/projects.ts');
-const { ALL_WORK, catalog } = await import('../src/content/work.ts');
+// projects.ts and work.ts are TypeScript, and not every Node the site builds on runs TypeScript as it stands: on
+// Node 20 this check, as first written, did not start. So the repository's own TypeScript first writes the two out
+// as plain scripts, into a folder of the machine's own that is taken away again, and the check reads those.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const plain = mkdtempSync(path.join(tmpdir(), 'check-way-on-'));
+let projectOf, projects, ALL_WORK, catalog;
+try {
+  const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts')], { stdio: 'inherit' });
+  writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
+  const load = createRequire(path.join(plain, 'check.cjs'));
+  ({ projectOf, projects } = load('./projects.js'));
+  ({ ALL_WORK, catalog } = load('./work.js'));
+} finally {
+  rmSync(plain, { recursive: true, force: true });
+}
 
 let failed = 0;
 const check = (name, ok, found) => {
