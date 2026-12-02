@@ -194,6 +194,15 @@ const SEEK_WAIT = 2000;
 // each way, as near what the page asked as that allows. Under least, a button is not taken to have grown.
 const LIFT = { least: 1.004, wait: 60 };
 
+// A button is made at its own size in the page, and never at the size the page shows it at for the moment. Under
+// the pointer or with focus the page grows it, and pressed it shrinks it (MetalButton.module.css), and its box on
+// the screen is that size. Measured in such a moment (the graphics handed back, the grade changed, the window made
+// another size, a button put into the page under a pointer at rest) it was made at that size and kept it: at rest
+// the browser then stretched or shrank its picture to fit, and the larger picture (LIFT) was grown from the wrong
+// start (number 351). A scale does not change its size in the layout. Where its box on the screen is within REST of
+// that, in CSS px, the box is taken as it always was, so a button at rest is measured as before.
+const REST = 0.01;
+
 const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelDepth: 2.4, raise: 2.4, windowDepth: 20 };
 
 // A plate's lean follows the pointer by the clock and not by the frame: in `pace` seconds what is left of the turn
@@ -757,8 +766,22 @@ class PlateRenderer {
     // stroke. His pick from trial 133, Nov 29. At 1x, and at 2x and over, nothing is changed.
     const own = devicePixelRatio || 1;
     const dpr = own > 1 && own < 2 ? own : Math.min(Math.max(own, 2), tiers.get() === 'low' ? 2 : 3);
-    const cssW = Math.round(r.width * 100) / 100;
-    const cssH = Math.round(r.height * 100) / 100;
+    // A button the page has grown or pressed for the moment is measured as it is at rest (REST): by its own size in
+    // the layout, and by the very size it was last made at where that is the same, so it is made again as it was.
+    let bw = r.width;
+    let bh = r.height;
+    if (p.spec.kind === 'control') {
+      const cs = getComputedStyle(p.host);
+      const lw = parseFloat(cs.width);
+      const lh = parseFloat(cs.height);
+      if (lw > 0 && lh > 0 && (Math.abs(bw - lw) > REST || Math.abs(bh - lh) > REST)) {
+        const kept = Math.abs(p.cssW - lw) <= REST && Math.abs(p.cssH - lh) <= REST;
+        bw = kept ? p.cssW : lw;
+        bh = kept ? p.cssH : lh;
+      }
+    }
+    const cssW = Math.round(bw * 100) / 100;
+    const cssH = Math.round(bh * 100) / 100;
     if (cssW < 4 || cssH < 4) return;
     if (cssW === p.cssW && cssH === p.cssH && dpr === p.dpr && p.mask) return;
     p.cssW = cssW;
