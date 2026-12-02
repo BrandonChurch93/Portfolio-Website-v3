@@ -742,12 +742,21 @@ export const STAND_IN_WORD = STAND_IN;
 // out of the sitemap and away from search engines.
 export const standsIn = (slug: string): boolean => !!catalog.flatMap((c) => c.items).find((i) => i.slug === slug)?.standIn;
 
-// A project's page with the card it belongs to, and the projects before and after it in its own category.
+// A project's page with the card it belongs to, and the projects before and after it.
+// The way on passes over stand ins (number 370: the yes of Dec 1 of the chat he keeps his projects in, given in his
+// place and his to overturn). A stand in with no page of its own opens the page of all his work, which under a
+// project's name is a dead end for a visitor. So on a real project's page the two are the nearest real projects in
+// its own category, and where that holds fewer than three, the nearest real projects in the whole order of the page
+// of all his work. A stand in's own page keeps the cards of its category beside it, stand ins among them, as it had.
+// scripts/check-way-on.mjs holds every page to this in npm test.
 export function projectOf(slug: string): { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: WorkItem | null } | null {
   const page = projects.find((p) => p.slug === slug);
-  const among = catalog.find((c) => c.items.some((i) => i.slug === slug))?.items ?? [], at = among.findIndex((i) => i.slug === slug);
+  const own = catalog.find((c) => c.items.some((i) => i.slug === slug))?.items ?? [];
+  const real = (items: WorkItem[]) => items.filter((i) => !i.standIn);
+  const among = own.find((i) => i.slug === slug)?.standIn ? own : real(own).length > 2 ? real(own) : real(catalog.flatMap((c) => c.items));
+  const at = among.findIndex((i) => i.slug === slug);
   if (!page || at < 0) return null;
-  // The way on goes round, so a category of three or more always has a project before and one after.
+  // The way on goes round, so three or more always have a project before and one after.
   const round = among.length > 2, n = among.length;
   return { page, item: among[at], prev: among[at - 1] ?? (round ? among[n - 1] : null), next: among[at + 1] ?? (round ? among[0] : null) };
 }
