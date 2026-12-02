@@ -25,6 +25,9 @@ export const CONTACT = {
   // foot is this far above the foot of the screen as it lands. On a screen too short for all of that (a browser
   // window on a 1080p screen is, by about thirty units) the stone stands lower, as low as keeps `head` clear over
   // the title, and never nearer the foot of the screen than `low`: there the title was cut off as the stream landed.
+  // Since number 338 this seats one column, and Contact's own page. On the home page, where the plate and the rocket
+  // stand side by side, the stream lands sooner, as the whole form comes onto the screen (seat-with-form.ts), and
+  // the screen holds all of this once the page has gone on down.
   seat: 78,
   head: 20,
   low: 10,
