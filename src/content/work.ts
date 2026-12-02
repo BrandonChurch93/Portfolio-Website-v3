@@ -197,23 +197,6 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
-  // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
-  // its source there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects
-  // in, and its repository is to be made private (his words, Nov 29). It is planned for sale on Fab (his words,
-  // Nov 29: "Let's plan to sell this on Fab"): no download and no buy link here until the listing is live, when its
-  // address is added. Its link opens the page that shows how the pack and its film were made.
-  {
-    slug: 'fantasy-weapon-pack-1',
-    name: 'Fantasy Weapon Pack 1',
-    kind: 'Game Asset Pack',
-    year: '2026',
-    line: 'Nineteen fantasy weapons in three sets, built as game-ready assets from approved design masters: real lengths, three levels of detail and 4K textures. A short film shows them built from plain boxes, then revealed on a dark stage.',
-    tags: ['3D Assets', 'Game Art', 'Short Film'],
-    // The loop's first frame is the picture.
-    picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
-    page: `${ALL_WORK}/fantasy-weapon-pack-1`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/fantasy-weapon-pack-1-review-p-4mJ75z6pQgqxE.AcdjfIaQ' }],
-  },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
   // opens the page that shows how the film was made.
@@ -403,6 +386,30 @@ export const played: WorkItem[] = [
   },
 ];
 
+// His 3D art. Fantasy Weapon Pack 1 stands here and not under Software (his word, Dec 1: "fantasy weapons pack one
+// should be within 3-D assets category not software"), under Game asset, the sub category he named on Nov 17. It
+// keeps its own page with its film: a project with a film follows the one formula, whatever its category.
+export const made: WorkItem[] = [
+  // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
+  // its source there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects
+  // in, and its repository is to be made private (his words, Nov 29). It is planned for sale on Fab (his words,
+  // Nov 29: "Let's plan to sell this on Fab"): no download and no buy link here until the listing is live, when its
+  // address is added. Its link opens the page that shows how the pack and its film were made.
+  {
+    slug: 'fantasy-weapon-pack-1',
+    name: 'Fantasy Weapon Pack 1',
+    kind: 'Game Asset Pack',
+    year: '2026',
+    line: 'Nineteen fantasy weapons in three sets, built as game-ready assets from approved design masters: real lengths, three levels of detail and 4K textures. A short film shows them built from plain boxes, then revealed on a dark stage.',
+    tags: ['3D Assets', 'Game Art', 'Short Film'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
+    page: `${ALL_WORK}/fantasy-weapon-pack-1`,
+    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/fantasy-weapon-pack-1-review-p-4mJ75z6pQgqxE.AcdjfIaQ' }],
+    subs: ['Game asset'],
+  },
+];
+
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const games = (n: number): WorkItem[] => count(n).map((n) => standIn('game', 'Game', 'Game', n,
   'A stand in for a game. Its real words go here: what the game is, what it was built in and the one thing in it worth a closer look, in about as many words as a project card carries, and no more than that.',
@@ -417,7 +424,7 @@ const photography = (n: number): WorkItem[] => count(n).map((n) => standIn('phot
 export const categories: WorkCategory[] = [
   { name: 'Software', items: software },
   { name: 'Games', items: [...played, ...games(4 - played.length)] },
-  { name: '3D art', items: art(4) },
+  { name: '3D art', items: [...made, ...art(4 - made.length)] },
   { name: 'Photography', items: photography(4) },
 ];
 
@@ -441,7 +448,6 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
-  'fantasy-weapon-pack-1': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],
@@ -455,6 +461,6 @@ const turn = (items: WorkItem[], subs: readonly string[], kind: (sub: string) =>
 export const catalog: WorkCategory[] = [
   { name: 'Software', items: [...software, ...more].map((item) => ({ ...item, subs: UNDER[item.slug] ?? [] })), subs: [...SUBS.software] },
   { name: 'Games', items: [...played, ...turn(games(6 - played.length), SUBS.games, (sub) => `${sub} game`)], subs: [...SUBS.games] },
-  { name: '3D art', items: turn(art(6), SUBS.art, (sub) => sub), subs: [...SUBS.art] },
+  { name: '3D art', items: [...made, ...turn(art(6 - made.length), SUBS.art, (sub) => sub)], subs: [...SUBS.art] },
   { name: 'Photography', items: photography(6) },
 ];

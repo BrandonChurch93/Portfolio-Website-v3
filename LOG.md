@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
 
+## 2026-12-01 · Fantasy Weapon Pack 1 moves to 3D art, on his word (Fable, web chat)
+
+- **What he said (about 6:17 PM, in the web chat).** "Also fantasy weapons pack one should be within 3-D assets category not software? Go ahead and get that fixed for me." Recorded in `BRIEF.md` (Work, "Every project that has a film or a build", its "In 3D art, not under Software") and `RULES.md` 5.52.
+- **What was done.** One file, `src/content/work.ts`: the project leaves the list of his other software and stands in a list of its own, his 3D art, under Game asset. The home page's 3D art shows it first with three stand ins; the page of all his work shows it first with five. Software on that page holds thirteen, and the wall behind the cards is made for one card fewer (14 where it was 15, counted from the lists). Its address, its page, its film, its picture and its link are as they were. Typecheck and `npm test` exit 0 (MEASURED here).
+- **Fable's ruling, and not his words.** "3-D assets" is read as the bar's 3D art, and the piece keeps its case study page with the film though 3D art's other pieces open the gallery page. The other projects with a film stay under Software, since he named this one only.
+- **Half finished.** The build and one opening of the home page, All Work and this project's page in each engine are read by a helper before it merges.
+
 ## 2026-11-30 · Release 4: the next pieces that ask no question, and the answered ones as each is built (Fable, web chat)
 
 - **What this is.** The branch `release/4`, cut from release 3's head (`719ad67`, pull request 17, open and not merged when this was written). One commit a piece. It carries pieces that ask no question of their own (a fault mended, layout for a screen he named, a mend a visitor cannot see) and, as each is built, the pieces answered in his place that release 3 does not carry. No piece here changes a file under `src/stream`.
