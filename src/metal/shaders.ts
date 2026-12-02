@@ -262,6 +262,34 @@ vec3 spec(vec3 N, vec3 V, vec3 L, vec3 T, vec3 B, float rough, float aniso, vec3
 
 `;
 
+// The buttons' and the cards' own copy of SPEC, letter for letter but for one line: dot(H, V) is held to 1 at most.
+// Where eye, lamp and plate line up it can come a hair over 1 by rounding. pow() is then handed a base under 0,
+// which the shading language leaves undefined, and Safari's and Firefox's engines answered it with black on the
+// test machine (number 357). SPEC itself is left as it was, because the stream's shaders are made of it
+// (src/stream/shaders.ts) and what the stream draws is the stream's to change: should SPEC be given the same line,
+// this copy can go and the light pass can take SPEC again.
+const SPEC_OWN = `float D_aniso(vec3 H, vec3 N, vec3 T, vec3 B, float ax, float ay){
+  float x = dot(H, T) / ax, y = dot(H, B) / ay, z = dot(H, N);
+  float k = x * x + y * y + z * z;
+  return 1.0 / (PI * ax * ay * k * k);
+}
+
+float V_smith(float nl, float nv, float a){
+  float a2 = a * a;
+  return 0.5 / max(nl * sqrt(nv * nv * (1.0 - a2) + a2) + nv * sqrt(nl * nl * (1.0 - a2) + a2), 1e-4);
+}
+
+vec3 spec(vec3 N, vec3 V, vec3 L, vec3 T, vec3 B, float rough, float aniso, vec3 F0){
+  vec3 H = normalize(L + V);
+  float nl = max(dot(N, L), 0.0), nv = max(dot(N, V), 1e-3);
+  float a = max(rough * rough, 0.002);
+  float ax = max(a * (1.0 - aniso * 0.7), 0.0015), ay = min(a * (1.0 + aniso * 2.2), 1.0);
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(H, V), 0.0, 1.0), 5.0);
+  return F * D_aniso(H, N, T, B, ax, ay) * V_smith(nl, nv, a) * nl;
+}
+
+`;
+
 // The light pass, in two forms. A card's is the same light with one difference: most of a card is not metal, and
 // where a point is wholly its face or wholly its picture, none of the metal's light is worked out for it. Every
 // other plate is lit by the first form, which is letter for letter what the approved buttons were lit by.
@@ -315,7 +343,7 @@ uniform sampler2D uLoop;` : `uniform sampler2D uLoop;`}     // a card's loop: th
 uniform float uLoopOn;
 out vec4 frag;
 ${WINDOW}
-${ROOM}${SPEC}// A picture's tones mapped onto the palette's metals, dark to light.
+${ROOM}${SPEC_OWN}// A picture's tones mapped onto the palette's metals, dark to light.
 vec3 ramp(float l){
   vec3 c = mix(uRamp[0], uRamp[1], smoothstep(0.0, 0.3, l));
   c = mix(c, uRamp[2], smoothstep(0.3, 0.62, l));
@@ -665,7 +693,7 @@ ${card ? `      // A card's window before its picture has come is the bronze a p
       under = mix(under, wall, wallSeen);
 `}      // Glass: a faint reflection of the room, and a soft glare where the lamp catches it.
       vec3 G = vec3(0.0, 0.0, 1.0);
-      float fr = 0.04 + 0.96 * pow(1.0 - max(dot(G, V), 0.0), 5.0);
+      float fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(G, V), 0.0, 1.0), 5.0);
       float smudge = 0.0;
       if (uCard < 0.5) smudge = fbm(p / uS * 0.03 + 4.0) * 0.08;
 ${card ? `      vec3 glass = studio(reflect(-V, G), 0.08 + smudge) * fr * 0.4;
