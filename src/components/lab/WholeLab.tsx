@@ -30,6 +30,20 @@ export function WholeLab() {
     return () => hub.dispose();
   }, [hub]);
 
+  // A trial behind a word (number 361), for his look on his own Mac and nothing more: ?ground=one or ?ground=own.
+  // With one of the two, and that word once, the one small stylesheet of that name in public/trial is asked for
+  // (it says what it does) and stays while this page does. No such word, any other value, or the word twice:
+  // nothing is asked for and nothing is added to the page.
+  useEffect(() => {
+    const asked = new URLSearchParams(location.search).getAll('ground');
+    if (asked.length !== 1 || (asked[0] !== 'one' && asked[0] !== 'own')) return;
+    const sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = `/trial/ground-${asked[0]}.css`;
+    document.head.appendChild(sheet);
+    return () => sheet.remove();
+  }, []);
+
   return (
     <>
     {ui && <SiteNav here="home" />}
