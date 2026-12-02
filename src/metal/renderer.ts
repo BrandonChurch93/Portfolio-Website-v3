@@ -212,6 +212,20 @@ const DESIGN_MM = { thick: 3.4, bevel: 5.2, cutDepth: 1.7, cutWall: 0.95, panelD
 // whatever asks whether it is turned (the stream does, of a card) is told no.
 const LEAN = { pace: 0.055, rest: 1e-5 };
 
+// Where frames stay long, a card at rest is lit on every other frame, half the cards on each, as it already is on a
+// screen that draws more than about ninety frames a second (drawAll): a machine that is slow to light a card lights
+// half as many of them a frame. `frame` is the frame that counts as long: 0.09 s of real time from one frame to the
+// next, eleven frames a second or slower. It is the real time and not the clock's step, which is never over a
+// twentieth of a second (CLOCK.maxStep): a figure under that would have its half under a fortieth, and a screen
+// that draws thirty frames a second could not let go once held. The sharing takes hold at the `hold`th long frame in
+// a row, so one slow frame alone, or two, switch nothing on. It lets go at the `free`th frame in a row that came in
+// under half of `frame`, so the first such frame after a hold is still shared. Two frames in a row light both
+// halves and so last, together, at least as long as one frame that lights every card: where that one is long, one
+// of the two is half of it or more, and the shorter frames the sharing itself brings can never end it. A screen
+// that draws 120 frames a second has a frame of 0.0083 s, one that draws 60 of 0.0167 and one that draws 30 of
+// 0.0333: all under that half, so on them it cannot take hold, and it lets go at their second frame.
+const SLOW = { frame: 0.09, hold: 3, free: 2 };
+
 // The one plate renderer: a single WebGL2 context, off the page, that draws every plate and copies it to the plate's
 // own canvas. Plates bake once per size and redraw only when the lamp, their place in the viewport, the stream or
 // their tilt changed.
@@ -272,6 +286,10 @@ class PlateRenderer {
   private started = false;
   private still = false;
   private odd = false;
+  // Frames that stay long (SLOW): when the last frame was drawn, in ms, whether the sharing holds, and how many frames
+  // in a row have counted toward its taking hold or its letting go. The first frame has none before it to be timed
+  // from, and counts for nothing.
+  private slow = { at: Infinity, on: false, run: 0 };
   private rects = new Map<Plate, DOMRect>();
   private broken = false;
   private fontsReady: Promise<unknown> | null = null;
@@ -1128,11 +1146,20 @@ class PlateRenderer {
     // other frame, half the cards on each: the lamp's light on it is still followed sixty times a second, and the
     // cost of lighting four cards a frame is halved. A card that is awake or turning is lit every frame.
     const quick = dt > 0 && dt < 0.011;
+    // Where frames stay long the same sharing holds (SLOW). A frame in which no time has passed by the clock, as
+    // every frame of a frozen clock is, counts for nothing and is not shared: a still shows every card lit.
+    const s = this.slow, real = (t0 - s.at) / 1000;
+    s.at = t0;
+    if (dt > 0) {
+      s.run = (s.on ? real < SLOW.frame / 2 : real >= SLOW.frame) ? s.run + 1 : 0;
+      if (s.run >= (s.on ? SLOW.free : SLOW.hold)) { s.on = !s.on; s.run = 0; }
+    }
+    const share = quick || (dt > 0 && s.on);
     this.odd = !this.odd;
     let nth = 0;
     for (const [p, r] of this.rects) {
       if (!p.shown || !this.plates.has(p)) continue;
-      if (quick && p.area && p.sig && p.hover.v === 0 && p.hover.goal === 0 && !p.wiping && Math.abs(p.tilt.x) + Math.abs(p.tilt.y) < 1e-4 && (nth++ % 2 === 0) === this.odd) continue;
+      if (share && p.area && p.sig && p.hover.v === 0 && p.hover.goal === 0 && !p.wiping && Math.abs(p.tilt.x) + Math.abs(p.tilt.y) < 1e-4 && (nth++ % 2 === 0) === this.odd) continue;
       this.draw(p, false, r);
     }
     this.frameMs += performance.now() - t0;
