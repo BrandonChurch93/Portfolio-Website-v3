@@ -6,13 +6,14 @@ import { WAKE, advance, asleep, band, blanksOn, edge, veil, type Band, type Star
 import type { PadPiece } from '../pieces/pad/index';
 import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed, climbs } from '../pieces/pad/layout';
 import { STREAM } from '../stream/config';
-import type { Box, Rail } from '../stream/route';
+import type { Box, Rail, Route } from '../stream/route';
 import { routeThroughContact } from '../stream/route-contact';
 import type { StreamHost } from '../skills/stage';
 import { mountStream, type PlanContext, type Planned, type StreamHandle } from '../stream/stream';
 import { clock } from '../world/clock';
 import { tiers } from '../world/tier';
 import { BOARD, CONTACT, LANDS, SHOW, highAt, onBoard, seatOn } from './board';
+import type { SeatWithForm } from './seat-with-form';
 
 // What the stream does to Contact. The page lays the section out. This hands the stream's planner the places
 // (plan), and in every frame the stream draws it runs what the landing sets going (frame): the plate woken by its
@@ -73,6 +74,9 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
   let size = { hw: 1, hh: 1, unit: 1 }, wore = '', held: number | null = null;
   let pointerOn = false, focusOn = false, entered: Start = [0, 0, -1, 0];
   let keepOff: Box[] = [], k = 1;
+  // A draft, off for every visitor: here only once the address has asked for it and its file has been fetched (see
+  // under mountStream, below).
+  let withForm: SeatWithForm | null = null;
   // Where the route lands and where it comes in, on the page, for the light the stream's end lays on the blank.
   let route = { x0: 0, x1: 0, y1: 0, l: 0, t: 0 }, origin = { x: 0, y: 0 };
 
@@ -108,7 +112,12 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // Where the page itself is in the document, so a place on it can be told to a plate as a place on the screen.
     const pr = parts.page.getBoundingClientRect();
     origin = { x: pr.left + scrollX, y: pr.top + scrollY };
-    const way = routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat: mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k, rests });
+    // The seat is where the foot of the screen stands on the page as the stream lands: the stone's foot is seatOn
+    // above it. With the draft it is the foot of the form, where the plate and the rocket stand side by side and the
+    // stream comes down into Contact from the page above (c.from): the home page. Contact's own page has no stream
+    // to land (alone.ts): it keeps the seat it has, and with it the count of its launch.
+    const make = (seat: number): Route => routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat, rests });
+    const way = withForm && !narrow && c.from ? withForm(make, c, content, top, k) : make(mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k);
     // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
     // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
     // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window
@@ -226,6 +235,11 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
   lamp.bind();
   tiers.detect();
   stream = host ? host(plan) : mountStream(parts.page, { plan });
+  // A draft, off for every visitor: the rocket takes off as soon as the form is whole on the screen. The address
+  // alone asks for it, ?takeoff=form. Only then is its file fetched (seat-with-form.ts), and the stream plans again
+  // once it is there. If it cannot be fetched the page stays as every visitor has it. The word is not `launch`: the
+  // pad reads ?launch=2.3 as the seconds to hold a launch at (src/pieces/pad/index.ts).
+  if (new URLSearchParams(location.search).get('takeoff') === 'form') void import('./seat-with-form').then((m) => { if (disposed) return; withForm = m.seatWithForm(CONTACT, STREAM); stream?.replan(); }).catch(() => undefined);
 
   return {
     dispose() {
