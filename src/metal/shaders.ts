@@ -256,7 +256,7 @@ vec3 spec(vec3 N, vec3 V, vec3 L, vec3 T, vec3 B, float rough, float aniso, vec3
   float nl = max(dot(N, L), 0.0), nv = max(dot(N, V), 1e-3);
   float a = max(rough * rough, 0.002);
   float ax = max(a * (1.0 - aniso * 0.7), 0.0015), ay = min(a * (1.0 + aniso * 2.2), 1.0);
-  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(H, V), 0.0, 1.0), 5.0);
   return F * D_aniso(H, N, T, B, ax, ay) * V_smith(nl, nv, a) * nl;
 }
 
@@ -665,7 +665,7 @@ ${card ? `      // A card's window before its picture has come is the bronze a p
       under = mix(under, wall, wallSeen);
 `}      // Glass: a faint reflection of the room, and a soft glare where the lamp catches it.
       vec3 G = vec3(0.0, 0.0, 1.0);
-      float fr = 0.04 + 0.96 * pow(1.0 - max(dot(G, V), 0.0), 5.0);
+      float fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(G, V), 0.0, 1.0), 5.0);
       float smudge = 0.0;
       if (uCard < 0.5) smudge = fbm(p / uS * 0.03 + 4.0) * 0.08;
 ${card ? `      vec3 glass = studio(reflect(-V, G), 0.08 + smudge) * fr * 0.4;
