@@ -14,4 +14,6 @@ By plain fetch at 2:46:04 PM MT, with his own link's words on the address: the h
 
 ## 3. A push to a records branch
 
-This commit is the first push. It is made on `records/sheets-dec-2`, a branch cut before 392, which does not hold `vercel.json`. What the host does with it is written here in the next commit.
+The first push, commit 949c7ff, at 2:46:52 PM MT, on `records/sheets-dec-2`, a branch cut before 392 that did not hold `vercel.json`: the host's line came 2 seconds later, Vercel, pending, "Vercel is deploying your app". So the host reads the file from the pushed branch's own commit and not from main, and a records branch cut before 392 is deployed as before until the file is in it. That was UNKNOWN and is now MEASURED.
+
+The second push is this commit: the same branch with main's `vercel.json` added to it, the same bytes (sha256 2a453dfa78c76d6a5acc1030739421d51808f9883c5281825061d5243a23fc20). What the host does with it is written here in the next commit.
