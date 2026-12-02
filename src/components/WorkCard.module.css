@@ -324,6 +324,7 @@
 @media (forced-colors: active) {
   .links a:focus-visible {
     outline: none;
+    filter: none;
   }
 
   .links a:focus-visible::after {
@@ -332,6 +333,9 @@
     inset: 4px 4px calc(var(--u) * 6 + 5px);
     border-radius: calc(var(--radius-1) - 4px);
     outline: 2px solid LinkText;
+    /* The edge of the palette's ground (global.css) is on this box and not on the link: on the link it also went
+       round the backing a contrast theme lays under the link's words, and ran into one patch with it. */
+    filter: drop-shadow(2px 0 0 Canvas) drop-shadow(-2px 0 0 Canvas) drop-shadow(0 2px 0 Canvas) drop-shadow(0 -2px 0 Canvas);
     pointer-events: none;
   }
 }
