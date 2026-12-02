@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SPIRE } from '../layout';
+import { askPicture } from '../asked';
 import { load, mesh } from '../files';
 import type { PartFactory } from '../part';
 import { stamped } from '../stamp';
@@ -20,7 +21,7 @@ export const build: PartFactory = async (ctx) => {
   const group = new THREE.Group();
   const [file, map] = await Promise.all([
     load(FILE),
-    new THREE.TextureLoader().loadAsync(stamped(`/world/${WINDOWS}`)).then((t) => {
+    askPicture(stamped(`/world/${WINDOWS}`)).then((t) => {
       t.colorSpace = THREE.NoColorSpace;
       t.magFilter = THREE.NearestFilter;
       t.minFilter = THREE.LinearMipmapLinearFilter;
