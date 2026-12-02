@@ -7,6 +7,7 @@ import type { GalleryPage, ProjectPage, StudyPage } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
 import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
 import { lamp } from '../lamp/lamp';
+import { useCarry } from './ending';
 import { Framed } from './Framed';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
@@ -184,8 +185,10 @@ function WayPicture({ to }: { to: WorkItem }) {
 }
 
 function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) {
+  // A page opened with the address's ending keeps it on the way on (./ending.tsx).
+  const keep = useCarry();
   const way = (to: WorkItem | null, label: string, side: 'prev' | 'next') => to && (
-    <a href={reach(to)} className={styles.way} data-side={side}>
+    <a href={keep(reach(to))} className={styles.way} data-side={side}>
       <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} /></Framed>
       <span className={styles.wayLabel}>{side === 'prev' ? '← ' : ''}{label}{side === 'next' ? ' →' : ''}</span>
       <span className={styles.wayName}>{to.name}</span>

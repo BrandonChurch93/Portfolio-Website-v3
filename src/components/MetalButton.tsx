@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
+import { useCarry } from './ending';
 import { Plate } from './Plate';
 import { useAway } from './useAway';
 import styles from './MetalButton.module.css';
@@ -30,6 +31,7 @@ const OUT_CHARS = 1.6;
 export function MetalButton({ label, variant = 'primary', href, out, download, onClick, submit, disabled, className }: Props) {
   const [hover, setHover] = useState({ on: false, x: 0, y: 0 });
   const away = useAway();
+  const keep = useCarry();
   const on = {
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
       const r = e.currentTarget.getBoundingClientRect();
@@ -61,5 +63,6 @@ export function MetalButton({ label, variant = 'primary', href, out, download, o
   }
   if (download || /^mailto:/.test(href)) return <a href={href} download={download || undefined} {...shared}>{face}</a>;
   // A link to another page of this site, pressed as a link of the foot is (./useAway.ts): it opens in its place.
-  return <Link href={href} onClick={away(href)} {...shared}>{face}</Link>;
+  // A page opened with the address's ending keeps it on the link and on the going (./ending.tsx).
+  return <Link href={keep(href)} onClick={away(keep(href))} {...shared}>{face}</Link>;
 }

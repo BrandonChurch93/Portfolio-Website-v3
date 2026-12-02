@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Drift } from '../components/Drift';
+import { Carried } from '../components/ending';
 import { SiteFoot } from '../components/SiteFoot';
 import { MAIN, SiteNav } from '../components/SiteNav';
 import type { Adrift } from '../config/debris';
@@ -33,7 +33,7 @@ export default function NotFound() {
         <h1 className={styles.title}>{p.title}</h1>
         <p className={styles.note}>{p.note}</p>
         <div className={styles.links}>
-          <Link href={HOME} className={styles.link}>{p.home} →</Link>
+          <Carried href={HOME} className={styles.link}>{p.home} →</Carried>
         </div>
       </main>
       <SiteFoot />

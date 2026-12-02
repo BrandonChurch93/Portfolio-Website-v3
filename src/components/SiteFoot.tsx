@@ -7,6 +7,7 @@ import { contact } from '../content/contact';
 import { hero } from '../content/hero';
 import { CONTACT_PAGE, foot as words, nav } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
+import { useCarry } from './ending';
 import { FootLight } from './FootLight';
 import { aside, useAway } from './useAway';
 import styles from './SiteFoot.module.css';
@@ -37,6 +38,10 @@ function land(place: HTMLElement | null) {
 // over it does. board: another page drawn on that board (Contact's own) keeps the foot to the board's width.
 export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'page' | 'contact'; board?: boolean }) {
   const away = useAway();
+  // A page opened with the address's ending keeps it on the links to this site's pages, and on the going that is
+  // done for them here (./ending.tsx). The links that leave the site and the file handed for download are as they
+  // were.
+  const keep = useCarry();
   const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
   // The page goes up and the keyboard goes up with it, to the start of the page's main block, where the page's own
   // "Skip to content" puts it: the next Tab is the first control of the page's content, and Shift and Tab the last
@@ -77,7 +82,7 @@ export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'p
       <div className={styles.group}>
         <p className={styles.label} id="foot-site">{words.site}</p>
         <ul aria-labelledby="foot-site">
-          {site.map((l) => <li key={l.label}><Link href={l.href} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : away(l.href)}>{l.label}</Link></li>)}
+          {site.map((l) => <li key={l.label}><Link href={keep(l.href)} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : away(keep(l.href))}>{l.label}</Link></li>)}
         </ul>
       </div>
       <div className={styles.group}>
