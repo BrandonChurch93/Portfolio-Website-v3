@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { unshown } from '../../../../world/tone';
 import { askPicture } from '../../asked';
-import { CORE, DRAWN, HOST, SCALE, SOURCE, SPIRE, VIEW, drawn, isDrawn } from '../../layout';
+import { CORE, DRAWN, HOST, SCALE, SOURCE, SPIRE, VIEW, drawn, isDrawn, isNewLook } from '../../layout';
 import { load, mesh } from '../../files';
 import { WARM, color, world } from '../../light';
 import type { PartFactory, PartState } from '../../part';
 import { stamped } from '../../stamp';
 import { embers } from './embers';
 import { CHANCE, GLINTS, SAND_EDGE, falls } from './falls';
-import { CE, EYE, MOST, SE, SWING_GLSL, picture, seen, sheet as laid, texture } from './sheet';
+import { CE, EYE, MOST, SE, SURGE, SWING_GLSL, picture, seen, sheet as laid, texture } from './sheet';
 import { STREAM } from './stone';
 
 // The world as picture 10 has it (?look=d): the torn planet under the land, and the dunes, as that picture drew
@@ -56,6 +56,21 @@ const LAMP = { lift: 114, near: 174, own: 2.4, turn: 0.7, any: 0.114, matter: [0
 // it hardly dims when its light is cut by half, so as it cools its color turns as well, `turns` of the way from
 // the picture's pale to the palette's flame at the same brightness: pale where the heat is, orange where it is not.
 const HEAT = { box: [140, 268, 430, 730], eases: 10, long: 50, rate: 0.4, fine: 2.7, share: 0.35, edge: [0.25, 0.75], low: 0.55, full: 1.15, soft: 5, glow: 4, fed: [4, 2.5], turns: 0.85 } as const;
+// In the new look (?look=d&sky=deep; number 116 on the list), during the surge the core's light casts shadows that
+// lean away from the core. A place is hidden from the core by what stands more than `clear` units over the line from
+// it to the core, in full at `hid`, looked for in `steps` places along the nearest `reach` units of that line,
+// closest together near the place. The core's light is taken to stand `lift` units over the picture where the ball
+// is drawn. A shadowed face gets `keeps` less of the surge, all of it at 1, and at the surge's height is `dips`
+// darker than at rest. It is looked for only while the surge is over `from` of its strength: at rest the face is
+// worked as it was before this, by the same sum.
+// The heights are read from the picture's smaller, smoothed copies, never from the picture itself. The picture
+// stores a height in 256 levels, one level being `relief` / 255 units, and is packed with loss, so from pixel to
+// pixel a height jumps by a level or two with no ridge there, and a hard test of it gave a speckle. A place's own
+// height is read `fine` copies down (each copy half the last), and the height at each place looked at from the copy
+// whose pixels are as wide as the gap back to the place looked at before it, less `tight` copies and no smaller than
+// `coarse`, so no ridge falls between two of them and a far ridge casts a softer edge than a near. Nothing is made or
+// kept for it: the copies are the ones the picture already has.
+const LEAN = { keeps: 1, dips: 0.25, clear: 2.5, hid: 12, steps: 14, reach: 260, lift: 0, from: 0.04, fine: 2, tight: 1, coarse: 5 } as const;
 // The sand thins out over the city's ground in grains this many to a unit.
 const GRAINS = 4;
 // The dunes glitter under the cursor: grains this many to a unit, this share of them able to. A
@@ -119,22 +134,24 @@ export function castsOnly(o: THREE.Mesh): void {
   o.onAfterShadow = () => g.setDrawRange(0, 0);
 }
 
-const VERT = /* glsl */ `
+const vert = (lean: boolean): string => /* glsl */ `
 attribute vec3 aim;
 uniform sampler2D uForm;
 uniform vec3 uLamp;
 varying vec2 vUv;
 varying vec3 vAim;
-varying float vLampHigh;
+varying float vLampHigh;${lean ? `
+varying float vCoreHigh;` : ''}
 void main() {
-	vUv = uv;
+	vUv = uv;${lean ? `
+	vCoreHigh = textureLod( uForm, ${`vec2( ${f((HOST.wide / 2 - BOX[0]) / BOX[2])}, ${f((CORE_DOWN - BOX[1]) / BOX[3])} )`}, 4.0 ).b * ${f(DRAWN.relief)} + ${f(LEAN.lift)};` : ''}
 	vAim = aim;
 	vec2 at = ( uLamp.xy - ${`vec2( ${f(BOX[0])}, ${f(BOX[1])} )`} ) / ${`vec2( ${f(BOX[2])}, ${f(BOX[3])} )`};
 	vLampHigh = textureLod( uForm, clamp( at, 0.0, 1.0 ), 5.0 ).b * ${f(DRAWN.relief)} + ${f(LAMP.lift)};
 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
 }`;
 
-const FRAG = /* glsl */ `
+const frag = (lean: boolean): string => /* glsl */ `
 uniform sampler2D uTone;
 uniform sampler2D uForm;
 uniform sampler2D uLight;
@@ -147,7 +164,8 @@ uniform vec2 uSurge;
 uniform vec3 uLamp;
 varying vec2 vUv;
 varying vec3 vAim;
-varying float vLampHigh;
+varying float vLampHigh;${lean ? `
+varying float vCoreHigh;` : ''}
 const vec3 EYE = ${v3([EYE.x, EYE.y, EYE.z])};
 const vec3 CORE = ${v3(CORE.at)};
 const vec3 LUMA = ${v3(LUMA)};
@@ -178,8 +196,30 @@ void main() {
 	float matter = smoothstep( ${f(LAMP.matter[0])}, ${f(LAMP.matter[1])}, dot( textureLod( uTone, vUv, 3.0 ).rgb, LUMA ) );
 
 	vec3 out3 = p - CORE;
-	float dist = length( out3 );
-	c *= 1.0 + ${f(SWING)} * light.r * ( uCoreLevel * coreSwing( out3 / max( dist, 1e-3 ), dist ) - 1.0 );
+	float dist = length( out3 );${lean ? `
+	float surge = uSurge.x * exp( - uSurge.y / ${f(SURGE.lasts)} );
+	if ( surge > ${f(LEAN.from)} ) {
+		float leans = 0.0;
+		if ( light.r > 0.004 ) {
+			float z = textureLod( uForm, vUv, ${f(LEAN.fine)} ).b * ${f(DRAWN.relief)};
+			vec3 q = vec3( vec2( ${f(HOST.wide / 2)}, ${f(CORE_DOWN)} ) - at, vCoreHigh - z );
+			float far = length( q.xy ), most = min( 0.96, ${f(LEAN.reach)} / max( far, 1.0 ) );
+			for ( int i = 1; i <= ${LEAN.steps}; i ++ ) {
+				float k = float( i ) / ${f(LEAN.steps)}, t = k * k * most;
+				float gap = ( 2.0 * float( i ) - 1.0 ) / ${f(LEAN.steps * LEAN.steps)} * most * far * ${f(DRAWN.ppu)};
+				float zz = textureLod( uForm, vUv + q.xy * t / BOX.zw, clamp( log2( gap ) - ${f(LEAN.tight)}, ${f(LEAN.fine)}, ${f(LEAN.coarse)} ) ).b * ${f(DRAWN.relief)};
+				leans = max( leans, clamp( ( zz - z - q.z * t - ${f(LEAN.clear)} ) / ${f(LEAN.hid - LEAN.clear)}, 0.0, 1.0 ) );
+			}
+			leans *= smoothstep( ${f(CORE.r * 0.9)}, ${f(CORE.r * 1.5)}, far );
+		}
+		float front = ( dist - ${f(CORE.r)} - ${f(SURGE.speed)} * uSurge.y ) / ${f(SURGE.thick)};
+		float surged = surge * ( ${f(SURGE.power)} * exp( - front * front ) + ${f(SURGE.lift)} );
+		c *= 1.0 + ${f(SWING)} * light.r * ( uCoreLevel * ( coreSwing( out3 / max( dist, 1e-3 ), dist ) - ${f(LEAN.keeps)} * leans * surged ) - 1.0 );
+		c *= 1.0 - ${f(LEAN.dips)} * leans * min( 1.0, surge * 1.6 ) * smoothstep( 0.0, 0.25, light.r );
+	} else {
+		c *= 1.0 + ${f(SWING)} * light.r * ( uCoreLevel * coreSwing( out3 / max( dist, 1e-3 ), dist ) - 1.0 );
+	}` : `
+	c *= 1.0 + ${f(SWING)} * light.r * ( uCoreLevel * coreSwing( out3 / max( dist, 1e-3 ), dist ) - 1.0 );`}
 	{
 		vec2 from = smoothstep( ${`vec2( ${f(HEAT.box[0] - HEAT.eases)}, ${f(HEAT.box[2] - HEAT.eases)} )`}, ${`vec2( ${f(HEAT.box[0])}, ${f(HEAT.box[2])} )`}, at ), to = 1.0 - smoothstep( ${`vec2( ${f(HEAT.box[1])}, ${f(HEAT.box[3])} )`}, ${`vec2( ${f(HEAT.box[1] + HEAT.eases)}, ${f(HEAT.box[3] + HEAT.eases)} )`}, at );
 		float within = from.x * from.y * to.x * to.y;
@@ -278,7 +318,8 @@ export const build: PartFactory = async (ctx) => {
     uProject: { value: new THREE.Vector2() }, uTime: { value: 0 }, uSurge: { value: new THREE.Vector2(0, 60) },
     uLamp: { value: new THREE.Vector3() },
   };
-  const m = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, depthFunc: THREE.LessEqualDepth });
+  const lean = isNewLook(ctx.query);
+  const m = new THREE.ShaderMaterial({ uniforms, vertexShader: vert(lean), fragmentShader: frag(lean), depthFunc: THREE.LessEqualDepth });
   const face = new THREE.Mesh(sheet, m);
   face.frustumCulled = false;
   face.renderOrder = -1e6 + 1;

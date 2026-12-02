@@ -19,7 +19,7 @@ const DRIFT = [
 ] as const;
 // The surge when the stream sets off: a front of light that leaves the core and crosses the hollow, how fast, in
 // units a second, how thick, how strong, and how long it and the lift of the whole hollow behind it last.
-const SURGE = { speed: 380, thick: 110, power: 0.7, lasts: 1.15, lift: 0.22 } as const;
+export const SURGE = { speed: 380, thick: 110, power: 0.7, lasts: 1.15, lift: 0.22 } as const;
 const f = (n: number): string => n.toFixed(4);
 const v3 = (a: readonly number[]): string => `vec3( ${a.map(f).join(', ')} )`;
 // float coreSwing( vec3 dir, float dist ): what the core's light is times at a place, by the way to it from the core
