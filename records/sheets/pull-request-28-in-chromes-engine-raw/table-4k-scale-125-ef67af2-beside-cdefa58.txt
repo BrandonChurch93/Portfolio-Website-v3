@@ -1,0 +1,98 @@
+main at ef67af2: /tmp/pp/heads-4k125-main/a
+main at cdefa58: /tmp/pp/heads-4k125-main/b
+main at ef67af2: http://127.0.0.1:5381{'step': 5.6625, 'points': [2770, 1110], 'sha': ['7c6c48b6fa8945bf', 'c3a3570dcfdeab27']} 3072x1728 at 1.25 | tier high tierFirst True | world first 72646 ms | errors 0 | doc 3057x13658 | stream on | stations 8
+main at cdefa58: http://127.0.0.1:5381{'step': 5.6625, 'points': [2770, 1110], 'sha': ['7c6c48b6fa8945bf', 'c3a3570dcfdeab27']} 3072x1728 at 1.25 | tier high tierFirst True | world first 55780 ms | errors 0 | doc 3057x13658 | stream on | stations 8
+
+ONCE FOR THE LOAD
+route step: 5.6625 and 5.6625
+route side 0: 2770 points | differ 0 | most across 0.0000 | most down 0.0000 | furthest at point 0: (1528.40, 2124.43) and (1528.40, 2124.43) | first point (1528.40, 2124.43) and (1528.40, 2124.43)
+route side 1: 1110 points | differ 0 | most across 0.0000 | most down 0.0000 | furthest at point 0: (1528.40, 2124.43) and (1528.40, 2124.43) | first point (1528.40, 2124.43) and (1528.40, 2124.43)
+landings: 19 and 19
+   0 strike side 0 at (1531.86, 4344.06) s 2220.93 | moved across +0.0000 down +0.0000 along +0.0000
+   1 land   side 0 at (1077.39, 4616.74) s 2842.57 | moved across +0.0000 down +0.0000 along +0.0000
+   2 land   side 0 at (914.79, 4866.63) s 3182.32 | moved across +0.0000 down +0.0000 along +0.0000
+   3 post   side 0 at (611.68, 5543.94) s 4014.71 | moved across +0.0000 down +0.0000 along +0.0000
+   4 side   side 0 at (809.09, 6031.99) s 4592.29 | moved across +0.0000 down +0.0000 along +0.0000
+   5 rail   side 0 at (674.60, 6637.41) s 5209.50 | moved across +0.0000 down +0.0000 along +0.0000
+   6 land   side 1 at (1979.41, 4616.74) s 2842.57 | moved across +0.0000 down +0.0000 along +0.0000
+   7 land   side 1 at (2142.01, 4866.63) s 3182.32 | moved across +0.0000 down +0.0000 along +0.0000
+   8 post   side 1 at (2445.12, 5543.94) s 4014.71 | moved across +0.0000 down +0.0000 along +0.0000
+   9 side   side 1 at (2247.71, 6031.99) s 4592.29 | moved across +0.0000 down +0.0000 along +0.0000
+  10 rail   side 1 at (2382.20, 6637.41) s 5209.50 | moved across +0.0000 down +0.0000 along +0.0000
+  11 meet   side 0 at (1528.40, 6756.69) s 6053.21 | moved across +0.0000 down +0.0000 along +0.0000
+  12 side   side 0 at (896.18, 7813.62) s 7395.22 | moved across +0.0000 down +0.0000 along +0.0000
+  13 side   side 0 at (622.83, 9022.07) s 8975.06 | moved across +0.0000 down +0.0000 along +0.0000
+  14 side   side 0 at (622.83, 9350.51) s 9360.11 | moved across +0.0000 down +0.0000 along +0.0000
+  15 side   side 0 at (622.83, 9646.39) s 9711.19 | moved across +0.0000 down +0.0000 along +0.0000
+  16 side   side 0 at (532.24, 9932.42) s 10028.29 | moved across +0.0000 down +0.0000 along +0.0000
+  17 side   side 0 at (2506.10, 10053.34) s 12004.50 | moved across +0.0000 down +0.0000 along +0.0000
+  18 land   side 0 at (1456.07, 13358.15) s 15673.80 | moved across +0.0000 down +0.0000 along +0.0000
+unit: same
+split: same
+join: same
+boxes: same
+posts: same
+rails: same
+stops: same
+rows: same
+cues: same
+page sections (top, height, left, width): same
+
+AT EACH STATION
+station 00 | scroll 0 and 0 | steady in its own load: True/True and True/True
+  whole screen: 47,036 of 8,294,400 differ (14,117 by more than 2 levels), most 123 levels, inside across 1202.4 to 1854.4, down 783.2 to 852.8
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (streaks): 10410 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 01 | scroll 1728 and 1728 | steady in its own load: True/True and True/True
+  whole screen: 0 of 8,294,400 differ
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 1968 floats, 0 differ
+  numbers sent (core and small streams): 3080 floats, 0 differ
+  numbers sent (streaks): 11070 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 02 | scroll 3456 and 3456 | steady in its own load: True/True and True/True
+  whole screen: 244,014 of 8,294,400 differ (66,356 by more than 2 levels), most 73 levels, inside across 805.6 to 2251.2, down 1406.4 to 1728.0
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 8032 floats, 0 differ
+  numbers sent (core and small streams): 8140 floats, 0 differ
+  numbers sent (streaks): 26520 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 03 | scroll 5184 and 5184 | steady in its own load: True/True and True/True
+  whole screen: 1,064,537 of 8,294,400 differ (142,920 by more than 2 levels), most 155 levels, inside across 805.6 to 2252.8, down 0.0 to 1452.0
+  stream alone: 32,232 of 8,294,400 differ (9,490 by more than 2 levels), most 58 levels, inside across 805.6 to 2252.8, down 0.0 to 1292.8
+  numbers sent (shards): 10048 floats, 0 differ
+  numbers sent (core and small streams): 8940 floats, 0 differ
+  numbers sent (streaks): 33180 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 04 | scroll 6912 and 6912 | steady in its own load: True/True and True/True
+  whole screen: 0 of 8,294,400 differ
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 6368 floats, 0 differ
+  numbers sent (core and small streams): 7980 floats, 0 differ
+  numbers sent (streaks): 27960 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 05 | scroll 8640 and 8640 | steady in its own load: True/True and True/True
+  whole screen: 0 of 8,294,400 differ
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 2496 floats, 0 differ
+  numbers sent (core and small streams): 6190 floats, 0 differ
+  numbers sent (streaks): 31890 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 06 | scroll 10368 and 10368 | steady in its own load: True/True and True/True
+  whole screen: 0 of 8,294,400 differ
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 1504 floats, 0 differ
+  numbers sent (core and small streams): 6690 floats, 0 differ
+  numbers sent (streaks): 36150 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+station 07 | scroll 11930.400390625 and 11930.400390625 | steady in its own load: True/True and True/True
+  whole screen: 347,384 of 8,294,400 differ (40,902 by more than 2 levels), most 164 levels, inside across 1645.6 to 2495.2, down 601.6 to 1441.6
+  stream alone: 0 of 8,294,400 differ
+  numbers sent (shards): 3200 floats, 0 differ
+  numbers sent (core and small streams): 6370 floats, 0 differ
+  numbers sent (streaks): 37950 floats, 0 differ
+  what the page says of the stream here (head, energy, shards, sparks, loose, riders, count, its canvas): same
+
+TOTALS | whole screen px that differ: 1,702,971 | stream alone px that differ: 32,232 | numbers sent that differ: 0 | stations where the page's own account differs: 0
+heads-4k125-main | the stream's canvas from its own bytes: read on both sides at 8 stations [0, 1, 2, 3, 4, 5, 6, 7]; the same sha256 (on black and on white) at 7; differ at [3]; size [(3821, 2435)]; 0: 7277f64afaf88b43 318c5344915dc84c; 1: 8e73446c7e5f8a8c b85239a40d41153b; 2: 576a049cad7d6dd9 d397f0f24e52a3d6; 3: 79607f034d1a51ec 45eab341cc814ccb; 4: a0a5006da20d2a32 6326be70ec012248; 5: 406c1151efc4f720 ad39cb4b3df404c2; 6: 0674930cd485e404 29c3c6862e3bfc65; 7: a723ca7ba49684b2 0956b8154c183c15
