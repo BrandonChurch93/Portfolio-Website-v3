@@ -16,4 +16,14 @@ By plain fetch at 2:46:04 PM MT, with his own link's words on the address: the h
 
 The first push, commit 949c7ff, at 2:46:52 PM MT, on `records/sheets-dec-2`, a branch cut before 392 that did not hold `vercel.json`: the host's line came 2 seconds later, Vercel, pending, "Vercel is deploying your app". So the host reads the file from the pushed branch's own commit and not from main, and a records branch cut before 392 is deployed as before until the file is in it. That was UNKNOWN and is now MEASURED.
 
-The second push is this commit: the same branch with main's `vercel.json` added to it, the same bytes (sha256 2a453dfa78c76d6a5acc1030739421d51808f9883c5281825061d5243a23fc20). What the host does with it is written here in the next commit.
+The second push, commit b61059d, at 2:47:24 PM MT: the same branch with main's `vercel.json` added to it, the same bytes (sha256 2a453dfa78c76d6a5acc1030739421d51808f9883c5281825061d5243a23fc20). At 2:49:34 PM MT, 2 minutes 10 seconds after the push, and again at 2:51:53 PM MT, GitHub lists no status, no check and no deployment on it. Before 392 this branch's commit b515806 had the host's line, and so had 949c7ff a minute earlier. So the pattern takes a name with a slash in it, and a push to a records branch that holds the file gets no Vercel line.
+
+This commit is a third push to the same branch, with the file in it.
+
+## What follows
+
+- A records branch needs the file in it. `records/sheets-dec-2` holds it from b61059d on. A records branch cut from main from here on holds it from the start.
+- A pull request cut from a branch whose name begins with `records/` would get no preview either. A record's pull request is cut from a branch of another name from here on, so that pull requests' branches deploy as before.
+- NOT READ: the host's own dashboard. The rows above are what GitHub lists for each commit.
+
+His words to undo it, as the chat he keeps his projects in set them: "Records deploys: take it back".
