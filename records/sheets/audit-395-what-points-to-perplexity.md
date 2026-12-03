@@ -24,15 +24,40 @@ Every row is MEASURED unless it says STATED or UNKNOWN, and each row says who re
 | 14 | Content credentials: a block inside a picture or film file, not a link | The site's public folder at 769d5d1, 193 files (124 WebP, 18 films, 17 JPEG, 16 PNG and 18 others): 0 carry a block. The 3 pictures under src/app: 0. This records branch at 6f6cd9f, 223 files: 0. Elsewhere in the repository 2 pictures under reference/concept carry one, of 23,578 bytes with OpenAI's names and of 9,087 bytes with Google's; the site serves neither and neither names Perplexity. The review pages' own pictures and films: not read yet. | me | Nothing to strip. Leave the two. A picture for the site comes from the repository and not from a chat. |
 | 15 | UNKNOWN | What the 7 refused pages hold as kept. What a chat app shows for a pasted review link. Whether the reads made for this audit count as views at Perplexity: the helper's 11 gets and 4 downloads, and my 18 opens. The histories of his other repositories. | nobody | None. |
 
+## The eleven review pages
+
+All eleven are review pages: one page each, with its film. None is a playable build or a live app; those are his apps on Vercel, row 6.
+
+| page | on the site | size as Perplexity keeps it | of that, films | already the site's own bytes |
+|---|---|---|---|---|
+| Meridian | card and page button | 93 files, 99,490,094 bytes | 2 films, 96,660,459 bytes | 3 files, 96,827,289 bytes |
+| Desktop PC Builder | card and page button | 55 files, 32,358,487 bytes | 2 films, 30,574,810 bytes | 4 files, 30,763,678 bytes |
+| Halation | card and page button | 37 files, 82,746,161 bytes | 2 films, 78,428,506 bytes | none |
+| Sunflower | card and page button | the page alone came, 77,997 bytes; it names 41 files of its own | 4 films; two give their size on the page, 148,130,261 bytes together (STATED by the page) | none: the site's film of it is another file |
+| Cyberpunk Car Showcase | card and page button | refused: over 100 MiB | UNKNOWN | UNKNOWN |
+| Kestrel | card and page button | refused: over 100 MiB | UNKNOWN | UNKNOWN |
+| Halation v2 | card and page button | refused: over 100 MiB | UNKNOWN | UNKNOWN |
+| Solar System Fly-Through | card and page button | refused: no file to download | UNKNOWN | UNKNOWN |
+| Fantasy Weapon Pack 1 | card and page button | refused: no file to download | UNKNOWN | UNKNOWN |
+| The first of the two not on the site yet | on no page | refused: no file to download | UNKNOWN | UNKNOWN |
+| The second of the two not on the site yet | on no page | refused: no file to download | UNKNOWN | UNKNOWN |
+
+- Read by the helper, from the files as kept. The seven that give a number or a floor come to over 0.67 GB together; four are UNKNOWN.
+- Where each page's source is: with its own project's chat, STATED; the tools that read his things at Perplexity do not say. The helper found one source in a repository of his, for one of the two pages not on the site yet.
+- The 7 files that are already the site's own bytes are 127,590,967 bytes together. The site's public folder is 715,614,107 bytes, and 663,846,467 of them are its 18 films.
+
 ## My recommendation
 
 STATED: nothing here was tried, and nothing moves until the chat he keeps his projects in answers.
 
-1. Move all eleven review pages onto his own Vercel, each as it is, without the host's script block. How it's made then stays on his site: no bar, no loading page, and his own share card.
-2. Then change the nine lines of row 4 in one small piece. The two review pages that stand on no page of the site yet get his own address from the start.
-3. Before anything moves, each page's files and sizes are measured. Three pages are over 100 MiB as kept. 7 kept files are already the site's own bytes, 3 of Meridian's and 4 of Desktop PC Builder's, so those need not be stored twice.
-4. Whether the pages live inside the portfolio or in a project of their own on his Vercel is the next thing to bring, with those sizes.
-5. Content credentials: nothing to strip.
+1. Move all eleven review pages onto his own Vercel, each as it is, without the host's script block. How it's made then stays on addresses of his: no bar, no loading page, and his own share card.
+2. Put them in one project of their own on his Vercel, and not inside the portfolio. The portfolio is deployed many times a day while it is being built, and every deployment that is kept would hold the pages' films again. A project of their own is deployed only when a page changes.
+3. Store each film once. A review page names the site's copy where the bytes are the same, as Meridian's page already does, and the rest live in that one project or in Vercel Blob, outside any deployment.
+4. Then change the nine lines of row 4 in one small piece. The two review pages that stand on no page of the site yet get his own address from the start.
+5. Before anything moves, each page's files and sizes are measured from its own chat's folder, since 7 of the 11 cannot be downloaded from Perplexity.
+6. Content credentials: nothing to strip.
+
+What each way costs is in my note to the chat he keeps his projects in, and not in this file.
 
 ## How it was read
 
