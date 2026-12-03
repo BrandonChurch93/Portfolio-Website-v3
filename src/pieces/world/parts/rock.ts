@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CORE, RIM, SOURCE, WORLD, skinAt } from '../layout';
+import { askPicture } from '../asked';
 import { load, mesh, type Loaded } from '../files';
 import { lit } from '../light';
 import type { PartFactory } from '../part';
@@ -32,7 +33,7 @@ const ROCK = 's';
 const DARK = 0x16110d, CLAY = 0x96897b;
 
 function lightMap(): Promise<THREE.Texture | null> {
-  return new THREE.TextureLoader().loadAsync(stamped(`/world/${LIGHTMAP.file}`)).then((t) => {
+  return askPicture(stamped(`/world/${LIGHTMAP.file}`)).then((t) => {
     t.colorSpace = THREE.NoColorSpace;
     t.flipY = false;
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { unshown } from '../../../../world/tone';
+import { askPicture } from '../../asked';
 import { CORE, DRAWN, HOST, SCALE, SOURCE, SPIRE, VIEW, drawn, isDrawn } from '../../layout';
 import { load, mesh } from '../../files';
 import { WARM, color, world } from '../../light';
@@ -237,7 +238,7 @@ void main() {
 const MADE_BY = 'node scripts/world/drawn.mjs';
 
 async function shown(file: string): Promise<THREE.Texture> {
-  const t = await new THREE.TextureLoader().loadAsync(stamped(`/world/${file}`)).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
+  const t = await askPicture(stamped(`/world/${file}`)).catch(() => { throw new Error(`The world's picture ${file} is missing. Make it with: ${MADE_BY}`); });
   t.colorSpace = THREE.NoColorSpace;
   t.flipY = false;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;

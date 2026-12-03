@@ -34,7 +34,8 @@ async function readMap(file: string): Promise<THREE.DataTexture> {
   const buf = await res.arrayBuffer(), head = new DataView(buf);
   if (head.getUint32(0, true) !== 0x4d4e4b53) throw new Error(`${file} is not the skin's map`);
   const wide = head.getUint32(4, true), tall = head.getUint32(8, true), split = head.getUint32(12, true);
-  const data = new Uint8Array(await new Response(new Blob([buf.slice(16)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  // Unpacked from memory and not through a Blob, as a world file is (../files.ts).
+  const data = new Uint8Array(await new Response(new Response(buf.slice(16)).body!.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   const t = new THREE.DataTexture(data, wide, tall, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.colorSpace = THREE.NoColorSpace;
   t.flipY = false;
