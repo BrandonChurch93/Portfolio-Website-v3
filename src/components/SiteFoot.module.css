@@ -259,10 +259,23 @@
   }
 }
 
-/* Under a finger a link is as tall as a finger needs. */
+/* Under a finger a link is as tall as a finger needs, and what takes the press is as wide: a word shorter than
+   that, as Home, takes it 44 across from the word's own left edge. Nothing is drawn and no word moves. It grows
+   to the right alone: an area that reached to the left of Home, the first word in the foot's row, changed how
+   Chrome's engine draws the foot's copper rule and the name by 1 of 255 in places. */
 @media (pointer: coarse) {
   .group a {
+    position: relative;
     min-height: var(--touch);
+  }
+
+  .group a::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: max(100%, var(--touch));
   }
 }
 
