@@ -6,13 +6,14 @@ import { WAKE, advance, asleep, band, blanksOn, edge, veil, type Band, type Star
 import type { PadPiece } from '../pieces/pad/index';
 import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed, climbs } from '../pieces/pad/layout';
 import { STREAM } from '../stream/config';
-import type { Box, Rail } from '../stream/route';
+import type { Box, Rail, Route } from '../stream/route';
 import { routeThroughContact } from '../stream/route-contact';
 import type { StreamHost } from '../skills/stage';
 import { mountStream, type PlanContext, type Planned, type StreamHandle } from '../stream/stream';
 import { clock } from '../world/clock';
 import { tiers } from '../world/tier';
 import { BOARD, CONTACT, LANDS, SHOW, highAt, onBoard, seatOn } from './board';
+import { seatWithForm } from './seat-with-form';
 
 // What the stream does to Contact. The page lays the section out. This hands the stream's planner the places
 // (plan), and in every frame the stream draws it runs what the landing sets going (frame): the plate woken by its
@@ -73,6 +74,10 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
   let size = { hw: 1, hh: 1, unit: 1 }, wore = '', held: number | null = null;
   let pointerOn = false, focusOn = false, entered: Start = [0, 0, -1, 0];
   let keepOff: Box[] = [], k = 1;
+  // Where the foot of the screen stands as the stream lands on the home page, where the plate and the rocket stand
+  // side by side: the foot of the form (seat-with-form.ts, number 338). One for this mounting of Contact: it keeps
+  // the foot of the form as it last read it.
+  const withForm = seatWithForm(CONTACT, STREAM);
   // Where the route lands and where it comes in, on the page, for the light the stream's end lays on the blank.
   let route = { x0: 0, x1: 0, y1: 0, l: 0, t: 0 }, origin = { x: 0, y: 0 };
 
@@ -108,7 +113,14 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // Where the page itself is in the document, so a place on it can be told to a plate as a place on the screen.
     const pr = parts.page.getBoundingClientRect();
     origin = { x: pr.left + scrollX, y: pr.top + scrollY };
-    const way = routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat: mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k, rests });
+    // The seat is where the foot of the screen stands on the page as the stream lands. Where the plate and the rocket
+    // stand side by side and the stream comes down into Contact from the page above (c.from), which is the home
+    // page, it is the foot of the form: the rocket takes off as soon as the whole form is on the screen (number
+    // 338). One column keeps the seat it had, the stone's foot seatOn above the foot of the screen: the rocket stands
+    // under the form there, so a launch with the form whole would be under the foot of the screen. Contact's own
+    // page has no stream to land (alone.ts): it keeps that seat too, and with it the count of its launch.
+    const make = (seat: number): Route => routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat, rests });
+    const way = !narrow && c.from ? withForm(make, c, content, top, k) : make(mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k);
     // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
     // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
     // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window
