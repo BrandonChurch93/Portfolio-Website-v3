@@ -9,6 +9,7 @@ import { CONTACT_PAGE, foot as words, nav } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
 import { useCarry } from './ending';
 import { FootLight } from './FootLight';
+import { FootName } from './FootName';
 import { aside, useAway } from './useAway';
 import styles from './SiteFoot.module.css';
 
@@ -32,10 +33,13 @@ function land(place: HTMLElement | null) {
   leave();
 }
 
-// The foot of every page (BRIEF.md, Open 35): who he is at the left, where the site goes and where else he can be
-// found at the right, and under a hairline the line that says who made it and a way back to the top. The same on
-// every page. On the home page it is sized on the page's own board, so it grows with the screen as everything
-// over it does. board: another page drawn on that board (Contact's own) keeps the foot to the board's width.
+// The foot of every page (BRIEF.md, Open 35): his name as wide as the foot, with the cursor's light on its letters
+// (./FootName.tsx). Under it what he does and where he is at the left, and the ways out of the site at the right.
+// Under a hairline the site's own links, the line that says who made it and a way back to the top. The same words
+// in the same order on every page. On the home page it is sized on the page's own board, so it grows with the
+// screen as everything over it does, and on a screen wide enough for the board it is one row under the pad.
+// board: another page drawn on that board (Contact's own) keeps the foot to the board's width, and has that row.
+// A group's name is kept for a screen reader and is not drawn.
 export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'page' | 'contact'; board?: boolean }) {
   const away = useAway();
   // A page opened with the address's ending keeps it on the links to this site's pages, and on the going that is
@@ -71,24 +75,24 @@ export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'p
     { label: nav.work, href: ALL_WORK, now: here === 'work' },
     { label: words.contact, href: CONTACT_PAGE, now: here === 'contact' },
   ];
+  // The ways out of the site stand before the site's own links in the page, as they do on the screen: a keyboard
+  // and a screen reader take them in the order they are seen.
   return (
     <footer className={styles.foot} data-here={here} data-board={board ? '' : undefined}>
       <FootLight />
-      <div className={styles.who}>
-        <p className={styles.name}>{hero.name}</p>
-        <p className={styles.role}>{hero.role}</p>
-        <p className={styles.based}>{contact.based}</p>
-      </div>
-      <div className={styles.group}>
-        <p className={styles.label} id="foot-site">{words.site}</p>
-        <ul aria-labelledby="foot-site">
-          {site.map((l) => <li key={l.label}><Link href={keep(l.href)} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : away(keep(l.href))}>{l.label}</Link></li>)}
+      <FootName className={styles.name}>{hero.name}</FootName>
+      <p className={styles.role}>{hero.role}</p>
+      <p className={styles.based}>{contact.based}</p>
+      <div className={`${styles.group} ${styles.out}`}>
+        <p className="visually-hidden" id="foot-elsewhere">{words.elsewhere}</p>
+        <ul aria-labelledby="foot-elsewhere">
+          {contact.foot.links.filter((l) => !('held' in l)).map((l) => <li key={l.label}><a href={l.href} {...out(l.href)} download={l.href.endsWith('.pdf') || undefined}>{l.label}<span className={styles.arrow} aria-hidden="true">{l.href.endsWith('.pdf') ? '↓' : '↗'}</span></a></li>)}
         </ul>
       </div>
-      <div className={styles.group}>
-        <p className={styles.label} id="foot-elsewhere">{words.elsewhere}</p>
-        <ul aria-labelledby="foot-elsewhere">
-          {contact.foot.links.filter((l) => !('held' in l)).map((l) => <li key={l.label}><a href={l.href} {...out(l.href)} download={l.href.endsWith('.pdf') || undefined}>{l.label}</a></li>)}
+      <div className={`${styles.group} ${styles.site}`}>
+        <p className="visually-hidden" id="foot-site">{words.site}</p>
+        <ul aria-labelledby="foot-site">
+          {site.map((l) => <li key={l.label}><Link href={keep(l.href)} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : away(keep(l.href))}>{l.label}</Link></li>)}
         </ul>
       </div>
       <div className={styles.base}>
