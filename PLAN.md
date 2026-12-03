@@ -14,6 +14,14 @@ The checklist for the build. `BRIEF.md` holds the rules. This file holds the ord
 
 ## Now
 
+### The words (his word, Dec 3: `BRIEF.md`, Words, "The planning of the words begins, with Claude Code")
+
+He plans them with Claude Code. Nothing of the words is changed on the site until his own words come back.
+
+- [~] The handover for Claude Code: `records/words/HANDOVER.md`, made on Dec 3. It holds no ruling. Its place on `main` is the link he shares.
+- [ ] The copy deck: his words for About, each card and each page, in one file on a branch of its own, read by him before any of it is fitted into the site. Fable's recommendation, and not his words.
+- [ ] The categories and the name of the page of all his work: his thoughts of Dec 2 and Dec 3 and Fable's proposal are in `BRIEF.md`, Work, "The categories: his thoughts of Dec 2 and Dec 3". Nothing is built until he says the line.
+
 ### The audit and the list of proposals (his word, Nov 28: `BRIEF.md`, How we work, "How the page looks changes only from a list he has picked from")
 
 In the web chat, with helper agents. Nothing in it is built into the site until he has picked it.
