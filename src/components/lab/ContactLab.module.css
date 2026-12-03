@@ -36,6 +36,14 @@
   padding-top: 78svh;
 }
 
+/* Laid out wide, the board is centred on the page where it is wider than its room, and left as it was where it is
+   not (see the hero's board in HeroLab.module.css). */
+@media (min-width: 1100px) {
+  .board {
+    left: min(0px, calc((100% - var(--u) * 1460) / 2));
+  }
+}
+
 .contact {
   position: relative;
 }
