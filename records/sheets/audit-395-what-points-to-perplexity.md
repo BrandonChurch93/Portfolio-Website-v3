@@ -51,7 +51,7 @@ All eleven are review pages: one page each, with its film. None is a playable bu
 STATED: nothing here was tried, and nothing moves until the chat he keeps his projects in answers.
 
 1. Move all eleven review pages onto his own Vercel, each as it is, without the host's script block. How it's made then stays on addresses of his: no bar, no loading page, and his own share card.
-2. Put them in one project of their own on his Vercel, and not inside the portfolio. The portfolio is deployed many times a day while it is being built, and every deployment that is kept would hold the pages' films again. A project of their own is deployed only when a page changes.
+2. Put them in one project of their own on his Vercel, and not inside the portfolio. The portfolio is deployed many times a day while it is being built. Whether each deployment that is kept holds a file again, or a file is held once, Vercel's pages do not say: UNKNOWN. A project of their own is deployed only when a page changes, so there the question does not arise. And a review page belongs to its build's chat: in a project of their own it can change without a release of the portfolio.
 3. Store each film once. A review page names the site's copy where the bytes are the same, as Meridian's page already does, and the rest live in that one project or in Vercel Blob, outside any deployment.
 4. Then change the nine lines of row 4 in one small piece. The two review pages that stand on no page of the site yet get his own address from the start.
 5. Before anything moves, each page's files and sizes are measured from its own chat's folder, since 7 of the 11 cannot be downloaded from Perplexity.
