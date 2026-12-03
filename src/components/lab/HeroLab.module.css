@@ -39,6 +39,18 @@
   margin: 0 auto;
 }
 
+/* Laid out wide, the board is centred on the page whichever of the two is wider. It is as wide as the window, and
+   where the scroll bar takes room (Windows) the page is narrower than that by the bar: `auto` does not centre a box
+   wider than its room, so the board stood at the left, with its middle half a bar to the right of the top bar's and
+   of Work's. Only there is the board moved, to the left by half of what it is wider by. Where it is no wider than its
+   room the move is nought and `auto` places it as it always did, to the last fraction of a pixel, so everything that
+   is measured from the board stands where it stood. The same rule is in Skills' board and Contact's. */
+@media (min-width: 1100px) {
+  .board {
+    left: min(0px, calc((100% - var(--u) * 1460) / 2));
+  }
+}
+
 /* The night sky, which also draws the light a far off city throws into it. It ends a little under the world's torn
    edge. */
 .board[data-words='third'] {
