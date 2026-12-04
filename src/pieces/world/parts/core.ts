@@ -317,7 +317,7 @@ export const build: PartFactory = (ctx) => {
     update(s) {
       rootU.uTime.value = s.t;
       rootU.uLevel.value = s.core;
-      // The page's stream and its units follow the screen's width. Under ?fit=1, where the board follows the
+      // The page's stream and its units follow the screen's width. Where the board follows the
       // screen's height, they follow that too.
       if (innerWidth !== wide || (fits && innerHeight !== tall)) {
         wide = innerWidth;

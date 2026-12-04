@@ -50,9 +50,7 @@ const FALL: Adrift[] = [
 // anything is drawn. They say what the component says when it wakes. His name is on the screen before the page's
 // own scripts have run (src/components/Preloader.tsx), and laid out when they did it was seen to move. They are
 // written as src/components/Still.tsx writes its own, and a page made in the browser never runs them and needs none.
-// The trial's switch is put on here too (?fit=1 and its two numbers, read as the component reads them): on a short
-// screen it makes the board smaller, and his name with it.
-const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')!=='was'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','');var f=(q.get('fit')||'').split(',').map(Number),p=b.parentNode;if(f[0]>=1){b.setAttribute('data-fit','');p.setAttribute('data-fit','');p.style.setProperty('--fit',f[0]>1?f[0]:${FIT.k});p.style.setProperty('--fit-least',(f[1]>=0?f[1]:${FIT.least})+'px')}}catch(e){}})(document.currentScript)`;
+const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')!=='was'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','')}catch(e){}})(document.currentScript)`;
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
@@ -70,16 +68,11 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   // that the city stands on its first screen (data-short, and the stylesheet's rules under it). It is that look's
   // own layout. ?short=0 turns it off, to see the page as it was beside it. Without the look the page is as it was.
   const [short, setShort] = useState(false);
-  // ?fit=1 keeps the board no wider than the screen's height allows (FIT in src/hero/board.ts). A trial: without
-  // it nothing is set and nothing is changed. ?fit=1.9794 tries another number, and ?fit=1,0 another least width.
-  const [fit, setFit] = useState<{ k: number; least: number } | null>(null);
 
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0' && !hub);
     setThird(new URLSearchParams(location.search).get('words') === 'third');
     setShort(isDrawn(new URLSearchParams(location.search)) && new URLSearchParams(location.search).get('short') !== '0');
-    const [k, least] = (new URLSearchParams(location.search).get('fit') ?? '').split(',').map(Number);
-    if (k >= 1) setFit({ k: k > 1 ? k : FIT.k, least: least >= 0 ? least : FIT.least });
     const fits = matchMedia(`(min-width: ${BOARD.least}px)`), read = () => setWide(fits.matches);
     setFlat(pictured('world'));
     read();
@@ -121,17 +114,27 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     // The glow as the look has it: in the new look whole its top is lower (SKY.deeper in ../../hero/board.ts). There
     // the stars still fade into the glow as it was (`fade`), so every star and every meteor is where it was.
     const deeper = isNewLook(new URLSearchParams(location.search)), glow = deeper ? { ...SKY.glow, ...SKY.deeper.glow } : SKY.glow;
+    // On a screen short for its width the board is held narrower (FIT in ../../hero/board.ts) and the sky is not:
+    // its box is the one it had, standing out past the board on each side (HeroLab.module.css). So the sky's own
+    // things, its moon and its band of far stars, are set out in the unit the board would have had, as they were.
+    // The ground kept clear round his words keeps the size it had too, and stands at the middle of the words as
+    // they are held. What the board decides is given in the board's unit and moved in by what the box stands out:
+    // the city's glow, where the sky ends and the world's outline. How tall the sky was is worked out as the page
+    // worked it out, from the whole pixel the world's box began on. Where the board is not held the two units are
+    // one, nothing is moved in, and the plan is the one it was.
     const plan = () => {
       const u = b.offsetWidth / BOARD.w, top = c.offsetTop, tip = top + CITY.over * u, end = tip + CITY.edge * u, line = outline;
+      const wide = host.offsetWidth, was = wide / BOARD.w, spare = Math.max(0, (wide - b.offsetWidth) / 2), mid = spare + CX * u;
+      const began = spare > 0 ? Math.round(parseFloat(getComputedStyle(host).height) - (CITY.over + CITY.edge + SKY.tail) * was) : top;
       return {
-        w: b.offsetWidth, h: end + SKY.tail * u, u,
-        words: { x: CX * u, y: w.offsetTop + (WORDS.tall / 2) * u, rx: SKY.clear.rx * u, ry: SKY.clear.ry * u },
-        glow: { x: CX * u, y: tip + (CITY.pole + glow.down) * u, rx: glow.rx * u, ry: glow.ry * u, strength: 1 },
-        ...(deeper ? { fade: { x: CX * u, y: tip + (CITY.pole + SKY.glow.down) * u, rx: SKY.glow.rx * u, ry: SKY.glow.ry * u } } : {}),
-        moon: { x: SKY.moon.x * u, y: SKY.moon.y * u, r: SKY.moon.r * u, with: 'none' as const },
-        band: { x: SKY.band.x * u, y: SKY.band.y * u, rx: SKY.band.rx * u, ry: SKY.band.ry * u, turn: SKY.band.turn },
+        w: wide, h: began + CITY.over * was + CITY.edge * was + SKY.tail * was, u: was,
+        words: { x: mid, y: w.offsetTop + (WORDS.tall / 2) * u, rx: SKY.clear.rx * was, ry: SKY.clear.ry * was },
+        glow: { x: mid, y: tip + (CITY.pole + glow.down) * u, rx: glow.rx * u, ry: glow.ry * u, strength: 1 },
+        ...(deeper ? { fade: { x: mid, y: tip + (CITY.pole + SKY.glow.down) * u, rx: SKY.glow.rx * u, ry: SKY.glow.ry * u } } : {}),
+        moon: { x: SKY.moon.x * was, y: SKY.moon.y * was, r: SKY.moon.r * was, with: 'none' as const },
+        band: { x: SKY.band.x * was, y: SKY.band.y * was, rx: SKY.band.rx * was, ry: SKY.band.ry * was, turn: SKY.band.turn },
         end,
-        ...(line ? { land: (x: number) => top + line((x - CX * u) / u) * u } : {}),
+        ...(line ? { land: (x: number) => top + line((x - mid) / u) * u } : {}),
       };
     };
     // The deep sky keeps clear of the world's outline, which is worked out from the world's own plan. If the outline
@@ -141,15 +144,18 @@ export function HeroLab({ hub }: { hub?: Hub }) {
       if (!isDeep(new URLSearchParams(location.search))) return mount();
       void import('../../pieces/world/skyline').then(({ skyline }) => { outline = skyline; }, () => {}).then(mount);
     });
-    // Under ?fit=1 the sky's box is told when the board is narrower than the screen: only then do the sky's sides
-    // fade (HeroLab.module.css). Without the switch nothing is set.
-    const sides = () => host.toggleAttribute('data-sides', b.hasAttribute('data-fit') && b.offsetWidth < (b.parentElement?.clientWidth ?? 0));
-    const watch = new ResizeObserver(() => { sides(); made?.replan(); });
+    // The sky is planned again when the board changes size, and when the sky's own box does: on a screen short for
+    // its width a window made wider leaves the board as it is.
+    const watch = new ResizeObserver(() => made?.replan());
     watch.observe(b);
-    addEventListener('resize', sides);
-    return () => { gone = true; watch.disconnect(); removeEventListener('resize', sides); made?.dispose(); };
+    watch.observe(host);
+    return () => { gone = true; watch.disconnect(); made?.dispose(); };
   }, [wide]);
 
+  // On a screen that is short for its width the board is held narrower than the screen (FIT in src/hero/board.ts).
+  // The page and the board carry a mark for it, data-fit, on every screen: the stylesheet's rules stand under it,
+  // and the world's core reads the board's width by it (src/pieces/world/parts/core/root.ts).
+  const fit = { '--fit': FIT.k, '--fit-least': `${FIT.least}px`, '--fit-keep': 1 - FIT.most } as CSSProperties;
   const vars = {
     '--words-tall': WORDS.tall, '--words-least': WORDS.least, '--words-third': WORDS.third, '--words-rise': WORDS.rise, '--words-gap': WORDS.gap, '--words-give': WORDS.give,
     '--city-tall': CITY.tall, '--city-over': CITY.over, '--city-pole': CITY.pole, '--city-show': CITY.show, '--city-edge': CITY.edge, '--city-low': CITY.low, '--work-under': WORK.under, '--work-tail': WORK.tail,
@@ -157,14 +163,14 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   } as CSSProperties;
 
   return (
-    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined} data-fit={fit ? '' : undefined} style={fit ? ({ '--fit': fit.k, '--fit-least': `${fit.least}px` } as CSSProperties) : undefined} suppressHydrationWarning>
+    <Shell ref={page} className={styles.page} data-embed={hub ? '' : undefined} data-short={short ? '' : undefined} data-fit="" style={fit} suppressHydrationWarning>
       <Preloader name={hero.name} word={hero.loading} />
       {ui && (
         <div className={styles.head}>
           <p className={styles.label}>Study 30 · The hero</p>
         </div>
       )}
-      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit={fit ? '' : undefined} suppressHydrationWarning>
+      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit="" suppressHydrationWarning>
         <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
         <div ref={sky} className={styles.sky} aria-hidden="true" />
         <Still name="sky" className={styles.night} />
