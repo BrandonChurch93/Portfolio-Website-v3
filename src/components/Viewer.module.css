@@ -358,6 +358,12 @@
   .dim {
     display: none;
   }
+
+  /* The play sign's triangle took the palette's ground, as its disc does, and could not be told from it. It is
+     drawn in the palette's own tone for words, on the film's still and on its thumbnail. */
+  .play::after {
+    background: CanvasText;
+  }
 }
 
 /* The film's fade lets go at its end: one that kept hold of the film left the browser's controls painted on it

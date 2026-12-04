@@ -106,7 +106,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  -webkit-mask-image: var(--veil, none);
+  /* In this file a mask-image with var() and a mask-composite have no -webkit- line: the build writes that twin. */
   mask-image: var(--veil, none);
   pointer-events: none;
 }
@@ -433,7 +433,6 @@
        before the plate's foot. Left to climb, it crossed the form with its fire (in front of the fields), and under
        the plate it went up behind it and came out again over the title. */
     --w: min(26rem, var(--narrow));
-    -webkit-mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
     mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
   }
 
@@ -718,7 +717,6 @@
     mix-blend-mode: lighten;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
-    -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
 
@@ -878,8 +876,19 @@
     mix-blend-mode: lighten;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%);
-    -webkit-mask-composite: source-in;
     mask-composite: intersect;
+  }
+}
+
+/* A forced palette with a light ground, in a browser with no WebGL: drawn lighter only, the pad's picture was lost
+   against that ground. On this page it is drawn as it is. The rule has the weight of the heaviest rule that draws
+   the picture lighter (the one above) and stands after it. It is held to the plain page: where the live pad is
+   made, it takes the picture's place. A forced palette with a dark ground keeps the rules above, so that the
+   picture's own ground shows no box on it. The home page's end is left as it was, its ground bare: drawn as it is
+   there, the picture had the foot's name on it and ended under the name in a hard edge. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  :global(html[data-plain]) .page[data-alone] * {
+    mix-blend-mode: normal;
   }
 }
 
@@ -916,7 +925,6 @@
   }
 
   .page[data-alone] .piece.piece {
-    -webkit-mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
     mask-image: linear-gradient(to top, #000 calc(var(--w) * 1.06), transparent calc(var(--w) * 1.24));
   }
 }
