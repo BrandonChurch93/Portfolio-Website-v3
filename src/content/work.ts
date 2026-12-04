@@ -413,7 +413,7 @@ export const played: WorkItem[] = [
     line: 'The same arena shooter, rule for rule, rebuilt as a 3D world of solid machines over a wet metal deck. Proven to play exactly as the first version does, and filmed by its own renderer, frame by frame.',
     tags: ['Three.js', 'WebGL2', 'Deterministic Sim'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/halation-v2-card.webp', alt: 'A grey arrowhead ship with twin blue engine plumes skims a wet metal deck crossed by channels of cyan light, toward glowing orange and purple machines and a burst of pink sparks.', focus: [0.5, 0.5], loop: '/media/work/halation-v2-loop.mp4' },
+    picture: { src: '/media/work/halation-v2-card.webp', alt: 'The arena seen from above at a tilt: a pale blue arrowhead ship fires a row of gold bolts into packs of orange, pink and purple machines over a dark, wet steel deck ruled with a fine cyan grid.', focus: [0.5, 0.5], loop: '/media/work/halation-v2-loop.mp4' },
     page: `${ALL_WORK}/halation-v2`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
