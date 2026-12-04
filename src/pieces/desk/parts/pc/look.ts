@@ -204,11 +204,16 @@ void main(){
     float fr = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
     float room = smoothstep(-0.2, 0.9, R.y) * 0.45;
     // A soft, broad sheen slanting across the sheet, as glass shows the room, which moves a little with the cursor's
-    // light. Low, so it never competes with what is behind it.
+    // light. Low, so it never competes with what is behind it. The light slides it and never off the sheet: from
+    // across the desk it used to leave the glass, and a sheet with nothing in it read as an open frame. Out there
+    // it comes to rest on the sheet and draws down to two thin streaks, fainter: glass at rest.
     vec3 across = normalize(cross(N, vec3(0.0, 1.0, 0.0)));
     vec3 q = vW - uCenter;
-    float u = dot(q, across) * 0.8 + q.y * 0.6 - dot(uCursor - uCenter, across) * 0.2;
-    float sheen = exp(-pow((u - uSheen) / 0.07, 2.0)) * 0.05 + exp(-pow((u - uSheen - 0.11) / 0.025, 2.0)) * 0.025;
+    float slid = dot(uCursor - uCenter, across) * 0.2;
+    float away = smoothstep(0.08, 0.24, abs(slid));
+    float u = dot(q, across) * 0.8 + q.y * 0.6 - slid / sqrt(1.0 + slid * slid / 0.0064);
+    float broad = (u - uSheen) / mix(0.07, 0.009, away), fine = (u - uSheen - 0.11) / mix(0.025, 0.006, away);
+    float sheen = exp(-broad * broad) * mix(0.05, 0.02, away) + exp(-fine * fine) * mix(0.025, 0.013, away);
     gl_FragColor = vec4(vec3(1.0, 0.89, 0.76) * (room * fr * 0.6 + sheen * uLampK), 0.0);
     return;
   }

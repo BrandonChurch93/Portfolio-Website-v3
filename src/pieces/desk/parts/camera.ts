@@ -32,7 +32,7 @@ const ground = (name: keyof typeof ARRANGE) => { const [x, z, turn] = ARRANGE[na
 
 // A contact shadow: a rounded rectangle on the mat, half sizes hx and hz, its corner, its strength.
 function shadowPlate(hx: number, hz: number, corner: number, k: number): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(2 * (hx + 18), 2 * (hz + 18)).rotateX(-Math.PI / 2);
+  const g = new THREE.PlaneGeometry(2 * (hx + 28), 2 * (hz + 28)).rotateX(-Math.PI / 2);
   const p = g.getAttribute('position'), uv = new Float32Array(p.count * 2), cell = new Float32Array(p.count * 4);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getZ(i); cell.set([hx, hz, corner, k], i * 4); }
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
