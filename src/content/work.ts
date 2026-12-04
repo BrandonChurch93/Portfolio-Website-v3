@@ -235,6 +235,23 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/the-carcass`,
     links: [],
   },
+  // From the project's own portfolio entry (Galactic War - Portfolio Entry.md in the portfolio folder of its
+  // repository, as it came to this site on Dec 2), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. Its repository is private, so it has no Code link, and it has no link out: by the word
+  // of the chat he keeps his projects in (Dec 3), the link to the page that shows how the film was made goes in as
+  // a piece of its own. The second tag is the entry's 4K 60 film in The Carcass's words, so both cards say it one way.
+  {
+    slug: 'galactic-war',
+    name: 'Galactic War',
+    kind: 'Short film',
+    year: '2026',
+    line: 'A wordless short film at 3840x2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
+    tags: ['Three.js', '4K 60 fps', 'Music-led'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/galactic-war-card.webp', alt: 'The Builders’ gun deck in the foreground faces the violet Arrivals flagship under a white star.', focus: [0.5, 0.5], loop: '/media/work/galactic-war-loop.mp4' },
+    page: `${ALL_WORK}/galactic-war`,
+    links: [],
+  },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
   // opens the page that shows how the film was made.
@@ -483,6 +500,7 @@ const UNDER: Record<string, string[]> = {
   sunflower: ['Sites'],
   'snow-globe-seasons': ['Sites'],
   'the-carcass': ['Sites'],
+  'galactic-war': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],

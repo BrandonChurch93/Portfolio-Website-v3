@@ -41,6 +41,59 @@ vec2 place() { return vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDp
 float dither() { return (hash(gl_FragCoord.xy) + hash(gl_FragCoord.xy + 7.3) - 1.0) / 255.0; }
 `;
 
+// The wall's plaster (his number 70). It is nine layers of soft dice: eight make its relief, from blotches 91
+// pixels across down to 2, and the ninth is its fine grain. All nine were worked out three times for every pixel on
+// every frame, which was about half of a project's page's drawing. The eight are now carved once, when the wall is
+// made, into three small pictures that repeat (CARVE), and a pixel reads them. The fine grain, which is most of what
+// the raking light shows, is still worked out at every pixel by the sums it had, so it repeats nowhere and is the
+// grain it was.
+// A layer keeps the dice it had and the place it started from, and its cells are counted so that a whole number of
+// them cross its picture and the picture's right side meets its left: [cells across, where it starts, how tall].
+// The three repeat at distances that share no small measure: the nearest place where any two of them come round
+// together is 18,000 pixels on, far past any screen's width.
+export const PLASTER: { span: number; layers: [cells: number, start: number, tall: number][] }[] = [
+  // 2000 pixels of the wall: the two largest layers, blotches 91 and 44 pixels across.
+  { span: 2000, layers: [[22, 0, 0.31], [45, 17.1, 0.155]] },
+  // 900 pixels: the four under them, 22 to 7 pixels across.
+  { span: 900, layers: [[41, 51.813, 0.0775], [83, 122.28039, 0.03875], [63, 40, 0.13], [128, 98.3, 0.065]] },
+  // 370 pixels: the two finest of the eight, 3.5 and 1.7 pixels across.
+  { span: 370, layers: [[107, 216.649, 0.0325], [217, 456.89747, 0.01625]] },
+];
+// How many dots across each picture is, and how far apart the two points stand whose heights give a lean, in pixels.
+export const DOTS = 500;
+const STEP = 1.5;
+// How tall a picture's layers stand together, and the most their height can change over STEP: what its dots are
+// measured against, so each fills its 8 bits.
+export const tall = (k: number): number => PLASTER[k].layers.reduce((sum, [, , t]) => sum + t, 0);
+export const steep = (k: number): number => 1.02 * PLASTER[k].layers.reduce((sum, [cells, , t]) => sum + t * Math.min(1, (1.5 * STEP * cells) / PLASTER[k].span), 0);
+const LAYERS = Math.max(...PLASTER.map((picture) => picture.layers.length));
+// A number as a shader reads it, to seven places.
+const f = (v: number): string => { const s = `${+v.toFixed(7)}`; return s.includes('.') ? s : `${s}.0`; };
+
+// Carves one of the plaster's pictures: a dot's height in red, its lean across in green and down in blue.
+// uPicture is how many pixels of the wall a dot is, how tall its layers stand and the most they lean.
+export const CARVE = `${HEAD}
+uniform vec3 uLayer[${LAYERS}];
+uniform int uLayers;
+uniform vec3 uPicture;
+float soft(vec2 w) {
+  float v = 0.0;
+  for (int i = 0; i < ${LAYERS}; i++) {
+    if (i >= uLayers) break;
+    float cells = uLayer[i].x, base = floor(uLayer[i].y);
+    vec2 q = w * (cells / (uPicture.x * ${f(DOTS)})) + uLayer[i].y, c = floor(q) - base, t = fract(q), u = t * t * (3.0 - 2.0 * t);
+    // The dice it had, met again after a whole count of cells.
+    vec2 c0 = base + c - cells * step(cells, c), c1 = base + c + 1.0 - cells * step(cells, c + 1.0);
+    v += uLayer[i].z * mix(mix(hash(c0), hash(vec2(c1.x, c0.y)), u.x), mix(hash(vec2(c0.x, c1.y)), hash(c1), u.x), u.y);
+  }
+  return v;
+}
+void main() {
+  vec2 w = gl_FragCoord.xy * uPicture.x;
+  float h = soft(w);
+  frag = vec4(h / uPicture.y, 0.5 + (h - vec2(soft(w + vec2(${f(STEP)}, 0.0)), soft(w + vec2(0.0, ${f(STEP)})))) / (2.0 * uPicture.z), 1.0);
+}`;
+
 // What the wall's second program has that its first does not (his number 270). A frame or a card that the pointer
 // has turned and grown is drawn past its own box, and the line and the shadows laid round the box were covered on
 // its sides away from the pointer. Such a thing is taken out of the things at rest and stands at the far end of the
@@ -90,11 +143,16 @@ uniform float uFall, uLampK, uHouse;
 const vec3 KEY = normalize(vec3(-0.72, -0.5, 0.48));
 const float LIFT = 24.0;
 const float OVER = 210.0;
-float relief(vec2 w) { return fbm(w * 0.011) * 0.62 + fbm(w * 0.07 + 40.0) * 0.26 + noise(w * 0.55) * 0.07; }
+uniform sampler2D uLarge, uMiddle, uFine;
 ${turned ? TURNED.says : ''}void main() {
   vec2 p = place(), w = p + vec2(0.0, uScroll);
-  float e = 1.5, h0 = relief(w);
-  vec3 n = normalize(vec3((h0 - relief(w + vec2(e, 0.0))) * 5.2, (h0 - relief(w + vec2(0.0, e))) * 5.2, 1.0));
+  // The plaster: its eight softer layers from the three carved pictures, its fine grain worked out here as it was.
+  vec3 large = texture(uLarge, w / ${f(PLASTER[0].span)}).rgb, middle = texture(uMiddle, w / ${f(PLASTER[1].span)}).rgb, fine = texture(uFine, w / ${f(PLASTER[2].span)}).rgb;
+  float e = ${f(STEP)}, g0 = noise(w * 0.55);
+  float h0 = large.r * ${f(tall(0))} + middle.r * ${f(tall(1))} + fine.r * ${f(tall(2))} + g0 * 0.07;
+  vec2 slope = (large.gb - 0.5) * ${f(2 * steep(0))} + (middle.gb - 0.5) * ${f(2 * steep(1))} + (fine.gb - 0.5) * ${f(2 * steep(2))}
+    + (g0 - vec2(noise((w + vec2(e, 0.0)) * 0.55), noise((w + vec2(0.0, e)) * 0.55))) * 0.07;
+  vec3 n = normalize(vec3(slope * 5.2, 1.0));
   float key = max(dot(n, KEY), 0.0);
   float reach = uHouse * (1.0 - smoothstep(0.15, 1.25, length((p - vec2(-0.08, -0.12) * uRes) / uRes.x)));
   if (uFall > 0.0) reach *= 1.0 - smoothstep(uFall * 0.3, uFall, w.y);

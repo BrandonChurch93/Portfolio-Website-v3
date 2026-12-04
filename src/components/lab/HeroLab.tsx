@@ -56,7 +56,7 @@ const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.p
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
-  const sky = useRef<HTMLDivElement>(null), words = useRef<HTMLElement>(null);
+  const sky = useRef<HTMLDivElement>(null), beside = useRef<HTMLDivElement>(null), words = useRef<HTMLElement>(null);
   const world = useRef<{ setStream(on: number, since: number, long: number): void; whole?(): boolean } | null>(null);
   const picture = useRef<HTMLDivElement>(null);
   // Whether the world is its pictures here. Not known until the page is in a browser.
@@ -116,7 +116,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   // The sky is planned from where the page has put the words and the world.
   useEffect(() => {
     if (!wide || !webgl() || !board.current || !city.current || !sky.current || !words.current) return;
-    const b = board.current, c = city.current, w = words.current, host = sky.current;
+    const b = board.current, c = city.current, w = words.current, host = sky.current, side = beside.current;
     let made: { replan(): void; dispose(): void } | null = null, gone = false, outline: ((across: number) => number) | null = null;
     // The glow as the look has it: in the new look whole its top is lower (SKY.deeper in ../../hero/board.ts). There
     // the stars still fade into the glow as it was (`fade`), so every star and every meteor is where it was.
@@ -137,7 +137,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     // The deep sky keeps clear of the world's outline, which is worked out from the world's own plan. If the outline
     // does not load, the sky is mounted without one.
     void import('../../hero/sky').then(({ mountSky, isDeep }) => {
-      const mount = () => { if (!gone) made = mountSky(host, plan); };
+      const mount = () => { if (!gone) made = mountSky(host, plan, side); };
       if (!isDeep(new URLSearchParams(location.search))) return mount();
       void import('../../pieces/world/skyline').then(({ skyline }) => { outline = skyline; }, () => {}).then(mount);
     });
@@ -166,6 +166,8 @@ export function HeroLab({ hub }: { hub?: Hub }) {
       )}
       <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit={fit ? '' : undefined} suppressHydrationWarning>
         <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
+        {/* The field's stars beside the board on a screen wider than it, under the sky (src/hero/sky/sides.ts). */}
+        <div ref={beside} className={styles.beside} aria-hidden="true" />
         <div ref={sky} className={styles.sky} aria-hidden="true" />
         <Still name="sky" className={styles.night} />
         <div ref={city} className={`${styles.city} ${opens.city}`} style={{ width: u(HOST.wide) }}>

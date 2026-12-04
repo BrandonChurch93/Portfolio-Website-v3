@@ -354,6 +354,14 @@
   display: none;
 }
 
+/* A stream whose graphics the browser has taken is hidden and marked off, and the page carries data-stream-lost
+   beside data-stream (src/whole/hub.ts). Neither stands in for the stones and the rail then either: the rail's own
+   line would be the line across the foot of Work. They are hidden and not taken out of the page, so no box changes
+   and the stream, which goes on planning its route from them, finds them where they were. */
+:global([data-stream-lost]) :is(.stone, .rail) {
+  visibility: hidden;
+}
+
 @media (min-width: 1100px) {
   :global(html[data-plain]) .page[data-embed='under'] .section {
     padding-top: calc(min(100vw, 2400px) / 1460 * 200);

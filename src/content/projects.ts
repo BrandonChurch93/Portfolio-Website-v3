@@ -184,6 +184,54 @@ export const projects: ProjectPage[] = [
       ['Checks', ['Vitest', 'The gates in tools/']],
     ],
   },
+  // From the project's own portfolio entry (Galactic War - Portfolio Entry.md in the portfolio folder of its
+  // repository, as it came to this site on Dec 2), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
+  // pages. What it is built with is given there as rows of words, not as names, so each group shows its row whole.
+  // The film here is the copy at 1920 by 1080: the size among the figures is the master's, as its label says.
+  {
+    kind: 'study',
+    slug: 'galactic-war',
+    sub: 'Two fleets, one dying star, no words. A film cut to its music, bar by bar.',
+    shots: [
+      { src: '/media/work/galactic-war-poster.webp', alt: 'The whole film with its music, from the first view of the star to the wreck field.', caption: 'The finished film, 2 minutes 17 seconds, at 60 frames a second.', slot: 'video', video: '/media/work/galactic-war-video.mp4' },
+      { src: '/media/work/galactic-war-1.webp', alt: 'A green dish on a long boom gathers streams of light from the face of a white star.', caption: 'The collector drinks the light of the last star in reach.' },
+      { src: '/media/work/galactic-war-2.webp', alt: 'Dark angular warships with green engines pass in formation, seen from astern.', caption: 'The Builders’ fleet under way, armour dark and engines green.' },
+      { src: '/media/work/galactic-war-3.webp', alt: 'Bright bladed ships with violet light sweep past the white star and its shield bands.', caption: 'The Arrivals come in, all blades, mirrors and violet light.' },
+      { src: '/media/work/galactic-war-4.webp', alt: 'The Builders’ guns in the foreground point at the Arrivals flagship across open space under the star.', caption: 'Two fleets hold their fire across a narrow stretch of space.' },
+      { src: '/media/work/galactic-war-5.webp', alt: 'Two dark wrecked flagships drift among debris in front of a pale band of stars.', caption: 'After the star goes out, only the wrecks are left.' },
+    ],
+    proved: [
+      { value: '8,222', label: 'frames, each drawn offline' },
+      { value: '39', label: 'shots in seven scenes' },
+      { value: '3840x2160', label: 'master frame size, at 60 frames a second' },
+      { value: '2:17', label: 'running time' },
+    ],
+    why: [
+      'A battle between two fleets is easy to make loud and hard to make clear. With no narration and no text on screen, the picture alone has to say who is who, what is at stake and why the first shot matters. Both sides also had to be original designs that owe nothing to any existing ship or setting.',
+      'The film also had to hold up at 3840x2160 and 60 frames a second, where every thin line, every bolt and every flying plate is seen at full size. A scene this heavy cannot be played and recorded live at that size, so it had to be drawn one frame at a time and come out the same on every run.',
+    ],
+    what: [
+      'One 3D world holds everything: a star ringed by shield bands and a collector that drinks its light, the Builders’ fleet in dark angular armour with green light, the Arrivals’ fleet in mirror-bright blades with violet light, and the debris of older wars around them. Seven scenes are staged in that world: the star, the fleets, the standoff, the escalation, the duel, the ember and the aftermath.',
+      'The music was measured first. Its tempo and bars were mapped, and each of the 39 shots was given a place on that grid, so cuts and blows land on the music without any later retiming. The film uses 2 minutes 17 seconds of the track, with one join in the music at the start of the duel.',
+      'Every frame is a function of its frame number. Camera moves, bolts, blasts, fire and wreckage are all computed from the frame count, never from a running clock, so any frame can be drawn alone and drawn again with the same result. The whole film was drawn that way on a desktop graphics card, frame by frame, and joined to the final mix.',
+    ],
+    how: [
+      { title: 'Music before picture', text: 'Shot lengths came from the bar grid of the track. The cut was timed against the music with the approved design pictures before any scene was built.' },
+      { title: 'One scene before seven', text: 'The standoff was built first and in full. Light, colour, lens and camera were settled there, and the other six scenes inherited that world.' },
+      { title: 'Two fleets a viewer can tell apart in one glance', text: 'Green and hard edges for the Builders, violet and blades for the Arrivals, white for the star. Any object in any frame belongs plainly to one of the three.' },
+      { title: 'Restraint, then release', text: 'The film holds on a standoff, spends one shot and lets the tension build. The duel is the only stretch where it lets go.' },
+      { title: 'Frames from the frame number', text: 'Nothing in the picture depends on real time. That made an offline render possible, and it made any single frame repeatable for checking.' },
+      { title: 'Judged at the size it ships', text: 'Every shot was inspected at 3840x2160, pixel for pixel, and the last round of fixes was made there, not on a small preview.' },
+    ],
+    built: [
+      ['3D and picture', ['three 0.187.0, custom shaders, one grade and lens pass for the whole film']],
+      ['Motion and timing', ['gsap 3.15.1, a cut list generated from the music map']],
+      ['Language and build', ['TypeScript 7.0.2, Vite 8.3.8']],
+      ['Rendering', ['frame capture with playwright-core 1.59.1, sharp 0.35.5 for stills and checks, ffmpeg for the encode, an offline render at 3840x2160 and 60 frames a second on a desktop graphics card']],
+      ['Sound', ['a supplied music track, measured for tempo, bars and hits']],
+    ],
+  },
   // From the project's own session, Nov 28 (Solar System Fly-Through - Portfolio Entry.md in the portfolio folder of
   // its repository), each figure with its source there. A draft of his to rewrite. The entry's words are kept.
   {
