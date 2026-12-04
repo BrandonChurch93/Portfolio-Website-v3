@@ -83,8 +83,9 @@ export const SECOND = { dx: 1.55, dy: 1.3, r: 0.25 } as const;
 // How thick the sky is at a place: none behind the words, thinning toward them, fewer toward the city's glow and
 // none below where the sky ends. limit is how much brighter than the faintest a star has to be to show there. open
 // and moon are two of its parts: how much sky there is with the words and the moon left out, and how clear of the moon.
-export function weigh(p: SkyPlan, x: number, y: number): { dens: number; limit: number; dim: number; open: number; moon: number; glow: number } {
-  if (y < 0 || y > p.end || x < 0 || x > p.w) return { dens: 0, limit: Infinity, dim: 0, open: 0, moon: 0, glow: 0 };
+// past: the same law beside the board's two sides, where the sky's own canvas has nothing (beside, below).
+export function weigh(p: SkyPlan, x: number, y: number, past = false): { dens: number; limit: number; dim: number; open: number; moon: number; glow: number } {
+  if (y < 0 || y > p.end || (!past && (x < 0 || x > p.w))) return { dens: 0, limit: Infinity, dim: 0, open: 0, moon: 0, glow: 0 };
   const e = Math.hypot((x - p.words.x) / p.words.rx, (y - p.words.y) / p.words.ry);
   const clear = smooth(1, 1.38, e);
   const f = p.fade ?? p.glow, gd = Math.hypot((x - f.x) / f.rx, (y - f.y) / f.ry);
@@ -132,31 +133,43 @@ const bandBody = (a: number, b: number) =>
 
 // One splat for each star: where it is in device pixels, its light, and its shape.
 export const SPLAT = 8;
+// A star's splat, added to a list. Answers with how many times the faintest it is.
+const splat = (out: number[], s: number, x: number, y: number, f: number, col: V3): number => {
+  const k = f / FIELD.faint, e = f * s * s, sig = Math.max(0.45, FIELD.sigma * s) * (1 + 0.1 * Math.log10(Math.max(1, k)));
+  const lit = Math.log10(Math.max(1, k / FIELD.haloFrom));
+  const halo = k > FIELD.haloFrom ? 0.05 + 0.07 * Math.min(1, lit) : 0;
+  out.push(x * s, y * s, col[0] * e, col[1] * e, col[2] * e, sig, halo, halo ? (3 + 6 * lit) * s : 0);
+  return k;
+};
+// The field of fine stars, cell by cell: the columns of cells from one to another, counted from the board's middle,
+// and every star the law keeps in them, each a place, a light and a hue. One loop for the sky and for what stands
+// beside it (beside, below), so a star is the same star in both. past: the law goes on beside the board's sides.
+function field(p: SkyPlan, from: number, to: number, past: boolean, each: (x: number, y: number, f: number, col: V3) => void): void {
+  const C = FIELD.cell, mid = p.w / 2;
+  for (let i = from; i < to; i++) {
+    for (let j = 0; j * C < p.end; j++) {
+      const r = seeded(cellSeed(i, j, 1)), n = Math.round(FIELD.density * C * C * (0.85 + 0.3 * r()));
+      for (let k = 0; k < n; k++) {
+        const x = mid + (i + r()) * C, y = (j + r()) * C, f = power(r, FIELD.faint, FIELD.slope, FIELD.most), keep = r(), col = tint(r);
+        const w = weigh(p, x, y, past), bf = bandFrame(p, x, y);
+        const thick = (0.45 + 1.1 * clump(x / 210, y / 210) * clump(x / 90 + 40, y / 90)) * (0.75 + 0.9 * Math.exp(-((bf.b / 4.5) ** 2)));
+        if (keep * 1.6 > w.dens * thick || f < FIELD.faint * w.limit) continue;
+        each(x, y, f * w.dim, col);
+      }
+    }
+  }
+}
 export function stars(p: SkyPlan, s: number): { data: Float32Array; count: number; counts: { faint: number; clear: number; bright: number } } {
   const out: number[] = [];
   const counts = { faint: 0, clear: 0, bright: 0 };
   const push = (x: number, y: number, f: number, col: V3) => {
-    const k = f / FIELD.faint, e = f * s * s, sig = Math.max(0.45, FIELD.sigma * s) * (1 + 0.1 * Math.log10(Math.max(1, k)));
-    const lit = Math.log10(Math.max(1, k / FIELD.haloFrom));
-    const halo = k > FIELD.haloFrom ? 0.05 + 0.07 * Math.min(1, lit) : 0;
-    out.push(x * s, y * s, col[0] * e, col[1] * e, col[2] * e, sig, halo, halo ? (3 + 6 * lit) * s : 0);
+    const k = splat(out, s, x, y, f, col);
     if (k < 8) counts.faint++;
     else if (k < 60) counts.clear++;
     else counts.bright++;
   };
   const C = FIELD.cell, mid = p.w / 2;
-  for (let i = Math.floor(-mid / C) - 1; i * C < mid; i++) {
-    for (let j = 0; j * C < p.end; j++) {
-      const r = seeded(cellSeed(i, j, 1)), n = Math.round(FIELD.density * C * C * (0.85 + 0.3 * r()));
-      for (let k = 0; k < n; k++) {
-        const x = mid + (i + r()) * C, y = (j + r()) * C, f = power(r, FIELD.faint, FIELD.slope, FIELD.most), keep = r(), col = tint(r);
-        const w = weigh(p, x, y), bf = bandFrame(p, x, y);
-        const thick = (0.45 + 1.1 * clump(x / 210, y / 210) * clump(x / 90 + 40, y / 90)) * (0.75 + 0.9 * Math.exp(-((bf.b / 4.5) ** 2)));
-        if (keep * 1.6 > w.dens * thick || f < FIELD.faint * w.limit) continue;
-        push(x, y, f * w.dim, col);
-      }
-    }
-  }
+  field(p, Math.floor(-mid / C) - 1, Math.ceil(mid / C), false, push);
   const r = seeded(2024);
   for (let i = 0; i < BAND_STARS.tries; i++) {
     const a = -1.9 + 3.8 * r(), b = -3 + 6 * r(), t = (p.band.turn * Math.PI) / 180;
@@ -167,6 +180,20 @@ export function stars(p: SkyPlan, s: number): { data: Float32Array; count: numbe
     push(x, y, f, col);
   }
   return { data: new Float32Array(out), count: out.length / SPLAT, counts };
+}
+
+// The fine stars beside the board, on a screen wider than it (sides.ts). The field's cells are counted from the
+// board's middle, so they go on past its two sides by the same law, and the cells that lie over the sky's two
+// faded sides give the stars the sky itself has there, each in its own place. side: how far past the board, in CSS
+// pixels. fade: how far into it. room: how far a star's light can reach, so one whose middle is just outside is not
+// lost. The field only: the band's own stars are the band's, and end with it.
+export function beside(p: SkyPlan, s: number, side: number, fade: number, room = 16): { data: Float32Array; count: number } {
+  const out: number[] = [], C = FIELD.cell, mid = p.w / 2;
+  const spans = [[-side - room, fade + room], [p.w - fade - room, p.w + side + room]];
+  for (const [a, b] of spans) {
+    field(p, Math.floor((a - mid) / C), Math.floor((b - mid) / C) + 1, true, (x, y, f, col) => { if (x >= a && x <= b) splat(out, s, x, y, f, col); });
+  }
+  return { data: new Float32Array(out), count: out.length / SPLAT };
 }
 
 // The bright few: placed on the board, so they keep their places from one screen to the next.
