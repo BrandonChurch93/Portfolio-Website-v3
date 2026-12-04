@@ -10,10 +10,10 @@ export interface WorkLink {
   // whose link opens the page that shows its making (his words, Nov 26). It does not say "Watch the film": the film
   // already plays on its page here. No link reads "Live". 3D art and photography have no word yet: he has not
   // chosen one, so add it here when he does.
-  // How it’s made is also a further link, after the main ones, on a project that plays or runs and has a film: there
-  // it opens the film's review page (his word, Nov 27: "Make sure all the other films I've created that are on my
-  // portfolio are public review pages"). That such a project keeps its first link and gains this one is the reading
-  // of the chat he keeps his projects in, his to overturn.
+  // No project carries How it’s made today. The pages that showed a film's making stood at an address that is not
+  // his, and his later word is that every link goes to his own sites on his own host. A film's card and page
+  // therefore have no link, as The Carcass never had: the film plays on its page here. The word comes back, as the
+  // last link of a project, when the making has a page at an address of his own.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
   // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
@@ -228,7 +228,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'Saturn and its rings seen from above the ring plane, with the shadow of the planet across the rings and stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
     page: `${ALL_WORK}/solar-system-fly-through`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/solar-system-fly-through-revie-JcnDqi9ISLC3WVLFqVx59w#review' }],
+    links: [],
   },
   // From the project's own session, Nov 26 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. Its repository is private, so it has no Code link. Its link opens the page that
@@ -243,7 +243,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
     page: `${ALL_WORK}/cyberpunk-car-showcase`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/cyberpunk-car-showcase-review-CgLzUoxkSvO_O.Vb.U7kZg' }],
+    links: [],
   },
   // From its own repository (README.md, kit/02A-PRODUCT.md, kit/02B-WORLD.md, config/showcase.json), Nov 24. A draft
   // of his to rewrite.
@@ -259,7 +259,6 @@ export const more: WorkItem[] = [
     links: [
       { label: 'App', href: 'https://warehouse-robot-manager.vercel.app/app/' },
       { label: 'Site', href: 'https://warehouse-robot-manager.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/warehouse-robot-manager-review-1Y1WineOQ4WdkDgEsGK.fQ' },
     ],
   },
   // His video for the page is to be switched for a newer one before the site is launched (his word, Nov 23).
@@ -272,7 +271,7 @@ export const more: WorkItem[] = [
     tags: ['WebGL', 'Time Lapse', 'Music Sync'],
     picture: { src: '/media/work/sunflower-card.webp', alt: 'A closed sunflower bud ringed by pointed green bracts stands against a low, hazy sun and a blurred field.', focus: [0.5, 0.5], loop: '/media/work/sunflower-loop.mp4' },
     page: `${ALL_WORK}/sunflower`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/life-of-a-sunflower-review-0xhpZ5a_S3Kaj9U7He9UlQ' }],
+    links: [],
   },
   {
     slug: 'desktop-pc-builder',
@@ -286,7 +285,6 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/desktop-pc-builder`,
     links: [
       { label: 'Try it out', href: 'https://pc-desktop-builder.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/desktop-pc-builder-review-.rpN3cz4TBu_O3KOU7.bLQ' },
     ],
   },
   {
@@ -328,7 +326,6 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/meridian`,
     links: [
       { label: 'Try it out', href: 'https://meridian-calibre.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/meridian-review-zXolYCTaRFaWr0kGtNPQKw' },
     ],
   },
   {
@@ -383,7 +380,6 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation-v2`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/halation-v2-review-CkmYRdwySsSAYvQG6.wVbA' },
     ],
     subs: ['Web'],
   },
@@ -398,7 +394,6 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-perpelxity.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/halation-how-it-s-made-tNoQnccqQUyeqNpCUNAiNA' },
     ],
     subs: ['Web'],
   },
@@ -423,7 +418,7 @@ export const made: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
     page: `${ALL_WORK}/fantasy-weapon-pack-1`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/fantasy-weapon-pack-1-review-p-4mJ75z6pQgqxE.AcdjfIaQ' }],
+    links: [],
     subs: ['Game asset'],
   },
 ];
