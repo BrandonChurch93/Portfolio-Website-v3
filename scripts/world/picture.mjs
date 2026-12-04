@@ -69,7 +69,7 @@ try {
     let site;
     Object.defineProperty(window, '__site', { configurable: true, get: () => site, set: (v) => { site = v; window.__tierFirst = !document.querySelector('[data-piece="world"] canvas'); if (v) v.tier(tier); } });
   }, flags.tier);
-  await page.goto(`${srv.base}/lab/piece/world?size=${HOST.tall}&wide=${HOST.wide}&label=0&ui=0&hook=1&lines=0${look ? `&look=${look}&sky=deep` : ''}`, { waitUntil: 'load', timeout: 240000 });
+  await page.goto(`${srv.base}/lab/piece/world?size=${HOST.tall}&wide=${HOST.wide}&label=0&ui=0&hook=1&lines=0${look ? `&look=${look}&sky=deep` : '&look=was'}`, { waitUntil: 'load', timeout: 240000 });
   await page.waitForFunction(() => Boolean(window.__site), null, { timeout: 180000 });
   if (flags.tier && !(await page.evaluate(() => window.__tierFirst === true))) throw new Error(`picture: the world was made before the tier ${flags.tier} could be asked for, so it is not that tier's world: nothing is written`);
   await page.waitForFunction(() => { try { return window.__site.piece('world').whole(); } catch { return false; } }, null, { timeout: Number(flags.wait ?? 240) * 1000 });

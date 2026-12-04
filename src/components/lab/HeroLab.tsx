@@ -52,7 +52,7 @@ const FALL: Adrift[] = [
 // written as src/components/Still.tsx writes its own, and a page made in the browser never runs them and needs none.
 // The trial's switch is put on here too (?fit=1 and its two numbers, read as the component reads them): on a short
 // screen it makes the board smaller, and his name with it.
-const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')==='d'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','');var f=(q.get('fit')||'').split(',').map(Number),p=b.parentNode;if(f[0]>=1){b.setAttribute('data-fit','');p.setAttribute('data-fit','');p.style.setProperty('--fit',f[0]>1?f[0]:${FIT.k});p.style.setProperty('--fit-least',(f[1]>=0?f[1]:${FIT.least})+'px')}}catch(e){}})(document.currentScript)`;
+const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')!=='was'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','');var f=(q.get('fit')||'').split(',').map(Number),p=b.parentNode;if(f[0]>=1){b.setAttribute('data-fit','');p.setAttribute('data-fit','');p.style.setProperty('--fit',f[0]>1?f[0]:${FIT.k});p.style.setProperty('--fit-least',(f[1]>=0?f[1]:${FIT.least})+'px')}}catch(e){}})(document.currentScript)`;
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
