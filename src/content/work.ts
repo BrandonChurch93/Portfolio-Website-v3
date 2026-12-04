@@ -6,10 +6,10 @@ export interface WorkLink {
   // The first link says what it opens (his word, Nov 26: "Live is pretty ambiguous"). Play it: a game. View it live:
   // a marketing site or a working app. Try it out: an interactive 3D showcase, which the visitor handles in the
   // browser (his word, Nov 27: "We should change the link to try it out. I think that's better."). Today that is
-  // Desktop PC Builder and Meridian, and an interactive 3D project added later takes it too. How it’s made: a film,
-  // whose link opens the page that shows its making (his words, Nov 26). It does not say "Watch the film": the film
-  // already plays on its page here. No link reads "Live". 3D art and photography have no word yet: he has not
-  // chosen one, so add it here when he does.
+  // Desktop PC Builder, Meridian and Snow Globe Seasons, and an interactive 3D project added later takes it too.
+  // How it’s made: a film, whose link opens the page that shows its making (his words, Nov 26). It does not say
+  // "Watch the film": the film already plays on its page here. No link reads "Live". 3D art and photography have
+  // no word yet: he has not chosen one, so add it here when he does.
   // No project carries How it’s made today. The pages that showed a film's making stood at an address that is not
   // his, and his later word is that every link goes to his own sites on his own host. A film's card and page
   // therefore have no link, as The Carcass never had: the film plays on its page here. The word comes back, as the
@@ -59,6 +59,9 @@ export interface WorkCategory {
 }
 
 const GITHUB = 'https://github.com/BrandonChurch93';
+// Where Snow Globe Seasons runs today: the address its Try it out opens. It is written here and nowhere else on the
+// site, so that it is swapped in this one line when the globe is given another address.
+const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 // The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
 export const ALL_WORK = '/work';
 
@@ -197,6 +200,23 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
+  // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
+  // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. It is an interactive 3D piece, so its link reads Try it out and opens the globe itself,
+  // to shake in the browser, at the one address kept above (SNOW_GLOBE_LIVE). It has no Code link and no link to how
+  // it was made: the entry gives neither. The newest of his software, so it leads this list.
+  {
+    slug: 'snow-globe-seasons',
+    name: 'Snow Globe Seasons',
+    kind: 'Interactive 3D miniature',
+    year: '2026',
+    line: 'A glass snow globe to shake in the browser. Each shake fills the dome with the weather of its season and sets the same cottage, lamp, tree and pond down in the next: snow, then blossom, then paper lanterns, then lit pumpkin faces.',
+    tags: ['WebGL', 'Three.js', 'Motion design'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/snow-globe-seasons-card.webp', alt: 'A glass snow globe on a mossy stone base holds a stone cottage, a lit street lamp, a small pond and a tree in pink blossom, with petals lying on the dark table around it.', focus: [0.5, 0.5], loop: '/media/work/snow-globe-seasons-loop.mp4' },
+    page: `${ALL_WORK}/snow-globe-seasons`,
+    links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. It has no Code link, by the entry's own word, and no
   // link out: by the word of the chat he keeps his projects in (Dec 3), the link to the page that shows how the
@@ -461,6 +481,7 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
+  'snow-globe-seasons': ['Sites'],
   'the-carcass': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
