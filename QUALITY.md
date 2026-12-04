@@ -1,5 +1,7 @@
 # Quality bar
 
+**History since Dec 4, 2026, on Brandon's word. The rules in force are `RULES.md`, one page. Look a thing up here when you need it, and do not reread this file.**
+
 Read this before you design, build or judge anything a visitor will see. After a compaction read `RULES.md` again and open the bar's pictures again: it carries the bar itself and lists them. Before you touch a part of the site, open them again and read what `BRIEF.md` and this file say of that part, with the pictures it lists.
 
 `BRIEF.md` says what to build. This file says how good it has to be and how to tell.

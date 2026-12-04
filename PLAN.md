@@ -14,6 +14,40 @@ The checklist for the build. `BRIEF.md` holds the rules. This file holds the ord
 
 ## Now
 
+Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the live site. `look/next` is what waits for his approval, on a second link. The goal he set: live on his own domain on Monday, Dec 7, with everything in the pipeline done. `RULES.md` has the way of working on one page.
+
+### To `main` (approved)
+
+- [x] The rules are one page. Dec 4.
+- [ ] The new look is what every visitor sees (his word, Dec 4). Until then it shows only with `?look=d&sky=deep`.
+- [ ] Approved and built, not yet merged, in one batch: numbers 238, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, and Galactic War's links (396).
+
+### To the preview, `look/next` (waits for his yes)
+
+- [ ] The stream, one batch for his eye, since it changes `src/stream`: the seam under the core (pick 9), the stream's picture on whole pixel rows (151), a window opened narrow and made wide (240), the stream asks for no more of its core than it has laid (340), its pace on a fast screen (139), number 269, and thrown pieces between steps (67).
+- [ ] Mends for keyboard and screen reader users: 399, 400, 401, 409 and 410.
+- [ ] Firefox: 418 and 419. Small mends: 357, 235, 411 and the fault 412.
+- [ ] The stripe behind the title WORK (361): one of the two trials as the default, for his look on his own screen.
+- [ ] Snow Globe Seasons: its card and its page, when its package arrives. Its button reads Try it out.
+- [ ] Work's category bar drawn again, and the page of all his work named Work.
+- [ ] The 3D pieces not signed off: the desk in Skills, the palette and brush, the rocket as built.
+- [ ] More depth on a desktop, as a trial.
+
+### Before the launch
+
+- [ ] Sunflower's film switched for his newer one (his word, Nov 23).
+- [ ] One pass over every page at his screens, a phone and an iPad, in Chrome, Safari's engine and Firefox, with speed and memory measured.
+
+### His alone
+
+- [ ] His words for About, each card and each page. Stand ins until then.
+- [ ] Where the contact form delivers, the résumé's file, his real pictures.
+- [ ] The domain and the launch.
+
+## History: "Now" as it stood until Dec 4, 2026
+
+Look a thing up here. Do not reread it.
+
 ### The words (his word, Dec 3: `BRIEF.md`, Words, "The planning of the words begins, with Claude Code")
 
 He plans them with Claude Code. Nothing of the words is changed on the site until his own words come back.
