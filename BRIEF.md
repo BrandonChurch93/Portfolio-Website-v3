@@ -1,5 +1,7 @@
 # Brief
 
+**History since Dec 4, 2026, on Brandon's word. The rules in force are `RULES.md`, one page. Look a thing up here when you need it, and do not reread this file.**
+
 Brandon Church's portfolio, third build. This file is the only source of rules for the project.
 
 ## How to read this

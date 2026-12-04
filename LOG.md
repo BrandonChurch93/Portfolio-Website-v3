@@ -1,6 +1,16 @@
 # Log
 
-Newest first. One entry per piece of work. Say what was done, what Brandon said, what is half finished, and anything the next session would otherwise have to rediscover. Rules go in `BRIEF.md`, not here.
+Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
+
+## 2026-12-04 · The rules are one page, and work ships by two links (Fable, web chat)
+
+- **What it is.** Records alone, and no file of the site's code. On his word of Dec 4, 12:31 PM ("you may overhaul the rules, even delete them and start from scratch"), `RULES.md` is one page: the job in his words, the bar, eight hard lines and how work ships. The rules as they were are kept whole at `records/rules-until-dec-4.md`. `CLAUDE.md` no longer orders a reread of the long files after a compaction. `BRIEF.md`, `QUALITY.md`, this file and `PLAN.md` below "Now" are history: look a thing up, do not reread.
+- **How work ships now.** `main` is what he has approved and is the live site. `look/next` holds what waits for his approval, on a second link. Every message to him ends with "Waiting to approve" and both links. His words: "everything that's been approved to this point should be on the main live link. Everything going forward just to be safe. Should go on a separate live link".
+- **Kept.** The stream's hard line, no project says an AI built it, no Perplexity address on the site, the palette, the words are his, and before anything reaches either branch: `npm test`, a build, a look at his screens and a phone, and a performance read that is no worse.
+- **Gone.** The reread after every compaction, the ledger, the sheets and their checker, and a ruling asked of the chat he keeps his projects in for each piece. That chat gets a short note after a merge, and is asked first only about money, the domain and the launch.
+- **Why.** His words, Dec 4: "This site should've been finished at the beginning of this week" and "I really want you all hands on deck and not being slowed by all this stuff and actually making meaningful progress." The goal he set: live on his own domain on Monday, Dec 7.
+- **Also on `main` since the entry below.** Number 417: in Firefox the browser's own Pop out button no longer sits over a film that is waiting or has ended. Pull request 61, merged Dec 4 at 9:59 AM. "417: take it back" undoes it.
+- **Next.** `PLAN.md`, "Now".
 
 ## 2026-12-04 · Thirteen approved pieces are on `main` since Dec 1: the rules that still said not are mended (Fable, web chat)
 
