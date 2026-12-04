@@ -19,7 +19,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 ### To `main` (approved)
 
 - [x] The rules are one page. Dec 4.
-- [ ] The new look is what every visitor sees (his word, Dec 4). Until then it shows only with `?look=d&sky=deep`.
+- [x] The new look is what every visitor sees (his word, Dec 4). Dec 4. `?look=was` draws the site as it stood.
 - [ ] Approved and built, not yet merged, in one batch: numbers 238, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, and Galactic War's links (396).
 
 ### To the preview, `look/next` (waits for his yes)
@@ -35,7 +35,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 ### Before the launch
 
-- [ ] Sunflower's film switched for his newer one (his word, Nov 23).
+- [x] Sunflower's film switched for his newer one (his word, Nov 23). Done Nov 25: the cut without the prompt, with the wind in its last shot. Checked Dec 4 against his repository: no newer film exists.
 - [ ] One pass over every page at his screens, a phone and an iPad, in Chrome, Safari's engine and Firefox, with speed and memory measured.
 
 ### His alone
