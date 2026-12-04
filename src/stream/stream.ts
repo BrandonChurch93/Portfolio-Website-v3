@@ -313,6 +313,37 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const lots = new Int32Array(LAYERS * KINDS * 2);
   let lastLine = 0, settled = '', spent = 0;
   let heldLine: number | null = null;
+  // The scroll's pace, as the simulation is handed it. A frame of S.head.read or longer, as a screen that draws 60 a
+  // second has them, reads it from the frame before: how far the scroll moved, over the frame's time. A shorter frame
+  // of a moving page is not read that way. Most browsers land a scroll on whole steps, so short frames move by uneven
+  // amounts, and the simulation keeps the highest pace it was handed lately: read frame by frame, the leading end runs
+  // ahead of where a screen that draws 60 a second puts it. And a frame that runs no step hands no reading on, so a
+  // press that moves the page in one frame can be missed altogether and leave the leading end creeping. So where a
+  // frame is shorter than S.head.read and the page is moving, the pace is read as the slower screen reads it: over
+  // stretches laid end to end, each S.head.stretch long, and each reading stands until the next. The first stretch
+  // opens at the frame before. Where whole frames fill a stretch, as on a screen that draws 120 or 240 a second, it
+  // ends on the frame that fills it to within S.head.near and is read as that frame stands: what the slower screen
+  // reads, on whatever grid the browser tells a frame's time. Where they do not, every stretch from there on ends on a
+  // step of the simulation, and where the page was at that end is put on a whole step of the scroll, as a frame there
+  // would have found it. Which step that is, is learned from the page (grid): the larger of a pixel of the page and a
+  // pixel of the screen until the page is seen to stand off it, then the smaller, and none at all once it is seen to
+  // stand off that too, as in a browser that lands a scroll just where it was asked. It is learned afresh when the
+  // screen's ratio changes. At the first such end the place is read straight between the two frames either side. Two
+  // frames that each stand on a whole step tell the place between them only to a step either way, and a reading one
+  // step high is one the simulation keeps. So at every end after the first the place is carried on from the end before
+  // at the mean pace of the stretches as they read straight between the frames (ends counts them, and none counts for
+  // less than S.head.carry), and is kept near the place straight between the two frames: with no room at first, and
+  // within half a step of it once S.head.room stretches are read, as the mean comes to be known. At a steady scroll it
+  // then lands where the slower screen's frame would. Where it would stand more than a whole step from the place
+  // straight between the frames, the pace has changed: the count begins again, the mean so far counting as one
+  // stretch, and the room with it. What is read is the carried place put on a step, kept between the two frames' own
+  // places. They run on until nothing is left unread and either a frame of S.head.read or longer comes, or the page is
+  // at rest and the reading has come to 0. Until a stretch is read, a step in it is handed what the stretch has read
+  // so far, over the stretch's whole length, where that is more than the last reading: never more than the slower
+  // screen would read with a frame of its own there. So a page that sets off, or jumps, is followed from the frame
+  // that shows it, and not a stretch later.
+  let reading = false, ends = 0, grid = 0, gridRatio = 0;
+  let readPace = 0, readT = 0, readLine = 0, readAt = 0, readFrom = 0, readMean = 0;
   let buttonPlate: Element | null = null;
   let cards: Card[] = [];
   // The cards by category and place, and each row of them as planned: its top and its height.
@@ -499,6 +530,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       scrollTo({ top: y, left: 0, behavior: 'instant' });
     }
     lastLine = heldLine ?? lineAt(scrollY - hostTop);
+    reading = false;
+    readPace = 0;
     if (!still) sim?.settle(lastLine, clock.now());
   };
 
@@ -1147,10 +1180,60 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       }
     } else {
       settled = '';
-      if (t - sim.time > 0.3 || t < sim.time - STREAM_STEP) sim.settle(line, t);
-      const pace = dt > 0 ? (line - lastLine) / dt : 0;
-      for (let k = 0; k < 12 && sim.time + STREAM_STEP <= t + 1e-9; k++) sim.step(line, pace);
+      if (t - sim.time > 0.3 || t < sim.time - STREAM_STEP) { sim.settle(line, t); reading = false; readPace = 0; }
+      let pace = 0, bySteps = false;
+      if (dt <= 0) {
+        // Time has not moved on, so this is no scroll: what the page moved by is left out of the reading.
+        readLine += line - lastLine;
+        readAt += line - lastLine;
+        readFrom += line - lastLine;
+      } else {
+        if (reading && Math.abs(lastLine - readLine) < 1e-6 && (dt >= S.head.read || (line === lastLine && readPace === 0))) reading = false;
+        if (!reading && (dt >= S.head.read || line === lastLine)) pace = readPace = (line - lastLine) / dt;
+        else {
+          if (!reading) { reading = true; ends = 0; readT = t - dt; readLine = lastLine; }
+          if (ends === 0 && Math.abs(t - readT - S.head.stretch) <= S.head.near) {
+            readPace = (line - readLine) / (t - readT);
+            readT = t;
+            readLine = line;
+          } else bySteps = true;
+          pace = readPace;
+        }
+      }
+      const ratio = devicePixelRatio || 1, off = (v: number) => Math.abs(v - Math.round(v)) > 0.05;
+      if (ratio !== gridRatio) { gridRatio = ratio; grid = 0; }
+      if (grid === 0 && off(clock.view.y * Math.min(1, ratio))) grid = 1;
+      if (grid === 1 && off(clock.view.y * Math.max(1, ratio))) grid = 2;
+      // How many steps of the scroll make a pixel of the page (0: the page stands on no step), and a place put on one.
+      const per = grid === 2 ? 0 : grid === 1 ? Math.max(1, ratio) : Math.min(1, ratio);
+      const onStep = (v: number) => (per ? line + Math.round((v - line) * per) / per : v);
+      for (let k = 0; k < 12 && sim.time + STREAM_STEP <= t + 1e-9; k++) {
+        const end = sim.time + STREAM_STEP;
+        if (bySteps) {
+          const part = Math.min(1, Math.max(0, (end - (t - dt)) / dt));
+          const between = lastLine + (line - lastLine) * part;
+          const to = onStep(between);
+          if (end - readT >= S.head.stretch - 1e-9) {
+            const span = end - readT, half = per ? 0.5 / per : 0;
+            const straight = (to - readLine) / span, from = ends ? readFrom : readLine;
+            ends += 1;
+            readMean += Math.max(S.head.carry, 1 / ends) * (straight - readMean);
+            const want = readAt + readMean * span, room = half * Math.min(1, (ends - 1) / S.head.room);
+            if (Math.abs(want - between) > 2 * half) ends = 1;
+            readAt = Math.min(Math.max(want, between - room), between + room);
+            readFrom = Math.min(Math.max(onStep(readAt), Math.min(lastLine, line)), Math.max(lastLine, line));
+            pace = readPace = (readFrom - from) / span;
+            readT = end;
+            readLine = to;
+          } else {
+            const soFar = (to - readLine) / S.head.stretch;
+            if (Math.abs(soFar) > Math.abs(pace)) pace = soFar;
+          }
+        }
+        sim.step(line, pace);
+      }
     }
+    if (still || frozen) { reading = false; readPace = 0; }
     lastLine = line;
     planned?.after?.(t);
 
