@@ -216,7 +216,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
               // film that fills a screen of another shape, a line of it showed beside the film's own picture.
               ? (
                 <>
-                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
                     style={started && !moved ? { background: `url(${JSON.stringify(now.src)}) center / contain no-repeat` } : undefined}
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />
