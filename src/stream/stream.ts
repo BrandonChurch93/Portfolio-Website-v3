@@ -854,8 +854,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     };
     const p = sim.sparks;
     for (let i = 0; i < sim.sparkCount; i++) {
-      const o = i * SPARK_FLOATS, age = p[o + 4] / p[o + 5], fine = p[o + 7] === 1;
-      if (planned?.off?.(p[o], p[o + 1])) continue;
+      const o = i * SPARK_FLOATS, age = Math.min(p[o + 4] + ahead, p[o + 5]) / p[o + 5], fine = p[o + 7] === 1;
+      const x = p[o] + p[o + 2] * ahead, y = p[o + 1] + p[o + 3] * ahead;
+      if (planned?.off?.(x, y)) continue;
       // It leaves pale, cools through hot and flame to ember, and goes out.
       const a = p[o + 6] * (1.9 * (1 - age) ** 1.7 + 0.04) * (fine ? 0.8 : 1);
       const sh = S.sparks.shutter * (fine ? 0.6 : 1);
@@ -864,9 +865,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       if (len < least) { const k = least / (len || 1); tx *= k; ty *= k; }
       // A long fine streak that bends back along the way it has fallen, bright at its head and gone at its tail.
       const w = (fine ? 0.45 : 0.8) * u, sag = 0.5 * S.sparks.gravity * u * sh * sh;
-      const hx = p[o] - tx * 0.45, hy = p[o + 1] - ty * 0.45 + sag * 0.2;
-      streak(p[o], p[o + 1], a, w, hx, hy, a * 0.45, w * 0.7);
-      streak(hx, hy, a * 0.45, w * 0.7, p[o] - tx, p[o + 1] - ty + sag, 0, w * 0.25);
+      const hx = x - tx * 0.45, hy = y - ty * 0.45 + sag * 0.2;
+      streak(x, y, a, w, hx, hy, a * 0.45, w * 0.7);
+      streak(hx, hy, a * 0.45, w * 0.7, x - tx, y - ty + sag, 0, w * 0.25);
     }
     const f = sim.forks;
     for (let i = 0; i < sim.forkCount; i++) {
@@ -1070,8 +1071,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
 
     const p = sim.loose, sizes = S.sizes[look], loosest = sizes[0] * S.loose.least;
     for (let i = 0; i < sim.looseCount; i++) {
-      const o = i * LOOSE_FLOATS, age = p[o + 13], life = p[o + 14];
-      const x = p[o], y = p[o + 1];
+      const o = i * LOOSE_FLOATS, life = p[o + 14], age = Math.min(p[o + 13] + ahead, life);
+      const x = p[o] + p[o + 3] * ahead, y = p[o + 1] + p[o + 4] * ahead;
       if (y < top - 60 || y > bottom + 60) continue;
       // Lit by the nearest stretch of core.
       let best = 1e12, bi = 0, bb = 0;
@@ -1087,7 +1088,15 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const own = sim.looseSeed[i];
       const clear = p[o + 15] < 0 ? 1 : 0;
       const kind = look === 'first' ? Math.floor(own * FIRST_KINDS) : facetKind((Math.abs(p[o + 15]) / u - loosest) / (sizes[1] - sizes[0]), own);
-      place(x, y, p[o + 2], size, p[o + 6], p[o + 7], p[o + 8], p[o + 9], br.x[bi], br.y[bi], br.tx[bi], br.ty[bi], own, 1, clear, kind, 1);
+      let qx = p[o + 6], qy = p[o + 7], qz = p[o + 8], qw = p[o + 9];
+      if (ahead > 0) {
+        // Turned on by its spin, as a step turns it.
+        const hx = p[o + 10] * ahead * 0.5, hy = p[o + 11] * ahead * 0.5, hz = p[o + 12] * ahead * 0.5;
+        const nx = qx + hx * qw + hy * qz - hz * qy, ny = qy - hx * qz + hy * qw + hz * qx, nz = qz + hx * qy - hy * qx + hz * qw, nw = qw - hx * qx - hy * qy - hz * qz;
+        const nl = Math.hypot(nx, ny, nz, nw) || 1;
+        qx = nx / nl; qy = ny / nl; qz = nz / nl; qw = nw / nl;
+      }
+      place(x, y, p[o + 2] + p[o + 5] * ahead, size, qx, qy, qz, qw, br.x[bi], br.y[bi], br.tx[bi], br.ty[bi], own, 1, clear, kind, 1);
     }
 
     // Sort into the lots they are drawn in.
@@ -1114,6 +1123,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const GLINTS = 220;
   const glint = new Float32Array(GLINTS * 6);
   let glints = 0;
+  // How far a frame's time stands past the last step run. A thrown piece is drawn that much further on.
+  let ahead = 0;
 
   const frame = (t: number, dt: number) => {
     if (!renderer || !route || !sim || disposed) return;
@@ -1242,6 +1253,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     planned?.after?.(t);
 
     const now = still ? STILL_TIME : t;
+    // Sparks and thrown shards move in steps. Each is drawn where its own speed carries it by this frame's time, so a
+    // screen that draws more often than the steps run shows it move in every frame. A frame on a step, a frozen
+    // frame and a still draw it where the step left it.
+    ahead = still || frozen ? 0 : Math.max(0, Math.min(STREAM_STEP, t - sim.time));
+    if (ahead < 1e-9) ahead = 0;
     const L = lamp.get();
     const led = touch ? 1 : L.led;
     const lx = touch ? touch.x : L.px, ly = (touch ? touch.y : L.py + clock.view.y) - hostTop;
