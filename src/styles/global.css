@@ -74,6 +74,33 @@ html[data-bar] {
   scrollbar-color: color-mix(in srgb, var(--bronze) 90%, var(--bg)) transparent;
 }
 
+/* The lighter band behind WORK on the home page (number 361; src/components/lab/WholeLab.tsx marks html). No pixel
+   changes with either way.
+   own: one clear thing, 8 by 8, turned 45 degrees in the window's lower right corner, drawn as a group of its own
+   under the window's clip: the same kind of thing a card is while it is awake. Chrome on a Mac then draws the whole
+   frame itself and hands on no part of it apart.
+   one: every strip of the page's ground is painted, a clear picture over the ground's own colour, so no strip is
+   handed on as a plain colour. */
+html[data-ground='own']::after {
+  content: '';
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(transparent, transparent);
+  transform: rotate(45deg);
+  will-change: filter;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+
+html[data-ground='one'],
+html[data-ground='one'] body,
+html[data-ground='one'] main {
+  background-image: linear-gradient(transparent, transparent) !important;
+}
+
 body {
   margin: 0;
   min-height: 100vh;

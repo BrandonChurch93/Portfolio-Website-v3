@@ -30,18 +30,18 @@ export function WholeLab() {
     return () => hub.dispose();
   }, [hub]);
 
-  // A trial behind a word (number 361), for his look on his own Mac and nothing more: ?ground=one or ?ground=own.
-  // With one of the two, and that word once, the one small stylesheet of that name in public/trial is asked for
-  // (it says what it does) and stays while this page does. No such word, any other value, or the word twice:
-  // nothing is asked for and nothing is added to the page.
+  // The lighter band behind WORK (number 361). Chrome on a Mac may hand a strip of the page that holds nothing but
+  // the ground's one colour to the system as a plain colour and the strips beside it as painted pictures, and a
+  // screen may show the two a shade apart. The home page marks html, and src/styles/global.css has the two ways
+  // (it says what each does). With no word in the address: own. ?ground=one tries the other way, and ?ground=none
+  // is the page with neither.
   useEffect(() => {
     const asked = new URLSearchParams(location.search).getAll('ground');
-    if (asked.length !== 1 || (asked[0] !== 'one' && asked[0] !== 'own')) return;
-    const sheet = document.createElement('link');
-    sheet.rel = 'stylesheet';
-    sheet.href = `/trial/ground-${asked[0]}.css`;
-    document.head.appendChild(sheet);
-    return () => sheet.remove();
+    const way = asked.length === 0 ? 'own' : asked.length === 1 && (asked[0] === 'one' || asked[0] === 'own') ? asked[0] : '';
+    if (!way) return;
+    const root = document.documentElement;
+    root.dataset.ground = way;
+    return () => { delete root.dataset.ground; };
   }, []);
 
   return (

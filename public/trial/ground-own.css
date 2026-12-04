@@ -1,5 +1,0 @@
-/* A trial behind a word in the address, ?ground=own (number 361). Asked for by src/components/lab/WholeLab.tsx and
-   by nothing else. One clear thing, 8 by 8, turned 45 degrees in the window's lower right corner, drawn as a group
-   of its own under the window's clip: the same kind of thing a card is while it is awake. Chrome on a Mac then
-   draws the whole frame itself and hands on no part of it apart. Nothing is painted in it: no pixel changes. */
-html::after { content: ''; position: fixed; right: 8px; bottom: 8px; width: 8px; height: 8px; background: linear-gradient(transparent, transparent); transform: rotate(45deg); will-change: filter; pointer-events: none; z-index: 2147483647; }
