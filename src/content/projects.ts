@@ -370,7 +370,8 @@ export const projects: ProjectPage[] = [
     ],
   },
   // From the project's own session (portfolio/SUNFLOWER-ENTRY.md in its repository, Nov 23), each figure with its
-  // source there. A draft of his to rewrite. The video is to be switched for a newer one before the site is launched.
+  // source there. A draft of his to rewrite. The video is his newer one since Nov 25, the cut with the wind in its
+  // last shot, and no newer one exists (checked against its repository, Dec 4).
   {
     kind: 'study',
     slug: 'sunflower',
