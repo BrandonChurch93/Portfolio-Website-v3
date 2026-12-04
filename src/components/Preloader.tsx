@@ -254,7 +254,10 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       unlock();
       loading.show();
       if (still) { done(); return; }
-      setState('lift');
+      // At once, in this frame. Left to React's own turn, the lift waited for a message that a browser drawing
+      // slow frames back to back did not deliver for twelve frames or more: the count stood at 100 and the page
+      // stayed covered. Measured on a machine that draws in software, where a frame takes five seconds.
+      flushSync(() => setState('lift'));
       // The order plays where his name is on the screen. The preloader stays until the last step is in.
       addEventListener('animationend', arrived);
       timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : WAIT.order) + WAIT.late);

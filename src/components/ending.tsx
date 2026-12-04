@@ -15,7 +15,9 @@ import { useSyncExternalStore, type ComponentProps } from 'react';
 // take its commit back, or leave ENDING empty, and every link reads as it did before.
 
 // What is kept: each of these on its own, where the address says exactly this, and nothing else of the address.
-const ENDING: readonly (readonly [name: string, value: string])[] = [['look', 'd'], ['sky', 'deep']];
+// Since Dec 4 the new look needs no ending: a bare address has it. What is carried now is a look asked for by name,
+// above all ?look=was, the site as it stood before, so that it holds from page to page as well.
+const ENDING: readonly (readonly [name: string, value: string])[] = [['look', 'was'], ['look', 'd'], ['sky', 'deep']];
 
 // What an address's ending holds of them, as a link is to carry it: look=d&sky=deep, one of the two, or nothing.
 export const endingOf = (search: string): string => {
