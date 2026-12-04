@@ -335,15 +335,20 @@ void hpStitch(float s, float t, float per){
 }
 
 // The soft dark under the stand's foot, where it stands on the timber: a disc whose alpha falls off from the middle.
+// The falloff is painted as grey on black: an alpha map is read from the picture's green, and white of any alpha is
+// white there, which drew the whole disc at one strength with a hard rim.
 function shadowMaterial(): THREE.MeshBasicMaterial {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, 128, 128);
   const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  r.addColorStop(0, 'rgba(255,255,255,1)');
-  r.addColorStop(0.62, 'rgba(255,255,255,0.85)');
-  r.addColorStop(0.8, 'rgba(255,255,255,0.3)');
-  r.addColorStop(1, 'rgba(255,255,255,0)');
+  const grey = (at: number, a: number) => { const v = Math.round(255 * a); r.addColorStop(at, `rgb(${v},${v},${v})`); };
+  grey(0, 1);
+  grey(0.62, 0.85);
+  grey(0.8, 0.3);
+  grey(1, 0);
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
   const t = new THREE.CanvasTexture(c);
