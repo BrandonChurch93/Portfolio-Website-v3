@@ -256,7 +256,7 @@ vec3 spec(vec3 N, vec3 V, vec3 L, vec3 T, vec3 B, float rough, float aniso, vec3
   float nl = max(dot(N, L), 0.0), nv = max(dot(N, V), 1e-3);
   float a = max(rough * rough, 0.002);
   float ax = max(a * (1.0 - aniso * 0.7), 0.0015), ay = min(a * (1.0 + aniso * 2.2), 1.0);
-  vec3 F = F0 + (1.0 - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0);
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - clamp(dot(H, V), 0.0, 1.0), 5.0);
   return F * D_aniso(H, N, T, B, ax, ay) * V_smith(nl, nv, a) * nl;
 }
 
