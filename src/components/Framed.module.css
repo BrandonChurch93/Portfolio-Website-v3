@@ -15,6 +15,16 @@
   will-change: transform;
 }
 
+/* In Firefox the frame leans in its light only, as a button does (number 419; number 418 is the project card's,
+   and WorkCard.module.css has why): it grows and its light follows the pointer, and it does not turn. On a
+   machine that draws in software the play sign's ring was measured softer under the pointer while the frame
+   turned. Only Firefox knows -moz-appearance. The wall asks the browser whether a frame turns (src/atmosphere). */
+@supports (-moz-appearance: none) {
+  .turn {
+    transform: none;
+  }
+}
+
 @media (hover: hover) {
   .area[data-awake='true'] .turn {
     scale: calc(1 + var(--grow));

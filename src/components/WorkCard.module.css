@@ -19,6 +19,17 @@
   will-change: transform;
 }
 
+/* In Firefox a card leans in its light only, as a button does (number 418): it grows and its light follows the
+   pointer, and it does not turn. Firefox draws the words of a turned box flat and lays them through the turn, and
+   on a machine that draws in software they were measured soft under the pointer, with the grow as well as
+   without. With no turn they were as sharp as at rest. How they look with a graphics card is not known.
+   Only Firefox knows -moz-appearance. The wall asks the browser whether a card turns (src/atmosphere). */
+@supports (-moz-appearance: none) {
+  .turn {
+    transform: none;
+  }
+}
+
 /* A card that is wholly asleep does not grow: the page may have been scrolled under a pointer at rest, and a blank
    that swelled there had been asked for nothing. The stream marks it (data-asleep). */
 @media (hover: hover) {

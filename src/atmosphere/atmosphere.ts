@@ -137,15 +137,24 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   };
   // When each thing was last awake, turned or grown.
   const moved = new WeakMap<Element, number>();
+  // The things whose stylesheet is known to turn them. Where a stylesheet turns nothing (a card or a frame in
+  // Firefox, number 418), the thing leans in its light only, as a button does: the plate renderer writes the turn
+  // as it does everywhere, and the wall counts none, so its line and its shadows lie round the thing as it is
+  // drawn. A thing that turns is asked once. One that answers none is asked again each time.
+  const turns = new WeakSet<Element>();
   // Says whether a thing is turned or grown now and the second program is ready for it, and if so writes its six
   // numbers of uLean from to on. Its turn is what the plate renderer wrote on it this frame, its size and its depth
   // are the stylesheet's, as the browser has them.
   const lean = (el: Element, plate: HTMLElement | null, to: number): boolean => {
     if (!(want || T) || !(el instanceof HTMLElement)) return false;
-    const ax = parseFloat(el.style.getPropertyValue('--turn-x')) || 0, ay = parseFloat(el.style.getPropertyValue('--turn-y')) || 0;
-    const turned = Math.abs(ax) > LEAN.rest || Math.abs(ay) > LEAN.rest, awake = el.getAttribute('data-awake') === 'true', now = performance.now();
+    let ax = parseFloat(el.style.getPropertyValue('--turn-x')) || 0, ay = parseFloat(el.style.getPropertyValue('--turn-y')) || 0;
+    let turned = Math.abs(ax) > LEAN.rest || Math.abs(ay) > LEAN.rest;
+    const awake = el.getAttribute('data-awake') === 'true', now = performance.now();
     if (!turned && !awake && !(now - (moved.get(el) ?? -Infinity) < LEAN.watch)) return false;
     const inner = plate?.parentElement;
+    if (turned && inner && !turns.has(inner)) {
+      if (getComputedStyle(inner).transform === 'none') { ax = 0; ay = 0; turned = false; } else turns.add(inner);
+    }
     const k = (inner && parseFloat(getComputedStyle(inner).scale)) || 1;
     if (turned || awake || k !== 1) moved.set(el, now);
     if (!turned && k === 1) return false;
