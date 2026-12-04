@@ -263,7 +263,7 @@ export const more: WorkItem[] = [
     line: 'A three minute flight past nine worlds, from the surface of the Sun to the far side of Neptune. Nothing was filmed. A program draws every frame in a web browser, one at a time, and can draw any frame again exactly the same.',
     tags: ['Three.js', 'WebGL Shaders', 'Short Film'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'Saturn and its rings seen from above the ring plane, with the shadow of the planet across the rings and stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
+    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'The whole Sun as a granulated orange globe with dark spots, a bright corona and loops of plasma, stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
     page: `${ALL_WORK}/solar-system-fly-through`,
     links: [],
   },
