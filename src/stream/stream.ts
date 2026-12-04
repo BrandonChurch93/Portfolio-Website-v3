@@ -384,6 +384,10 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     const tier = tiers.get();
     clock.readView();
     const hr = host.getBoundingClientRect();
+    // A page with no box is not planned. As a page is left its host stands at 0 by 0 for a moment before the
+    // stream is let go, and a plan made then is work for nothing that ends by asking for pictures 0 tall, which
+    // Safari's engine reports as three errors. The key is dropped, so the page is planned again once it has a box.
+    if (hr.width <= 0 || hr.height <= 0) { built = ''; return; }
     const w = Math.max(1, hr.width), h = Math.max(1, canvas.getBoundingClientRect().height);
     // A change of category moves nothing the route is planned round, so the route is not planned again for it.
     const key = `${tier}:${Math.round(w)}:${Math.round(h)}:${Math.round(hr.height)}:${version}`;
