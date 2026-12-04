@@ -16,8 +16,10 @@ import { loading } from '../world/loading';
 // They are written as the words of a hidden span, which a picture is not meant to hold: React told to make a
 // script in the browser complains that it will never run, and an image looks only at the sources beside it.
 // A page made in the browser never runs them, and needs none: there the component knows before anything is drawn.
+// Since Dec 4 the new look is every visitor's, so the page arrives holding its picture and nothing is fetched to be
+// thrown away. The words now put the first picture back, for an address that asks for the site as it stood (?look=was).
 const swap = (file: string): string =>
-  `(function(s){try{if(new URLSearchParams(location.search).get('look')!=='d')return;var p=s.parentNode.parentNode;p.parentNode.setAttribute('data-look','d');p.querySelector('source').srcset='${file}'}catch(e){}})(document.currentScript)`;
+  `(function(s){try{if(new URLSearchParams(location.search).get('look')!=='was')return;var p=s.parentNode.parentNode;p.parentNode.removeAttribute('data-look');p.querySelector('source').srcset='${file}'}catch(e){}})(document.currentScript)`;
 
 // A picture of a 3D piece, in the page for a screen too narrow for the live one. A wide screen matches no source
 // and never fetches it. The page's own stylesheet shows it only when it is narrow, or where the browser has no
@@ -68,7 +70,9 @@ if (typeof window !== 'undefined') loading.subscribe(() => {
 
 export function Still({ name, className, style, below = false, shown = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean; shown?: boolean }) {
   const other = DRAWN_STILLS[name];
-  const [drawn, setDrawn] = useState(false);
+  // Since Dec 4 the page arrives holding the new look's picture, and the few words above put the first one back
+  // where the address asks for the site as it stood before (?look=was).
+  const [drawn, setDrawn] = useState(!!other);
   const [plain, setPlain] = useState(false);
   useLayoutEffect(() => { if (other) setDrawn(isDrawn(new URLSearchParams(location.search))); }, [other]);
   useEffect(() => setPlain(!webgl()), []);
@@ -95,7 +99,7 @@ export function Still({ name, className, style, below = false, shown = false }: 
     <div className={className} style={style} data-part="still" data-still={name} data-look={drawn ? 'd' : undefined} aria-hidden="true" suppressHydrationWarning={!!other}>
       <picture>
         <source media={`(max-width: ${STILLS_UNDER - 0.02}px)`} srcSet={s.file} suppressHydrationWarning={!!other} />
-        {other && <span hidden dangerouslySetInnerHTML={{ __html: `<script>${swap(STILLS[other].file)}</script>` }} />}
+        {other && <span hidden dangerouslySetInnerHTML={{ __html: `<script>${swap(STILLS[name].file)}</script>` }} />}
         {/* loading stands before src: a page made in the browser sets them in this order, and Firefox fetches at once where it meets src first. It is told to fetch by the word eager, not by taking the mark away: Chromium, until lately, fetched a picture it had held back only at that word. */}
         <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain || shown ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
       </picture>

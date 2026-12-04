@@ -7,7 +7,12 @@ import type { SkyPlan } from './index';
 // "The plan you have for the sky looks incredible!"). With no pointer nothing of it is drawn, so the sky at rest is
 // today's. It is behind a switch until he has seen it in the page: ?sky=deep.
 export const DEEP_PARAM = 'sky';
-export const isDeep = (query: URLSearchParams): boolean => query.get(DEEP_PARAM) === 'deep';
+// Since Dec 4 (his word) it is in every visitor's page. An address that names a look and not this sky is without it:
+// ?look=was, the page as it stood before, and ?look=d alone, the new world under the sky of the day he approved it.
+export const isDeep = (query: URLSearchParams): boolean => {
+  const sky = query.get(DEEP_PARAM);
+  return sky === 'deep' || (sky === null && query.get('look') === null);
+};
 
 // Lengths are in units of the board and times in seconds. reach is how far from the pointer the sky deepens and soft
 // how gently a thing comes up once the reveal passes its own threshold. The reveal comes up in `enter` when the
