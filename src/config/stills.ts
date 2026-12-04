@@ -10,7 +10,7 @@
 export const STILLS = {
   // The hero's world, from over its spire to under its hollow, with the stream fallen from the core. The screen is
   // as wide as the board, so one of its units is one pixel.
-  world: { file: '/media/world-still.webp', route: '/lab/hero?ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
+  world: { file: '/media/world-still.webp', route: '/lab/hero?look=was&ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
   // The same world as ?look=d has it (isDrawn in src/pieces/world/layout.ts), cut the same, so the page lays the two
   // out alike. It stands in the world's place where the page is asked for with that look (DRAWN_STILLS).
   // It is taken in the new look whole (?look=d&sky=deep, isNewLook beside isDrawn), so that it holds what stands

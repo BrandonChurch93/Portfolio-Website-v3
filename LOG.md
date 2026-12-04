@@ -2,6 +2,16 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-04 · The new look is what every visitor sees (Fable, web chat)
+
+- **What it is.** A page with no switch in its address draws the new look whole: the world of picture D under the deep sky. Until now it showed only with `?look=d&sky=deep`. `?look=was` draws the site as it stood, for a look back. The picture a shared link to the home page shows is taken again in the new look.
+- **What Brandon said.** Dec 4, of the new planet and sky: "Yes pretty much everything that we build here needs to go on the live site so everyone sees it".
+- **Proved before the merge.** `npm test` and a build. By helpers on test machines that draw in software. The bare address draws what `main` drew with the switch, pixel for pixel: in Chrome's engine at his MacBook's size 9 of 9 stills down the whole home page, at 2560 by 1440 at 1 times 10 of 10, on a phone on its side 7 of 7, and in Safari's engine at a phone and an upright iPad 18 of 18. `?look=was` draws what `main` drew with no switch: 18 of 18 in Safari's engine and 8 of 9 in Chrome's, the ninth being a still that comes out in two states from run to run on `main` as well (where the stream's shards sit). Firefox and Safari's engine at his MacBook's size read the new look from the first screen to the foot with nothing broken and no error.
+- **Speed, and one line added for it.** Beside `main` with the switch the bare address asks for the same files: 110 requests and 8.03 MB in the first 45 seconds on both, no error. The read found a fault both carried: on a machine that draws slow frames the loader could stay down long after its count reached 100 (on `main` 5, 12 and 84 seconds after, and in the late turn none of the arrival played). The branch carries one line for it, in `src/components/Preloader.tsx`: the lift is done in the frame the count reaches 100. With it the loader lifted at a median of 44.3 s against `main`'s 50.2 s, never late in three turns, and the arrival played whole each time.
+- **Not measured.** 2560 by 1440 at 2 times (the test machine ran out of memory), and every time on his own Mac and PC.
+- **Open.** On a screen that is given the kept picture and not the live city, the spire's two bands do not answer the pointer's light. How smooth it runs on his own Mac is not measured.
+- **Undo.** Revert this merge. The old look is one address away meanwhile: `?look=was`.
+
 ## 2026-12-04 · The rules are one page, and work ships by two links (Fable, web chat)
 
 - **What it is.** Records alone, and no file of the site's code. On his word of Dec 4, 12:31 PM ("you may overhaul the rules, even delete them and start from scratch"), `RULES.md` is one page: the job in his words, the bar, eight hard lines and how work ships. The rules as they were are kept whole at `records/rules-until-dec-4.md`. `CLAUDE.md` no longer orders a reread of the long files after a compaction. `BRIEF.md`, `QUALITY.md`, this file and `PLAN.md` below "Now" are history: look a thing up, do not reread.

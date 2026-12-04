@@ -87,8 +87,10 @@ export const PICTURED = {
   files: { tone: 'rock-p-tone.png', form: 'rock-p-form.png', bounce: 'rock-p-bounce.png', depth: 'rock-p-depth.png' },
 } as const;
 
-// Whether the world is asked for as picture 10 has it (?look=d).
-export const isDrawn = (query: URLSearchParams): boolean => query.get('look') === 'd';
+// Whether the world is drawn as picture 10 has it. Since Dec 4 (his word: what was built goes on the live site so
+// everyone sees it) that is every visitor's page. ?look=was asks for the world as it stood before, whole and as it was.
+export const WAS = 'was';
+export const isDrawn = (query: URLSearchParams): boolean => query.get('look') !== WAS;
 // Whether the far city stands behind the world in that look (./far.ts), and with it the same haze among the city's
 // own back rows (MIST in ./parts/towers/materials.ts): wherever the whole world is drawn as the page has it. The two
 // are one haze, so neither is ever on without the other.
@@ -99,7 +101,10 @@ export const isHazed = (query: URLSearchParams): boolean => isDrawn(query) && !q
 // the world is drawn live, and a visitor with no switch gets neither. Where kept pictures stand in the world's place
 // (a phone, an iPad, a browser with no WebGL) they are one set for ?look=d and hold the new look whole (the list's
 // 169: the plan's ruling of Nov 30, not a word of his), so there ?look=d alone shows the new look as well.
-export const isNewLook = (query: URLSearchParams): boolean => isDrawn(query) && query.get('sky') === 'deep';
+// Since Dec 4 a page with no switch is the new look whole. ?look=d alone is still that world as he approved it on
+// Nov 28, under that day's sky, kept to set beside it: the deep sky is in the page unless the address names a look
+// without naming it (isDeep in src/hero/sky/deep.ts says the same).
+export const isNewLook = (query: URLSearchParams): boolean => isDrawn(query) && (query.get('sky') === 'deep' || (query.get('sky') === null && query.get('look') === null));
 // Which build of the neighbourhood stands in that look, if any (./parts/houses.ts; HOUSES.builds in
 // ./parts/houses/design.ts): `full` is picture M's neighbourhood whole, `near` only what stands on the bare ground
 // beside the pyramid. The look draws HOUSED; ?court=full and ?court=near ask for one by name, and ?court=0 for
