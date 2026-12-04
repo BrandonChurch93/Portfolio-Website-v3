@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop PC Builder: how it’s made · Brandon Church</title>
+<link rel="canonical" href="https://www.brandonchurchportfolio.com/work/desktop-pc-builder/how-its-made">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon Church">
+<meta property="og:title" content="Desktop PC Builder: how it’s made · Brandon Church">
+<meta property="og:description" content="A 109.6 second film of a 3D PC builder that runs in the browser, cut to 40 bars of music, with the process behind it.">
+<meta property="og:url" content="https://www.brandonchurchportfolio.com/work/desktop-pc-builder/how-its-made">
+<meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/desktop-pc-builder.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A 109.6 second film of a 3D PC builder that runs in the browser, cut to 40 bars of music, followed by the process behind it: targets, iterations, decisions, design system, checks and known limits.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0b1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop stop-color='%23ff2bd1'/%3E%3Cstop offset='1' stop-color='%237b3dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230d0b1a'/%3E%3Crect x='9' y='6' width='14' height='20' rx='2.5' fill='none' stroke='url(%23g)' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='12.5' r='2.4' fill='%2318e0ff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<a class="skip" href="#process">Skip to the process</a>
+
+<main id="top">
+
+<!-- The finished film, first: a plain video file. -->
+<section class="film" aria-label="The film">
+  <div class="film__frame">
+    <video id="film" controls controlslist="nodownload nofullscreen" playsinline preload="none" width="1920" height="1080"
+      data-bytes="26902126" poster="/media/work/pc-builder-poster.webp"
+      data-keys="3.9333 4.9167 5.5667 6.5500 7.5167 11.6833 15.8500 16.9833 21.1500 22.2000 26.3667 27.4167 30.0333 32.6333 35.2500 39.4167 42.4167 43.0667 45.6833 48.2833 50.9000 53.5000 55.1333 58.7167 62.8833 63.9333 68.1000 69.1500 73.2167 74.3667 77.6333 79.5833 82.2000 83.5000 84.1500 88.3167 90.0333 94.2000 95.2500 99.4167 100.4667 104.6333 108.8000"
+      aria-label="Desktop PC Builder, the showcase film. 109.6 seconds, with music.">
+      <source src="/media/work/pc-builder-video.mp4" type="video/mp4">
+      <a href="/media/work/pc-builder-video.mp4">Open the film file (desktop-pc-builder-film-1920x1080.mp4)</a>
+    </video>
+  </div>
+  <div class="film__bar">
+    <button class="btn btn--primary" id="play" type="button" aria-controls="film">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-play" d="M4 2.5v11l9.5-5.5z" fill="currentColor"/><path class="i-pause" d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z" fill="currentColor" display="none"/></svg>
+      <span class="btn__label">Play</span>
+    </button>
+    <button class="btn" id="sound" type="button" aria-controls="film" aria-pressed="true">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h2.6L8 3v10L4.6 10H2z" fill="currentColor"/><path class="i-waves" d="M10.4 5.4a3.6 3.6 0 0 1 0 5.2M12.3 3.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="i-off" d="M10.6 6l3.4 4M14 6l-3.4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" display="none"/></svg>
+      <span class="btn__label">Sound on</span>
+    </button>
+    <span class="film__meta">109.6 s · 1920 × 1080 · 60 frames a second</span>
+    <span class="film__links">
+      <a class="link-out" id="save" href="/media/work/pc-builder-video.mp4" download="desktop-pc-builder-film-1920x1080.mp4">
+        <span>Download the film</span>
+        <small>26.9 MB</small>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v7.4M3.9 6.5L7 9.6l3.1-3.1M2.6 12h8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="link-out" href="https://pc-desktop-builder.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <span>Open the builder</span>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5h6.5V9M11.2 2.8L2.8 11.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </span>
+  </div>
+</section>
+
+<div class="wrap">
+
+<header class="intro">
+  <p class="eyebrow">Showcase film · 2026</p>
+  <h1>Desktop PC Builder</h1>
+  <p class="lede">A film of a 3D PC builder that runs in the browser, cut to 40 bars of music. The interface moments are the real app worked by a scripted pointer, and every caption carries a name or a number that the app itself reports.</p>
+  <dl class="facts">
+    <div class="fact"><dt>Length</dt><dd><b>109.6 s</b><span>40 bars at 92 beats a minute</span></dd></div>
+    <div class="fact"><dt>Scenes</dt><dd><b>23</b><span>32 shots, placed by 110 cues</span></dd></div>
+    <div class="fact"><dt>Builds</dt><dd><b>7</b><span>in 6 cases, from a catalog of 55 parts</span></dd></div>
+    <div class="fact"><dt>Picture</dt><dd><b>1920 × 1080</b><span>60 frames a second, 6,577 frames</span></dd></div>
+  </dl>
+  <p class="note">The parts, materials and lights are the app's own and were not changed for the film. Below the film is how it was made, in the order it happened.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#still-and-loop"><b>01</b>The still and the loop</a>
+    <a href="#target-and-result"><b>02</b>Target and result</a>
+    <a href="#iterations"><b>03</b>Iterations</a>
+    <a href="#why"><b>04</b>Why it was made this way</a>
+    <a href="#design-system"><b>05</b>Design system</a>
+    <a href="#checks"><b>06</b>How it was checked</a>
+    <a href="#limits"><b>07</b>Known limits</a>
+  </nav>
+</header>
+
+<div id="process">
+
+<!-- 01 -->
+<section class="sec" id="still-and-loop" aria-labelledby="h-01">
+  <div class="sec__head">
+    <p class="kicker">01</p>
+    <h2 id="h-01">The still and the loop</h2>
+    <p class="sec__lede">The film is carried on a card by one still and one short silent loop. The still is the loop's first frame, so nothing jumps when the loop starts.</p>
+  </div>
+  <div class="g2">
+    <figure>
+      <div class="shot">
+        <img src="media/card-still-1600x800.webp" width="1600" height="800" alt="A white dual chamber PC case with a glass side, lights off, on a dark reflecting desk in a violet room.">
+        <span class="tag">Still</span>
+      </div>
+      <figcaption><b>The still.</b> 1600 by 800. Lantern in the Mirevale Atrium case, a moment before it powers on.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot">
+        <video id="loop" muted loop playsinline controls controlslist="nodownload nofullscreen" preload="none" width="1600" height="800"
+          poster="media/card-still-1600x800.webp"
+          aria-label="The loop: the white case powers on, other builds flash by, and the picture returns to its first frame.">
+          <source src="/media/work/pc-builder-loop.mp4" type="video/mp4">
+        </video>
+        <span class="tag tag--on">Loop</span>
+      </div>
+      <figcaption><b>The loop.</b> 8.0 seconds, 480 frames, no sound. The build powers on, other builds flash by, and the picture comes back to where it began.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="target-and-result" aria-labelledby="h-02">
+  <div class="sec__head">
+    <p class="kicker">02</p>
+    <h2 id="h-02">Target and result</h2>
+    <p class="sec__lede">Before any scene was built, test stills were shot in the app, each to settle one question. Four of them are shown here beside the film's own frame of the same shot.</p>
+  </div>
+
+  <article class="match">
+    <div class="match__head">
+      <div><h3>Rear IO</h3><p class="where">Scene 12 · bar 20 · film frame at 52.0 s</p></div>
+      <p>The question was whether the ports and their lettering read at this distance. The film moves down the rear panel of the small case and holds the port strip while the caption names it.</p>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/target-rear-io.webp" width="1280" height="720" alt="Test still: the back of a small white case, with the board's port plate beside a blue lit fan."><span class="tag">Target</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/film-rear-io.webp" width="1280" height="720" alt="Film frame: the same rear panel, closer, with a magenta lit fan and the caption Rear IO, every port labeled."><span class="tag tag--on">Film</span></div></figure>
+    </div>
+  </article>
+
+  <article class="match">
+    <div class="match__head">
+      <div><h3>Small case hero</h3><p class="where">Scene 8 · bar 13 · film frame at 33.9 s</p></div>
+      <p>The question was whether the small case reads as an object and not as a miniature. The film slides sideways just above the desk, from below the case's midline, and puts the case's name on the plate.</p>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/target-small-case.webp" width="1280" height="720" alt="Test still: a small white case seen from a low position, its blue lit cooler behind the glass."><span class="tag">Target</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/film-small-case.webp" width="1280" height="720" alt="Film frame: the small case from the low position, with the caption Paleforge Cub, small form factor."><span class="tag tag--on">Film</span></div></figure>
+    </div>
+  </article>
+
+  <article class="match">
+    <div class="match__head">
+      <div><h3>Part showcase</h3><p class="where">Scene 5 · bars 9 and 10 · film frame at 26.7 s</p></div>
+      <p>The question was whether the app's part view can carry two bars on its own. In the film the cooler turns alone on the dark stage, then the app's own bar comes up, enlarged 1.3 times so its text can be read.</p>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/target-part-showcase.webp" width="1280" height="720" alt="Test still: a 360 mm liquid cooler alone on a dark stage, with the part view's small information bar under it."><span class="tag">Target</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/film-part-showcase.webp" width="1280" height="720" alt="Film frame: the cooler closer and turned, its three fans lit magenta and cyan, with the information bar enlarged and the pointer on Install."><span class="tag tag--on">Film</span></div></figure>
+    </div>
+  </article>
+
+  <article class="match">
+    <div class="match__head">
+      <div><h3>Fit check</h3><p class="where">Scene 9 · bars 14 to 16 · film frame at 38.4 s</p></div>
+      <p>The test still showed the idea, and how small panel text is at full frame. The film enlarges the view: the largest card is dragged over the small case, its outline turns red, and the app's sentence gives both sizes, 71 mm against 62 mm.</p>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/target-fit-check.webp" width="1280" height="720" alt="Test still: the whole interface of the builder, with a card dragged over the small case and a red outline where it does not fit."><span class="tag">Target</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/film-fit-check.webp" width="1280" height="720" alt="Film frame: the case and the parts tray enlarged, the card held over its red outline, and the sentence Too thick beside it."><span class="tag tag--on">Film</span></div></figure>
+    </div>
+  </article>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="iterations" aria-labelledby="h-03">
+  <div class="sec__head">
+    <p class="kicker">03</p>
+    <h2 id="h-03">Iterations</h2>
+    <p class="sec__lede">The film was framed on small stills, judged once as a whole, and fixed. Each block shows the still that was judged, what was tried, and the frame the film plays now.</p>
+  </div>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>The lighting panel</h3><p class="where">Scene 3 · bars 3 to 6 · 16.9 s</p></div>
+      <div class="iter__body">
+        <blockquote><span>Review note</span>"the preset being clicked lies on the bottom edge of the frame"</blockquote>
+        <p>The panel is now enlarged 1.6 times from the left edge, the top bar is hidden, and the list scrolls before the press, so every preset is in frame when the pointer lands.</p>
+      </div>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-lighting-before.webp" width="960" height="540" alt="Before: the lighting panel on the left, cut by the bottom edge of the frame, with the pointer on a preset at the very bottom."><span class="tag">Before</span></div><figcaption>As judged. The pressed preset sits on the bottom edge of the frame.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-lighting-after.webp" width="1280" height="720" alt="After: the whole lighting panel in frame, with every preset visible beside the white case."><span class="tag tag--on">Film</span></div><figcaption>In the film. The panel is whole, from its color bar down to the last preset.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>Airflow and fans</h3><p class="where">Scene 17 · bars 29 to 31 · 75.7 and 78.9 s</p></div>
+      <div class="iter__body">
+        <blockquote><span>Review note</span>"the whole interface is shown wide while small controls are clicked"</blockquote>
+        <p>Two enlarged views replace the wide one: first the switches, the load and the numbers, then the fans tray. Each control is large when it is pressed.</p>
+      </div>
+    </div>
+    <div class="g3">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-airflow-before.webp" width="960" height="540" alt="Before: the whole interface of the builder, small, around a dark mesh case."><span class="tag">Before</span></div><figcaption>As judged. Everything is on screen and nothing can be read.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-airflow-after-1.webp" width="1280" height="720" alt="After, first view: the case with the top switches and the numbers panel enlarged, and the caption No case fans, 1 warning."><span class="tag tag--on">Film</span></div><figcaption>View one, 75.7 s. The switches, the load and the numbers.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-airflow-after-2.webp" width="1280" height="720" alt="After, second view: the parts tray enlarged along the bottom with one fan card selected, the lighting panel on the left and the case on the right."><span class="tag tag--on">Film</span></div><figcaption>View two, 78.9 s. The fans tray, with the pressed card whole.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>Top down</h3><p class="where">Scene 16 · bars 27 and 28 · 71.8 s</p></div>
+      <div class="iter__body">
+        <blockquote><span>Review note</span>"The detached glass side panel of the exploded build is cut off by the bottom edge"</blockquote>
+        <p>Four camera paths were shot at four times each. The third keeps the glass panel whole while the build closes, and is the one in the film.</p>
+      </div>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-before.webp" width="960" height="540" alt="Before: an opened build seen from above, with its detached glass panel running out of the bottom of the frame."><span class="tag">Before</span></div><figcaption>As judged. The glass panel leaves the frame at the bottom.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-after.webp" width="1280" height="720" alt="After: the opened build from a steeper angle, with the whole glass panel in frame below it."><span class="tag tag--on">Film</span></div><figcaption>In the film, at the same time. The panel is whole.</figcaption></figure>
+    </div>
+    <div class="g4 small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-path-1.webp" width="640" height="360" alt="Camera path 1 at 72.5 seconds."><span class="tag">Path 1</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-path-2.webp" width="640" height="360" alt="Camera path 2 at 72.5 seconds."><span class="tag">Path 2</span></div></figure>
+      <figure class="is-chosen"><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-path-3.webp" width="640" height="360" alt="Camera path 3 at 72.5 seconds, the one that was chosen."><span class="tag tag--on">Path 3 · chosen</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-topdown-path-4.webp" width="640" height="360" alt="Camera path 4 at 72.5 seconds."><span class="tag">Path 4</span></div></figure>
+    </div>
+  </article>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>The rear ports</h3><p class="where">Scene 12 · bar 20 · 53.4 s</p></div>
+      <div class="iter__body">
+        <blockquote><span>Review note</span>"the rear port panel the caption names slides out of the top of the frame"</blockquote>
+        <p>Eight cameras were tried. The film now holds the port strip in a still view with a slow drift, and the plate sits under the fan.</p>
+      </div>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-before.webp" width="960" height="540" alt="Before: the lower part of the rear panel, with the port strip already out of the top of the frame while the caption still names it."><span class="tag">Before</span></div><figcaption>As judged. The caption names ports that have left the frame.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-after.webp" width="1280" height="720" alt="After: the port strip and the lit fan held in frame, with the caption under the fan."><span class="tag tag--on">Film</span></div><figcaption>In the film, just before the cut. The strip is still whole.</figcaption></figure>
+    </div>
+    <div class="g4 small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-1.webp" width="480" height="270" alt="Candidate camera 1 for the rear ports."><span class="tag">1</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-2.webp" width="480" height="270" alt="Candidate camera 2 for the rear ports."><span class="tag">2</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-3.webp" width="480" height="270" alt="Candidate camera 3 for the rear ports."><span class="tag">3</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-4.webp" width="480" height="270" alt="Candidate camera 4 for the rear ports."><span class="tag">4</span></div></figure>
+    </div>
+    <div class="g4 small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-5.webp" width="480" height="270" alt="Candidate camera 5 for the rear ports."><span class="tag">5</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-6.webp" width="480" height="270" alt="Candidate camera 6 for the rear ports."><span class="tag">6</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-7.webp" width="480" height="270" alt="Candidate camera 7 for the rear ports."><span class="tag">7</span></div></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-rear-camera-8.webp" width="480" height="270" alt="Candidate camera 8 for the rear ports."><span class="tag">8</span></div></figure>
+    </div>
+  </article>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>The refusal sentence</h3><p class="where">Scene 9 · bars 14 to 16 · 37.9 s</p></div>
+      <div class="iter__body">
+        <blockquote><span>Review note</span>"tooltip covers the right front part of the red dashed ghost"</blockquote>
+        <p>The pointer now holds the card at the right end of its outline, so the app's sentence sits beside the outline and not on it.</p>
+      </div>
+    </div>
+    <div class="g2">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-fit-before.webp" width="960" height="540" alt="Before, enlarged: the app's sentence lies across the right half of the red dashed outline under the case."><span class="tag">Before</span></div><figcaption>As judged, enlarged. The sentence covers the outline it explains.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-fit-after.webp" width="960" height="540" alt="After, enlarged: the card is held over the outline and the sentence starts at its right end."><span class="tag tag--on">Film</span></div><figcaption>In the film, enlarged. The card and its outline are clear.</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="iter">
+    <div class="iter__head">
+      <div><h3>The install</h3><p class="where">Scenes 6 and 11 · bars 11 and 19 · 27.6 to 29.5 s</p></div>
+      <div class="iter__body">
+        <p>Two versions were built. In one, the app's own install plays from a close locked camera. In the other, the pointer presses Install and the film cuts on the beat to the part in place. Both run in the same bars and end on the same picture, so either fits the same edit. The film uses the first.</p>
+      </div>
+    </div>
+    <div class="g4 small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-install-1.webp" width="640" height="360" alt="The glass is off the white case and the liquid cooler is above its place at the top."><span class="tag tag--on">27.6 s</span></div><figcaption>Glass lifted. The radiator and the pump head are in flight.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-install-2.webp" width="640" height="360" alt="The radiator sits under the top of the case and the pump head is on the board."><span class="tag tag--on">28.2 s</span></div><figcaption>Both parts are home. They seated on the snare at 28.07 s.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-install-3.webp" width="640" height="360" alt="The cooler is in place with its tubes and leads running to the board."><span class="tag tag--on">28.8 s</span></div><figcaption>The screws are in and the leads grow.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/it-install-4.webp" width="640" height="360" alt="The glass is back on the case and the caption says Installed."><span class="tag tag--on">29.5 s</span></div><figcaption>The glass is back and the build powers on.</figcaption></figure>
+    </div>
+  </article>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="why" aria-labelledby="h-04">
+  <div class="sec__head">
+    <p class="kicker">04</p>
+    <h2 id="h-04">Why it was made this way</h2>
+    <p class="sec__lede">The track sets where everything lands, and the app does its own work on screen. These are the decisions that follow from those two rules.</p>
+  </div>
+  <div class="cards">
+    <article class="card card--wide">
+      <div>
+        <p class="card__n">The cut</p>
+        <h3>The track decides where things land</h3>
+        <p>The film runs on 40 bars at 92 beats a minute, so a bar lasts 2.609 s and a beat 0.652 s. Every scene follows the same four rules, and a change is always heard and seen together.</p>
+      </div>
+      <div>
+        <ol class="bar" aria-label="One bar of the film, beat by beat">
+          <li class="is-cut"><b>Beat 1</b>A change of shot.</li>
+          <li class="is-snare"><b>Beat 2</b>Snare. A click, a part seating or a caption.</li>
+          <li><b>Beat 3</b>Nothing relies on it. One cut in bar 32 is the exception.</li>
+          <li class="is-snare"><b>Beat 4</b>Snare. A click, a part seating or a caption.</li>
+        </ol>
+        <p class="bar__note">Bars where the track mutes its downbeat take the quiet events: lights out, or a cut into the dark stage. The interface never sits over a camera move.</p>
+      </div>
+    </article>
+    <article class="card">
+      <p class="card__n">01</p>
+      <h3>The interface is the real app</h3>
+      <p>Every interface moment sends real pointer events to the app's real controls. After each press the film reads the app's state, so a click can never leave the film in the wrong state.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">02</p>
+      <h3>A press lands on the beat</h3>
+      <p>The pointer comes to rest 0.14 s before the beat, goes down 0.09 s before it and lifts on it. The change lands on the beat, and the press still reads as a press.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">03</p>
+      <h3>Enlarged, not rebuilt</h3>
+      <p>To make a panel readable, the interface layer is scaled and the 3D camera is given a view offset of the same factor. The build stays exactly where the interface expects it, so sockets and the fit sentence still line up.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">04</p>
+      <h3>The install is the app's own</h3>
+      <p>Both installs play the app's own install timeline from a close locked camera, timed so the part seats on the snare. No animation was made for the film.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">05</p>
+      <h3>One clock, one path</h3>
+      <p>The film's clock is read from the audio clock on every frame, so the picture follows what is heard. A still replays every cue up to its time, which makes it the frame the film plays and not a second path.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">06</p>
+      <h3>Captions carry the app's numbers</h3>
+      <p>Captions sit on the app's own label plate at the lower left and never ask for more than 20 characters a second. Every number in them comes from the app: its catalog, its fit check or its simulated temperatures.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">07</p>
+      <h3>Nothing in the app was edited</h3>
+      <p>The film is a separate page built beside the app. A check compares 16 frozen paths of the app with its main line, and they match.</p>
+    </article>
+    <article class="card">
+      <p class="card__n">08</p>
+      <h3>Framed small, finished once</h3>
+      <p>Framing was settled on stills at 960 by 540 on the lowest quality tier, because framing does not depend on the tier. Full quality at 1920 by 1080 was kept for the 23 key frames.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="design-system" aria-labelledby="h-05">
+  <div class="sec__head">
+    <p class="kicker">05</p>
+    <h2 id="h-05">Design system</h2>
+    <p class="sec__lede">The film takes its look from the app: a dark violet room, glass panels, one cyan accent and a magenta to violet signature. This page is set in the same colors and type.</p>
+  </div>
+
+  <div class="sub" style="margin-top:0">
+    <div class="sub__head"><h3>Palette</h3><p>The app's own color tokens.</p></div>
+    <ul class="swatches">
+      <li class="swatch"><div class="swatch__chip" style="background:#0d0b1a"></div><b>Room</b><span>#0d0b1a</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#14112a"></div><b>Panel</b><span>#14112a</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#efeafc"></div><b>Ink</b><span>#efeafc</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#c9c3e2"></div><b>Ink, dim</b><span>#c9c3e2</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#a59fc0"></div><b>Ink, muted</b><span>#a59fc0</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#18e0ff"></div><b>Accent</b><span>#18e0ff</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#ff2bd1"></div><b>Magenta</b><span>#ff2bd1</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#7b3dff"></div><b>Violet</b><span>#7b3dff</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#8ff0c0"></div><b>OK</b><span>#8ff0c0</span></li>
+      <li class="swatch"><div class="swatch__chip" style="background:#ff8fa3"></div><b>Danger</b><span>#ff8fa3</span></li>
+    </ul>
+    <p class="signature"><i></i>The signature: magenta to violet, used on the loading line and in the lighting panel.</p>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>Type</h3><p>Two families, both variable.</p></div>
+    <div class="type">
+      <div>
+        <p class="type__label">Display · Unbounded</p>
+        <p class="type__display">Desktop PC Builder</p>
+        <p class="type__use">Titles, part names and the first line of a caption. Weight 500 on the plate.</p>
+      </div>
+      <div>
+        <p class="type__label">Text · DM Sans</p>
+        <p class="type__body">Too thick. This card is 71 mm and the case fits 62 mm.</p>
+        <p class="type__use">Interface text and the second line of a caption.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>The caption plate</h3><p>One plate, lower left, for every word the film adds.</p></div>
+    <div class="plate-demo">
+      <div class="plate-demo__stage">
+        <p class="plate"><b>Kestrane Tarn 360 Lux</b><span>360 mm liquid cooler</span></p>
+      </div>
+      <div class="plate-demo__spec">
+        <dl class="spec">
+          <dt>Fill</dt><dd>rgba(13, 11, 26, 0.84)</dd>
+          <dt>Border</dt><dd>1 px, white at 10 percent</dd>
+          <dt>Radius</dt><dd>14 px</dd>
+          <dt>Text</dt><dd>#f4f1ea</dd>
+          <dt>Line one</dt><dd>Unbounded, 30 px, weight 500</dd>
+          <dt>Line two</dt><dd>DM Sans, 26 px, weight 500</dd>
+          <dt>Count</dt><dd>36 caption lines in the film</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>The seven builds</h3><p>Each frame is from the film.</p></div>
+    <div class="g4 builds small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-lantern.webp" width="640" height="360" alt="Lantern: a white dual chamber case lit violet, magenta and cyan."></div><figcaption><b>Lantern</b>Mirevale Atrium, dual chamber showcase</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-pocket.webp" width="640" height="360" alt="Pocket: a small white case lit blue."></div><figcaption><b>Pocket</b>Paleforge Cub, small form factor</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-cinder.webp" width="640" height="360" alt="Cinder: the same small case in black, lit red and orange."></div><figcaption><b>Cinder</b>Paleforge Cub, the same case again</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-skyline.webp" width="640" height="360" alt="Skyline: an open frame with white tubing behind one glass panel."></div><figcaption><b>Skyline</b>Paleforge Gantry, open air frame</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-carnival.webp" width="640" height="360" alt="Carnival: a black full tower lit green."></div><figcaption><b>Carnival</b>Skarn Bulwark, full tower</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-crosswind.webp" width="640" height="360" alt="Crosswind: a close view inside a mesh tower, with air streams drawn through green lit fans."></div><figcaption><b>Crosswind</b>Skarn Vent, mesh airflow tower</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/build-piano.webp" width="640" height="360" alt="Piano: a glass mid tower with a white interior."></div><figcaption><b>Piano</b>Mirevale Vitrine, glass mid tower</figcaption></figure>
+      <div class="builds__note"><b>7 builds, 6 cases</b>Each of the eight coolers and each of the eight graphics cards appears in exactly one build.</div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>Materials</h3><p>As the app draws them. Crops from the film, at 17.6, 19.3 and 87.5 s.</p></div>
+    <div class="g4 small">
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/material-card-edge.webp" width="720" height="540" alt="Close crop: the lit edge of a black graphics card with a white sleeved power lead."></div><figcaption>The card's lit edge and a sleeved lead.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/material-fan.webp" width="720" height="540" alt="Close crop: dark fan blades around a hub with the maker's name printed on it."></div><figcaption>Fan blades and the print on the hub.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/material-memory.webp" width="720" height="540" alt="Close crop: memory sticks with violet light bars against a speckled white board."></div><figcaption>Memory light bars on the speckled board.</figcaption></figure>
+      <figure><div class="shot"><img loading="lazy" decoding="async" src="media/material-glass.webp" width="720" height="540" alt="Close crop: the lower half of a black tower behind glass, lit green, mirrored in the desk."></div><figcaption>Glass, mesh and the reflecting desk.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>Look rules</h3><p>What every frame keeps to.</p></div>
+    <ul class="rules">
+      <li><b>The room stays dark</b>A dark violet room and a reflecting desk. The color in a frame comes from the build's own lights.</li>
+      <li><b>One caption at a time</b>Lower left, on the app's plate, legible over a bright or a dark frame and never under a panel.</li>
+      <li><b>Interface or camera</b>Interface scenes use the app's fixed build view. Camera scenes run in the app's Showcase mode, with the panels away.</li>
+      <li><b>One accent</b>Cyan marks what is selected or can be pressed. The signature appears only where the app already uses it.</li>
+    </ul>
+  </div>
+
+  <div class="sub">
+    <div class="sub__head"><h3>The film in 40 bars</h3><p>23 scenes, laid out on the bars they fill.</p></div>
+    <div class="bars">
+      <div class="bars__strip" aria-hidden="true">
+        <span style="grid-column:1 / span 1">1</span>
+        <span style="grid-column:2 / span 1">2</span>
+        <span class="ui" style="grid-column:3 / span 4">3</span>
+        <span style="grid-column:7 / span 2">4</span>
+        <span class="part" style="grid-column:9 / span 2">5</span>
+        <span style="grid-column:11 / span 1">6</span>
+        <span style="grid-column:12 / span 1">7</span>
+        <span style="grid-column:13 / span 1">8</span>
+        <span class="ui" style="grid-column:14 / span 3">9</span>
+        <span class="part" style="grid-column:17 / span 2">10</span>
+        <span style="grid-column:19 / span 1">11</span>
+        <span style="grid-column:20 / span 1">12</span>
+        <span style="grid-column:21 / span 2">13</span>
+        <span class="ui" style="grid-column:23 / span 2">14</span>
+        <span class="ui" style="grid-column:25 / span 2">15</span>
+        <span style="grid-column:27 / span 2">16</span>
+        <span class="ui" style="grid-column:29 / span 3">17</span>
+        <span style="grid-column:32 / span 1">18</span>
+        <span style="grid-column:33 / span 2">19</span>
+        <span style="grid-column:35 / span 2">20</span>
+        <span style="grid-column:37 / span 2">21</span>
+        <span style="grid-column:39 / span 2">22</span>
+        <span class="tail" style="grid-column:41 / span 1">23</span>
+      </div>
+      <div class="bars__ruler" aria-hidden="true">
+        <span>Bar 1</span><span class="skip-narrow">5</span><span>9</span><span class="skip-narrow">13</span><span>17</span><span class="skip-narrow">21</span><span>25</span><span class="skip-narrow">29</span><span>33</span><span class="skip-narrow">37</span><span class="end"></span>
+      </div>
+      <p class="legend"><span class="ui"><i></i>The app's interface</span><span class="part"><i></i>The app's part view</span><span><i></i>Camera</span></p>
+      <ol class="scenes">
+        <li><b>01</b>Power on<i>0.0 s</i></li>
+        <li><b>02</b>Range flash<i>3.9 s</i></li>
+        <li class="ui"><b>03</b>Lighting, live<i>6.5 s</i></li>
+        <li><b>04</b>Macro pass<i>17.0 s</i></li>
+        <li class="part"><b>05</b>Part showcase: the cooler<i>22.2 s</i></li>
+        <li><b>06</b>Install, the cooler<i>27.4 s</i></li>
+        <li><b>07</b>Result<i>30.0 s</i></li>
+        <li><b>08</b>Small case hero<i>32.6 s</i></li>
+        <li class="ui"><b>09</b>Fit check<i>35.2 s</i></li>
+        <li class="part"><b>10</b>Part showcase: the card<i>43.1 s</i></li>
+        <li><b>11</b>Install, the card<i>48.3 s</i></li>
+        <li><b>12</b>Rear IO<i>50.9 s</i></li>
+        <li><b>13</b>Same case, new build<i>53.5 s</i></li>
+        <li class="ui"><b>14</b>Cable colors<i>58.7 s</i></li>
+        <li class="ui"><b>15</b>Exploded view<i>63.9 s</i></li>
+        <li><b>16</b>Top down<i>69.2 s</i></li>
+        <li class="ui"><b>17</b>Airflow and fans<i>74.4 s</i></li>
+        <li><b>18</b>Airflow inserts<i>82.2 s</i></li>
+        <li><b>19</b>Hero: Carnival<i>84.8 s</i></li>
+        <li><b>20</b>Hero: Piano<i>90.0 s</i></li>
+        <li><b>21</b>Hero: Skyline<i>95.2 s</i></li>
+        <li><b>22</b>Hero: Lantern<i>100.5 s</i></li>
+        <li><b>23</b>End card<i>105.7 s</i></li>
+      </ol>
+      <p class="bars__note">The app's own views fill 18 of the 40 bars, 45 percent. The track as delivered holds 32 bars in 88.7 s; two repeats of 4 bars extend it to 40.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="sec" id="checks" aria-labelledby="h-06">
+  <div class="sec__head">
+    <p class="kicker">06</p>
+    <h2 id="h-06">How it was checked</h2>
+    <p class="sec__lede">Checks on the code, on the cue sheet, on the frames and on the film file itself. Each line is a count that was measured, not an impression.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Code</th><td><span class="pass">Pass</span>Types check. <b>350 of 350</b> tests pass in 15 files. The copy check reads 181 files and finds 0 problems. The build passes.</td></tr>
+        <tr><th scope="row">The app, untouched</th><td><span class="pass">Pass</span><b>16 of 16</b> frozen paths of the app match its main line.</td></tr>
+        <tr><th scope="row">Cue sheet</th><td><span class="pass">Pass</span><b>110 cues</b>, written in bars and beats and compiled against the map of the track: 0 mismatches, 36 captions, 2 warnings, both for the word Installed.</td></tr>
+        <tr><th scope="row">Key frames</th><td><span class="pass">Pass</span><b>23 of 23</b>, one per scene, the last picture before each cut, whole at 1920 by 1080 on the highest quality tier.</td></tr>
+        <tr><th scope="row">Frame edges</th><td>The outer 14 rows and columns of all 23 key frames were checked for straight lines. <b>21 are clean.</b> The other two findings are part of the picture: the port cutout in scene 12 and the lighting panel's own border in scene 3.</td></tr>
+        <tr><th scope="row">Review round</th><td>One round by three reviewers, each given only the film sheets and one question: framing, clipping or captions. 137 film tiles and 30 caption frames. <b>0 severe, 14 major, 45 minor.</b> Every major note was fixed and shot again.</td></tr>
+        <tr><th scope="row">Captions</th><td><span class="pass">Pass</span><b>30 of 30</b> caption frames were read back and rated easy to read.</td></tr>
+        <tr><th scope="row">Cuts in the film file</th><td><span class="pass">Pass</span>Of the 22 changes of scene, <b>20 are hard cuts</b>, and each sits within one frame of the cue sheet. The other two are soft on purpose: scene 19 opens on lights coming up and scene 23 fades to the end card.</td></tr>
+        <tr><th scope="row">Sound in the film file</th><td><span class="pass">Pass</span>Laid against the 40 bar arrangement, the file's sound sits <b>0.0 ms</b> away from it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="file">
+    <dl class="spec">
+      <dt>Film file</dt><dd>1920 by 1080, 60 frames a second, 6,577 frames, stereo sound</dd>
+      <dt>Size</dt><dd>26,902,126 bytes</dd>
+      <dt>SHA-256</dt><dd>6540988ded144f95c7ff99f7072a8836ed6e4ec9b99f83c09388ca2889630540</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="sec" id="limits" aria-labelledby="h-07">
+  <div class="sec__head">
+    <p class="kicker">07</p>
+    <h2 id="h-07">Known limits</h2>
+    <p class="sec__lede">What is not perfect, and what was not checked.</p>
+  </div>
+  <ul class="limits">
+    <li><b>One review round</b>Every major note was fixed and shot again on new stills. The fixes were not sent back for a second judgment.</li>
+    <li><b>Ten notes left as shot</b>Ten smaller notes were looked at and declined, each with its reason. In scene 5 the cooler's tubes leave the top edge and the bar covers the lower edge of the pump head. In scene 20 the caption straddles the edge of the case during the push in. In scene 18 the caption names the tower over an interior close up.</li>
+    <li><b>Enlarged views crop on purpose</b>An enlarged view lets the frame cut the interface so that the control being pressed is large. That control is whole in every one. The tray beside it is not.</li>
+    <li><b>Motion was judged on stills</b>The film was framed and reviewed on stills. The machines used for that work drew only 12 or 13 frames of a whole showing, so motion was never scored there. The film file was measured for its cuts and its sound, not for its motion.</li>
+    <li><b>The lowest quality tier</b>It draws a black frame at 20.54, 22.17, 50.93 and 93.92 s, so it was used for framing stills only. In the film file all four times are whole.</li>
+    <li><b>Fast captions</b>Three captions run at 17 to 20 characters a second, the fastest in the film. The word Installed holds 1.5 beats in scenes 6 and 11, and the cue check flags both as short.</li>
+  </ul>
+</section>
+
+</div>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__name">Desktop PC Builder<span>Showcase film · 109.6 s · 2026</span></p>
+    <div class="foot__links">
+      <a class="link-out" href="#top"><span>Back to the film</span></a>
+      <a class="link-out" href="/work/desktop-pc-builder"><span>Back to the portfolio</span></a>
+      <a class="link-out" href="https://pc-desktop-builder.vercel.app/" target="_blank" rel="noopener noreferrer">
+        <span>Open the builder</span>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2.5h6.5V9M11.2 2.8L2.8 11.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="review.js"></script>
+</body>
+</html>

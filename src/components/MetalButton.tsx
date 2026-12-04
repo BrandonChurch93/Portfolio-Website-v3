@@ -12,7 +12,8 @@ interface Props {
   // primary: polished copper under a clear coat, with the words cut in. accent: dark bronze with the words in copper.
   variant?: 'primary' | 'accent';
   href?: string;
-  // Its link leaves this site: an arrow up and to the right is cut in after its words.
+  // Its link opens in a tab of its own, as one that leaves this site does: an arrow up and to the right is cut in
+  // after its words.
   out?: boolean;
   download?: boolean;
   onClick?: () => void;
@@ -53,7 +54,9 @@ export function MetalButton({ label, variant = 'primary', href, out, download, o
   );
   // Busy, it says so and does nothing, and keeps the focus: disabled, a button drops the keyboard's focus to the page.
   if (!href) return <button type={submit ? 'submit' : 'button'} aria-disabled={disabled || undefined} onClick={disabled ? (e) => e.preventDefault() : onClick} {...shared}>{face}</button>;
-  if (/^https?:/.test(href)) {
+  // Another site, or a project's own How it’s made page: a plain page of this site with a design of its own, outside
+  // the pages Next draws, so it is opened whole and beside this one, as the page it replaced was.
+  if (/^https?:/.test(href) || href.endsWith('/how-its-made')) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" {...shared}>
         {face}

@@ -10,10 +10,11 @@ export interface WorkLink {
   // How it’s made: a film, whose link opens the page that shows its making (his words, Nov 26). It does not say
   // "Watch the film": the film already plays on its page here. No link reads "Live". 3D art and photography have
   // no word yet: he has not chosen one, so add it here when he does.
-  // No project carries How it’s made today. The pages that showed a film's making stood at an address that is not
-  // his, and his later word is that every link goes to his own sites on his own host. A film's card and page
-  // therefore have no link, as The Carcass never had: the film plays on its page here. The word comes back, as the
-  // last link of a project, when the making has a page at an address of his own.
+  // How it’s made is always a project's last link, after the ones that play or run it, and it opens a page of this
+  // site: the project's own page about its making, kept whole with its own design (howMade, below). His words, Dec 4:
+  // "we could just host everything on my portfolio site" and "I still want each site to have its own design matching
+  // the project just like it does now". Before that the pages stood at an address that was not his, and every link
+  // goes to his own sites on his own host. A project with no such page has no such link, as The Carcass has none.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
   // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
@@ -64,6 +65,11 @@ const GITHUB = 'https://github.com/BrandonChurch93';
 const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 // The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
 export const ALL_WORK = '/work';
+// A project's own How it’s made page. Its files are public/how-its-made/<slug>/, as the project's own build made
+// them and fitted for this site by nothing but their film's address, their head and a way back, and the page is
+// served at this address (next.config.ts). `npm test` holds every such folder to its link and to the site's rules
+// (scripts/check-made.mjs). A button knows such a page by the end of its address (MetalButton.tsx).
+const howMade = (slug: string): WorkLink => ({ label: 'How it’s made', href: `${ALL_WORK}/${slug}/how-its-made` });
 
 // The picture a shared link to a project's page shows (public/media/share/, made by `npm run share`): its card's own
 // view at 1200 by 630, the size link previews ask for. A stand in has none, and neither has a project whose picture
@@ -250,7 +256,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/galactic-war-card.webp', alt: 'The Builders’ gun deck in the foreground faces the violet Arrivals flagship under a white star.', focus: [0.5, 0.5], loop: '/media/work/galactic-war-loop.mp4' },
     page: `${ALL_WORK}/galactic-war`,
-    links: [],
+    links: [howMade('galactic-war')],
   },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
@@ -265,7 +271,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'The whole Sun as a granulated orange globe with dark spots, a bright corona and loops of plasma, stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
     page: `${ALL_WORK}/solar-system-fly-through`,
-    links: [],
+    links: [howMade('solar-system-fly-through')],
   },
   // From the project's own session, Nov 26 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. Its repository is private, so it has no Code link. Its link opens the page that
@@ -280,7 +286,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
     page: `${ALL_WORK}/cyberpunk-car-showcase`,
-    links: [],
+    links: [howMade('cyberpunk-car-showcase')],
   },
   // From its own repository (README.md, kit/02A-PRODUCT.md, kit/02B-WORLD.md, config/showcase.json), Nov 24. A draft
   // of his to rewrite.
@@ -296,6 +302,7 @@ export const more: WorkItem[] = [
     links: [
       { label: 'App', href: 'https://warehouse-robot-manager.vercel.app/app/' },
       { label: 'Site', href: 'https://warehouse-robot-manager.vercel.app/' },
+      howMade('kestrel'),
     ],
   },
   // His video for the page is to be switched for a newer one before the site is launched (his word, Nov 23).
@@ -308,7 +315,7 @@ export const more: WorkItem[] = [
     tags: ['WebGL', 'Time Lapse', 'Music Sync'],
     picture: { src: '/media/work/sunflower-card.webp', alt: 'A closed sunflower bud ringed by pointed green bracts stands against a low, hazy sun and a blurred field.', focus: [0.5, 0.5], loop: '/media/work/sunflower-loop.mp4' },
     page: `${ALL_WORK}/sunflower`,
-    links: [],
+    links: [howMade('sunflower')],
   },
   {
     slug: 'desktop-pc-builder',
@@ -322,6 +329,7 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/desktop-pc-builder`,
     links: [
       { label: 'Try it out', href: 'https://pc-desktop-builder.vercel.app/' },
+      howMade('desktop-pc-builder'),
     ],
   },
   {
@@ -363,6 +371,7 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/meridian`,
     links: [
       { label: 'Try it out', href: 'https://meridian-calibre.vercel.app/' },
+      howMade('meridian'),
     ],
   },
   {
@@ -417,6 +426,7 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation-v2`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
+      howMade('halation-v2'),
     ],
     subs: ['Web'],
   },
@@ -431,6 +441,7 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-perpelxity.vercel.app/' },
+      howMade('halation'),
     ],
     subs: ['Web'],
   },
@@ -517,3 +528,6 @@ export const catalog: WorkCategory[] = [
   { name: '3D art', items: [...made, ...turn(art(6 - made.length), SUBS.art, (sub) => sub)], subs: [...SUBS.art] },
   { name: 'Photography', items: photography(6) },
 ];
+
+// Every How it’s made page on this site, by its address, each once.
+export const madePages = (): string[] => [...new Set(catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => l.label === 'How it’s made').map((l) => l.href))];
