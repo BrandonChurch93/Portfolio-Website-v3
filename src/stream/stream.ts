@@ -308,6 +308,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   let still = false;
   let unit = 1, presence = 1;
   let hostTop = 0, hostH = 1, cssW = 1, cssH = 1;
+  // Where the canvas rides against its host: its margin above the screen, the end of its host where it stops and goes
+  // with the page, and how finely its place is written. Set with its size.
+  let rideMargin: number = S.margin, rideEnd = 0, rideDigits = 1;
   let core = new Float32Array(0), streaks = new Float32Array(0), shards = new Float32Array(0), scratch = new Float32Array(0);
   let keys = new Uint8Array(0);
   const lots = new Int32Array(LAYERS * KINDS * 2);
@@ -409,6 +412,20 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // under what the budget allows, with a little grace so a canvas a few percent over its budget keeps its step.
     const most = Math.min(want, Math.sqrt((sharp ? 3.2e7 : budget.pixels) / (cssW * cssH)));
     const dpr = sharp ? most : most >= want ? want : [3, 2, 1.5, 1, 0.5].find((step) => step <= most * 1.2 && step <= want) ?? most;
+    // The canvas rides with the page and is placed again on every frame. Where it is made with one pixel of its own
+    // to each pixel of the screen, its two places are put on whole pixels of the screen. Left between two rows of
+    // the screen's pixels the browser draws every row of it as a blend of two, and level edges lose their bite: so
+    // it was at the page's foot, and all down the page on a screen whose pixel ratio is 1.25 or 1.75, where its
+    // margin is so many pixels and a half.
+    // Both are places on the page and not on the screen, so the canvas never steps against the page: where a browser
+    // rests the page itself between two rows, the canvas lies between them with it, as it did.
+    // Each is moved up to the row, never down, so the canvas never reaches past the end of its host.
+    // Where the canvas has fewer pixels than the screen, the browser fits it to the screen on whatever row it lies,
+    // and the places stay as they were.
+    const exact = dpr === (devicePixelRatio || 1);
+    rideMargin = exact ? Math.ceil(S.margin * dpr - 0.001) / dpr : S.margin;
+    rideEnd = exact ? Math.floor((hostTop + hostH - cssH) * dpr + 0.001) / dpr - hostTop : hostH - cssH;
+    rideDigits = exact ? 4 : 1;
     const made = opts.title ? titleField(opts.title, hr, dpr, titleKept) : null;
     const boxOf = (el: HTMLElement): Box => { const r = el.getBoundingClientRect(); return { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top }; };
     const shapeOf = (el: HTMLElement): CardShape => { const b = boxOf(el); return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2, hw: (b.r - b.l) / 2, hh: (b.b - b.t) / 2, r: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 }; };
@@ -1157,8 +1174,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulsing = true;
       }
     }
-    const canvasTop = Math.max(0, Math.min(hostH - cssH, top - S.margin));
-    canvas.style.transform = `translate3d(0,${canvasTop.toFixed(1)}px,0)`;
+    const canvasTop = Math.max(0, Math.min(rideEnd, top - rideMargin));
+    canvas.style.transform = `translate3d(0,${canvasTop.toFixed(rideDigits)}px,0)`;
     const frozen = clock.isFrozen();
     const anchorLine = lineAt;
     let line = heldLine ?? anchorLine(top);
