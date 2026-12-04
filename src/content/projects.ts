@@ -806,3 +806,14 @@ export function projectOf(slug: string): { page: ProjectPage; item: WorkItem; pr
   const round = among.length > 2, n = among.length;
   return { page, item: among[at], prev: among[at - 1] ?? (round ? among[n - 1] : null), next: among[at + 1] ?? (round ? among[0] : null) };
 }
+
+// What the way on at the foot of a project's page draws of the project before and of the project after: where its
+// link goes, its name, and its picture with the part of it that is kept (ProjectView.tsx). A project's page is
+// handed these and no more (number 416). Handed the two cards whole, the page's data carried each one's line, tags
+// and links, with their addresses, and the page draws none of those.
+export type WayOn = Pick<WorkItem, 'page' | 'name'> & { picture: Pick<WorkItem['picture'], 'src' | 'focus' | 'zoom' | 'flat'> };
+export const wayOn = (to: WorkItem | null): WayOn | null => {
+  if (!to) return null;
+  const { src, focus, zoom, flat } = to.picture;
+  return { page: to.page, name: to.name, picture: { src, ...(focus ? { focus } : {}), ...(zoom === undefined ? {} : { zoom }), ...(flat ? { flat } : {}) } };
+};

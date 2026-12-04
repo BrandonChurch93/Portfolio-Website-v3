@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Look, Quiet } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
-import type { GalleryPage, ProjectPage, StudyPage } from '../content/projects';
+import type { GalleryPage, ProjectPage, StudyPage, WayOn } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
 import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
 import { lamp } from '../lamp/lamp';
@@ -32,7 +32,8 @@ const SHOWN = 4;
 // The shape of his films, every one of them: a frame of another shape stood the film in dark bands.
 const STUDY_ASPECT = 16 / 9;
 
-type Found = { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: WorkItem | null };
+// prev and next: what the way on draws of the project before and of the project after, and no more (number 416).
+type Found = { page: ProjectPage; item: WorkItem; prev: WayOn | null; next: WayOn | null };
 
 // The room behind a project's page: the wall of the page of all his work, quieter. Its raking light is on the
 // viewer and has died away a screen and a half down, so his words are read on a wall that is nearly dark, and it
@@ -88,7 +89,7 @@ const lead = (label: string) => label.slice(0, label.lastIndexOf(' ') + 1);
 const last = (label: string) => label.slice(label.lastIndexOf(' ') + 1);
 
 // A project that has no page of its own on this site yet is reached from the page of all his work.
-const reach = (to: WorkItem) => (to.page.startsWith('/') || to.page.startsWith('http') ? to.page : ALL_WORK);
+const reach = (to: WayOn) => (to.page.startsWith('/') || to.page.startsWith('http') ? to.page : ALL_WORK);
 // The way on wears the card's own picture, in the card's own shape, so it is cut as the card cuts it and no worse:
 // in a taller frame a wide screenshot lost a third of its width and its words were cut through.
 const WAY_ASPECT = PICTURE_ASPECT;
@@ -100,8 +101,8 @@ const WAY_ASPECT = PICTURE_ASPECT;
 // three screenshots were cut through their words.
 // A way on's picture has no wall over its edges, so where a picture names a part for that (WorkItem.picture.flat)
 // the way on keeps it, as the card with no WebGL does.
-const wayPart = (to: WorkItem) => ({ ...to.picture, ...to.picture.flat });
-const kept = (to: WorkItem, shape: number): CSSProperties => {
+const wayPart = (to: WayOn) => ({ ...to.picture, ...to.picture.flat });
+const kept = (to: WayOn, shape: number): CSSProperties => {
   const part = wayPart(to), focus = part.focus ?? [0.5, 0.3], zoom = Math.max(part.zoom ?? 1, 1);
   const [x, y] = focus.map((f, i) => {
     if (!shape) return f;
@@ -115,7 +116,7 @@ const kept = (to: WorkItem, shape: number): CSSProperties => {
 };
 
 // A way on's picture. Its shape is read from the picture itself once it is here, which its cut needs.
-function WayPicture({ to }: { to: WorkItem }) {
+function WayPicture({ to }: { to: WayOn }) {
   const img = useRef<HTMLImageElement>(null);
   const [shape, setShape] = useState(0);
   // The rest picture: its address once it is made, and whether the page has it ready to draw.
@@ -184,10 +185,10 @@ function WayPicture({ to }: { to: WorkItem }) {
   );
 }
 
-function Ways({ prev, next }: { prev: WorkItem | null; next: WorkItem | null }) {
+function Ways({ prev, next }: { prev: WayOn | null; next: WayOn | null }) {
   // A page opened with the address's ending keeps it on the way on (./ending.tsx).
   const keep = useCarry();
-  const way = (to: WorkItem | null, label: string, side: 'prev' | 'next') => to && (
+  const way = (to: WayOn | null, label: string, side: 'prev' | 'next') => to && (
     <a href={keep(reach(to))} className={styles.way} data-side={side}>
       <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} /></Framed>
       <span className={styles.wayLabel}>{side === 'prev' ? '← ' : ''}{label}{side === 'next' ? ' →' : ''}</span>
