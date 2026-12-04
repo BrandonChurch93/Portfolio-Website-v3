@@ -326,6 +326,33 @@
   pointer-events: none;
 }
 
+/* Under a contrast theme (a forced palette) whatever the keyboard is on gets an edge of the palette's ground round
+   its ring (global.css). The large picture's ring and a started film's lie inside the picture, where an edge set on
+   the stop itself falls outside the frame's window and is cut off. So the large picture's edge is set on the box
+   that draws its ring, and a film that has the keyboard wears no ring of its own: a box over it draws the same
+   ring in the same place, with the edge. That box takes no press (235). */
+@media (forced-colors: active) {
+  .open:focus-visible::after {
+    filter: drop-shadow(2px 0 0 Canvas) drop-shadow(-2px 0 0 Canvas) drop-shadow(0 2px 0 Canvas) drop-shadow(0 -2px 0 Canvas);
+  }
+
+  .window video:focus-visible {
+    outline: none;
+    filter: none;
+  }
+
+  .window:has(video:focus-visible)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: var(--focus);
+    outline-offset: calc(-1 * var(--focus-offset) - 2px);
+    pointer-events: none;
+    filter: drop-shadow(2px 0 0 Canvas) drop-shadow(-2px 0 0 Canvas) drop-shadow(0 2px 0 Canvas) drop-shadow(0 -2px 0 Canvas);
+  }
+}
+
 .window img,
 .window video {
   display: block;

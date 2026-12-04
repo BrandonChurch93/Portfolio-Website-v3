@@ -139,6 +139,18 @@ canvas {
   border: 0;
 }
 
+/* A contrast theme (a forced palette) paints the keyboard's ring in one of its own tones, and that may be the tone
+   of what the ring lies on: a dark ring on dark metal, a light ring on a light picture. So whatever the keyboard is
+   on gets an edge of the palette's ground, 2px wide, on both sides of its ring: two of the palette's tones side by
+   side, for one of them to stand off what is under it. :where gives the rule no weight, so a module takes the edge
+   off again in any order. What a script hands the keyboard to (tabindex -1: the page's main) wears no ring and gets
+   no edge (235). */
+@media (forced-colors: active) {
+  :where(:focus-visible:not([tabindex='-1'])) {
+    filter: drop-shadow(2px 0 0 Canvas) drop-shadow(-2px 0 0 Canvas) drop-shadow(0 2px 0 Canvas) drop-shadow(0 -2px 0 Canvas);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
