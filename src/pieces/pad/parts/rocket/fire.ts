@@ -15,7 +15,8 @@ import { BELL } from './form';
 // with darker, sooty pockets between them; it necks in under the bell on the ground and spreads as the air thins;
 // it narrows down its length and ends in a point; and on the ground it turns sideways and rolls out as a low bank of
 // lit dust that outlasts it.
-// It is drawn in layers of the stream's colors, flame at its edge, hot inside it, pale only in its core. Ember is
+// It is drawn in the stream's colors by how hot it is at each place (HEAT): flame at its edge, hot inside that and
+// pale in its heart, one running into the next, so it has a middle and a skin and is not one flat orange. Ember is
 // left out: added dimly over the dark ground it reads as brown smoke.
 
 // The plume: how long it is at full thrust and at the first light, in units under the mouth, its half width at the
@@ -33,13 +34,25 @@ export const PLUME = { full: 280, first: 60, r0: 16.5, widen: 0.07, neck: 2.5, b
 // its width and is not torn open.
 export const TAIL = { point: 2, body: 0.15 } as const;
 // How it tears: the share of its length where the rolling begins and where it is whole, how far the rolling moves its
-// edge, how dark the sooty pockets are, how much it deepens by its tail, and how much of the stir is let work on its
-// last part, where little of it is left.
-export const TEAR = { from: 0.1, whole: 0.6, edge: 0.5, soot: 0.75, deep: 0.5, loose: 0.4 } as const;
-// The plume's core: its half width at the mouth, how far down its first shock diamond stands and how far apart they
-// are, in units from where the plume begins inside the bell, how long the core is as a share of the plume, and the
-// share of the plume by which its diamonds are gone.
-export const CORE = { half: 9, first: 17, every: 27.3, long: 0.55, diamonds: 0.5 } as const;
+// edge, how dark the creases between its rolling heads are, how much it deepens by its tail, and how much of the stir
+// is let work on its last part, where little of it is left. The creases and the deepening are slight: a dim orange
+// over the dark ground is brown, and its tail read as dirty.
+export const TEAR = { from: 0.1, whole: 0.6, edge: 0.5, soot: 0.22, deep: 0.15, loose: 0.4 } as const;
+// The plume's heart: the half width of its first shock diamond, how far down it stands and how far apart they are,
+// in units from where the plume begins inside the bell, how long the heart is as a share of the plume, and the share
+// of the plume by which its diamonds are gone. The diamonds are a chain of lozenges, each as long as they are apart,
+// joined tip to tip by a thread `link` of a lozenge wide, and smaller down the chain.
+export const CORE = { half: 9.5, first: 17, every: 27.3, long: 0.62, diamonds: 0.5, link: 0.16 } as const;
+// How hot the fire is, 0 at its edge to 1 in its heart, and what it is drawn in: flame (how bright at its edge and
+// inside it), hot from `hot` and pale from `pale`, each over the next stretch of heat and each as bright as its last
+// number; past the top of pale it is brighter by `over` for each unit of heat, which is a shock diamond's middle.
+// Down the plume's middle under the bell the heat is `heart`, a shock diamond adds `node`, and `streak` is how much
+// the fine streaks move it. Its edge is deep and its heart pale, so it is seen to be round. Where it rolls it is no
+// cooler than `tail`, so its tongues are bright to their tips and none of it is a dim brown.
+export const HEAT = { flame: [0.42, 1.05], hot: [0.14, 0.46, 1.5], pale: [0.5, 0.92, 2.5], over: 2.5, heart: 0.56, node: 0.6, streak: 0.14, tail: 0.22 } as const;
+// The light the plume lays on the air round it: how bright, in flame, and over how many units it falls away. It is
+// there for the plume's first part, where the fire is whole, and gone where it tears.
+export const HALO = { power: 0.075, wide: 17 } as const;
 // The first light: while the rocket stands, the fire comes back up through the table's hole round the bell, and is
 // drawn down into it as the thrust builds. The hole's radius and how high its collar stands over the deck (as
 // ../table/model.ts builds them: read there and not brought in from there, which would load the table's whole model
@@ -59,11 +72,14 @@ export const ROLL = { out: 0.55, fade: 90, gone: 240 } as const;
 // stone is no wider where its layers stand) and how far to the right (it stops short of where the stream lands, at
 // 236), how high its bank stands at first and how much higher
 // when it is full, how far its sheet reaches across and up, where its two layers stand behind and in front of the
-// stone's middle, how brightly it shows by the stone's own light and by the fire's, how much each layer hides of what is behind
+// stone's middle, how brightly it shows by the stone's own light and by the fire's, over how many units from the
+// fire the fire's light on it falls away, how soft its edge is (the share of its thickness over which it thins to
+// nothing), how much each layer hides of what is behind
 // it, and the
 // seconds of the launch between which it thins to nothing. It is gone before the launch ends: nothing of it is left
-// at rest.
-export const DUST = { reach: 330, left: 290, right: 212, first: 40, tall: 80, half: 400, high: 190, back: -110, front: 110, base: 0.42, lit: 2, hides: [0.85, 0.5], thins: [3.6, 4.8] } as const;
+// at rest. It is drawn in copper, the color of the stone it is blown off, and not in the fire's own orange, in
+// which it read as a glowing fog.
+export const DUST = { reach: 330, left: 290, right: 212, first: 40, tall: 80, half: 400, high: 190, back: -110, front: 110, base: 0.5, lit: 6, falls: 105, soft: 0.42, hides: [0.85, 0.5], thins: [3.6, 4.8] } as const;
 // The time the fire and the engine's flicker are held at when nothing may move.
 export const STILL_T = 0.37;
 
@@ -80,9 +96,23 @@ float ff(vec2 p){ return fn(p) * 0.55 + fn(p * 2.03 + 7.1) * 0.3 + fn(p * 4.1 + 
 const vec3 FLAME = ${lin(hex('flame'))};
 const vec3 HOT = ${lin(hex('hot'))};
 const vec3 PALE = ${lin(hex('pale'))};
+const vec3 SAND = ${lin(hex('copper'))};
 float sq(float x){ return x * x; }
-// Rounded heads with creases between them.
-float bil(vec2 p){ return 0.5 * abs(2.0 * fn(p) - 1.0) + 0.28 * abs(2.0 * fn(p * 2.3 + 4.0) - 1.0) + 0.15 * abs(2.0 * fn(p * 5.1 + 9.0) - 1.0) + 0.07 * abs(2.0 * fn(p * 11.3 + 2.0) - 1.0); }
+// The fire's color by how hot it is: flame at its edge, hot inside that and pale in its heart.
+vec3 fire(float h){
+  vec3 c = FLAME * mix(${n(HEAT.flame[0])}, ${n(HEAT.flame[1])}, smoothstep(0.0, ${n(HEAT.hot[0])}, h));
+  c = mix(c, HOT * ${n(HEAT.hot[2])}, smoothstep(${n(HEAT.hot[0])}, ${n(HEAT.hot[1])}, h));
+  return mix(c, PALE * (${n(HEAT.pale[2])} + ${n(HEAT.over)} * max(h - ${n(HEAT.pale[1])}, 0.0)), smoothstep(${n(HEAT.pale[0])}, ${n(HEAT.pale[1])}, h));
+}
+// Rounded heads with creases between them. Each finer layer is turned from the one before, so the heads do not
+// stand in the rows and columns the noise is made on.
+const mat2 TURN = mat2(0.8, 0.6, -0.6, 0.8);
+float bil(vec2 p){
+  float a = 0.5 * abs(2.0 * fn(p) - 1.0);
+  p = TURN * p * 2.3 + 4.0; a += 0.28 * abs(2.0 * fn(p) - 1.0);
+  p = TURN * p * 2.2 + 9.0; a += 0.15 * abs(2.0 * fn(p) - 1.0);
+  p = TURN * p * 2.2 + 2.0; return a + 0.07 * abs(2.0 * fn(p) - 1.0);
+}
 // How much of the fire is on the stone: it rolls out from under the table and dies as the rocket climbs away. It dies
 // by shrinking into its tongues and not by dimming, which would turn it brown.
 float onStone(){ return uBurn * smoothstep(0.0, 0.25, uAge) * exp(-uClimb / ${n(ROLL.fade)}) * (1.0 - smoothstep(0.0, ${n(ROLL.gone)}, uClimb)); }
@@ -125,7 +155,7 @@ void main(){
       w = max(w * (1.0 - pow(t, ${n(TAIL.point)})), 0.25);
       float x = u / w, roll = smoothstep(${n(TEAR.from)}, ${n(TEAR.whole)}, t);
       float n1 = ff(vec2(x * 2.4, s * 0.016 - uTime * 11.0)), n2 = ff(vec2(x * 6.0 + 3.0, s * 0.045 - uTime * 19.0));
-      float nb = ff(vec2(u * 0.045 + 17.0, s * 0.03 - uTime * 4.5)), ns = ff(vec2(u * 0.075 + 31.0, s * 0.024 - uTime * 3.6));
+      float nb = ff(vec2(u * 0.045 + 17.0, s * 0.03 - uTime * 4.5));
       // Fine streaks down its length, plain where it is orderly and lost where it rolls.
       float st = ff(vec2(x * 9.0 + 1.3, s * 0.009 - uTime * 15.0));
       // Inside its outline the fire thins toward its tail. Outside its outline there is none, and past its end none.
@@ -135,25 +165,24 @@ void main(){
       float held = mix(clamp(shape * 3.0, 0.0, 1.0), 1.0, ${n(TEAR.loose)} * smoothstep(0.6, 0.95, t)) * (1.0 - 0.35 * smoothstep(0.75, 1.0, t));
       float field = shape + (0.42 * (n1 - 0.5) * smoothstep(0.0, 60.0, s) + 0.18 * (n2 - 0.5) + roll * (${n(TEAR.edge)} * (nb - 0.5) + 0.12 * (fn(vec2(u * 0.23 + 5.0, s * 0.17 - uTime * 7.0)) - 0.5))) * held;
       // Its edge is soft where it is orderly and sharper where it rolls.
-      float flame = smoothstep(0.04, mix(0.2, 0.1, roll), field), heat = smoothstep(0.5, 0.95, field) * (1.0 - 0.6 * t);
-      // Soot: pockets between the heads where the fire is dark, more of them toward its edge and its tail.
-      float soot = ${n(TEAR.soot)} * roll * smoothstep(0.42, 0.62, ns) * (0.35 + 0.65 * min(x * x, 1.0));
-      // It is hottest under the bell and deepens down its length.
-      float upper = (1.0 - smoothstep(0.0, 0.5, t)) * max(1.0 - x * x, 0.0), deep = 1.0 - ${n(TEAR.deep)} * smoothstep(0.2, 1.0, t);
-      // The core: narrow and pale, pinched into shock diamonds down its first part. The first diamond stands just under
-      // the mouth, where it shows between the bell and the table while the rocket stands.
-      float dm = pow(max(0.5 + 0.5 * cos((s - ${n(CORE.first)}) * ${(2 * Math.PI / CORE.every).toFixed(4)}), 0.0), 4.0) * (1.0 - smoothstep(0.1, ${n(CORE.diamonds)}, t));
-      // It tapers to a point down its length, swells at each diamond, and wavers a little toward its tip.
+      float flame = smoothstep(0.03, mix(0.3, 0.1, roll), field);
+      // The creases between its rolling heads are a little darker, and it deepens a little down its length.
+      float crease = 1.0 - ${n(TEAR.soot)} * roll * (1.0 - smoothstep(0.32, 0.56, nb)), deep = 1.0 - ${n(TEAR.deep)} * smoothstep(0.2, 1.0, t);
+      // Its heart: shock diamonds down its first part, the first just under the mouth, where it shows between the bell
+      // and the table while the rocket stands. Each is a lozenge, palest at its middle; they are smaller down the
+      // chain, which wavers a little toward its tip.
       float ct = clamp(s / (${n(CORE.long)} * L), 0.0, 1.0);
-      float cw = max(${n(CORE.half)} * pow(1.0 - ct, 0.6) * (0.5 + 0.6 * dm), 0.001);
-      float cu = abs(u + (n2 - 0.5) * 3.0 * ct);
-      float core = (1.0 - smoothstep(0.45, 1.0, cu / cw)) * (0.75 + 0.5 * dm) * flame;
-      // A hot sheath round the core, soft, so the pale does not sit straight on the flame.
-      float sheath = exp(-sq(cu / (cw * 1.5 + 4.0))) * (1.0 - ct) * flame;
-      // Three layers, each plain beside the next: flame out to the edge of its tongues, hot inside that, and pale in the
-      // core alone. Pale over the whole middle, as it was, made one flat column and the core could not be told from it.
-      // The fire deepens down its length, and is dark in its soot.
-      vec3 body = FLAME * flame * (0.62 + 0.38 * n2) * (1.0 - soot) * deep * (1.0 + (0.5 * st - 0.25) * (1.0 - roll)) + HOT * (heat * (0.12 + 0.3 * smoothstep(0.4, 0.7, n1)) * (1.0 - soot) + sheath * 0.7 + flame * upper * (0.25 + 0.3 * st)) + PALE * core * 1.9;
+      float uu = abs(u + (n2 - 0.5) * 3.0 * ct), hx = uu / w;
+      float along = abs(fract((s - ${n(CORE.first)}) / ${n(CORE.every)} + 0.5) - 0.5) * ${n(2 * (1 - CORE.link))};
+      float node = smoothstep(0.0, 0.75, 1.0 - uu / max(${n(CORE.half)} * pow(1.0 - ct, 0.6), 0.001) - along) * (1.0 - smoothstep(0.1, ${n(CORE.diamonds)}, t));
+      // How hot it is: the most down its middle under the bell, less toward its edge and down its length, and the fine
+      // streaks run through it. Where it rolls, the heads are the hotter and the creases the cooler.
+      float heat = max(1.0 - hx * hx, 0.0) * (1.0 - 0.7 * ct) * ${n(HEAT.heart)} + ${n(HEAT.node)} * node + ${n(HEAT.streak)} * (st - 0.5) * (1.0 - roll);
+      heat = max(heat, roll * (${n(HEAT.tail)} + 0.3 * (nb - 0.5)));
+      // One body, its color by its heat. The fine grain is plain in the flame and lost in the heart.
+      vec3 body = fire(heat) * flame * mix(0.7 + 0.3 * n2, 1.0, smoothstep(0.35, 0.8, heat)) * crease * deep;
+      // Its light on the air round it.
+      body += FLAME * ${n(HALO.power)} * exp(-sq(max(abs(u) - w, 0.0) / ${n(HALO.wide)})) * smoothstep(0.0, 45.0, s) * (1.0 - smoothstep(0.2, 0.75, t));
       body *= fl;
       // Where it meets the stone it burns brighter, while the rocket is close.
       body *= smoothstep(0.0, 4.0, ground) + exp(-ground / 8.0) * exp(-uClimb / 60.0) * 1.5;
@@ -169,9 +198,9 @@ void main(){
     float tall = ${n(JETS.tall)} * (0.6 + 0.8 * n1) * (1.0 - 0.55 * min(away, 1.0)) + 3.0;
     float k = onStone();
     float field = max(1.0 - away, 0.0) * max(1.0 - y / tall, 0.0) * (0.4 + 0.6 * k) + 0.4 * (n1 - 0.5) + 0.2 * (n2 - 0.5) - 0.4 * (1.0 - k);
-    float flame = smoothstep(0.06, 0.22, field), heat = smoothstep(0.35, 0.8, field);
+    float flame = smoothstep(0.06, 0.22, field);
     // Hot and pale inside: over the lit stone, flame alone does not show.
-    col = (FLAME * flame * (0.6 + 0.4 * n2) + HOT * heat * 1.3 + PALE * heat * heat * 0.9) * smoothstep(0.0, 0.12, k) * smoothstep(0.0, 1.5, y);
+    col = fire(field * 1.25 - 0.1) * flame * (0.7 + 0.3 * n2) * smoothstep(0.0, 0.12, k) * smoothstep(0.0, 1.5, y);
     col *= (1.0 - smoothstep(0.75, 0.95, ax / ${n(JETS.half)})) * (1.0 - smoothstep(0.6, 0.95, y / ${n(JETS.high)}));
   } else if (uMode > 2.5) {
     // The sand blown off the stone. Each layer is a low bank that shoots out along the stone as the engine lights,
@@ -196,16 +225,21 @@ void main(){
     // out of the middle altogether, so the table and the engine are seen.
     float top = tall * (0.6 + 0.4 * smoothstep(0.15, 0.8, away));
     // Inside the bank the field is over nothing; outside it, it is under, by more the further out, so the heads can
-    // carry its edge a little way and nothing of it stands off by itself in the air.
-    float bank = min(1.0 - y / top, 1.0 - away * away * away);
-    float field = bank + 0.55 * (heads - 0.45) * smoothstep(-0.16, 0.1, bank) - 1.6 * smoothstep(${n(DUST.thins[0])}, ${n(DUST.thins[1])}, uAge);
-    float dens = smoothstep(0.0, 0.26, field) * smoothstep(0.0, 0.12, uAge) * mix(1.0, smoothstep(0.12, 0.42, away), front);
+    // carry its edge a little way and nothing of it stands off by itself in the air. Its front is rounded over: it
+    // thins toward its top and toward its front together, and does not end in a wall.
+    float up = y / top, out3 = away * away * away;
+    float bank = up < 1.0 && out3 < 1.0 ? (1.0 - up) * (1.0 - out3) : 1.0 - max(up, out3);
+    float field = bank + 0.6 * (heads - 0.45) * smoothstep(-0.16, 0.1, bank) - 1.6 * smoothstep(${n(DUST.thins[0])}, ${n(DUST.thins[1])}, uAge);
+    // It is thick low down and thin toward its top, where the heads stand out of it one by one.
+    float dens = smoothstep(0.0, ${n(DUST.soft)}, field) * smoothstep(0.0, 0.12, uAge) * mix(1.0, smoothstep(0.12, 0.42, away), front);
     float k = uBurn * smoothstep(0.0, 0.25, uAge) * exp(-uClimb / 220.0);
-    // Lit by the fire from the middle and from below, and faintly by the lit stone under it: a head's face toward
-    // the fire and its foot are the brightest, its top and the creases between heads are dark.
+    // Lit by the fire from the middle and from below, and by the lit stone under it at its foot alone: a head's face
+    // toward the fire and its foot are the brightest, its top and the creases between heads are dark, and far from
+    // the fire it is all but dark. So it has a near and a far, and once the rocket has left it is seen by its foot.
     float face = clamp(0.5 + 3.0 * (heads - toward), 0.0, 1.0), low = exp(-y / 45.0);
-    float light = ${n(DUST.base)} * (0.45 + 0.55 * low) + ${n(DUST.lit)} * k * exp(-ax / 120.0) * low * (0.9 + 0.2 * fn(vec2(uTime * 19.0, 4.3)));
-    col = FLAME * light * (0.2 + 0.4 * heads + 0.75 * face) + HOT * ${n(DUST.lit)} * k * exp(-ax / 70.0) * exp(-y / 28.0) * 0.35 * face;
+    float byStone = ${n(DUST.base)} * low * (0.35 + 0.65 * heads);
+    float byFire = ${n(DUST.lit)} * k * exp(-ax / ${n(DUST.falls)}) * (0.45 + 0.55 * low) * (0.9 + 0.2 * fn(vec2(uTime * 19.0, 4.3)));
+    col = SAND * (byStone + byFire * (0.1 + 0.3 * heads + 0.95 * face)) + HOT * byFire * exp(-ax / 70.0) * exp(-y / 28.0) * 0.3 * face;
     // It hides what stands behind it, the layer in front less than the one behind.
     veil = dens * mix(${n(DUST.hides[0])}, ${n(DUST.hides[1])}, front);
     col *= veil;
@@ -214,13 +248,15 @@ void main(){
   } else {
     // The fire over the stone round the table, seen from in front and a little above: tongues running out from under it.
     vec2 q = vec2(vP.x, -vP.y);
-    float r = length(q), a = atan(q.y, q.x + 1e-4);
+    // The angle is counted from the side toward the visitor, so where it wraps is behind the table.
+    float r = length(q), a = atan(q.x, q.y + 1e-4);
     float reach = (30.0 + ${n(SPREAD.reach)} * smoothstep(0.0, ${n(ROLL.out)}, uAge)) * (0.6 + 0.4 * uBurn);
     float n1 = ff(vec2(a * 7.0, r * 0.02 - uTime * 3.0)), n2 = ff(vec2(a * 16.0 + 5.0, r * 0.05 - uTime * 5.0));
     float k = onStone();
     float field = (1.0 - r / reach) * (0.4 + 0.6 * k) + 0.45 * (n1 - 0.5) + 0.2 * (n2 - 0.5) - 0.4 * (1.0 - k);
-    float flame = smoothstep(0.05, 0.22, field), heat = smoothstep(0.4, 0.85, field);
-    col = (FLAME * flame * (0.55 + 0.45 * n2) + HOT * heat * 1.1 + PALE * heat * heat * 0.7) * smoothstep(0.0, 0.12, k);
+    float flame = smoothstep(0.05, 0.22, field);
+    // Pale where the plume strikes the stone, under the table, hot round that, and flame out to its tongues.
+    col = fire(field * 1.2 - 0.12) * flame * (0.7 + 0.3 * n2) * smoothstep(0.0, 0.12, k);
     col *= 1.0 - smoothstep(0.6, 0.95, r / ${n(SPREAD.half)});
   }
   gl_FragColor = vec4(max(col, vec3(0.0)), veil);
