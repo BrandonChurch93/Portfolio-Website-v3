@@ -1,9 +1,12 @@
+import { PIECE_LOST } from '../config/site';
 import { BOARD as SKILLS_BOARD, SKILLS } from '../skills/plan';
 import type { StreamHost } from '../skills/stage';
 import { join } from '../stream/join';
 import type { Box } from '../stream/route';
 import { mountStream, type PlanContext, type Planned, type StreamHandle, type WorkParts } from '../stream/stream';
-import { webgl } from '../world/device';
+import { clock } from '../world/clock';
+import { letGo, others, remakes, sweep } from '../world/contexts';
+import { handheld, webgl } from '../world/device';
 
 // The whole page so far: the hero, Work, Skills and About, and Contact on one page, with one stream. Each section still lays
 // itself out and runs its own stage. What it does not do here is mount a stream of its own: it hands this its part
@@ -65,9 +68,117 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
 
   const unit = (c: PlanContext, el: HTMLElement) => { const b = c.box(el); return (b.r - b.l) / SKILLS_BOARD.w; };
 
+  // The stream does not ask the browser for its graphics back, and Chrome paints a drawing that has none white the
+  // next time it paints it afresh. The stream's drawing lies over the whole window, so after a loss the whole page
+  // turned white when the window changed size (measured). And for as long as the stream says it is on, Work keeps
+  // its own title, bar, stones and rail clear for the stream's lit ones (src/components/lab/WorkLab.module.css). So
+  // the stream's drawing is asked once a frame, as every piece's is (src/world/contexts.ts). From the frame it has
+  // no graphics it is hidden and the page is told the stream is off, as the stream tells it where it cannot start:
+  // the page is whole, without the stream, until it is made again (below). The stream says it is on each time it
+  // plans, which a change of the window's size makes it do, so that is heard and answered before the browser paints.
+  // Off, Work shows its own plain title and bar. Its plain stones and rail are not to show: the rail's is a line
+  // across the foot of Work, which he ruled out (Nov 16), and a browser with no WebGL is shown neither. So with the
+  // loss the page is given a mark of this hub's own, data-stream-lost, and Work's style sheet hides the two by it.
+  // They keep their boxes, so nothing on the page moves and the stream, which goes on planning, finds them there.
+  // Graphics the browser hands back to that drawing afterwards change nothing: the stream does not make itself again
+  // with them, and nobody asks for them.
+  // A loss the site makes itself, when it has finished with the drawing (sweep), is not answered.
+  // Nothing under src/stream knows of this. Its canvas is the one it has just put last in the page. The graphics
+  // asked of that canvas are the stream's own and never new ones: they are asked for once the stream has said it is
+  // planned, which it says only with graphics in hand.
+  //
+  // After the loss the stream is made again, as a piece is and by a piece's rules (src/components/PieceView.tsx):
+  // at once the first time, then after PIECE_LOST's waits if its graphics go again within the calm or the browser
+  // has none to give, and not at all once those are used up. Never in a hidden tab, which draws nothing: it is made
+  // as the tab is seen again. Never by itself on a phone or an iPad, nor outside Chrome's engine and Firefox's
+  // (remakes), nor where the browser took the stream's graphics to stay within its limit while the rest of the page
+  // kept theirs (others): one more made would take the next. That is asked as the loss is first known, by the frame
+  // or by the browser's own word on the canvas, whichever is first, since a piece made again a moment later would
+  // read as one that had kept its graphics.
+  // It is made from here and not from inside: the stream is let go by its own dispose and mounted again, as it is
+  // when a narrow page is handed Contact's plan (mount). First a canvas that is never shown is asked for graphics
+  // and swept, as webgl() does (src/world/device.ts): while the browser gives none, the stream that is there is left
+  // as it is, hidden, and the page stays whole without it. The mark stays on through the making, so the plain stones
+  // and rail never show, and comes off when the new stream says it is on.
+  let unseen = () => {};
+  // tries: how many times running the stream has been made again. madeAt: when it last said it was planned. away:
+  // its graphics were taken while the rest of the page kept theirs, and it is not made again on this page. beside:
+  // what is asked a moment after a loss, whether they did.
+  let tries = 0, madeAt = 0, away = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let beside: (() => boolean) | null = null;
+  let offSeen: (() => void) | null = null;
+  const rest = () => { clearTimeout(timer); timer = undefined; offSeen?.(); beside?.(); beside = null; };
+  const again = (): void => {
+    if (handheld() || !remakes() || away) return;
+    if (beside) {
+      const alone = beside;
+      timer = setTimeout(() => { timer = undefined; beside = null; if (alone()) away = true; else again(); }, PIECE_LOST.waits[0] * 1000);
+      return;
+    }
+    if (tries > PIECE_LOST.waits.length) return;
+    timer = setTimeout(make, tries ? (PIECE_LOST.waits[tries - 1] ?? 0) * 1000 : 0);
+    tries++;
+  };
+  const make = (): void => {
+    timer = undefined;
+    if (gone || !real) return;
+    if (document.hidden) {
+      const seen = () => { offSeen?.(); make(); };
+      offSeen = () => { document.removeEventListener('visibilitychange', seen); offSeen = null; };
+      document.addEventListener('visibilitychange', seen);
+      return;
+    }
+    let given: WebGL2RenderingContext | null = null;
+    try { given = document.createElement('canvas').getContext('webgl2'); } catch { given = null; }
+    const can = !!given && !given.isContextLost();
+    sweep(given);
+    if (!can) { again(); return; }
+    const host = page();
+    stop();
+    mount();
+    if (host) host.dataset.streamLost = '';
+  };
+  const start = (host: HTMLElement, opts: Parameters<typeof mountStream>[1]) => {
+    const before = host.lastElementChild;
+    real = mountStream(host, opts);
+    const canvas = host.lastElementChild;
+    if (canvas === before || !(canvas instanceof HTMLCanvasElement)) return;
+    let gl: WebGL2RenderingContext | null | undefined;
+    let heard = false;
+    const hear = () => {
+      if (heard || letGo(canvas)) return;
+      heard = true;
+      if (!away && !handheld() && remakes()) beside = others(canvas);
+    };
+    const off = () => { if (host.dataset.stream === 'on') host.dataset.stream = 'off'; };
+    const said = new MutationObserver(off);
+    const asked = clock.onFrame(() => {
+      if (letGo(canvas)) return;
+      if (gl === undefined) {
+        if (host.dataset.stream === undefined) return;
+        gl = canvas.getContext('webgl2');
+        madeAt = performance.now();
+        if (host.dataset.stream === 'on') delete host.dataset.streamLost;
+      }
+      if (!gl?.isContextLost()) return;
+      asked();
+      canvas.style.visibility = 'hidden';
+      host.dataset.streamLost = '';
+      off();
+      said.observe(host, { attributes: true, attributeFilter: ['data-stream'] });
+      hear();
+      if (performance.now() - madeAt > PIECE_LOST.calm * 1000) tries = 0;
+      again();
+    });
+    canvas.addEventListener('webglcontextlost', hear, true);
+    unseen = () => { asked(); said.disconnect(); canvas.removeEventListener('webglcontextlost', hear, true); delete host.dataset.streamLost; };
+  };
+  const stop = () => { rest(); unseen(); unseen = () => {}; real?.dispose(); real = null; };
+
   const mount = () => {
     const host = page();
-    if (real && !wide() && !planned && plans.contact && !gone) { real.dispose(); real = null; }
+    if (real && !wide() && !planned && plans.contact && !gone) stop();
     if (real || gone || !host || !work || !webgl()) return;
     // A screen too narrow for the sections under Work shows them as plain stand ins, and Work runs its stream alone.
     // With the hero's stand in above it, the stream begins under the hero and not at the top of the page.
@@ -86,13 +197,13 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
       // and lands on the stone (src/contact/stage.ts). Contact hands its plan over after Work has: the stream is
       // then mounted again with it.
       const contact = plans.contact;
-      real = mountStream(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined });
+      start(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined });
       planned = !!contact;
       return;
     }
     if (!plans.skills || !plans.contact || !tops.skills || !tops.contact || (has().hero && !plans.hero)) return;
     const skills = plans.skills, contact = plans.contact, sTop = tops.skills, cTop = tops.contact;
-    real = mountStream(host, {
+    start(host, {
       title: work.title,
       work: work.work,
       before: plans.hero ?? undefined,
@@ -114,12 +225,12 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
 
   return {
     page,
-    work(parts) { work = parts; mount(); return () => { work = null; real?.dispose(); real = null; }; },
+    work(parts) { work = parts; mount(); return () => { work = null; stop(); }; },
     skills(top) { tops.skills = top; return (plan) => { plans.skills = plan; mount(); return handle; }; },
     contact(top) { tops.contact = top; return (plan) => { plans.contact = plan; mount(); return handle; }; },
     hero() { return (plan) => { plans.hero = plan; mount(); return handle; }; },
     workTop: () => work?.title ?? null,
     wake() { gone = false; mount(); },
-    dispose() { gone = true; real?.dispose(); real = null; },
+    dispose() { gone = true; stop(); },
   };
 }
