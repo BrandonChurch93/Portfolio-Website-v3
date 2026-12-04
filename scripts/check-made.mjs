@@ -1,0 +1,146 @@
+// A project's own page about how it was made (public/how-its-made/<slug>/, shown at /work/<slug>/how-its-made),
+// held to the site's rules. Each page came from its project's own build with a design of its own, so nothing the
+// rest of the site is built from looks after it, and this does:
+//
+//   every How it’s made link in work.ts has its page, and every page has its link;
+//   the page says where it lives (its canonical address) and has a way back to its project;
+//   every file a page asks for is there, in its own folder or in the site's;
+//   a page reaches no address but his own sites and the few named below;
+//   no page names the tool it was made with, and no file carries that name or a signed note inside it;
+//   no film is marked to load whole as its page opens (a page may still start its own film, as its design has it);
+//   no file is too large for the repository.
+//
+//   node scripts/check-made.mjs
+//
+// Prints PASS or FAIL for each check and exits with 1 on any failure.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// work.ts and site.ts are TypeScript, and not every Node the site builds on runs TypeScript as it stands, so the
+// repository's own TypeScript first writes them out as plain scripts, as scripts/check-way-on.mjs does.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const plain = mkdtempSync(path.join(tmpdir(), 'check-made-'));
+let madePages, catalog, ALL_WORK, SITE_URL;
+try {
+  const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/work.ts'), path.join(root, 'src/config/site.ts')], { stdio: 'inherit' });
+  writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
+  const load = createRequire(path.join(plain, 'check.cjs'));
+  const at = (name) => [`./${name}.js`, `./content/${name}.js`, `./config/${name}.js`].find((file) => existsSync(path.join(plain, file)));
+  ({ madePages, catalog, ALL_WORK } = load(at('work')));
+  ({ SITE_URL } = load(at('site')));
+} finally {
+  rmSync(plain, { recursive: true, force: true });
+}
+
+let failed = 0;
+const check = (name, ok, found) => {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `: ${found}`}`);
+  if (!ok) failed += 1;
+};
+const few = (list, n = 6) => `${list.slice(0, n).join('; ')}${list.length > n ? `; and ${list.length - n} more` : ''}`;
+
+const PUBLIC = path.join(root, 'public'), HOME = path.join(PUBLIC, 'how-its-made');
+const linked = madePages().map((href) => href.slice(ALL_WORK.length + 1, -'/how-its-made'.length)).sort();
+const kept = existsSync(HOME) ? readdirSync(HOME).filter((name) => statSync(path.join(HOME, name)).isDirectory()).sort() : [];
+const slugs = new Set(catalog.flatMap((c) => c.items).map((i) => i.slug));
+
+check('work.ts links pages about how a project was made', linked.length > 0, 'found none');
+const astray = catalog.flatMap((c) => c.items).flatMap((i) => i.links.filter((l) => l.label === 'How it’s made' && l.href !== `${ALL_WORK}/${i.slug}/how-its-made`).map((l) => `${i.slug} links ${l.href}`));
+check('every How it’s made link is the address of its own project', astray.length === 0, few(astray));
+check('every How it’s made link has its page', linked.every((slug) => existsSync(path.join(HOME, slug, 'index.html'))), few(linked.filter((slug) => !existsSync(path.join(HOME, slug, 'index.html')))));
+check('every page has its link', kept.every((slug) => linked.includes(slug)), few(kept.filter((slug) => !linked.includes(slug))));
+// A link that is the last of its project's, after the ones that play it or run it.
+const last = catalog.flatMap((c) => c.items).filter((i) => i.links.some((l) => l.label === 'How it’s made')).filter((i) => i.links.findIndex((l) => l.label === 'How it’s made') !== i.links.length - 1).map((i) => i.slug);
+check('How it’s made is the last link of its project', last.length === 0, few(last));
+
+// The addresses a page may name. His own domain and the sites of his own projects, which work.ts lists; the two
+// hosts Galactic War's page takes its type from, as its own build made it; and the licence its typefaces name.
+const mine = new Set([new URL(SITE_URL).host, ...catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => /^https?:/.test(l.href)).map((l) => new URL(l.href).host)]);
+const others = new Set(['api.fontshare.com', 'cdn.fontshare.com', 'openfontlicense.org']);
+// A typeface's own licence, kept beside it as its makers ask, names its makers' addresses. Nothing opens them.
+const inLicence = new Set(['github.com', 'scripts.sil.org', 'openfontlicense.org', 'www.apache.org', 'fonts.google.com', 'www.w3.org']);
+// Names a document's own grammar uses, which are not addresses a page reaches.
+const grammar = new Set(['www.w3.org']);
+
+const TEXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.txt', '.md', '.vtt', '.xml', '.webmanifest', '.map']);
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+const plainText = (s) => s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
+const asked = (file, text) => {
+  const ext = path.extname(file).toLowerCase(), out = new Set();
+  const add = (u) => { if (u) out.add(plainText(u.trim())); };
+  if (ext === '.html') {
+    for (const m of text.matchAll(/(?:src|href|poster|data-src|data-full|data-poster)\s*=\s*["']([^"']+)["']/g)) add(m[1]);
+    for (const m of text.matchAll(/srcset\s*=\s*["']([^"']+)["']/g)) for (const part of m[1].split(',')) add(part.trim().split(/\s+/)[0]);
+  }
+  if (ext === '.html' || ext === '.css') for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) add(m[1]);
+  if (ext === '.js' || ext === '.mjs') for (const m of text.matchAll(/["'`]([A-Za-z0-9_./-]+\.(?:png|jpe?g|webp|avif|svg|mp4|webm|woff2?|json|css|js|glb|ktx2|bin|wasm|mp3|wav|ogg|vtt))["'`]/g)) add(m[1]);
+  return [...out];
+};
+
+for (const slug of kept) {
+  const dir = path.join(HOME, slug), files = walk(dir), rel = (file) => path.relative(dir, file);
+  const index = path.join(dir, 'index.html'), page = existsSync(index) ? readFileSync(index, 'utf8') : '';
+  const address = `${SITE_URL}${ALL_WORK}/${slug}/how-its-made`;
+
+  check(`${slug}: the page names its own address`, new RegExp(`<link rel="canonical" href="${address.replace(/[.]/g, '\\.')}"`).test(page) && page.includes(`<meta property="og:url" content="${address}"`), 'its canonical address or og:url is another');
+  check(`${slug}: the page has a way back to its project`, new RegExp(`<a [^>]*href="${ALL_WORK}/${slug}"[^>]*>(?:\\s*<[^>]+>)*\\s*Back to the portfolio`).test(page), 'no link "Back to the portfolio" to its project');
+  check(`${slug}: the page's title is his`, /<title>[^<]+: how it’s made · Brandon Church<\/title>/.test(page), (page.match(/<title>[^<]*<\/title>/) ?? ['no title'])[0]);
+
+  const missing = [], abroad = [], named = [], signed = [], early = [], heavy = [];
+  for (const file of files) {
+    const ext = path.extname(file).toLowerCase(), size = statSync(file).size, bytes = readFileSync(file);
+    if (size > 95 * 1024 * 1024) heavy.push(`${rel(file)} is ${(size / 1048576).toFixed(1)} MB`);
+    // The name of the tool, in any file's bytes: a picture's or a film's own notes are bytes too.
+    const low = bytes.toString('latin1').toLowerCase();
+    if (low.includes('perplexity')) named.push(rel(file));
+    // A signed note of where a picture or a film came from (C2PA), by the names its boxes carry in each kind of file.
+    if (['c2pa', 'C2PA', 'jumb', 'caBX'].some((mark) => bytes.includes(mark))) signed.push(rel(file));
+    if (!TEXT.has(ext)) continue;
+    const text = bytes.toString('utf8'), licence = ext === '.txt' || ext === '.md';
+    if (/pplx/i.test(text) && !named.includes(rel(file))) named.push(rel(file));
+    if (text.includes('\u2014')) named.push(`${rel(file)} (an em dash)`);
+    for (const m of text.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) {
+      const host = m[1].toLowerCase();
+      if (mine.has(host) || others.has(host) || grammar.has(host) || (licence && inLicence.has(host))) continue;
+      abroad.push(`${rel(file)} names ${host}`);
+    }
+    for (const m of text.matchAll(/["'(=\s](\/\/[A-Za-z0-9.-]+\.[a-z]{2,})/g)) abroad.push(`${rel(file)} names ${m[1]}`);
+    for (const u of asked(file, text)) {
+      if (/^(https?:)?\/\/|^data:|^#|^mailto:|^tel:|^blob:|^about:/.test(u)) continue;
+      const clean = u.replace(/[?#].*$/, '');
+      if (!clean) continue;
+      // An address of the site's own: a file in public/, or a page.
+      if (clean.startsWith('/')) {
+        const isPage = clean === '/' || clean === ALL_WORK || (clean.startsWith(`${ALL_WORK}/`) && slugs.has(clean.slice(ALL_WORK.length + 1)));
+        if (!isPage && !existsSync(path.join(PUBLIC, clean))) missing.push(`${rel(file)} asks for ${u}`);
+        continue;
+      }
+      // A file beside the page. A page's script names its files from the page, a stylesheet from itself.
+      const from = ext === '.js' || ext === '.mjs' ? [dir, path.dirname(file)] : [path.dirname(file)];
+      if (!/\.[A-Za-z0-9]{2,5}$/.test(clean)) continue;
+      if (!from.some((base) => { const to = path.resolve(base, clean); return to.startsWith(dir + path.sep) && existsSync(to); })) missing.push(`${rel(file)} asks for ${u}`);
+    }
+    if (ext === '.html') {
+      for (const m of text.matchAll(/<video\b[^>]*>/g)) if (/\bautoplay\b/.test(m[0]) || /preload\s*=\s*["']?auto/.test(m[0]) || !/preload\s*=/.test(m[0])) early.push(`${rel(file)}: ${m[0].replace(/\s+/g, ' ').slice(0, 80)}`);
+      for (const m of text.matchAll(/<link\b[^>]*rel=["']?(?:preload|prefetch)[^>]*>/g)) if (/\.(?:mp4|webm|m3u8)\b/.test(m[0])) early.push(`${rel(file)}: ${m[0].slice(0, 80)}`);
+      if (/<iframe\b|<object\b|<embed\b/.test(text)) abroad.push(`${rel(file)} holds a frame`);
+    }
+  }
+  check(`${slug}: every file the page asks for is there`, missing.length === 0, few(missing));
+  check(`${slug}: the page reaches no address but his own and the few named`, abroad.length === 0, few([...new Set(abroad)]));
+  check(`${slug}: nothing names the tool it was made with, and no em dash`, named.length === 0, few(named));
+  check(`${slug}: no file carries a signed note`, signed.length === 0, few(signed));
+  check(`${slug}: no film is marked to load whole as the page opens`, early.length === 0, few(early));
+  check(`${slug}: no file is too large for the repository`, heavy.length === 0, few(heavy));
+}
+
+if (failed) {
+  console.error(`\n${failed} of the checks on the pages about how a project was made failed.`);
+  process.exit(1);
+}
+console.log('\nEvery page about how a project was made is linked, whole and his own.');

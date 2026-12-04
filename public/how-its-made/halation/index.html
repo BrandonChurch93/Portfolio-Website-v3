@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halation: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/halation/how-its-made" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Halation: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A 53 second film of a neon twin-stick arena shooter, recorded from one run of the game itself and cut to the bars of its music, with the process behind it." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/halation/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/halation.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="A 53 second film of a neon twin-stick arena shooter, recorded from one run of the game itself and cut to the bars of its music, with the process behind it." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000d29" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="preload" href="fonts/chakra-petch-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+
+    <header class="film" aria-label="The film">
+      <div class="film-frame">
+        <video
+          id="film"
+          class="film-video"
+          poster="media/poster.jpg"
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          width="1920"
+          height="1080"
+          aria-label="Halation, the finished film, 53 seconds"
+        >
+          <source src="media/halation-film-1080p60.mp4" type="video/mp4" />
+          <p>Your browser cannot play this video. <a href="media/halation-film-1080p60.mp4">Download the film (1080p, MP4)</a>.</p>
+        </video>
+      </div>
+
+      <div class="film-bar">
+        <div class="film-buttons">
+          <button type="button" class="btn" id="play" aria-controls="film">Play</button>
+          <button type="button" class="btn" id="sound" aria-controls="film" aria-pressed="false">Sound off</button>
+          <span class="rung">1080p · 60 frames a second</span>
+        </div>
+        <a class="btn btn-go" href="https://space-shooter-game-perpelxity.vercel.app/" target="_blank" rel="noopener">Play the game <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="intro">
+        <div class="wrap">
+          <h1 class="title"><span class="sr">Halation</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 49.4 8.2" style="--ar:6.02" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/><path class="vt-c" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></h1>
+          <p class="lede">A neon twin-stick arena shooter that plays in the browser, and a 53 second film of it. The film is one run of the game itself: the game's own expert pilot flies it from a fixed seed, the game's renderer draws every frame, and the cut lands on the bars of its music.</p>
+          <dl class="facts">
+            <div><dt>Length</dt><dd>53.5 s</dd></div>
+            <div><dt>Picture</dt><dd>1920 x 1080</dd></div>
+            <div><dt>Rate</dt><dd>60 fps</dd></div>
+            <div><dt>Frames</dt><dd>3,212</dd></div>
+          </dl>
+          <p class="note">The game is live. Any key, click, button or touch starts a run, with a keyboard and mouse, a gamepad or two thumbs.</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="process">
+      <section class="sec" aria-labelledby="h1">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.8 1.4L8.35 0L8.35 6M6.6 6L10.1 6"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.8 1.4L8.35 0L8.35 6M6.6 6L10.1 6"/></svg></p>
+          <h2 id="h1"><span class="sr">The still and the loop</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/><path class="vt-c" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/></svg><svg class="vt" viewBox="-1.1 -1.1 31.1 8.2" style="--ar:3.79" aria-hidden="true" focusable="false"><path class="vt-b" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L10.6 0M8.35 0L8.35 6M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M18.3 0L18.3 6L22.8 6M24.4 0L24.4 6L28.9 6"/><path class="vt-c" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L10.6 0M8.35 0L8.35 6M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M18.3 0L18.3 6L22.8 6M24.4 0L24.4 6L28.9 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/><path class="vt-c" d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/><path class="vt-c" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/></svg><svg class="vt" viewBox="-1.1 -1.1 25 8.2" style="--ar:3.05" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L0 6L4.5 6M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.4L22.05 3.15L18.3 3.15"/><path class="vt-c" d="M0 0L0 6L4.5 6M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.4L22.05 3.15L18.3 3.15"/></svg></span></h2>
+          <p class="sec-lede">Two pieces were made beside the film: one still, and a short loop for a card or a page header that ends on the frame it starts on.</p>
+          <div class="pair">
+            <figure>
+              <img src="media/still.webp" width="1600" height="900" alt="The arena from above: a pale blue ship among orange, purple, green and pink outline enemies on a dark blue grid." loading="lazy" />
+              <figcaption>The still, 1920 x 1080. It is the first frame of the loop.</figcaption>
+            </figure>
+            <figure>
+              <video id="loop" muted loop playsinline preload="none" poster="media/still.webp" width="1280" height="720" data-src="media/halation-loop-720p30.mp4" aria-label="The 8 second loop"></video>
+              <figcaption>The 8 second loop, shown at card size. At full rate it is 480 frames, and frame 480 is identical to frame 0, so it runs straight back into its start.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h2">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.1 1.25L6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L6.85 2.9L6.1 3.65L6.1 6L10.6 6"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.1 1.25L6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L6.85 2.9L6.1 3.65L6.1 6L10.6 6"/></svg></p>
+          <h2 id="h2"><span class="sr">Target and result</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 37.2 8.2" style="--ar:4.54" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.95 0L16.7 0.75L16.7 2.25L15.95 3L12.2 3M14.15 3L16.7 6M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.2L20.7 3.2M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 0L35 0M32.75 0L32.75 6"/><path class="vt-c" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.95 0L16.7 0.75L16.7 2.25L15.95 3L12.2 3M14.15 3L16.7 6M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.2L20.7 3.2M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 0L35 0M32.75 0L32.75 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/><path class="vt-c" d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 37.2 8.2" style="--ar:4.54" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0L3.75 0L4.5 0.75L4.5 2.25L3.75 3L0 3M1.95 3L4.5 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 0M24.4 0L24.4 6L28.9 6M30.5 0L35 0M32.75 0L32.75 6"/><path class="vt-c" d="M0 6L0 0L3.75 0L4.5 0.75L4.5 2.25L3.75 3L0 3M1.95 3L4.5 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 0M24.4 0L24.4 6L28.9 6M30.5 0L35 0M32.75 0L32.75 6"/></svg></span></h2>
+          <p class="sec-lede">The owner approved one image at the start. From then on it was the target. The game stages the same moment as a fixed test scene, and that frame was measured and judged against the image in every round on the look.</p>
+          <div class="pair">
+            <figure>
+              <span class="tag tag-target">Target</span>
+              <img src="media/target.webp" width="1600" height="900" alt="The approved look image: a ship firing a line of yellow shots into a pink burst, among outline enemies on a bending grid." loading="lazy" />
+              <figcaption>The approved look image.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag tag-game">Game</span>
+              <img src="media/result.webp" width="1600" height="900" alt="The same moment drawn by the game: the same ship, shots, burst and enemies." loading="lazy" />
+              <figcaption>The same moment, staged and drawn by the game in the finished build.</figcaption>
+            </figure>
+          </div>
+          <figure class="wide sheet">
+            <a href="media/compare-keyframe.jpg"><img src="media/compare-keyframe.jpg" width="1400" height="1400" alt="A sheet with the target beside the game's frame, and under them six pairs of close crops of the same places." loading="lazy" /></a>
+            <figcaption>The sheet the match was judged from: the target beside the frame, then the same six places at native size, the target on the left of each pair. Open it to see it at full size.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h3">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L7.6 2.9M9.85 2.9L10.6 3.65L10.6 5.25L9.85 6L6.85 6L6.1 5.25"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L7.6 2.9M9.85 2.9L10.6 3.65L10.6 5.25L9.85 6L6.85 6L6.1 5.25"/></svg></p>
+          <h2 id="h3"><span class="sr">Iterations</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 61.6 8.2" style="--ar:7.51" aria-hidden="true" focusable="false"><path class="vt-b" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.25L22.05 3L18.3 3M20.25 3L22.8 6M24.4 6L24.4 1.5L25.9 0L27.4 0L28.9 1.5L28.9 6M24.4 3.7L28.9 3.7M30.5 0L35 0M32.75 0L32.75 6M38.85 6L38.85 0M37.3 6L40.4 6M37.3 0L40.4 0M43.45 6L46.45 6L47.2 5.25L47.2 0.75L46.45 0L43.45 0L42.7 0.75L42.7 5.25L43.45 6M48.8 6L48.8 0L53.3 6L53.3 0M59.4 1.25L59.4 0.75L58.65 0L55.65 0L54.9 0.75L54.9 2.15L55.65 2.9L58.65 2.9L59.4 3.65L59.4 5.25L58.65 6L55.65 6L54.9 5.25L54.9 4.75"/><path class="vt-c" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.25L22.05 3L18.3 3M20.25 3L22.8 6M24.4 6L24.4 1.5L25.9 0L27.4 0L28.9 1.5L28.9 6M24.4 3.7L28.9 3.7M30.5 0L35 0M32.75 0L32.75 6M38.85 6L38.85 0M37.3 6L40.4 6M37.3 0L40.4 0M43.45 6L46.45 6L47.2 5.25L47.2 0.75L46.45 0L43.45 0L42.7 0.75L42.7 5.25L43.45 6M48.8 6L48.8 0L53.3 6L53.3 0M59.4 1.25L59.4 0.75L58.65 0L55.65 0L54.9 0.75L54.9 2.15L55.65 2.9L58.65 2.9L59.4 3.65L59.4 5.25L58.65 6L55.65 6L54.9 5.25L54.9 4.75"/></svg></span></h2>
+          <p class="sec-lede">From three directions to one look, and from the first frame the renderer drew to the finished one.</p>
+
+          <h3 class="sub">Three directions</h3>
+          <div class="grid">
+            <figure>
+              <img src="media/direction-1.webp" width="960" height="540" alt="A look direction: glass and crystal shapes on a glossy floor above a planet." loading="lazy" />
+              <figcaption>Glass shapes on a mirror floor, above a planet.</figcaption>
+            </figure>
+            <figure>
+              <img src="media/direction-2.webp" width="960" height="540" alt="A look direction: glowing sea creatures in deep water." loading="lazy" />
+              <figcaption>Living light in deep water.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag tag-after">Taken</span>
+              <img src="media/direction-3.webp" width="960" height="540" alt="A look direction: bright outline shapes on a dark grid that bends around a burst." loading="lazy" />
+              <figcaption>Vector neon on a grid that bends. This is the direction the owner took.</figcaption>
+            </figure>
+          </div>
+
+          <h3 class="sub">One test frame, nine times</h3>
+          <div class="grid">
+            <figure>
+              <span class="tag">1</span>
+              <img src="media/state-1.webp" width="960" height="540" alt="An early frame: one kind of enemy, a ring and a few sparks, a grid that bulges." loading="lazy" />
+              <figcaption>The first frame from the renderer. One kind of enemy, a ring for a burst, and a grid that already bends.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">2</span>
+              <img src="media/state-2.webp" width="960" height="540" alt="The same frame with a score, a multiplier and icons along the top." loading="lazy" />
+              <figcaption>The rules of the whole game are running behind it, and the first row of the interface is in.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">3</span>
+              <img src="media/state-3.webp" width="960" height="540" alt="The frame staged like the target, with four kinds of enemy in soft filled shapes." loading="lazy" />
+              <figcaption>The moment staged like the target: four kinds, the score, the line of shots. The shapes are soft and filled.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">4</span>
+              <img src="media/state-4.webp" width="960" height="540" alt="The blockout frame, all pieces in place, evenly lit." loading="lazy" />
+              <figcaption>The blockout as it closed after two rounds. Everything is in place and nothing is lit like the target yet.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">5</span>
+              <img src="media/state-5.webp" width="960" height="540" alt="The frame with thinner lines and a darker floor." loading="lazy" />
+              <figcaption>The line and the glow rebuilt against the target: thinner strokes on a darker floor.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">6</span>
+              <img src="media/state-6.webp" width="960" height="540" alt="The frame with open outline shapes and a burst made of pink sparks." loading="lazy" />
+              <figcaption>Open outlines with a hot center in each line, and a burst made of sparks in place of a ring.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">7</span>
+              <img src="media/state-7.webp" width="960" height="540" alt="The frame as judged in round 3." loading="lazy" />
+              <figcaption>As judged in round 3, the first round on the look: match 5, detail 7, motion 5.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag">8</span>
+              <img src="media/state-8.webp" width="960" height="540" alt="The frame after round 5, with a denser burst and a flatter grid." loading="lazy" />
+              <figcaption>After the fixes of round 5, which scored 7, 7 and 7. The halo of the interface is cut back.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag tag-game">9</span>
+              <img src="media/state-9.webp" width="960" height="540" alt="The frame in the frozen build." loading="lazy" />
+              <figcaption>The frame in the frozen build. The last round on it scored match 7, detail 7, motion 7.</figcaption>
+            </figure>
+          </div>
+
+          <h3 class="sub">The burst</h3>
+          <div class="pair ba">
+            <figure>
+              <span class="tag tag-before">Before</span>
+              <img src="media/burst-before.webp" width="1280" height="720" alt="An early burst: a mass of orange sparks with a wide white center." loading="lazy" />
+              <figcaption>An early burst. Its heart clips to a wide white patch and every spark is the same orange.</figcaption>
+            </figure>
+            <figure>
+              <span class="tag tag-after">After</span>
+              <img src="media/burst-after.webp" width="1280" height="720" alt="The finished burst: thinner sparks from orange to crimson, with the enemy's shape still visible at the center." loading="lazy" />
+              <figcaption>The same frame in the finished build. White stays in thin cores, the color travels from the kind's own to crimson with age, and the shape that broke still reads at the center.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h4">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M9.5 6L9.5 0L6.1 4.1L10.6 4.1"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M9.5 6L9.5 0L6.1 4.1L10.6 4.1"/></svg></p>
+          <h2 id="h4"><span class="sr">Why it was made this way</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/><path class="vt-c" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/><path class="vt-c" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/><path class="vt-c" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/></svg><svg class="vt" viewBox="-1.1 -1.1 25 8.2" style="--ar:3.05" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0L2.25 3.1L4.5 0L4.5 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6M22.8 0L18.3 0L18.3 6L22.8 6M18.3 2.9L21.7 2.9"/><path class="vt-c" d="M0 6L0 0L2.25 3.1L4.5 0L4.5 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6M22.8 0L18.3 0L18.3 6L22.8 6M18.3 2.9L21.7 2.9"/></svg><svg class="vt" viewBox="-1.1 -1.1 25 8.2" style="--ar:3.05" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M22.8 1.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 2.15L19.05 2.9L22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25L18.3 4.75"/><path class="vt-c" d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M22.8 1.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 2.15L19.05 2.9L22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25L18.3 4.75"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/><path class="vt-c" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/></svg></span></h2>
+          <div class="cards">
+            <article class="card" style="--k:#39d0ff">
+              <h3>The film is the game</h3>
+              <p>Nothing in the film was animated by hand. The expert pilot, one of three scripted players built to test the game, flies a run from a fixed seed, and the same renderer that draws the live game draws each frame of it. The loop is made the same way.</p>
+            </article>
+            <article class="card" style="--k:#ffef38">
+              <h3>A frame depends only on the run</h3>
+              <p>The game advances in fixed steps, and the pixels of a frame may depend only on the state of the run at that step. The same run gives the same 75 state snapshots in the test runner and in a browser, and 9 test frames come out identical each time they are drawn. That let the film be rendered as 24 pieces and joined.</p>
+            </article>
+            <article class="card" style="--k:#ff2fd0">
+              <h3>Music first, cut in bars</h3>
+              <p>The music is a track the owner supplied: 130 beats a minute, 4 beats to the bar. The film was planned on that grid as 33 cues written in bars and beats, and checked against a map of the track with 0 mismatches. The track was rearranged in whole bars and never stretched.</p>
+            </article>
+            <article class="card" style="--k:#ff9a14">
+              <h3>One bomb, on the one big hit</h3>
+              <p>The run was searched for a take whose big moments land on the grid. The bomb's blast sounds on beat 4 of bar 20, the track's own hit, 30.9 s into this cut. The picture stops for 6 frames as it is pressed, then the wave crosses the whole arena in under a second and clears 377 enemies.</p>
+            </article>
+            <article class="card" style="--k:#22f294">
+              <h3>Game sounds under the music</h3>
+              <p>In the film the game's own sounds sit 8.9 dB under the track and are tuned 3 semitones down to its key, F sharp minor. The game itself is unchanged: it still makes its own music and plays its sounds at their own level.</p>
+            </article>
+            <article class="card" style="--k:#b6ff3c">
+              <h3>Drawn and played in code</h3>
+              <p>The game makes everything you see and hear in code. Its shapes, its letters and its sound are drawn and played live, not loaded from files: ten kinds of enemy from shape data, letters of a few strokes each. One file of numbers shapes the feel and the look.</p>
+            </article>
+            <article class="card" style="--k:#8ab6ff">
+              <h3>Measure the image, then build</h3>
+              <p>The look was set from measurements of the target, not from adjectives. Line profiles across the target's shapes showed white only on the ridge of a stroke: whiteness 0.44 to 0.56 at the center and 0.08 to 0.18 one pixel out. The renderer's line was built to that profile.</p>
+            </article>
+            <article class="card" style="--k:#ff6fb1">
+              <h3>Tuned to pilots, not by feel</h3>
+              <p>Three scripted pilots, a novice, an average player and an expert, each play 60 seeds. Their skill was frozen first, then the game's pressure was tuned until each one's typical run fell inside its band. The game is tuned to the pilots, never the reverse.</p>
+            </article>
+
+            <article class="card card-wide" style="--k:#39d0ff">
+              <div class="card-text">
+                <h3>The cut on the track's grid</h3>
+                <p>Every part of the film starts on a bar line. Times are seconds into this cut, which begins on bar 4 of the track as the film counts it.</p>
+                <table class="mini">
+                  <thead>
+                    <tr><th scope="col">Part</th><th scope="col">Starts</th><th scope="col">Bar</th><th scope="col">What happens</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Reveal</th><td data-label="Starts">0.0 s</td><td data-label="Bar">4</td><td data-label="What happens">The grid draws itself outward, the title writes itself in light, the ship warps in.</td></tr>
+                    <tr><th scope="row">Open</th><td data-label="Starts">3.7 s</td><td data-label="Bar">6</td><td data-label="What happens">The ship alone, close. The first kill comes 0.68 s in.</td></tr>
+                    <tr><th scope="row">Climb</th><td data-label="Starts">7.4 s</td><td data-label="Bar">8</td><td data-label="What happens">The field fills and the weapon rises a tier, twice.</td></tr>
+                    <tr><th scope="row">Well</th><td data-label="Starts">16.6 s</td><td data-label="Bar">13</td><td data-label="What happens">Two wells wake and drag the crowd in. One bursts, one collapses under fire.</td></tr>
+                    <tr><th scope="row">Surge</th><td data-label="Starts">22.2 s</td><td data-label="Bar">16</td><td data-label="What happens">A ring closes around the ship. Up to 499 enemies are in frame.</td></tr>
+                    <tr><th scope="row">Bomb</th><td data-label="Starts">30.5 s</td><td data-label="Bar">20</td><td data-label="What happens">Cornered. The blast lands on beat 4.</td></tr>
+                    <tr><th scope="row">After</th><td data-label="Starts">35.1 s</td><td data-label="Bar">23</td><td data-label="What happens">The next surge warps in while the camera eases out to the whole arena.</td></tr>
+                    <tr><th scope="row">Over</th><td data-label="Starts">44.3 s</td><td data-label="Bar">28</td><td data-label="What happens">The last ship is lost. The score counts up and lands on bar 30.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-text">
+                <h3>The three pilots</h3>
+                <p>Median survival over 60 seeds each, in seconds, on the build the film was made from.</p>
+                <table class="mini">
+                  <thead>
+                    <tr><th scope="col">Pilot</th><th scope="col">Median</th><th scope="col">Band</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Novice</th><td data-label="Median">56.7</td><td data-label="Band">40 to 110</td></tr>
+                    <tr><th scope="row">Average</th><td data-label="Median">295.3</td><td data-label="Band">120 to 300</td></tr>
+                    <tr><th scope="row">Expert</th><td data-label="Median">600.0</td><td data-label="Band">360 to 1200</td></tr>
+                  </tbody>
+                </table>
+                <p>A separate fairness check ran 50 seeds for 300 s each: 584,589 arrivals and 272 lost ships were checked against the fairness rules, with 0 breaches.</p>
+              </div>
+            </article>
+
+            <article class="card card-wide limits" style="--k:#ff4040">
+              <div class="card-text">
+                <h3>Known limits</h3>
+                <p>The pass bar was not reached. It asks every critic for 9 or more with no severe or major issue open, and the last round left 157 such issues open: 24 severe and 133 major. The rounds ended on their limits and on the clock, not on a pass.</p>
+                <p>The encode scored 3: at 5 megabits a second the field of sparks around the bomb breaks up. The film on this page is the 11.2 megabit file.</p>
+              </div>
+              <div class="card-text">
+                <p>The film's sound was measured and has not been judged by ear. Nine motion sheets of the burst and the bomb were not judged for motion in the last round, because their critic and its one replacement did not answer in time.</p>
+                <p>The bomb goes off before the fullest crowd: it clears 377 enemies, and the fullest frame, 486 in view, comes about 13 seconds later. The finished game over screen stands for the last 3 seconds.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h5">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M10.6 0L6.1 0L6.1 2.6L9.85 2.6L10.6 3.35L10.6 5.25L9.85 6L6.85 6L6.1 5.25"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M10.6 0L6.1 0L6.1 2.6L9.85 2.6L10.6 3.35L10.6 5.25L9.85 6L6.85 6L6.1 5.25"/></svg></p>
+          <h2 id="h5"><span class="sr">Design system</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 37.2 8.2" style="--ar:4.54" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0L3.3 0L4.5 1.2L4.5 4.8L3.3 6L0 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M20.55 6L20.55 0M19 6L22.1 6M19 0L22.1 0M28.9 1.4L28.9 0.75L28.15 0L25.15 0L24.4 0.75L24.4 5.25L25.15 6L28.15 6L28.9 5.25L28.9 3.2L26.8 3.2M30.5 6L30.5 0L35 6L35 0"/><path class="vt-c" d="M0 6L0 0L3.3 0L4.5 1.2L4.5 4.8L3.3 6L0 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M20.55 6L20.55 0M19 6L22.1 6M19 0L22.1 0M28.9 1.4L28.9 0.75L28.15 0L25.15 0L24.4 0.75L24.4 5.25L25.15 6L28.15 6L28.9 5.25L28.9 3.2L26.8 3.2M30.5 6L30.5 0L35 6L35 0"/></svg><svg class="vt" viewBox="-1.1 -1.1 37.2 8.2" style="--ar:4.54" aria-hidden="true" focusable="false"><path class="vt-b" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L8.35 3L10.6 0M8.35 3L8.35 6M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L22.8 0M20.55 0L20.55 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 6L30.5 0L32.75 3.1L35 0L35 6"/><path class="vt-c" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L8.35 3L10.6 0M8.35 3L8.35 6M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L22.8 0M20.55 0L20.55 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 6L30.5 0L32.75 3.1L35 0L35 6"/></svg></span></h2>
+          <p class="sec-lede">Thin bright lines on dark navy. Nothing is filled: every shape is an outline, and a thing reads brighter through the width and the white core of its line, never through more glow.</p>
+
+          <ul class="swatches" aria-label="The base colors">
+            <li><span class="chip" style="background:#000D29"></span><span class="sw-name">Ground</span><code>#000d29</code></li>
+            <li><span class="chip" style="background:#0B5C8C"></span><span class="sw-name">Grid</span><code>#0b5c8c</code></li>
+            <li><span class="chip" style="background:#39D0FF"></span><span class="sw-name">Grid, lit</span><code>#39d0ff</code></li>
+            <li><span class="chip" style="background:#EAFBFF"></span><span class="sw-name">Ship</span><code>#eafbff</code></li>
+            <li><span class="chip" style="background:#FFEF38"></span><span class="sw-name">Shot</span><code>#ffef38</code></li>
+            <li><span class="chip" style="background:#7CFFE0"></span><span class="sw-name">Shard</span><code>#7cffe0</code></li>
+            <li><span class="chip" style="background:#32D2FF"></span><span class="sw-name">Interface</span><code>#32d2ff</code></li>
+            <li><span class="chip" style="background:#FFFFFF"></span><span class="sw-name">Core</span><code>#ffffff</code></li>
+          </ul>
+          <ul class="swatches kinds" aria-label="One color for each kind of enemy">
+            <li><span class="chip" style="background:#FF9A14"></span><span class="sw-name">Drifter</span><code>#ff9a14</code></li>
+            <li><span class="chip" style="background:#7426FF"></span><span class="sw-name">Seeker</span><code>#7426ff</code></li>
+            <li><span class="chip" style="background:#22F294"></span><span class="sw-name">Splitter</span><code>#22f294</code></li>
+            <li><span class="chip" style="background:#FF2FD0"></span><span class="sw-name">Dodger</span><code>#ff2fd0</code></li>
+            <li><span class="chip" style="background:#2D6BFF"></span><span class="sw-name">Well</span><code>#2d6bff</code></li>
+            <li><span class="chip" style="background:#FF4040"></span><span class="sw-name">Lancer</span><code>#ff4040</code></li>
+            <li><span class="chip" style="background:#B6FF3C"></span><span class="sw-name">Serpent</span><code>#b6ff3c</code></li>
+            <li><span class="chip" style="background:#8AB6FF"></span><span class="sw-name">Bulwark</span><code>#8ab6ff</code></li>
+            <li><span class="chip" style="background:#FF6FB1"></span><span class="sw-name">Swarmling</span><code>#ff6fb1</code></li>
+            <li><span class="chip" style="background:#FFBE2E"></span><span class="sw-name">Courier</span><code>#ffbe2e</code></li>
+          </ul>
+
+          <figure class="wide">
+            <img src="media/lineup.webp" width="1600" height="900" alt="The ship in the middle of the ten kinds of enemy, each a different outline shape in its own color." loading="lazy" />
+            <figcaption>The ship and the ten kinds. Each kind has one shape and one saturated color, so it can be told apart at a glance in a crowd.</figcaption>
+          </figure>
+
+          <div class="types">
+            <div class="type">
+              <p class="type-sample type-vt" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 31.1 8.2" style="--ar:3.79" aria-hidden="true" focusable="false"><path class="vt-b" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M10.6 1.4L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 4.6M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.25L22.05 3L18.3 3M20.25 3L22.8 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9"/><path class="vt-c" d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M10.6 1.4L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 4.6M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.25L22.05 3L18.3 3M20.25 3L22.8 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9"/></svg><svg class="vt" viewBox="-1.1 -1.1 55.5 8.2" style="--ar:6.77" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.7 1.4L2.25 0L2.25 6M0.5 6L4 6M8.6 5.25L8.6 6L7.8 7.25M12.2 1.25L12.2 0.75L12.95 0L15.95 0L16.7 0.75L16.7 2.15L15.95 2.9L12.95 2.9L12.2 3.65L12.2 6L16.7 6M19.05 2.9L18.3 2.15L18.3 0.75L19.05 0L22.05 0L22.8 0.75L22.8 2.15L22.05 2.9L19.05 2.9L18.3 3.65L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.65L22.05 2.9M27.8 6L27.8 0L24.4 4.1L28.9 4.1M33 5.25L33 6L32.2 7.25M41.1 0L36.6 0L36.6 2.6L40.35 2.6L41.1 3.35L41.1 5.25L40.35 6L37.35 6L36.6 5.25M43.45 6L46.45 6L47.2 5.25L47.2 0.75L46.45 0L43.45 0L42.7 0.75L42.7 5.25L43.45 6M43.9 4.5L46 1.5M49.55 6L52.55 6L53.3 5.25L53.3 0.75L52.55 0L49.55 0L48.8 0.75L48.8 5.25L49.55 6M50 4.5L52.1 1.5"/><path class="vt-c" d="M0.7 1.4L2.25 0L2.25 6M0.5 6L4 6M8.6 5.25L8.6 6L7.8 7.25M12.2 1.25L12.2 0.75L12.95 0L15.95 0L16.7 0.75L16.7 2.15L15.95 2.9L12.95 2.9L12.2 3.65L12.2 6L16.7 6M19.05 2.9L18.3 2.15L18.3 0.75L19.05 0L22.05 0L22.8 0.75L22.8 2.15L22.05 2.9L19.05 2.9L18.3 3.65L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.65L22.05 2.9M27.8 6L27.8 0L24.4 4.1L28.9 4.1M33 5.25L33 6L32.2 7.25M41.1 0L36.6 0L36.6 2.6L40.35 2.6L41.1 3.35L41.1 5.25L40.35 6L37.35 6L36.6 5.25M43.45 6L46.45 6L47.2 5.25L47.2 0.75L46.45 0L43.45 0L42.7 0.75L42.7 5.25L43.45 6M43.9 4.5L46 1.5M49.55 6L52.55 6L53.3 5.25L53.3 0.75L52.55 0L49.55 0L48.8 0.75L48.8 5.25L49.55 6M50 4.5L52.1 1.5"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L4.5 1.55M0 1.55L4.5 6M6.1 1.25L6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L6.85 2.9L6.1 3.65L6.1 6L10.6 6M15.6 6L15.6 0L12.2 4.1L16.7 4.1"/><path class="vt-c" d="M0 6L4.5 1.55M0 1.55L4.5 6M6.1 1.25L6.1 0.75L6.85 0L9.85 0L10.6 0.75L10.6 2.15L9.85 2.9L6.85 2.9L6.1 3.65L6.1 6L10.6 6M15.6 6L15.6 0L12.2 4.1L16.7 4.1"/></svg></p>
+              <p class="type-note">The game's line font. Each letter is a few strokes, drawn by the renderer like every other shape. The headings on this page are drawn from the same stroke data.</p>
+            </div>
+            <div class="type">
+              <p class="type-sample type-text">Ten kinds, five tiers, one bomb</p>
+              <p class="type-note">Chakra Petch for labels and IBM Plex Sans for reading text, on this page only.</p>
+            </div>
+          </div>
+
+          <div class="cards rules">
+            <article class="card" style="--k:#eafbff">
+              <h3>White lives in the core</h3>
+              <p>Each line has a colored body and a white ridge 0.38 of its width. White never comes from clipping a color, so a hot line stays saturated right up to its center.</p>
+            </article>
+            <article class="card" style="--k:#ffef38">
+              <h3>Brightness has an order</h3>
+              <p>Every subject belongs to one class of light: the ship first, then shots, bursts, enemies, sparks, shards, the interface and the grid. No class may pass the one above it.</p>
+            </article>
+            <article class="card" style="--k:#39d0ff">
+              <h3>Every arrival is drawn</h3>
+              <p>The arena's frame and each enemy are drawn in by a moving hot tip, and the title writes itself in light. A kill pulls the grid toward itself and lets it go in under a second.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="h6">
+        <div class="wrap">
+          <p class="kicker" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 3.35L9.85 2.6L6.1 2.6"/><path class="vt-c" d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 3.35L9.85 2.6L6.1 2.6"/></svg></p>
+          <h2 id="h6"><span class="sr">How it was checked</span><span class="vt-line" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.2 0L12.2 6L14.45 2.9L16.7 6L16.7 0"/><path class="vt-c" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.2 0L12.2 6L14.45 2.9L16.7 6L16.7 0"/></svg><svg class="vt" viewBox="-1.1 -1.1 12.8 8.2" style="--ar:1.56" aria-hidden="true" focusable="false"><path class="vt-b" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/><path class="vt-c" d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/></svg><svg class="vt" viewBox="-1.1 -1.1 18.9 8.2" style="--ar:2.3" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/><path class="vt-c" d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/></svg><svg class="vt" viewBox="-1.1 -1.1 43.3 8.2" style="--ar:5.28" aria-hidden="true" focusable="false"><path class="vt-b" d="M4.5 1.4L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6L3.75 6L4.5 5.25L4.5 4.6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 4.6M24.4 6L24.4 0M28.9 0L25.7 2.9L28.9 6M24.4 2.9L25.7 2.9M35 0L30.5 0L30.5 6L35 6M30.5 2.9L33.9 2.9M36.6 6L36.6 0L39.9 0L41.1 1.2L41.1 4.8L39.9 6L36.6 6"/><path class="vt-c" d="M4.5 1.4L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6L3.75 6L4.5 5.25L4.5 4.6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 4.6M24.4 6L24.4 0M28.9 0L25.7 2.9L28.9 6M24.4 2.9L25.7 2.9M35 0L30.5 0L30.5 6L35 6M30.5 2.9L33.9 2.9M36.6 6L36.6 0L39.9 0L41.1 1.2L41.1 4.8L39.9 6L36.6 6"/></svg></span></h2>
+          <p class="sec-lede">Twenty one rounds were run. In each, fresh critics saw the frames and the films cold, and machine measures ran beside them. The last is round 21, on the frozen build. The pass bar was not reached by any part, and the scores below are the lowest each critic gave in that round.</p>
+
+          <div class="table-wrap">
+            <table class="scores">
+              <caption>Round 21 scores, out of 10 unless noted</caption>
+              <thead>
+                <tr><th scope="col">Critic</th><th scope="col">What it judges</th><th scope="col">Score</th><th scope="col">Bar</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">R1</th><td data-label="What it judges">Match to the target</td><td data-label="Score">5 to 8 by part, lowest on the ship</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R2</th><td data-label="What it judges">Blind jury, single frames mixed with control images</td><td data-label="Score">pass: a share of 0.6526, 62 of 95 jurors</td><td data-label="Bar">0.650</td></tr>
+                <tr><th scope="row">R3</th><td data-label="What it judges">Detail</td><td data-label="Score">7 on all five parts</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R4</th><td data-label="What it judges">Motion</td><td data-label="Score">5 to 8 by part, lowest on the blasts; 8 on the films</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R5</th><td data-label="What it judges">Reading the frame: find the ship, count the kinds</td><td data-label="Score">pass: 57 of 57 found the ship</td><td data-label="Bar">pass</td></tr>
+                <tr><th scope="row">R6</th><td data-label="What it judges">Pacing of the film</td><td data-label="Score">7</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R7</th><td data-label="What it judges">Hook and loop</td><td data-label="Score">6</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R8</th><td data-label="What it judges">Compression</td><td data-label="Score">3</td><td data-label="Bar">9</td></tr>
+                <tr><th scope="row">R9</th><td data-label="What it judges">The loop's seam, blind</td><td data-label="Score">pass: 0 of 3 jurors found it</td><td data-label="Bar">pass</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pair">
+            <figure>
+              <a href="media/sheet-bomb-all-preview-review.jpg"><img src="media/sheet-bomb-all-preview-review.jpg" width="1399" height="1176" alt="Twelve small frames of the bomb in order: the ring leaves the ship, the screen fills with color, then the arena is empty." loading="lazy" /></a>
+              <figcaption>Motion was judged from sheets of frames in order. This one is the bomb's test scene from start to end.</figcaption>
+            </figure>
+            <figure>
+              <a href="media/sheet-loop-seam-preview-review.jpg"><img src="media/sheet-loop-seam-preview-review.jpg" width="1399" height="1198" alt="The last six frames of the loop above its first six frames." loading="lazy" /></a>
+              <figcaption>The loop's seam: its last six frames, then its first six. The blind jury was shown strips like these and asked which one held the seam.</figcaption>
+            </figure>
+          </div>
+
+          <ul class="checks">
+            <li>This cut holds no new picture. It was copied from the delivered film without encoding again, and 3,212 of 3,212 decoded frames are identical to that film's.</li>
+            <li>473 of 473 unit tests pass on the frozen build.</li>
+            <li>The machine measures of round 21 are all met: 112 of 112 on the film and 23 of 23 on the loop.</li>
+            <li>The loop closes: the state of the run repeats, and frame 480 is identical to frame 0.</li>
+            <li>The cost holds: at the last full gate the picture took 26 draw calls of at most 80, and the longest step of the game 2.50 ms of at most 4.</li>
+            <li>The sound was measured on 12 of 12 points: integrated loudness -14.96 LUFS and true peak -1.34 dBTP. It was measured and not judged by ear.</li>
+            <li>A closing list of 51 checks was run once: 50 were met. The one that failed is the nine motion sheets named under the known limits.</li>
+            <li>The film file is 75,217,314 bytes (75.2 MB). Its SHA-256 is <code class="sha">6d8a402c220361b652dd89202e4e45bbd0e8e97d9aebdcfe6e52b01b6a7200f5</code>.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p class="foot-title" aria-hidden="true"><svg class="vt" viewBox="-1.1 -1.1 49.4 8.2" style="--ar:6.02" aria-hidden="true" focusable="false"><path class="vt-b" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/><path class="vt-c" d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></p>
+        <p class="foot-links"><a href="https://space-shooter-game-perpelxity.vercel.app/" target="_blank" rel="noopener">Play the game <span aria-hidden="true">→</span></a><span aria-hidden="true">·</span><a href="media/halation-film-1080p60.mp4" download="Halation - 1920x1080.mp4">Download the film (1080p, 75.2 MB)</a><span aria-hidden="true">·</span><a href="/work/halation">Back to the portfolio</a></p>
+      </div>
+    </footer>
+
+    <script src="review.js" defer></script>
+  </body>
+</html>

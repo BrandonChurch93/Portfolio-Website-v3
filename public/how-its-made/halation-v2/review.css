@@ -1,0 +1,1573 @@
+/* The review page. Its colours are the game's own palette (config/game.json: palette and each kind's color),
+   its headings the game's own stroke letters, its ground the deck: navy plates with light in the seams.
+   The reading face is fetched by media.sh and is not tracked in the repo (fonts/OFL.txt is its licence). */
+
+@font-face {
+  font-family: "Page Sans";
+  src: url("fonts/body-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Page Sans";
+  src: url("fonts/body-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ground: #000d29;
+  --pit: #00081c;
+  --plate: #03163a;
+  --plate-2: #052048;
+  --seam: #0b5c8c;
+  --seam-soft: rgba(11, 92, 140, 0.5);
+  --seam-faint: rgba(11, 92, 140, 0.26);
+  --lit: #39d0ff;
+  --ink: #eafbff;
+  --ink-2: #b4cfe0;
+  --ink-3: #7fa3bd;
+  --shot: #ffef38;
+  --shard: #7cffe0;
+  --red: #ff5a5a;
+  --wrap: 1240px;
+  --gutter: clamp(18px, 4vw, 48px);
+  --gap: clamp(14px, 2vw, 28px);
+  --sans: "Page Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--ground);
+}
+
+body {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 clamp(17px, 1.05vw + 12px, 20px) / 1.5 var(--sans);
+  background-color: var(--ground);
+  /* The deck at rest: seams between plates, and a point of light where two seams cross. */
+  background-image:
+    radial-gradient(circle at 0.5px 0.5px, rgba(57, 208, 255, 0.34) 0 1px, transparent 2px),
+    linear-gradient(rgba(11, 92, 140, 0.17) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 92, 140, 0.17) 1px, transparent 1px);
+  background-size: 112px 112px;
+  background-position: calc(50% - 56px) 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--lit);
+  color: var(--ground);
+}
+
+img,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--lit);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--shot);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -80px;
+  z-index: 10;
+  padding: 12px 16px;
+  background: var(--shot);
+  color: var(--ground);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* The game's letters. One drawing a word, so a heading wraps between words. */
+.letters {
+  display: inline;
+}
+.letters .w {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.62em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.58;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.1em rgba(57, 208, 255, 0.7)) drop-shadow(0 0 0.42em rgba(57, 208, 255, 0.38));
+}
+.letters .w:last-child {
+  margin-right: 0;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+figure {
+  margin: 0;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- The film ---------- */
+
+.film-stage {
+  background: var(--pit);
+  border-bottom: 1px solid var(--seam);
+}
+.film-frame,
+.scrub {
+  width: 100%;
+  max-width: calc((100svh - 96px) * 16 / 9);
+  margin-inline: auto;
+}
+.film-frame {
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  background: #000713;
+}
+.film-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000713;
+}
+.film-frame video:not([controls]),
+.shot video:not([controls]) {
+  cursor: pointer;
+}
+
+/* The line under the picture: a seam that fills with light, and a shot that rides it. */
+.scrub {
+  background: #000713;
+}
+.scrub[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.scrub input {
+  --at: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  cursor: pointer;
+}
+.scrub input::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(to right, var(--lit) 0, var(--lit) var(--at), rgba(11, 92, 140, 0.6) var(--at), rgba(11, 92, 140, 0.6) 100%);
+}
+.scrub input::-moz-range-track {
+  height: 4px;
+  background: rgba(11, 92, 140, 0.6);
+}
+.scrub input::-moz-range-progress {
+  height: 4px;
+  background: var(--lit);
+}
+.scrub input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  background: var(--shot);
+  border: 0;
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(255, 239, 56, 0.55);
+}
+.scrub input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--shot);
+  border: 0;
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(255, 239, 56, 0.55);
+}
+.scrub input:focus-visible {
+  outline: 2px solid var(--lit);
+  outline-offset: -2px;
+}
+
+.film-bar {
+  position: relative;
+  background: rgba(0, 13, 41, 0.92);
+  border-bottom: 1px solid var(--seam-soft);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding-block: 12px;
+}
+.bar button {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 18px;
+  font: 600 0.78em / 1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--seam);
+  border-radius: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.bar button:hover {
+  border-color: var(--lit);
+  background: var(--plate-2);
+  box-shadow: 0 0 0 1px rgba(57, 208, 255, 0.25), 0 0 18px rgba(57, 208, 255, 0.22);
+}
+.clock {
+  margin-left: 6px;
+  font: 600 0.74em / 1 var(--mono);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.clock[data-note] {
+  color: var(--shot);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.spec {
+  margin-left: 6px;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.86em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--shot);
+}
+.live:hover {
+  color: var(--ink);
+}
+
+.intro {
+  padding-top: clamp(36px, 6vw, 84px);
+  padding-bottom: clamp(8px, 2vw, 24px);
+}
+h1 {
+  font-size: clamp(30px, 7.6vw, 104px);
+  line-height: 1;
+  color: var(--ink);
+  font-weight: 400;
+}
+h1 .letters .w {
+  stroke-width: 0.5;
+}
+.lede {
+  max-width: 58ch;
+  margin-top: clamp(18px, 2.4vw, 30px);
+  font-size: 1.12em;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: clamp(28px, 4vw, 52px);
+  border-top: 1px solid var(--seam);
+  border-bottom: 1px solid var(--seam-soft);
+}
+.facts > div {
+  padding: clamp(14px, 1.8vw, 22px) clamp(12px, 1.6vw, 22px) clamp(14px, 1.8vw, 22px) 0;
+}
+.facts > div + div {
+  padding-left: clamp(12px, 1.6vw, 22px);
+  border-left: 1px solid var(--seam-soft);
+}
+.facts dt {
+  font-size: 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.facts dd {
+  margin-top: 0.5em;
+  font-size: clamp(17px, 2vw, 28px);
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.facts dd .letters .w {
+  margin-right: 0.3em;
+  stroke-width: 0.62;
+}
+.facts .unit {
+  display: block;
+  margin-top: 0.5em;
+  font-size: clamp(13px, 0.72vw + 9px, 15px);
+  color: var(--ink-3);
+  white-space: normal;
+}
+.note {
+  max-width: 62ch;
+  margin-top: clamp(18px, 2.4vw, 28px);
+  font-size: 0.88em;
+  color: var(--ink-3);
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  position: relative;
+  padding-top: clamp(52px, 8vw, 116px);
+}
+.section::before {
+  content: "";
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: clamp(26px, 4vw, 58px);
+  height: 1px;
+  background: linear-gradient(90deg, var(--lit) 0 72px, var(--seam-soft) 72px);
+  box-shadow: 0 0 12px rgba(57, 208, 255, 0.25);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--shot);
+}
+/* Three shots, as the ship fires them. */
+.kicker::before {
+  content: "";
+  width: 34px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--shot) 0 8px, transparent 8px 13px);
+  box-shadow: 0 0 10px rgba(255, 239, 56, 0.45);
+}
+h2 {
+  margin-top: clamp(12px, 1.6vw, 20px);
+  font-size: clamp(19px, 3.2vw, 44px);
+  line-height: 1.75;
+  font-weight: 400;
+  color: var(--ink);
+}
+.section > .lede {
+  margin-top: clamp(10px, 1.4vw, 18px);
+  font-size: 1.06em;
+  color: var(--ink-2);
+}
+.sub {
+  margin-top: clamp(30px, 4vw, 52px);
+  margin-bottom: 14px;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.small {
+  margin-top: 14px;
+  max-width: 70ch;
+  font-size: 0.84em;
+  color: var(--ink-3);
+}
+
+/* ---------- Figures ---------- */
+
+.pair,
+.grid,
+.ba,
+.cards,
+.tablecard,
+.type {
+  margin-top: clamp(22px, 3vw, 40px);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.pair-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.shot {
+  position: relative;
+  display: block;
+  background: var(--pit);
+  border: 1px solid var(--seam-soft);
+  overflow: hidden;
+}
+a.shot:hover {
+  border-color: var(--lit);
+}
+.shot img,
+.shot video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px 8px;
+  font-size: 0.68em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: var(--ground);
+  border-bottom: 1px solid var(--seam-soft);
+}
+.tag::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--seam);
+}
+.tag-new {
+  color: var(--lit);
+}
+.tag-new::before {
+  background: var(--lit);
+  box-shadow: 0 0 8px rgba(57, 208, 255, 0.7);
+}
+figcaption {
+  margin-top: 10px;
+  font-size: 0.84em;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+figcaption b,
+.checks b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.ba-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  background: var(--seam-soft);
+  border: 1px solid var(--seam-soft);
+}
+.ba-pair .shot {
+  border: 0;
+}
+
+/* ---------- Cards ---------- */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.cards-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+.card,
+.tablecard,
+.specimen {
+  background: linear-gradient(180deg, rgba(5, 32, 72, 0.72), rgba(3, 22, 58, 0.72));
+  border: 1px solid var(--seam-soft);
+}
+.card {
+  padding: clamp(18px, 2.2vw, 30px);
+}
+.card h3 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.8em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.card h3::before {
+  content: "";
+  width: 34px;
+  height: 3px;
+  background: var(--lit);
+  box-shadow: 0 0 12px rgba(57, 208, 255, 0.6);
+}
+.card.limit h3::before {
+  background: var(--red);
+  box-shadow: 0 0 12px rgba(255, 90, 90, 0.55);
+}
+.card p {
+  margin-top: 12px;
+  font-size: 0.94em;
+  color: var(--ink-2);
+}
+
+/* ---------- Tables ---------- */
+
+.tablecard {
+  padding: clamp(14px, 2vw, 28px);
+}
+.tablecard .small {
+  margin-top: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  padding-bottom: 14px;
+  text-align: left;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+th,
+td {
+  padding: 0.72em 0.9em 0.72em 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--seam-faint);
+}
+thead th {
+  border-top: 0;
+  border-bottom: 1px solid var(--seam);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  vertical-align: bottom;
+}
+tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.round tbody th {
+  white-space: normal;
+  width: 22%;
+}
+.num {
+  text-align: right;
+  padding-right: 0;
+  padding-left: 0.9em;
+  white-space: nowrap;
+}
+.red th.num {
+  text-align: left;
+  padding-left: 0;
+  padding-right: 0.9em;
+  width: 4.5em;
+}
+.shots tbody th {
+  text-transform: capitalize;
+}
+.mark {
+  font-weight: 600;
+}
+.mark.low {
+  color: var(--red);
+}
+.mark.mid {
+  color: var(--shot);
+}
+.mark.ok {
+  color: var(--shard);
+}
+.mark.none {
+  color: var(--ink-3);
+}
+.cam {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cam::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--seam);
+}
+.cam-film::before {
+  background: var(--lit);
+  box-shadow: 0 0 8px rgba(57, 208, 255, 0.7);
+}
+
+/* ---------- Design system ---------- */
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.swatches li,
+.kinds li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.86em;
+}
+.swatches b,
+.kinds b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.swatches code,
+.kinds code {
+  font: 400 0.9em / 1.4 var(--mono);
+  color: var(--ink-3);
+}
+.chip {
+  display: block;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 10px;
+  background: var(--c);
+  border: 1px solid rgba(234, 251, 255, 0.2);
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.kinds li {
+  position: relative;
+  padding: 16px 16px 14px;
+  background: linear-gradient(180deg, rgba(0, 8, 28, 0.9), rgba(3, 22, 58, 0.8));
+  border: 1px solid var(--seam-soft);
+}
+/* Light is a seam in a body: one strip of the kind's hue. */
+.kinds li::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--c);
+  box-shadow: 0 0 12px var(--c);
+}
+.kind {
+  width: 100%;
+  height: clamp(64px, 7vw, 92px);
+  margin-bottom: 14px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px var(--c));
+}
+.kind path {
+  vector-effect: non-scaling-stroke;
+}
+
+.type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  margin-top: 0;
+}
+.specimen {
+  padding: clamp(18px, 2.2vw, 30px);
+}
+.spec-name {
+  margin-bottom: 16px;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lit);
+}
+.spec-letters {
+  font-size: clamp(13px, 1.75vw, 25px);
+  line-height: 1.9;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.spec-body {
+  font-size: 1.5em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.spec-body-2 {
+  margin-top: 16px;
+  font-size: 1em;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Checks ---------- */
+
+.checks {
+  margin-top: clamp(22px, 3vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+.checks li {
+  position: relative;
+  padding: 14px 0 14px 22px;
+  border-top: 1px solid var(--seam-soft);
+  font-size: 0.92em;
+}
+.checks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--lit);
+  box-shadow: 0 0 8px rgba(57, 208, 255, 0.7);
+}
+.hash {
+  display: block;
+  margin-top: 4px;
+  font: 400 0.86em / 1.5 var(--mono);
+  color: var(--shard);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  text-wrap: balance;
+}
+/* In two columns the hash is set a little smaller so it sits on one line of its own cell.
+   Where it still does not fit it breaks into even lines. */
+@media (min-width: 901px) {
+  .checks li {
+    container-type: inline-size;
+  }
+  @container (min-width: 520px) {
+    .hash {
+      font-size: min(0.86em, 100cqw / 39);
+    }
+  }
+}
+
+/* ---------- Footer ---------- */
+
+.foot {
+  margin-top: clamp(64px, 9vw, 128px);
+  border-top: 1px solid var(--seam);
+  background: var(--pit);
+}
+.foot-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  padding-block: clamp(26px, 4vw, 44px);
+}
+.foot-name {
+  font-size: clamp(16px, 1.8vw, 24px);
+  color: var(--ink);
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  font-size: 0.88em;
+}
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.foot-links a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Narrower screens ---------- */
+
+/* ---------- Finish: arrows, the shot line, larger pictures ---------- */
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+.arr {
+  flex: none;
+  width: 0.95em;
+  height: 0.72em;
+  margin-left: 0.55em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: square;
+}
+.arr-up {
+  width: 0.72em;
+  height: 0.95em;
+  vertical-align: -0.08em;
+}
+.chip {
+  border-color: rgba(234, 251, 255, 0.36);
+}
+.grid-note {
+  margin-top: clamp(22px, 3vw, 40px);
+}
+.grid-note + .grid {
+  margin-top: 12px;
+}
+.pair-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pair-4 + .small {
+  margin-top: 12px;
+}
+.card-pics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.card-pics figure {
+  margin: 0;
+}
+.card-pics + .small {
+  margin-top: 8px;
+}
+
+.strip {
+  margin-bottom: clamp(20px, 2.4vw, 30px);
+}
+.strip-line {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+}
+.seg {
+  min-width: 2px;
+  background: var(--seam);
+}
+.seg-film {
+  background: var(--lit);
+  box-shadow: 0 0 10px rgba(57, 208, 255, 0.35);
+}
+.strip-key {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 10px 0 0;
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.strip-key > span:first-child {
+  margin-right: auto;
+}
+.strip-key > span:last-child {
+  margin-left: auto;
+}
+
+/* The film's name at the left of its bar, in the game's letters and the headings' light. */
+.bar-name {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-right: 10px;
+  font-size: 15.5px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.bar-name .letters {
+  display: inline-flex;
+  align-items: center;
+}
+.bar-name .w {
+  display: block;
+  flex: none;
+  margin-right: 0.62em;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.58;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.1em rgba(57, 208, 255, 0.7)) drop-shadow(0 0 0.42em rgba(57, 208, 255, 0.38));
+}
+.bar-name .w:last-child {
+  margin-right: 0;
+}
+/* The bar stays on one row: the format gives way first. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .spec {
+    display: none;
+  }
+}
+
+/* Just above the phone layout the bar's parts close up so it still fits on one row. */
+@media (min-width: 641px) and (max-width: 800px) {
+  .bar {
+    gap: 10px 8px;
+  }
+  .bar button {
+    min-width: 0;
+    padding: 0 12px;
+    letter-spacing: 0.1em;
+  }
+  .bar-name {
+    margin-right: 6px;
+  }
+  .clock {
+    margin-left: 0;
+  }
+  .live {
+    padding: 0;
+    letter-spacing: 0;
+  }
+}
+
+/* A panel that holds a narrow table is no wider than the table and its own padding. */
+@media (min-width: 901px) {
+  .tablecard.narrow {
+    max-width: calc(780px + 2 * clamp(14px, 2vw, 28px) + 2px);
+  }
+}
+
+/* The camera of a shot: its word on a wide screen, a letter chip on a phone. */
+.cam-chip {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  /* A row's name and its last number stay within one glance of each other. */
+  table.cuts,
+  table.shots {
+    max-width: 780px;
+  }
+  .shots td[data-label="Camera"] {
+    width: 13em;
+  }
+  .shots .num {
+    width: 9.5em;
+  }
+  .shots tbody tr:nth-child(even) > * {
+    background: rgba(11, 92, 140, 0.1);
+  }
+  .shots tr > :first-child {
+    padding-left: 0.8em;
+  }
+  .shots tr > :last-child {
+    padding-right: 0.8em;
+  }
+}
+
+/* Just above the phone layout the wide tables give their fixed column widths back, so the page never scrolls sideways. */
+@media (min-width: 641px) and (max-width: 760px) {
+  .shots td[data-label="Camera"],
+  .shots .num {
+    width: auto;
+  }
+  .shots thead .num,
+  .round .num {
+    white-space: normal;
+  }
+}
+
+/* A picture opens larger. The script adds this; without it the pictures are as they are. */
+.shot.zoom {
+  cursor: zoom-in;
+}
+.shot.zoom:hover {
+  border-color: var(--lit);
+}
+.shot.zoom:focus-visible {
+  outline: 3px solid var(--shot);
+  outline-offset: 3px;
+}
+dialog.lightbox {
+  width: min(96vw, 1500px);
+  max-width: none;
+  max-height: 96vh;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  background: var(--pit);
+  border: 1px solid var(--seam);
+}
+dialog.lightbox::backdrop {
+  background: rgba(0, 4, 14, 0.88);
+}
+.lightbox img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(96vh - 70px);
+  object-fit: contain;
+  background: var(--pit);
+}
+.lb-hint {
+  display: none;
+}
+.lb-pan:focus-visible {
+  outline-offset: -3px;
+}
+.lb-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--seam-soft);
+}
+.lb-words {
+  flex: 1;
+  margin: 0;
+  font-size: 0.84em;
+  line-height: 1.4;
+}
+.lb-bar button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  font: 600 0.78em / 1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1px solid var(--seam);
+  border-radius: 0;
+  cursor: pointer;
+}
+.lb-bar button:hover {
+  border-color: var(--lit);
+  background: var(--plate-2);
+}
+
+/* The long tables fold on a phone. The script adds the button and the class; without it every row shows. */
+.fold-btn {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kinds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cards-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .facts > div:nth-child(n + 3) {
+    border-top: 1px solid var(--seam-soft);
+  }
+  .kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .type,
+  .checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background-size: 84px 84px;
+    background-position: calc(50% - 42px) 0;
+  }
+  .pair,
+  .pair-3,
+  .grid,
+  .cards,
+  .cards-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Before and after stay side by side, under shorter tags. */
+  .ba-pair .tag {
+    gap: 6px;
+    padding-inline: 8px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .bar-name {
+    display: none;
+  }
+
+  /* The six stages: one strip that is swiped sideways, the next picture peeking in. */
+  .grid {
+    display: flex;
+    gap: 12px;
+    margin-inline: -6px;
+    padding: 6px 6px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--seam) transparent;
+  }
+  .grid-note + .grid {
+    margin-top: 6px;
+  }
+  .grid > figure {
+    flex: 0 0 78%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  /* The film's line: the same line in the same place, with a taller place to put a finger. */
+  .scrub,
+  .scrub[hidden] {
+    display: flow-root;
+  }
+  .scrub input {
+    position: relative;
+    z-index: 1;
+    height: 44px;
+    margin-block: -11px;
+  }
+  .swatches,
+  .kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts dd {
+    font-size: clamp(14px, 4.1vw, 24px);
+  }
+  .bar button {
+    min-width: 0;
+    padding: 0 10px;
+    letter-spacing: 0.1em;
+  }
+  .letters .w {
+    margin-right: 0.5em;
+  }
+
+  /* Tables on a phone. The cuts and the shots keep their columns under short headings.
+     The round and the red items become rows, with the answer beside the name. */
+  caption {
+    font-size: 0.86em;
+  }
+  th,
+  td {
+    padding-right: 0.5em;
+  }
+  thead th {
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+  }
+  thead th[data-short] {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+  thead th[data-short]::after {
+    content: attr(data-short);
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+  }
+  .cuts tbody th,
+  .shots tbody th {
+    white-space: normal;
+  }
+  .shots td[data-label="Camera"] {
+    width: 28px;
+    padding-right: 6px;
+  }
+  .shots .cam {
+    gap: 0;
+  }
+  .shots .cam::before {
+    display: none;
+  }
+  .shots .cam-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ground);
+    background: var(--lit);
+  }
+  .shots .cam-game .cam-chip {
+    color: var(--ink);
+    background: var(--seam);
+  }
+  .shots .cam-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .shots caption::after {
+    content: "F film camera, G gameplay camera";
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--ink-2);
+  }
+  .shots .num {
+    padding-left: 0.3em;
+  }
+  .shots thead .num {
+    padding-left: 10px;
+  }
+
+  /* The fold: rows past the first few wait behind a button. */
+  .shots tbody tr.is-folded,
+  .round tbody tr.is-folded,
+  .red tbody tr.is-folded {
+    display: none;
+  }
+  .fold-btn {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 18px;
+    font: 600 0.78em / 1 var(--sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--plate);
+    border: 1px solid var(--seam);
+    border-radius: 0;
+    cursor: pointer;
+  }
+  .fold-btn:hover {
+    border-color: var(--lit);
+    background: var(--plate-2);
+  }
+
+  /* A picture opened larger: taller than the screen is wide, and dragged sideways. */
+  dialog.lightbox {
+    overflow-y: auto;
+  }
+  .lb-pan {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+  .lightbox .lb-pan img {
+    width: auto;
+    max-width: none;
+    height: 62vh;
+    max-height: none;
+    margin-inline: auto;
+  }
+  .lb-hint {
+    display: block;
+    margin: 0;
+    padding: 8px 14px 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  .lb-hint[hidden] {
+    display: none;
+  }
+  .lb-bar {
+    border-top: 0;
+  }
+
+  .round,
+  .round tbody,
+  .round tr,
+  .round th,
+  .round td,
+  .red,
+  .red tbody,
+  .red tr,
+  .red th,
+  .red td {
+    display: block;
+  }
+  .round caption,
+  .red caption {
+    display: block;
+  }
+  .round thead,
+  .red thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .round tbody tr,
+  .red tbody tr {
+    display: grid;
+    gap: 5px 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--seam-soft);
+  }
+  .round tbody th,
+  .round tbody td,
+  .round tbody td.num,
+  .red tbody th.num,
+  .red tbody td {
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .round tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .round tbody th {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .round tbody td[data-label="Score"] {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .round tbody td[data-label="What it judges"] {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--ink-3);
+  }
+  .round tbody td[data-label="Bar"] {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font-size: 0.86em;
+    color: var(--ink-3);
+  }
+  .round tbody td[data-label="Bar"]::before {
+    content: "Bar ";
+    margin-right: 0.4em;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .red tbody tr {
+    grid-template-columns: 2.1em minmax(0, 1fr);
+  }
+  .red tbody th.num {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    font-size: 1.15em;
+    color: var(--red);
+  }
+  .red tbody td {
+    grid-column: 2;
+  }
+  .red tbody td[data-label="What it asks"] {
+    color: var(--ink);
+  }
+  .red tbody td[data-label="What is red"]::before {
+    content: "What is red";
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  /* Small labels are lifted to a size that reads on a phone. */
+  .tag {
+    font-size: 12.5px;
+  }
+  .facts dt {
+    font-size: 12.5px;
+  }
+
+  /* The film's bar: the buttons with the clock at the right, the link under them.
+     The format is in the figures just below, so it is not repeated here. */
+  .bar {
+    gap: 6px 8px;
+  }
+  .bar button {
+    min-width: 0;
+    padding: 0 10px;
+    letter-spacing: 0.1em;
+  }
+  .bar #play {
+    min-width: 72px;
+  }
+  .clock {
+    display: block;
+    order: 3;
+    margin-left: auto;
+  }
+  .clock[hidden] {
+    display: none;
+  }
+  .clock[data-note] {
+    order: 5;
+    flex-basis: 100%;
+    margin-left: 0;
+    padding: 6px 0 2px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .spec {
+    display: none;
+  }
+  .live {
+    order: 6;
+    flex-basis: 100%;
+    margin-left: 0;
+    padding: 0;
+  }
+  .pair-4,
+  .card-pics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .strip-key {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 8px 10px;
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .strip-key > span:first-child {
+    grid-area: 1 / 1;
+  }
+  .strip-key > span:last-child {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .strip-key > .cam-film {
+    grid-area: 2 / 1;
+  }
+  .strip-key > .cam-game {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kestrel: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/kestrel/how-its-made" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Kestrel: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A 108.5 second film of Kestrel, an invented fleet control product for warehouse robots, drawn frame by frame by the product&#x27;s own code, with the process behind it." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/kestrel/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/kestrel.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="A 108.5 second film of Kestrel, an invented fleet control product for warehouse robots, drawn frame by frame by the product's own code, with the process behind it." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0e12" />
+    <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/big-shoulders-stencil-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+
+    <header class="film" aria-label="The film">
+      <div class="film-frame">
+        <video
+          id="film"
+          class="film-video"
+          poster="media/poster.jpg"
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          width="1920"
+          height="1080"
+          aria-label="Warehouse Robot Manager, the finished film, 108.5 seconds"
+        >
+          <source src="/media/work/kestrel-video.mp4" type="video/mp4" data-rung="1080p" />
+          <p>Your browser cannot play this video. <a href="/media/work/kestrel-video.mp4">Download the film (1080p, MP4)</a>.</p>
+        </video>
+      </div>
+
+      <div class="film-bar">
+        <div class="film-buttons">
+          <button type="button" class="btn btn-play" id="play" aria-controls="film">Play</button>
+          <button type="button" class="btn btn-sound" id="sound" aria-controls="film" aria-pressed="false">Sound off</button>
+          <span class="film-rung" id="rung" aria-live="polite"></span>
+        </div>
+        <a class="live-link" href="https://warehouse-robot-manager.vercel.app/" target="_blank" rel="noopener">
+          Open the live product
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8h9.5M8.5 3.8 12.7 8l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </a>
+      </div>
+
+      <div class="intro wrap">
+        <h1 class="title">Warehouse Robot Manager</h1>
+        <p class="lede">Kestrel is an invented fleet control product for warehouse robots: a live 3D floor, a queue of what needs attention, a phone view and a marketing site. This film walks through all of it in 108.5 seconds, cut bar by bar to a supplied track. Every frame was drawn by the product's own code from its frame number, so what the film shows is the product at work, not a mock-up of it.</p>
+        <dl class="facts">
+          <div><dt>Length</dt><dd>108.5 <span>seconds</span></dd></div>
+          <div><dt>Picture</dt><dd>1920 x 1080</dd></div>
+          <div><dt>Rate</dt><dd>30 <span>frames a second</span></dd></div>
+          <div><dt>Frames</dt><dd>3,255</dd></div>
+        </dl>
+        <p class="note">Kestrel is a made-up company and a made-up product. Its customers, its people and every figure it shows are invented. The live product runs the same floor in your browser: the fleet is simulated there from a fixed seed, and nothing talks to a server.</p>
+      </div>
+    </header>
+
+    <main id="process">
+      <section class="section wrap" aria-labelledby="h-still">
+        <p class="kicker" aria-hidden="true">01</p>
+        <h2 id="h-still">The still and the loop</h2>
+        <p class="section-lede">Two pieces were made beside the film: stills of the floor, and a short loop for a card on a portfolio page, framed so the card can crop to its middle.</p>
+        <div class="pair">
+          <figure>
+            <img src="media/still-whole-floor.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The whole warehouse floor seen from above at an angle, standing on a dark ground like a model: rows of racks in the middle, charging bays along the far edge, stations with conveyors on the right, and small lit robots and their routes between them." />
+            <figcaption>The whole floor, 1920 x 1080. It is 76 m by 48 m, with 8 aisles, 7 rows of racks, 28 tote carriers and 10 pallet movers.</figcaption>
+          </figure>
+          <figure>
+            <video id="loop" class="loop" muted loop playsinline controls preload="none" poster="media/loop-floor-poster.webp" width="1920" height="1080" aria-label="An 8 second loop of the floor from above: robots drive their lit routes between the racks and the stations">
+              <source src="media/loop-floor-1080.mp4" media="(min-width: 1000px)" type="video/mp4" />
+              <source src="media/loop-floor-720.mp4" type="video/mp4" />
+            </video>
+            <figcaption>The 8 second loop of the floor, 240 frames. Its last frame runs straight back into its first.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-target">
+        <p class="kicker" aria-hidden="true">02</p>
+        <h2 id="h-target">Target and result</h2>
+        <p class="section-lede">Five images were approved as targets before the build: two of the floor, two of the platform and one of the site. From then on each finished view was set beside its target and scored for the match. The targets appear nowhere in the product, the film or the loop.</p>
+        <div class="pair">
+          <figure>
+            <img src="media/target-floor.webp" width="1600" height="893" loading="lazy" decoding="async" alt="The approved target for the floor: aisles of racks from above, white robots with lit routes ahead of them, one robot in a red zone, a pallet mover in the foreground and people at the stations on the right." />
+            <figcaption><span class="tag tag-target">Target</span> The approved close view of the floor.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/result-floor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The same view in the finished product: the same aisles, lit routes, closed aisle in red and stations with people. The robots are smaller than in the target." />
+            <figcaption><span class="tag tag-built">Built</span> The same camera in the finished product.</figcaption>
+          </figure>
+        </div>
+        <div class="pair pair-next">
+          <figure>
+            <img src="media/target-platform.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The approved target for the platform's Overview screen: a rail of pages on the left, figures along the top, the 3D floor in the middle, and on the right a queue of what needs attention above the fleet table." />
+            <figcaption><span class="tag tag-target">Target</span> The approved Overview screen of the platform.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/result-platform.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="The Overview screen as the product draws it, with the same rail, figures, 3D floor, queue and fleet table in the same places." />
+            <figcaption><span class="tag tag-built">Built</span> The Overview as the product draws it.</figcaption>
+          </figure>
+        </div>
+        <div class="pair pair-next">
+          <figure>
+            <img src="media/target-site.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The top of the approved target for the marketing site: the headline Keep every robot moving on the left with two buttons under it, and the 3D floor on the right with a fault card pinned to one robot." />
+            <figcaption><span class="tag tag-target">Target</span> The top of the approved home page.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/result-site.webp" width="1440" height="900" loading="lazy" decoding="async" alt="The top of the home page as built: the same headline and buttons, the 3D floor on the right with the same fault card, and a row of invented customer marks below." />
+            <figcaption><span class="tag tag-built">Built</span> The top of the home page as built. Its floor is the live one and can be turned.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-iter">
+        <p class="kicker" aria-hidden="true">03</p>
+        <h2 id="h-iter">Iterations</h2>
+        <p class="section-lede">From a blockout to the finished floor, then from one cut of the film to the next. The build ran 32 judged rounds in all.</p>
+        <ol class="grid">
+          <li>
+            <figure>
+              <img src="media/iter-01-blockout.webp" width="1200" height="675" loading="lazy" decoding="async" alt="An early view of the floor from above: racks of plain boxes, robots as flat white shapes in soft blue glows, people at the stations as simple pegs, flat even light." />
+              <figcaption>The blockout. The layout, the fleet and the closed aisle already run. Robots, people and light are stand-ins. It was judged in two rounds before any surface was finished.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-02-look-round-1.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The floor at the first look round: finished racks and loads, robots ringed in bright white, wide bright routes, a pale mottled slab." />
+              <figcaption>The first of four look rounds. Nothing in the picture is a stand-in any more. The match to the target scored 6 and the surfaces as low as 3.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-03-look-round-2.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The floor at the second look round: a darker slab close to the target's level, blue bins in the racks, thinner routes." />
+              <figcaption>The second look round. The slab was brought to the target's level and the blue bins came back. Match 5, motion 7.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-04-look-round-3.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The floor at the third look round: a darker slab again, narrower routes, a thin line of light at each robot's foot." />
+              <figcaption>The third look round: a darker slab, narrower routes, a line of light at each robot's foot. Match 6, motion 6.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-05-look-round-4.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The floor at the fourth look round: routes as flat ribbons, modeled people at the stations, pools of light under the robots with dark blotches in them." />
+              <figcaption>The fourth look round, the one that was kept. With the trails laid on the line the robots drive, motion reached 9. The match stood at 7.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/result-floor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The same view of the floor in the finished product, with clean pools of light and periwinkle routes." />
+              <figcaption>The same view in the build the film was drawn from.</figcaption>
+            </figure>
+          </li>
+          <li class="full">
+            <figure>
+              <img src="media/iter-06-robots.webp" width="1200" height="400" loading="lazy" decoding="async" alt="Two crops side by side. On the left the built robots among the racks, each ringed in near-white light. On the right the target's robots, larger, with a thin lit line and a dim violet haze." />
+              <figcaption>The robots during the first look round, built on the left and the target on the right. The built ring read near white where the target has a thin lit line and a dim violet haze.</figcaption>
+            </figure>
+          </li>
+          <li class="lead">
+            <figure>
+              <img src="media/iter-07-close-opening.webp" width="1200" height="675" loading="lazy" decoding="async" alt="A low view down the wide cross aisle between the ends of tall racks, with two lines of robots driving toward the camera along lit routes." />
+              <figcaption>The owner asked for close shots of the floor from the first frame. The new opening was first posed on the floor alone: a slow push down the cross aisle.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-08-close-first-hit.webp" width="1200" height="675" loading="lazy" decoding="async" alt="A low close view of a white tote carrier with a blue tote on its deck, driving along a lit route, a second carrier behind it." />
+              <figcaption>The shot for the first impact of the track: a tote carrier, low and near.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-09-close-second-hit.webp" width="1200" height="675" loading="lazy" decoding="async" alt="A low close view of a pallet mover carrying a pallet of boxes, with a second one passing behind it." />
+              <figcaption>The shot for the second: a pallet mover with another passing behind.</figcaption>
+            </figure>
+          </li>
+          <li class="full">
+            <div class="ba">
+              <figure>
+                <img src="media/cut-before-first-picture.webp" width="864" height="486" loading="lazy" decoding="async" alt="A frame of the cut before this one: the aisles and a line of robots seen from high above." />
+                <figcaption><span class="tag tag-before">Before</span> The cut before this one, 118.6 seconds, began its picture of the product high above the aisles.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/film-first-hit.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A frame of the finished film: a white tote carrier with a blue tote drives toward the camera along a lit route, a second carrier behind it, racks on both sides." />
+                <figcaption><span class="tag tag-after">After</span> The cut above begins low and near, and close shots return all through the film.</figcaption>
+              </figure>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-why">
+        <p class="kicker" aria-hidden="true">04</p>
+        <h2 id="h-why">Why it was made this way</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>One code base draws all of it</h3>
+            <p>The product, the film and the loop are drawn by the same code. The film is the product itself, played from a script: the same floor, the same screens, the same fleet. Nothing talks to a server. The fleet is simulated in the browser from a fixed seed, so every capture comes out the same.</p>
+          </article>
+          <article class="card">
+            <h3>Music first, cut in bars</h3>
+            <p>The owner chose the track: 95 beats a minute, 42 bars, 108.5 seconds. It plays once, whole. No bar is heard twice and nothing is cut out. The cuts, the presses and the camera's moves sit on its bars and beats, 94 cues in the ten scenes of this cut. A check holds the cue sheet against a map of the track and fails on a cue that names a hit the music does not have there.</p>
+          </article>
+          <article class="card">
+            <h3>A frame is a function of its number</h3>
+            <p>The simulation steps 60 times a second from one seed, and the film reads everything it shows from the frame number. A frame is then the same picture on a fresh load and in any order: 30 comparisons came out identical. That let the film at its full length be captured in 32 parts of at most 150 frames, which can be shared out between machines, and joined by copy, so nothing was encoded twice.</p>
+          </article>
+          <article class="card">
+            <h3>Close first, then wide</h3>
+            <p>The cut before this one began high above the aisles. The owner asked for close shots of the floor from the first frame and all through the film. This cut starts low and near, puts every cut of its first bars on a hit, and holds the wide view back until the drop on bar 6, where one camera move rises to it.</p>
+          </article>
+          <article class="card">
+            <h3>Drawn at twice the size</h3>
+            <p>For the 1920 x 1080 master every frame is drawn at 3840 x 2160 and reduced by half. A second film keeps each frame at 3840 x 2160, which is the most the product draws. Reduced to 1920 x 1080 and held against the master frame by frame over its full length, it stands at 47.2 dB on average.</p>
+          </article>
+          <article class="card">
+            <h3>Proved, not drawn again</h3>
+            <p>A late change to the film's opening moved every frame of this cut 144 frames earlier and changed no picture. Instead of drawing 3,255 frames a second time, each was drawn small from the build before the change and from the build after it, and the two pictures were hashed. 3,255 of 3,255 pairs are one picture, and the frames were taken over. It had to be 144: a dot in the platform's top bar pulses every 72 frames, so only a move by whole pulses leaves every frame the same.</p>
+          </article>
+          <article class="card">
+            <h3>The cursor as an actor</h3>
+            <p>The film is laid out at 1440 x 810 and the camera pushes in on that layout, never by more than 3.5 times. The cursor moves at 1,400 pixels a second at most and rests a quarter of a second before each press, so the eye can follow the hand.</p>
+          </article>
+          <article class="card">
+            <h3>How it was judged</h3>
+            <p>Each round, fresh reviewers saw the pictures cold, with only their files and their brief. A blind jury of five a picture saw one image each and was asked what it most likely was, with the approved targets judged the same way as controls. Separate critics scored the match to the targets, motion, the whole film, how it reads at phone size and what compression does to the picture. Where a critic had several sets, the lowest one counts.</p>
+          </article>
+          <article class="card card-wide" aria-labelledby="h-bars">
+            <h3 id="h-bars">Ten scenes on 42 bars</h3>
+            <div class="wide-cols">
+              <div class="wide-text">
+                <p>The film is ten scenes. Each begins on a bar of the track, nine of them on its first beat.</p>
+                <p><b>Close.</b> Bars 1 to 5: the floor alone, low and near, every cut on a hit.</p>
+                <p><b>The drop.</b> Bars 6 to 8: the floor alone in one camera move, from behind a carrier up to the map's own view, and the interface arrives on four hits.</p>
+                <p><b>The product at work.</b> Bars 9 to 25: a robot is followed, a fault is picked from the queue and a technician is sent, an aisle is closed and reopened, and the platform's other screens pass, each on a hit.</p>
+                <p><b>The site and the phone.</b> Bars 26 to 37: the marketing site, the phone on it that runs the platform, an aisle closed and reopened on the site, then the pricing and the way in.</p>
+                <p><b>The end.</b> Bars 38 to 42: the floor alone again, then the whole floor and the wordmark on the big kick.</p>
+              </div>
+              <div class="wide-tables">
+                <table class="mini">
+                  <caption>Where each scene starts, as bar and beat of the track, and how many cues it holds</caption>
+                  <thead><tr><th scope="col">Scene</th><th scope="col">Starts</th><th scope="col">Cues</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Close shots</th><td>1.1</td><td>6</td></tr>
+                    <tr><th scope="row">The drop</th><td>6.1</td><td>6</td></tr>
+                    <tr><th scope="row">The floor</th><td>9.1</td><td>13</td></tr>
+                    <tr><th scope="row">Triage</th><td>13.4</td><td>9</td></tr>
+                    <tr><th scope="row">The map</th><td>18.1</td><td>14</td></tr>
+                    <tr><th scope="row">Other screens</th><td>22.1</td><td>6</td></tr>
+                    <tr><th scope="row">The site</th><td>26.1</td><td>18</td></tr>
+                    <tr><th scope="row">The phone</th><td>31.1</td><td>10</td></tr>
+                    <tr><th scope="row">The launch</th><td>35.1</td><td>8</td></tr>
+                    <tr><th scope="row">The end</th><td>38.1</td><td>4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="pair wide-pics">
+              <figure>
+                <img src="media/film-fault.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A frame of the film: a tote carrier stands in an aisle on red hatching, a thin ring on the floor round it, racks on both sides." />
+                <figcaption><span class="tag tag-scene">Triage</span> Close on the robot that has stopped in its closed aisle.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/film-queue.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A frame of the film: the queue of what needs attention beside the floor. A lift motor fault at a dock is picked out, with a button to send a technician, and the floor shows that robot ringed in red." />
+                <figcaption><span class="tag tag-scene">The site</span> A card of the queue is pressed on the site and the floor beside it goes to the robot.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/film-phone.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A frame of the film: the lower part of the phone view, a list of robots above five tabs, the cursor on the Alerts tab." />
+                <figcaption><span class="tag tag-scene">The phone</span> The phone on the site runs the platform, and its tabs are pressed.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/film-closed-aisle.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A frame of the film: the floor from above with one aisle hatched in red, and a small card that says Aisle 05 is closed and 4 routes are re-planned, with a button to reopen it." />
+                <figcaption><span class="tag tag-scene">The launch</span> An aisle is closed on the site's floor and the routes go round it.</figcaption>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-design">
+        <p class="kicker" aria-hidden="true">05</p>
+        <h2 id="h-design">Design system</h2>
+        <p class="section-lede">A night shift on a warehouse floor, in neutral darks. One periwinkle marks a robot at work and anything that can be pressed. Teal, amber and red are kept for charging, warnings and faults.</p>
+        <ul class="swatches" aria-label="Palette">
+          <li style="--c: #0c0e12"><span class="chip"></span><b>Ground</b><code>#0c0e12</code></li>
+          <li style="--c: #12151a"><span class="chip"></span><b>Surface</b><code>#12151a</code></li>
+          <li style="--c: #252b35"><span class="chip"></span><b>Line</b><code>#252b35</code></li>
+          <li style="--c: #e8ebf1"><span class="chip"></span><b>Ink</b><code>#e8ebf1</code></li>
+          <li style="--c: #7c93ff"><span class="chip"></span><b>Working</b><code>#7c93ff</code></li>
+          <li style="--c: #3fc6c0"><span class="chip"></span><b>Charging</b><code>#3fc6c0</code></li>
+          <li style="--c: #f2b33d"><span class="chip"></span><b>Warning</b><code>#f2b33d</code></li>
+          <li style="--c: #ff5f57"><span class="chip"></span><b>Fault</b><code>#ff5f57</code></li>
+        </ul>
+        <div class="type">
+          <div class="type-sample">
+            <div aria-hidden="true">
+              <p class="type-archivo">Keep every robot moving.</p>
+              <p class="type-figures">0123456789</p>
+            </div>
+            <p class="type-name">Archivo, one variable face set at four widths: 118 for the brand, 100 for reading, 87 for dense tables and 70 for figures.</p>
+          </div>
+          <div class="type-sample type-sample-floor">
+            <p class="type-paint" aria-hidden="true">04 05 06 RECEIVING</p>
+            <p class="type-name">Big Shoulders Stencil, for the paint on the floor: aisle numbers, docks and the names of its areas.</p>
+          </div>
+        </div>
+        <div class="cards cards-3">
+          <article class="card">
+            <h3>One color for each state</h3>
+            <p>Working, charging, warning and fault each keep one color wherever they appear: on the floor, in the fleet table, in the queue and on the phone.</p>
+          </article>
+          <article class="card">
+            <h3>The floor is a night scene</h3>
+            <p>The building is dim and the work is lit: each robot has a route ahead of it and a pool of light under it. The floor stays a night scene in the light theme too.</p>
+          </article>
+          <article class="card">
+            <h3>Dense where it is read</h3>
+            <p>Tables run at a row height of 30 pixels with their text set narrow. Controls have a radius of 7 pixels, cards and pills of 10.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-check">
+        <p class="kicker" aria-hidden="true">06</p>
+        <h2 id="h-check">How it was checked</h2>
+        <p class="section-lede">The last judged round is round 32, run once on the frozen build. The bar is 9 with no severe or major issue open, and the film did not reach it. The round judged the film at its full length of 126.4 seconds, with an opening of 17.9 seconds that this cut leaves out. The picture after the opening is the same.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Round 32, the film, scores out of 10</caption>
+            <thead>
+              <tr><th scope="col">Critic</th><th scope="col">What it judges</th><th scope="col">Score</th><th scope="col">Bar</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">R1</th><td data-label="What it judges">Match to the approved targets, on two posed frames</td><td data-label="Score">6</td><td data-label="Bar">9, no severe or major issue</td></tr>
+              <tr><th scope="row">R2</th><td data-label="What it judges">Blind jury, five jurors a picture: is this a real, shipped software product or a frame from its launch film</td><td data-label="Score">Passes <span>with 12 of 100 answers yes on 20 judged pictures, and 4 of 30 on 6 controls</span></td><td data-label="Bar">A share of yes no lower than the controls' less 0.2</td></tr>
+              <tr><th scope="row">R4</th><td data-label="What it judges">Motion, in seven sets</td><td data-label="Score">5 <span>on its lowest set (8, 8, 5, 7, 8, 6, 9)</span></td><td data-label="Bar">9, no severe or major issue</td></tr>
+              <tr><th scope="row">R5</th><td data-label="What it judges">The whole film, in four sets</td><td data-label="Score">6 <span>on its lowest set (7, 6, 8, 7)</span></td><td data-label="Bar">9, no severe or major issue</td></tr>
+              <tr><th scope="row">R6</th><td data-label="What it judges">Scroll stop and phone readability</td><td data-label="Score">6</td><td data-label="Bar">9, no severe or major issue</td></tr>
+              <tr><th scope="row">R7</th><td data-label="What it judges">Compression</td><td data-label="Score">8</td><td data-label="Bar">9, no severe or major issue</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="checks">
+          <li>The loop scored 9 for motion in the same round, with one minor issue. It is not called a pass: three major issues an earlier round raised on it were never worked.</li>
+          <li>Against its track, measured on the 3840 x 2160 film of this cut: the track is 0 ms off at three points, 17 of 17 hard cuts are on their frames, the loudness is -13.1 LUFS and the true peak -2.5 dBTP. The track is turned down by 4.5 dB and nothing else is done to it.</li>
+          <li>The machine checks of record: 23 of 24 lines pass. The one that fails asks for a film under 60 seconds.</li>
+          <li>The film on this page is the portfolio's copy of this cut, at 1920 x 1080 and 30 frames a second: 3,255 frames, 108.5 seconds.</li>
+          <li>The film file, kestrel-video.mp4, is 73,742,078 bytes. Its SHA-256 is <code class="hash">17a40f35e75e0bae6d7b56c7a554f5122ec6e068705f186963ea923bafd0965d</code>.</li>
+        </ul>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-limits">
+        <p class="kicker" aria-hidden="true">07</p>
+        <h2 id="h-limits">Known limits</h2>
+        <p class="section-lede">What the last round found and what was left open. None of it was fixed after the round.</p>
+        <ul class="limits">
+          <li><b>The robots against the target</b> They are smaller and thinner than in the approved close view, and the floor's reflections are a soft bloom where the target's are sharp.</li>
+          <li><b>The people</b> The people at the stations are built of simple shapes.</li>
+          <li><b>A stutter before the drop</b> Two shots of 10 and 9 frames just before the drop read as a stutter.</li>
+          <li><b>Changes in one frame</b> A robot's card is gone in one frame, and the Robots table becomes one robot's page in one frame. It is the product's own answer, whole on one frame.</li>
+          <li><b>No technician</b> After a technician is sent, none is seen to come. The red zone goes and the robot drives on.</li>
+          <li><b>A long ending</b> 15 seconds follow the call to action.</li>
+          <li><b>The phone</b> The phone is shown only inside the site's devices section, never whole and upright while its tabs are pressed.</li>
+          <li><b>Sound by measurement only</b> Loudness, peaks and the place of the track against the picture were measured from the files. The cut has not been through a listening review.</li>
+          <li><b>Drawn in software</b> Every frame of the film and the loop was drawn without a graphics card. The path that draws on one was not run.</li>
+          <li><b>Not at the bar</b> No part of the build stood at the bar after the last round. The film's lowest score there is 5, for motion.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p class="foot-name">Warehouse Robot Manager</p>
+      <p class="foot-links"><a href="https://warehouse-robot-manager.vercel.app/" target="_blank" rel="noopener">Open the live product</a> <a href="/media/work/kestrel-video.mp4" download>Download the film (1080p, 73.7 MB)</a> <a href="/work/kestrel">Back to the portfolio</a></p>
+    </footer>
+
+    <script src="review.js" defer></script>
+  </body>
+</html>

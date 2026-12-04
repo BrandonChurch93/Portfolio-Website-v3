@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en" data-theme="atelier">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meridian: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/meridian/how-its-made" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Meridian: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A 115.6 second film of a mechanical watch drawn in code, cut to one piece of music and built on the watch&#x27;s own power reserve, with the process behind it." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/meridian/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/meridian.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="A 115.6 second film of a mechanical watch drawn in code, cut to one piece of music and built on the watch's own power reserve, with the process behind it." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23E8DEC9' stroke='%232A2622' stroke-width='1.5'/%3E%3Cpath d='M16 16V6M16 16l6 4' stroke='%2335559E' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+    <link rel="preload" href="fonts/fraunces-italic-300-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/ibm-plex-mono-normal-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="review.css" />
+    <script>if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.setAttribute('data-theme', 'lume')</script>
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+
+    <header>
+      <div class="film" aria-label="The film">
+        <div class="film-frame">
+          <video
+            id="film"
+            class="film-video"
+            poster="/media/work/meridian-poster.webp"
+            controls
+            playsinline
+            preload="metadata"
+            width="1920"
+            height="1080"
+            aria-label="Meridian, the finished film, 115.6 seconds, with music"
+          >
+            <source src="/media/work/meridian-video.mp4" type="video/mp4" />
+            <p>This browser cannot play the film here. <a href="/media/work/meridian-video.mp4" download="meridian-video.mp4">Download the film (1920&nbsp;&times;&nbsp;1080, MP4)</a>.</p>
+          </video>
+          <button type="button" class="film-start" id="start" aria-controls="film">
+            <span class="disc"><svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 1l11 6-11 6z" fill="currentColor"/></svg></span>
+            <span class="words"><span class="w1" id="start-word">Play the film</span><span class="w2">115.6&nbsp;s &middot; with music</span></span>
+          </button>
+        </div>
+
+        <div class="film-bar">
+          <div class="film-buttons">
+            <button type="button" class="btn btn-play" id="play" aria-controls="film">Play</button>
+            <button type="button" class="btn btn-sound" id="sound" aria-controls="film" aria-pressed="true">Sound on</button>
+          </div>
+          <div class="film-side">
+            <div class="pill" role="group" aria-label="Atmosphere of this page">
+              <button type="button" id="t-atelier" aria-pressed="true"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle class="fill" cx="7" cy="7" r="2.6"/><path class="line" d="M7 .8v1.7M7 11.5v1.7M.8 7h1.7M11.5 7h1.7M2.6 2.6l1.2 1.2M10.2 10.2l1.2 1.2M2.6 11.4l1.2-1.2M10.2 3.8l1.2-1.2"/></svg><span>Atelier</span></button>
+              <button type="button" id="t-lume" aria-pressed="false"><svg class="glyph" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path class="fill" d="M9.6 1.4A6 6 0 1 0 12.6 9 4.9 4.9 0 0 1 9.6 1.4z"/></svg><span>Lume</span></button>
+            </div>
+            <a class="live-link" href="https://meridian-calibre.vercel.app/" target="_blank" rel="noopener">Try it out <svg viewBox="0 0 14 10" aria-hidden="true" focusable="false"><path d="M0 5h12.5M8.5 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+          </div>
+        </div>
+
+        <nav class="acts wrap" aria-label="The eight acts of the film">
+          <div class="acts-track">
+            <ol class="acts-row">
+              <li style="--w: 21.4778"><button type="button" class="act" data-i="0" data-t="0.002" aria-label="Act I, Made. Bars 1 to 8. Play from 0 seconds">I</button></li><li style="--w: 15.7989"><button type="button" class="act" data-i="1" data-t="21.4687" aria-label="Act II, Alive. Bars 9 to 14. Play from 21.5 seconds">II</button></li><li style="--w: 5.2663"><button type="button" class="act" data-i="2" data-t="37.2687" aria-label="Act III, It stops. Bars 15 to 16. Play from 37.3 seconds">III</button></li><li style="--w: 21.0651"><button type="button" class="act" data-i="3" data-t="42.5353" aria-label="Act IV, Night. Bars 17 to 24. Play from 42.5 seconds">IV</button></li><li style="--w: 10.5326"><button type="button" class="act" data-i="4" data-t="63.602" aria-label="Act V, Inside. Bars 25 to 28. Play from 63.6 seconds">V</button></li><li style="--w: 15.7989"><button type="button" class="act" data-i="5" data-t="74.1353" aria-label="Act VI, Running down. Bars 29 to 34. Play from 74.1 seconds">VI</button></li><li style="--w: 13.1657"><button type="button" class="act" data-i="6" data-t="89.9353" aria-label="Act VII, Payoff. Bars 35 to 39. Play from 89.9 seconds">VII</button></li><li style="--w: 12.5267"><button type="button" class="act" data-i="7" data-t="103.102" aria-label="Act VIII, Daybreak and coda. Bars 40 to 43 and the tail. Play from 103.1 seconds">VIII</button></li>
+            </ol>
+            <div class="acts-sky" style="--sky: linear-gradient(90deg, #e8dec9 0%, #e8dec9 32.24%, #e2a56f 33.38%, #6d4a63 34.51%, #231a45 36.69%, #bdffc9 36.79%, #bdffc9 37.09%, #5a2f9c 37.93%, #43288a 63.98%, #5a2f9c 90.02%, #e9b48c 90.73%, #e8dec9 91.44%, #e8dec9 100%)" aria-hidden="true"></div>
+            <div class="acts-head" id="acts-head" aria-hidden="true"></div>
+          </div>
+          <p class="acts-readout" id="acts-readout">
+            <span class="label r-label" id="r-label">Eight acts &middot; 43 bars</span>
+            <span class="r-name" id="r-name">Day, night, and day again</span>
+            <span class="r-idea" id="r-idea">The strip is the film's own sky. Choose an act to start there.</span>
+          </p>
+        </nav>
+      </div>
+
+      <div class="intro wrap">
+        <div class="intro-text">
+          <p class="label">Calibre 01 &middot; The film</p>
+          <h1 class="title">Meridian</h1>
+          <p class="label subtitle">A mechanical watch, cut to its music</p>
+          <p class="lede">A film of a mechanical watch that runs in the browser, every part drawn in code. It is cut to one piece of music, 43 bars long, and built on the watch's own power reserve: the music falls away on the frame the mainspring runs out, and the drop is the first tick after it is wound.</p>
+          <p class="note">The watch in the film is a live page, and every control the pointer presses is the page's own. One wind runs forty seconds there, as it does here.</p>
+        </div>
+        <aside class="readouts" aria-label="The film in numbers">
+          <p class="label">The film in numbers</p>
+          <dl>
+            <div><dt>Length</dt><dd>115.6&nbsp;s</dd></div>
+            <div><dt>Picture</dt><dd>1920&nbsp;&times;&nbsp;1080</dd></div>
+            <div><dt>Rate</dt><dd>60 frames a second</dd></div>
+            <div><dt>Frames</dt><dd>6,938</dd></div>
+            <div><dt>Music</dt><dd>43 bars &middot; 91.1457&nbsp;BPM</dd></div>
+            <div><dt>Cues</dt><dd>115 of 115 on their frames</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <main id="process">
+      <section class="section wrap" aria-labelledby="h-still">
+        <div class="sec-head"><span class="num">01</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-still">The still and the loop</h2>
+        <p class="section-lede">Two pieces sit beside the film: one still of the watch with no interface, and an 8 second loop of the same view. The still is the loop's first frame, so a loop that starts on hover starts on the picture already on screen.</p>
+        <div class="pair">
+          <figure>
+            <img src="media/meridian-card.webp" width="1600" height="800" loading="lazy" decoding="async" alt="The watch movement in daylight on parchment, seen from above at an angle: a gold holder ring engraved Meridian, a silvered chapter ring, gold wheels, blued screws, a small clockwork moth resting on the ring, and a steel tool lying beside it." />
+            <figcaption><span class="fig">Fig. 01 &middot; The still</span>1600&nbsp;&times;&nbsp;800, lossless. It is 0 levels away from the decoded first frame of the loop.</figcaption>
+          </figure>
+          <figure>
+            <video id="loop" class="loop" muted loop playsinline controls preload="none" poster="media/meridian-card.webp" width="1600" height="800" aria-label="An 8 second seamless loop of the same view: day turns to night and the finish from Rhodium to Ice, then both come back">
+              <source src="/media/work/meridian-loop.mp4" type="video/mp4" />
+            </video>
+            <figcaption><span class="fig">Fig. 02 &middot; The loop</span>480 frames, 8 seconds, no sound. Day turns to night and Rhodium to Ice, then both come back, and the last frame leads into the first.</figcaption>
+          </figure>
+        </div>
+        <div class="loopline" aria-label="The loop on a timeline of 480 frames">
+          <div class="loopline-bar">
+            <span class="span day" style="left: 0; width: 1.667%"></span><span class="span turn" style="left: 1.667%; width: 40%; --from: var(--loop-day); --to: #43288a"></span><span class="span night" style="left: 41.667%; width: 10%"></span><span class="span turn" style="left: 51.667%; width: 40%; --from: #43288a; --to: var(--loop-day)"></span><span class="span day" style="left: 91.667%; width: 8.333%"></span>
+            <span class="tick" style="left: 8.333%"></span><span class="tick" style="left: 25%"></span><span class="tick" style="left: 41.667%"></span><span class="tick" style="left: 58.333%"></span><span class="tick" style="left: 75%"></span><span class="tick" style="left: 91.667%"></span>
+            <span class="mark" style="left: 0%">1</span><span class="mark" style="left: 18.333%">2</span><span class="mark" style="left: 41.667%">3</span><span class="mark" style="left: 51.667%">4</span><span class="mark" style="left: 68.333%">5</span><span class="mark" style="left: 91.667%">6</span>
+            <span class="loopline-head" id="loop-head" aria-hidden="true"></span>
+          </div>
+          <ol class="marks"><li><span class="n" aria-hidden="true">1</span><b>Frame 0</b>The still. Daylight, Rhodium, camera and balance at rest. Nightfall starts on frame 8.</li><li><span class="n" aria-hidden="true">2</span><b>Frame 88</b>The colour wave to Ice starts.</li><li><span class="n" aria-hidden="true">3</span><b>Frame 200</b>Night and Ice are settled.</li><li><span class="n" aria-hidden="true">4</span><b>Frame 248</b>Daybreak starts, eight frames after the camera reaches the far end of its path.</li><li><span class="n" aria-hidden="true">5</span><b>Frame 328</b>The colour wave back to Rhodium starts.</li><li><span class="n" aria-hidden="true">6</span><b>Frame 440</b>Daylight and Rhodium are settled.</li></ol>
+          <p class="loopline-note">The six small dots are ticks, on frames 40, 120, 200, 280, 360 and 440. In the loop the watch runs at 3/32 of true speed, so six ticks fill it and the escape wheel turns exactly one spoke. That is what lets frame 479 lead into frame 0.</p>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-target">
+        <div class="sec-head"><span class="num">02</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-target">Target and result</h2>
+        <p class="section-lede">Before any film frame was drawn, the whole piece was laid out against the music as a storyboard: 33 shots in 8 acts, 89 stills of 65 framings. That storyboard was the target. Each pair below is a storyboard still and the frame the finished film shows at the same moment.</p>
+        <div class="pair">
+          <figure>
+            <img src="media/target-page.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Storyboard still: the page in daylight. The watch sits right of centre on parchment, a specimen card titled Every part is really moving on the left, an Atelier and Lume switch top right, and view and colour controls along the bottom." />
+            <figcaption><span class="tag tag-b">Target</span> Shot 5, the page in daylight with every control showing.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/film-page.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same view in the finished film, with the same card, switch and controls in the same places, and the pointer just arrived below the watch." />
+            <figcaption><span class="tag tag-a">Film</span> Frame 1,288, the first beat of bar 9. The pointer has just arrived.</figcaption>
+          </figure>
+        </div>
+        <div class="pair">
+          <figure>
+            <img src="media/target-night.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Storyboard still: the watch at night in the Rose finish, turned three quarters, against a violet sky crossed by pale gold filaments. No interface." />
+            <figcaption><span class="tag tag-b">Target</span> The night view in Rose, with no interface.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/film-night.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same view in the finished film: the Rose watch against the violet and gold night sky, the moth lit on the ring." />
+            <figcaption><span class="tag tag-a">Film</span> Frame 2,789, in bar 18. This frame is also the film's poster.</figcaption>
+          </figure>
+        </div>
+        <div class="pair">
+          <figure>
+            <img src="media/target-dissected.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Storyboard still: the Dissected view at night. The movement is fanned out into layers at the centre, with a column of part names on each side joined to the parts by thin lines." />
+            <figcaption><span class="tag tag-b">Target</span> Shot 15, the Dissected view with its 22 labels.</figcaption>
+          </figure>
+          <figure>
+            <img src="media/film-dissected.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same view in the finished film: the fanned movement and both columns of labels against a blue and magenta night sky." />
+            <figcaption><span class="tag tag-a">Film</span> Frame 3,830, in bar 25, in Ice at night.</figcaption>
+          </figure>
+        </div>
+
+        <div class="shots-head">
+          <p class="label">All 33 shots &middot; first frame of each</p>
+          <p class="label shots-key"><span>Above &middot; storyboard</span><span>Below &middot; film</span></p>
+        </div>
+        <ol class="shots" aria-label="All 33 shots: the storyboard still above, the film frame below">
+          <li class="shot"><span class="act-tag">Act I &middot; Made</span><img class="frame" src="media/shots/p01.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 1, The build." /><img class="frame" src="media/shots/f01.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 0, shot 1, The build." /><span class="cap"><b>01 &middot; 0.00&nbsp;s</b>The build</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p02.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 2, Heartbeat." /><img class="frame" src="media/shots/f02.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 656, shot 2, Heartbeat." /><span class="cap"><b>02 &middot; 10.95&nbsp;s</b>Heartbeat</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p03.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 3, Finish." /><img class="frame" src="media/shots/f03.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 972, shot 3, Finish." /><span class="cap"><b>03 &middot; 16.21&nbsp;s</b>Finish</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p04.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 4, Into the page." /><img class="frame" src="media/shots/f04.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 1,190, shot 4, Into the page." /><span class="cap"><b>04 &middot; 18.84&nbsp;s</b>Into the page</span></li><li class="shot"><span class="act-tag">Act II &middot; Alive</span><img class="frame" src="media/shots/p05.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 5, Colour." /><img class="frame" src="media/shots/f05.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 1,288, shot 5, Colour." /><span class="cap"><b>05 &middot; 21.48&nbsp;s</b>Colour</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p06.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 6, Look closer." /><img class="frame" src="media/shots/f06.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 1,604, shot 6, Look closer." /><span class="cap"><b>06 &middot; 26.74&nbsp;s</b>Look closer</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p07.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 7, Three, two, one." /><img class="frame" src="media/shots/f07.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 2,039, shot 7, Three, two, one." /><span class="cap"><b>07 &middot; 33.99&nbsp;s</b>Three, two, one</span></li><li class="shot"><span class="act-tag">Act III &middot; It stops</span><img class="frame" src="media/shots/p08.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 8, It stops." /><img class="frame" src="media/shots/f08.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 2,236, shot 8, It stops." /><span class="cap"><b>08 &middot; 37.28&nbsp;s</b>It stops</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p09.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 9, Wind." /><img class="frame" src="media/shots/f09.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 2,394, shot 9, Wind." /><span class="cap"><b>09 &middot; 39.91&nbsp;s</b>Wind</span></li><li class="shot"><span class="act-tag">Act IV &middot; Night</span><img class="frame" src="media/shots/p10.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 10, First tick." /><img class="frame" src="media/shots/f10.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 2,552, shot 10, First tick." /><span class="cap"><b>10 &middot; 42.54&nbsp;s</b>First tick</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p11.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 11, Escapement." /><img class="frame" src="media/shots/f11.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 2,868, shot 11, Escapement." /><span class="cap"><b>11 &middot; 47.81&nbsp;s</b>Escapement</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p12.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 12, Ice arrives." /><img class="frame" src="media/shots/f12.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 3,026, shot 12, Ice arrives." /><span class="cap"><b>12 &middot; 50.44&nbsp;s</b>Ice arrives</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p13.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 13, Night orbit." /><img class="frame" src="media/shots/f13.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 3,184, shot 13, Night orbit." /><span class="cap"><b>13 &middot; 53.08&nbsp;s</b>Night orbit</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p14.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 14, Dissected." /><img class="frame" src="media/shots/f14.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 3,500, shot 14, Dissected." /><span class="cap"><b>14 &middot; 58.34&nbsp;s</b>Dissected</span></li><li class="shot"><span class="act-tag">Act V &middot; Inside</span><img class="frame" src="media/shots/p15.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 15, Turn it over." /><img class="frame" src="media/shots/f15.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 3,816, shot 15, Turn it over." /><span class="cap"><b>15 &middot; 63.61&nbsp;s</b>Turn it over</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p16.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 16, The train, floating." /><img class="frame" src="media/shots/f16.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 3,974, shot 16, The train, floating." /><span class="cap"><b>16 &middot; 66.24&nbsp;s</b>The train, floating</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p17.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 17, The heart, taken apart." /><img class="frame" src="media/shots/f17.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,132, shot 17, The heart, taken apart." /><span class="cap"><b>17 &middot; 68.87&nbsp;s</b>The heart, taken apart</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p18.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 18, Back together." /><img class="frame" src="media/shots/f18.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,290, shot 18, Back together." /><span class="cap"><b>18 &middot; 71.51&nbsp;s</b>Back together</span></li><li class="shot"><span class="act-tag">Act VI &middot; Running down</span><img class="frame" src="media/shots/p19.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 19, Low power." /><img class="frame" src="media/shots/f19.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,448, shot 19, Low power." /><span class="cap"><b>19 &middot; 74.14&nbsp;s</b>Low power</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p20.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 20, The gauge." /><img class="frame" src="media/shots/f20.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,606, shot 20, The gauge." /><span class="cap"><b>20 &middot; 76.77&nbsp;s</b>The gauge</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p21.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 21, The hands." /><img class="frame" src="media/shots/f21.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,764, shot 21, The hands." /><span class="cap"><b>21 &middot; 79.41&nbsp;s</b>The hands</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p22.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 22, Two seconds." /><img class="frame" src="media/shots/f22.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 4,922, shot 22, Two seconds." /><span class="cap"><b>22 &middot; 82.04&nbsp;s</b>Two seconds</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p23.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 23, Hold the crown." /><img class="frame" src="media/shots/f23.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 5,080, shot 23, Hold the crown." /><span class="cap"><b>23 &middot; 84.67&nbsp;s</b>Hold the crown</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p24.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 24, Winding works." /><img class="frame" src="media/shots/f24.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 5,139, shot 24, Winding works." /><span class="cap"><b>24 &middot; 85.66&nbsp;s</b>Winding works</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p25.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 25, Rhodium." /><img class="frame" src="media/shots/f25.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 5,238, shot 25, Rhodium." /><span class="cap"><b>25 &middot; 87.31&nbsp;s</b>Rhodium</span></li><li class="shot"><span class="act-tag">Act VII &middot; Payoff</span><img class="frame" src="media/shots/p26.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 26, Orbit." /><img class="frame" src="media/shots/f26.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 5,396, shot 26, Orbit." /><span class="cap"><b>26 &middot; 89.94&nbsp;s</b>Orbit</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p27.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 27, Seven cuts." /><img class="frame" src="media/shots/f27.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 5,712, shot 27, Seven cuts." /><span class="cap"><b>27 &middot; 95.21&nbsp;s</b>Seven cuts</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p28.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 28, Melt." /><img class="frame" src="media/shots/f28.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,061, shot 28, Melt." /><span class="cap"><b>28 &middot; 100.47&nbsp;s</b>Melt</span></li><li class="shot"><span class="act-tag">Act VIII &middot; Daybreak and coda</span><img class="frame" src="media/shots/p29.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 29, Daybreak." /><img class="frame" src="media/shots/f29.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,246, shot 29, Daybreak." /><span class="cap"><b>29 &middot; 103.11&nbsp;s</b>Daybreak</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p30.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 30, Daylight." /><img class="frame" src="media/shots/f30.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,344, shot 30, Daylight." /><span class="cap"><b>30 &middot; 105.74&nbsp;s</b>Daylight</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p31.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 31, Toward noon." /><img class="frame" src="media/shots/f31.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,502, shot 31, Toward noon." /><span class="cap"><b>31 &middot; 108.37&nbsp;s</b>Toward noon</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p32.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 32, Noon." /><img class="frame" src="media/shots/f32.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,660, shot 32, Noon." /><span class="cap"><b>32 &middot; 111.00&nbsp;s</b>Noon</span></li><li class="shot"><span class="act-tag" aria-hidden="true">&nbsp;</span><img class="frame" src="media/shots/p33.webp" width="384" height="216" loading="lazy" decoding="async" alt="Storyboard still for shot 33, Wind it yourself." /><img class="frame" src="media/shots/f33.webp" width="384" height="216" loading="lazy" decoding="async" alt="Film frame 6,719, shot 33, Wind it yourself." /><span class="cap"><b>33 &middot; 111.99&nbsp;s</b>Wind it yourself</span></li>
+          <li class="shot-note">Shots 4 and 28 are out of focus on purpose. Their storyboard stills are blurs added to a drawn still; in the film the blur comes from the lens. Three differences were intended. Shot 12 opens just before its colour wave, so its first frame is still Rose. Shot 14 opens on the assembled watch and follows the stack up as it rises, where the storyboard aimed at the finished fan. And highlights fall in slightly different places, because one light was turned 20 degrees after the storyboard was drawn.</li>
+        </ol>
+        <p class="shots-note">Shots 4 and 28 are out of focus on purpose. Their storyboard stills are blurs added to a drawn still; in the film the blur comes from the lens. Three differences were intended. Shot 12 opens just before its colour wave, so its first frame is still Rose. Shot 14 opens on the assembled watch and follows the stack up as it rises, where the storyboard aimed at the finished fan. And highlights fall in slightly different places, because one light was turned 20 degrees after the storyboard was drawn.</p>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-iter">
+        <div class="sec-head"><span class="num">03</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-iter">Iterations</h2>
+        <p class="section-lede">The film was drawn small first. An animatic of all 6,938 frames at 640&nbsp;&times;&nbsp;360 was drawn three times, then 38 key frames at 3840&nbsp;&times;&nbsp;2160, 18 of them drawn again after fixes. These are the faults found on the way. Each picture is the finished frame.</p>
+        <ol class="grid">
+          <li>
+            <figure>
+              <img src="media/iter-moth.webp" width="960" height="540" loading="lazy" decoding="async" alt="A small clockwork moth perched on the rounded brass edge of a tool, in soft daylight, the bench out of focus behind it." />
+              <figcaption><span class="fig">Fig. 03 &middot; Frame 60</span>On the first animatic pass, frames 0 to 83 had no moth. The page puts a perched moth back on its old perch every frame, and the film had not cleared that perch.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-holder.webp" width="960" height="540" loading="lazy" decoding="async" alt="A close view of the movement in daylight as the holder ring lands, the engraved name Meridian in view and the moth in flight above it." />
+              <figcaption><span class="fig">Fig. 04 &middot; Frame 340</span>The holder lands on the first beat of bar 3. The frame is closer than its storyboard still, because the opening pull-back runs on the music's times and not the page's own.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-dissect.webp" width="960" height="540" loading="lazy" decoding="async" alt="The movement at night rising apart into layers: the base plate below, bridges above it, and the chapter ring with its band of coloured stones at the top." />
+              <figcaption><span class="fig">Fig. 05 &middot; Frame 3,620</span>Shot 14 was first aimed at the finished fan, so it opened on a small watch under an empty sky. The camera now starts on the assembled watch and follows the stack up.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-sky.webp" width="960" height="540" loading="lazy" decoding="async" alt="A low view across the movement at night, the ring of coloured stones in front and a violet sky with magenta filaments filling the top of the picture." />
+              <figcaption><span class="fig">Fig. 06 &middot; Frame 3,184</span>A cut. This frame was 18.7 levels darker than the one after it, because the night sky was clipped from the top of the picture for one frame. It is now 0.05 levels from the next.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-collapse.webp" width="960" height="540" loading="lazy" decoding="async" alt="The page at night with its controls. The chapter ring and hands hang beside the dark base plate, part way through closing back into one watch." />
+              <figcaption><span class="fig">Fig. 07 &middot; Frame 4,412</span>The collapse. On frame 4,369 the camera used to jump in a single frame, a step of 16.9 levels. It now eases back over two beats, and the largest change between frames is 2.8 levels, on this one.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="media/iter-noon.webp" width="960" height="540" loading="lazy" decoding="async" alt="A close view of the hands in daylight, both nearly upright over gold wheels and blued screws, the moth on the ring to the left." />
+              <figcaption><span class="fig">Fig. 08 &middot; Frame 6,580</span>Toward noon. At this distance the polished pivot of the hands flared over the dial: the centre read 239 with bloom and 191 without. Bloom is off in this shot.</figcaption>
+            </figure>
+          </li>
+          <li class="full">
+            <div class="ba">
+              <figure>
+                <img src="media/iter-ring-before.webp" width="1280" height="358" loading="lazy" decoding="async" alt="Before: the top of the gold holder ring. A bright streak of light lies across the start of the engraved name, and its first letter is washed out." />
+                <figcaption><span class="tag tag-b">Before</span> With the page's own light a hard streak lies over the first letter of the engraved name. The ring under the M reads 240 to 250 of 255.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/iter-ring-after.webp" width="1280" height="358" loading="lazy" decoding="async" alt="After: the same ring with the streak moved beside the word. The name Meridian reads in full." />
+                <figcaption><span class="tag tag-a">After</span> One light turned 20 degrees, in the loop and in the film. The same patch reads 128 to 138 and the name reads in full. The live page is not changed.</figcaption>
+              </figure>
+            </div>
+          </li>
+          <li class="full">
+            <div class="ba">
+              <figure>
+                <img src="media/iter-loop-preview.webp" width="640" height="320" loading="lazy" decoding="async" alt="Before: a small, soft preview frame of the loop at night, the watch in the Ice finish against a violet sky." />
+                <figcaption><span class="tag tag-b">Before</span> The loop as a preview, 640&nbsp;&times;&nbsp;320, the far end of the camera path on frame 240.</figcaption>
+              </figure>
+              <figure>
+                <img src="media/iter-loop-final.webp" width="1280" height="640" loading="lazy" decoding="async" alt="After: the same moment in the final loop, sharp, with the ring of coloured stones and the engraved name clear." />
+                <figcaption><span class="tag tag-a">After</span> The same frame in the final loop, drawn at 3200&nbsp;&times;&nbsp;1600 and delivered at 1600&nbsp;&times;&nbsp;800. The step from its last frame to its first is 2.21, and nine in ten steps between neighbouring frames are under 3.48, so the join is an ordinary step.</figcaption>
+              </figure>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-why">
+        <div class="sec-head"><span class="num">04</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-why">Why it was made this way</h2>
+        <p class="section-lede">Six rules were set before the first frame was drawn. They decide where everything in the film falls.</p>
+        <div class="cards">
+          <article class="card">
+            <p class="label">Rule 1</p>
+            <h3>The film is the power reserve</h3>
+            <p>The watch runs down for real. The music drops out where it stops, and the drop is the first tick after winding. The readout, both stops and both winds are the page's own behaviour.</p>
+          </article>
+          <article class="card">
+            <p class="label">Rule 2</p>
+            <h3>True speed when a number is on screen</h3>
+            <p>Slow motion is used only in the two close-ups that show no readout. There the mechanism runs at 0.3798 of true speed, locked so that a tick lands on each hit, while the page's clock keeps true time underneath.</p>
+          </article>
+          <article class="card">
+            <p class="label">Rule 3</p>
+            <h3>Click on the kick, answer on the snare</h3>
+            <p>Every pointer action lands on a kick, and the page responds on the next snare. All of it is written on one cue sheet in bars and beats: 115 cues and 5 captions, checked against the measured track with 0 mismatches.</p>
+          </article>
+          <article class="card">
+            <p class="label">Rule 4</p>
+            <h3>Close-ups carry no interface</h3>
+            <p>The page is shown whole, or not at all. Of the 33 shots, 13 show the page with its controls, 11 are close-ups and 9 are wide views or moves.</p>
+          </article>
+          <article class="card">
+            <p class="label">Rule 5</p>
+            <h3>Soft music, soft lens</h3>
+            <p>Where the track is filtered the picture goes shallow, or fully out of focus. In three shots the lens is wide open, and there the camera traces a thin lens over 48 sub-frames.</p>
+          </article>
+          <article class="card">
+            <p class="label">Rule 6</p>
+            <h3>The biggest image on the strongest hit</h3>
+            <p>Night ignites on the first beat of bar 17, the strongest event in the track. Nobody clicks for it. Sunset starts on the frame the power runs out and night arrives with the first tick, so the pointer only presses Atelier once, at daybreak.</p>
+          </article>
+
+          <article class="card card-wide" aria-labelledby="h-reserve">
+            <p class="label">The spine</p>
+            <h3 id="h-reserve">The reserve, frame by frame</h3>
+            <p>The page's own clock was run for all 6,938 frames with the planned presses before anything was drawn, and the film's 858 ticks are identical to that run. This is the reserve it gives, in seconds, with the sky and the eight acts beneath it.</p>
+            <div class="reserve">
+              <p class="reserve-title"><span class="label">Fig. 09 &middot; Power reserve, 0 to 40 seconds</span><span class="label">Frames 0 to 6,937</span></p>
+              <div class="reserve-plot" role="img" aria-label="A chart of the power reserve across the film. It falls from 37.3 seconds to nothing by bar 15, is wound to 40 in bar 17, falls to 1.6, is wound to 23.5, and runs out at the end.">
+                <span class="grid g40"></span><span class="grid g20"></span>
+                <span class="yl y40">40&nbsp;s</span><span class="yl y20">20&nbsp;s</span>
+                <span class="edge" style="left: 18.57%"></span><span class="edge" style="left: 32.24%"></span><span class="edge" style="left: 36.79%"></span><span class="edge" style="left: 55.01%"></span><span class="edge" style="left: 64.12%"></span><span class="edge" style="left: 77.78%"></span><span class="edge" style="left: 89.17%"></span>
+                <svg viewBox="0 0 6937 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="area" d="M0 2.7 L2238 40 L2490 40 L2496 39.3 L2550 30.3 L2748 0.7 L2754 0 L2790 0.2 L5076 38.4 L5082 38.2 L5226 16.5 L5232 16.2 L6666 40 L6937 40 L6937 40 L0 40 Z"/><path class="line" d="M0 2.7 L2238 40 L2490 40 L2496 39.3 L2550 30.3 L2748 0.7 L2754 0 L2790 0.2 L5076 38.4 L5082 38.2 L5226 16.5 L5232 16.2 L6666 40 L6937 40"/></svg>
+                <span class="mark" style="left: 0%; top: 6.75%">1</span><span class="mark" style="left: 35.72%; top: 100%">2</span><span class="mark" style="left: 36.8%; top: 75.75%">3</span><span class="mark" style="left: 39.93%; top: 0%">4</span><span class="mark" style="left: 73.22%; top: 96%">5</span><span class="mark" style="left: 96.57%; top: 100%">6</span>
+              </div>
+              <div class="reserve-gap"></div>
+              <div class="reserve-sky" style="--sky: linear-gradient(90deg, #e8dec9 0%, #e8dec9 32.24%, #e2a56f 33.38%, #6d4a63 34.51%, #231a45 36.69%, #bdffc9 36.79%, #bdffc9 37.09%, #5a2f9c 37.93%, #43288a 63.98%, #5a2f9c 90.02%, #e9b48c 90.73%, #e8dec9 91.44%, #e8dec9 100%)" aria-hidden="true"></div>
+              <div class="reserve-acts" aria-hidden="true"><span style="left: 0%">I</span><span style="left: 18.57%">II</span><span style="left: 32.24%">III</span><span style="left: 36.79%">IV</span><span style="left: 55.01%">V</span><span style="left: 64.12%">VI</span><span style="left: 77.78%">VII</span><span style="left: 89.17%">VIII</span></div>
+              <ol class="marks"><li><span class="n" aria-hidden="true">1</span><b>Frame 0</b>The readout says 38&nbsp;s left and the hands show 10:12:47. The reserve drains at true speed from here.</li><li><span class="n" aria-hidden="true">2</span><b>Frame 2,478</b>The page shows STOPPED, 3.4 seconds after the last tick on frame 2,274. The music has already fallen away.</li><li><span class="n" aria-hidden="true">3</span><b>Frame 2,553</b>The first tick after winding. It is the first beat of bar 17, the strongest event in the track, and night ignites on it.</li><li><span class="n" aria-hidden="true">4</span><b>Frame 2,770</b>The pointer lets go of WIND, held since frame 2,492. The reserve is back at 40 seconds.</li><li><span class="n" aria-hidden="true">5</span><b>Frame 5,080</b>The second run is down to 1.6 seconds. The crown is held until frame 5,229, which winds it to 23.5.</li><li><span class="n" aria-hidden="true">6</span><b>Frame 6,700</b>The last tick, on the second beat of bar 43. Two frames later the hands rest on 12:00:00, and nobody winds it.</li></ol>
+            </div>
+            <div class="table-wrap acts-table">
+              <table>
+                <caption>The eight acts</caption>
+                <thead><tr><th scope="col">Act</th><th scope="col">Bars</th><th scope="col">Seconds</th><th scope="col">Look</th><th scope="col">What happens</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><span>I</span>Made</th><td class="num" data-label="Bars">1 to 8</td><td class="num" data-label="Seconds">0.00 to 21.48</td><td data-label="Look">Daylight, Rhodium</td><td data-label="What happens">A watch is built on an empty bench, then seen up close for how finely it is made.</td></tr><tr><th scope="row"><span>II</span>Alive</th><td class="num" data-label="Bars">9 to 14</td><td class="num" data-label="Seconds">21.48 to 37.28</td><td data-label="Look">Daylight, Rhodium to Rose</td><td data-label="What happens">The page arrives. Every control works, and the power is already running out.</td></tr><tr><th scope="row"><span>III</span>It stops</th><td class="num" data-label="Bars">15 to 16</td><td class="num" data-label="Seconds">37.28 to 42.54</td><td data-label="Look">Sunset to dusk, Rose</td><td data-label="What happens">The music falls away at the exact frame the mainspring is empty.</td></tr><tr><th scope="row"><span>IV</span>Night</th><td class="num" data-label="Bars">17 to 24</td><td class="num" data-label="Seconds">42.54 to 63.61</td><td data-label="Look">Night, Rose to Ice</td><td data-label="What happens">Wound, it ticks again, and the first tick lights the night.</td></tr><tr><th scope="row"><span>V</span>Inside</th><td class="num" data-label="Bars">25 to 28</td><td class="num" data-label="Seconds">63.61 to 74.14</td><td data-label="Look">Night, Ice, Dissected</td><td data-label="What happens">The movement taken apart, seen from places the page cannot go.</td></tr><tr><th scope="row"><span>VI</span>Running down</th><td class="num" data-label="Bars">29 to 34</td><td class="num" data-label="Seconds">74.14 to 89.94</td><td data-label="Look">Night, Ice to Rhodium</td><td data-label="What happens">It runs low a second time. This time it is caught with two seconds left.</td></tr><tr><th scope="row"><span>VII</span>Payoff</th><td class="num" data-label="Bars">35 to 39</td><td class="num" data-label="Seconds">89.94 to 103.11</td><td data-label="Look">Night, Rhodium</td><td data-label="What happens">No interface. The best angles, cut on the kicks.</td></tr><tr><th scope="row"><span>VIII</span>Daybreak and coda</th><td class="num" data-label="Bars">40 to 43 and the tail</td><td class="num" data-label="Seconds">103.11 to 115.63</td><td data-label="Look">Daybreak to daylight, Rhodium</td><td data-label="What happens">Back to daylight. Nobody winds it, and it stops at noon.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <p class="label">Decision</p>
+            <h3>It ends stopped, at noon</h3>
+            <p>The watch runs out on the snare of the last bar with both hands on twelve, and the last card says Wind it yourself. The other ending was a third wind and a film that keeps ticking.</p>
+          </article>
+          <article class="card">
+            <p class="label">Decision</p>
+            <h3>Rhodium, Rose, Ice, Rhodium</h3>
+            <p>Rose warms the run-down and dusk. Ice carries the loudest bars and the Dissected act. Rhodium opens and closes. Each change crosses the movement as a wave.</p>
+          </article>
+          <article class="card">
+            <p class="label">Method</p>
+            <h3>A film camera over the live page</h3>
+            <p>A film layer sits beside the page and drives it one frame at a time. Each frame is the average of 16 sub-frames in linear light, taken along the camera's path over the half frame before, which is a 180 degree shutter. The film also asks the page for finer parts than a visitor gets: 192 lathe segments against 48, a 4096 shadow map against 2048, a 1024 reflection map against 512.</p>
+          </article>
+          <article class="card">
+            <p class="label">Method</p>
+            <h3>4K, chosen by timing</h3>
+            <p>Before the choice, 30 frames were timed at each of three framings. At 3840&nbsp;&times;&nbsp;2160 a frame took about 0.27&nbsp;s, plus about 0.02&nbsp;s for each extra sub-frame, so the master was drawn at that size: 33 segments, 6,938 frames, 4,836&nbsp;s of drawing, capture and encoding. The film on this page is the 1920&nbsp;&times;&nbsp;1080 copy of it.</p>
+          </article>
+
+          <article class="card card-wide card-open">
+            <p class="label">Still open</p>
+            <h3>Known limits</h3>
+            <p>Frames 304 and 307, in the opening, are about 8 levels brighter than their neighbours: the key light meets the mirror-polished balance bridge for one frame each as the camera glides past. The live page does the same, so they stay. STOPPED is readable for 15 frames; holding it longer would move the countdown off the hits of bar 14. In the Dissected view a part card frames its part as a blur, so Act V opens none. Shots 14, 15 and 18 may differ by up to 0.6% in framing from a single unbroken run. How the film plays in other browsers and on phones has not been tested.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-design">
+        <div class="sec-head"><span class="num">05</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-design">Design system</h2>
+        <p class="section-lede">The film takes its look from the page it shows, which is laid out as a plate from a watchmaker's reference folio. The watch is a specimen on the bench. This page borrows the same two atmospheres, and the switch beside the film changes between them.</p>
+        <div class="swatch-group">
+          <p class="label">Atelier &middot; the page by day</p>
+          <ul class="swatches" aria-label="Atelier palette">
+            <li style="--c: #e8dec9"><span class="chip"></span><b>Parchment</b><code>#E8DEC9</code></li>
+            <li style="--c: #dccfb6"><span class="chip"></span><b>Parchment, shaded</b><code>#DCCFB6</code></li>
+            <li style="--c: #2a2622"><span class="chip"></span><b>Ink</b><code>#2A2622</code></li>
+            <li style="--c: #35559e"><span class="chip"></span><b>Blued steel</b><code>#35559E</code></li>
+            <li style="--c: #b5472b"><span class="chip"></span><b>Stopped</b><code>#B5472B</code></li>
+          </ul>
+        </div>
+        <div class="swatch-group">
+          <p class="label">Lume &middot; the page by night</p>
+          <ul class="swatches" aria-label="Lume palette">
+            <li style="--c: #0b0d12"><span class="chip"></span><b>Night</b><code>#0B0D12</code></li>
+            <li style="--c: #11141c"><span class="chip"></span><b>Night, raised</b><code>#11141C</code></li>
+            <li style="--c: #e9e4da"><span class="chip"></span><b>Ivory</b><code>#E9E4DA</code></li>
+            <li style="--c: #bdffc9"><span class="chip"></span><b>Lume</b><code>#BDFFC9</code></li>
+            <li style="--c: #ffb37a"><span class="chip"></span><b>Stopped</b><code>#FFB37A</code></li>
+          </ul>
+        </div>
+
+        <div class="finish">
+          <div>
+            <p class="label">Three finishes</p>
+            <ul class="dots">
+              <li style="--c: #c9cbcf"><span class="dot"></span><b>Rhodium</b><span>Opens and closes the film</span></li>
+              <li style="--c: #d9a08a"><span class="dot"></span><b>Rose</b><span>Warms the run-down and dusk</span></li>
+              <li style="--c: conic-gradient(from 200deg, #ff4d6d, #ff9f1c, #ffe66d, #5bd37a, #3aa0ff, #a66cff, #ff4d6d)"><span class="dot"></span><b>Ice</b><span>Carries the loudest bars and the Dissected act</span></li>
+            </ul>
+          </div>
+          <div>
+            <p class="label">Materials under Rhodium</p>
+            <dl class="materials">
+              <div><dt>Main plate</dt><dd>Rhodium, perlage</dd></div>
+              <div><dt>Bridges</dt><dd>Geneva stripes, polished bevels</dd></div>
+              <div><dt>Screws</dt><dd>Blued steel, mirror slots</dd></div>
+              <div><dt>Jewels</dt><dd>Ruby in gold chatons</dd></div>
+              <div><dt>Hairspring</dt><dd>Blued steel</dd></div>
+              <div><dt>Hands</dt><dd>Black polished steel, lume fill</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="type">
+          <div class="type-sample">
+            <p class="type-serif" aria-hidden="true">Every part is really moving</p>
+            <p class="type-name">Fraunces, a soft old-style serif: italic for titles, upright for reading text</p>
+          </div>
+          <div class="type-sample">
+            <p class="type-mono" aria-hidden="true"><span>Ticks per second <b>8</b></span><span>Speed <b>60&times; real time</b></span><span>Power <b>38&nbsp;s left</b></span></p>
+            <p class="type-name">IBM Plex Mono, for labels, readouts and figure lines</p>
+          </div>
+        </div>
+
+        <div class="cards cards-3">
+          <article class="card">
+            <h3>Parchment, not white</h3>
+            <p>By day the page is deep parchment, so the metals have something to stand against. By night it is near-black with a blue cast, not pure black.</p>
+          </article>
+          <article class="card">
+            <h3>The accent is a material</h3>
+            <p>The accent is always a material that exists in the object. By day it is blued steel, the colour of the screws. By night it is lume, the colour of the hands and indices.</p>
+          </article>
+          <article class="card">
+            <h3>Three watches, not three tints</h3>
+            <p>Each finish must read as a different watch, not as a hue shift. Plates, bridges, wheels and hands all change material, and the stones on the ring appear only under Ice and Rose.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-check">
+        <div class="sec-head"><span class="num">06</span><span class="ruler" aria-hidden="true"></span></div>
+        <h2 id="h-check">How it was checked</h2>
+        <p class="section-lede">The finished files were measured against the map of the music, not judged by eye alone. Every gate passes on both files: the 3840&nbsp;&times;&nbsp;2160 master and the 1920&nbsp;&times;&nbsp;1080 copy on this page.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>The gates, measured on the finished files</caption>
+            <thead>
+              <tr><th scope="col">Gate</th><th scope="col">What it measures</th><th scope="col">Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Cues</th><td data-label="What it measures">Every cue on the frame the cue sheet gives it</td><td class="val" data-label="Result">115 of 115</td></tr>
+              <tr><th scope="row">Cuts</th><td data-label="What it measures">Each hard cut is the largest frame difference within three frames, on its own frame</td><td class="val" data-label="Result">30 of 30 &middot; weakest 8.5 times the next &middot; none late</td></tr>
+              <tr><th scope="row">Frames</th><td data-label="What it measures">Frame count and rate, from time 0</td><td class="val" data-label="Result">6,938 at 60 a second</td></tr>
+              <tr><th scope="row">Sound</th><td data-label="What it measures">Offset from the supplied track at the head and the tail, and its length in samples</td><td class="val" data-label="Result">0.0&nbsp;ms at both ends &middot; 5,550,336 samples</td></tr>
+              <tr><th scope="row">Clock</th><td data-label="What it measures">The film's ticks against the run of the page's own clock</td><td class="val" data-label="Result">858 ticks, identical</td></tr>
+              <tr><th scope="row">Seeking</th><td data-label="What it measures">A frame drawn after a seek against the same frame in an unbroken run</td><td class="val" data-label="Result">largest difference 0 or 1 level</td></tr>
+              <tr><th scope="row">Every frame</th><td data-label="What it measures">Frames drawn again, byte-identical neighbours and page errors across the whole film</td><td class="val" data-label="Result">none</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="checks">
+          <li>The page's own switches between day and night appear as steps, not one-frame spikes. The largest is 11.97 levels, on frame 6,285.</li>
+          <li>The hands read 10:12:47 on frame 0 and move one dial second per frame while the watch runs. They come to rest on 12:00:00.</li>
+          <li>The loop, the still, the animatic with its sound and the key frames beside the storyboard were reviewed at one stop before the 4K frames were drawn.</li>
+          <li>The film file, meridian-video.mp4, is 92.75&nbsp;MB. Its SHA-256 is <code class="hash">9178d52691572bed8ff63b19393f3856cf87a7a9e4221b50e7a86faf64c7b186</code>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p class="mark-word">Meridian</p>
+      <p class="links"><a href="https://meridian-calibre.vercel.app/" target="_blank" rel="noopener">Try it out</a><a href="/media/work/meridian-video.mp4" download="meridian-video.mp4">Download the film (1080p, 92.75&nbsp;MB)</a><a href="/work/meridian">Back to the portfolio</a></p>
+    </footer>
+
+    <script>window.MERIDIAN_ACTS = [{"n":"I","name":"Made","bars":"1 to 8","idea":"A watch is built on an empty bench, then seen up close for how finely it is made.","t0":0,"t1":21.4778},{"n":"II","name":"Alive","bars":"9 to 14","idea":"The page arrives. Every control works, and the power is already running out.","t0":21.4778,"t1":37.2767},{"n":"III","name":"It stops","bars":"15 to 16","idea":"The music falls away at the exact frame the mainspring is empty.","t0":37.2767,"t1":42.543},{"n":"IV","name":"Night","bars":"17 to 24","idea":"Wound, it ticks again, and the first tick lights the night.","t0":42.543,"t1":63.6081},{"n":"V","name":"Inside","bars":"25 to 28","idea":"The movement taken apart, seen from places the page cannot go.","t0":63.6081,"t1":74.1407},{"n":"VI","name":"Running down","bars":"29 to 34","idea":"It runs low a second time. This time it is caught with two seconds left.","t0":74.1407,"t1":89.9396},{"n":"VII","name":"Payoff","bars":"35 to 39","idea":"No interface. The best angles, cut on the kicks.","t0":89.9396,"t1":103.1053},{"n":"VIII","name":"Daybreak and coda","bars":"40 to 43 and the tail","idea":"Back to daylight. Nobody winds it, and it stops at noon.","t0":103.1053,"t1":115.632}]</script>
+    <script src="review.js" defer></script>
+  </body>
+</html>
