@@ -93,6 +93,51 @@ export const projects: ProjectPage[] = [
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
   },
+  // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
+  // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
+  // pages. What it is built with is the entry's four lines, each split at its commas into its names.
+  {
+    kind: 'study',
+    slug: 'snow-globe-seasons',
+    sub: 'One cottage under glass, four seasons, and a shake that turns each into the next.',
+    shots: [
+      { src: '/media/work/snow-globe-seasons-poster.webp', alt: 'A film of 76.8 seconds that moves through winter, spring, summer and fall inside a glass snow globe and ends on four globes in a row.', caption: 'The film: four seasons, seven shakes, cut on the beat.', slot: 'video', video: '/media/work/snow-globe-seasons-video.mp4' },
+      { src: '/media/work/snow-globe-seasons-1.webp', alt: 'Close on a snow covered stone cottage with a wreath on its wooden door, a lit street lamp beside it and snow falling.', caption: 'Winter, close on the cottage door and its lit lamp.' },
+      { src: '/media/work/snow-globe-seasons-2.webp', alt: 'The stone cottage under a tree in pink blossom, with petals in the air, tulips in the grass and rings on the pond in front.', caption: 'Spring from inside the glass, petals drifting over the pond.' },
+      { src: '/media/work/snow-globe-seasons-3.webp', alt: 'The cottage at dusk with a string of glowing paper lanterns running to the tree, sunflowers by a wooden fence and the pond below.', caption: 'Summer in the yard, paper lanterns strung from gable to tree.' },
+      { src: '/media/work/snow-globe-seasons-4.webp', alt: 'Three carved pumpkin faces glow orange in a base of dark woven twigs, their light reflected on the table.', caption: 'Fall, close on the carved faces lit inside the base.' },
+      { src: '/media/work/snow-globe-seasons-5.webp', alt: 'Three snow globes on a dark table, winter at the left, spring in the middle and summer nearest at the right, with soft lights behind.', caption: 'Three globes in one picture: winter, spring and summer.' },
+    ],
+    proved: [
+      { value: '4', label: 'seasons in one globe' },
+      { value: '21', label: 'takes in the film' },
+      { value: '7', label: 'shakes on screen' },
+      { value: '4,608', label: 'frames, each drawn on its own' },
+    ],
+    why: [
+      'A snow globe earns a second look only when it feels like an object: glass that bends the room behind it, weather that fills the dome and settles again, and a scene small enough to lean in to. The task was one globe that holds four seasons and turns from each to the next when it is shaken, in a browser, with nothing on screen but the globe and the controls needed to use it.',
+      'The film had a problem of its own. A first cut kept its distance, and the detail built into each season never reached the viewer. It had to become a film that goes inside the glass.',
+    ],
+    what: [
+      'The piece is a single glass globe on a dark table. Under the dome stand a stone cottage, a street lamp, one tree and a small pond on a carved base. Press Shake, or the space bar, and the globe lifts, the dome clouds over with the weather of its season, and the scene lands in the next one: snow and frost in winter, blossom and tulips in spring, paper lanterns and fireflies in summer, leaves, bats and carved faces glowing in the base in fall. Every season brings its own base, its own air and its own litter on the table around the globe.',
+      'The film runs 76.8 seconds in 21 takes, cut on the beats of its own score at 100 beats a minute. It opens close on the cottage in winter and pulls back to the whole globe, then goes inside each season in turn: the cottage door, the blossom from below, the string of lanterns, the lit faces. After summer three globes share the picture, and the last take holds four, shaken in turn until all four seasons stand side by side.',
+      'Each of the 4,608 frames is drawn on its own at 60 pictures a second, with 24 samples to a frame and up to 128 where the picture moves fast, behind a 180 degree shutter, so whatever moves blurs as it would in front of a camera. A loop of spring, 8 seconds long, closes on itself for the portfolio card.',
+    ],
+    how: [
+      { title: 'One scene, four seasons', text: 'The cottage, the lamp, the tree and the pond never move. Only the season changes around them, so a viewer knows where to look and reads every change at once.' },
+      { title: 'The storm is the transition', text: 'A shake fills the dome with the weather of the season, and the next season is set down behind it. No cut and no fade is needed.' },
+      { title: 'Go inside the glass', text: 'The film leaves the whole globe for close takes in every season, at the door, under the blossom, along the lanterns and across the carved faces, and then comes back out.' },
+      { title: 'Cut on the beat', text: 'All 17 cuts fall on beats of the score. Each single shake lifts on one bar line and lands on the next, so picture and sound arrive together.' },
+      { title: 'End on the whole year', text: 'The film closes on four globes in one picture, each shaken into its next season, so it ends on all four seasons and not back where it began.' },
+    ],
+    built: [
+      ['Rendering', ['three 0.187.0 on WebGL, with shaders written for the glass, the frost and the weather']],
+      ['Language and build', ['TypeScript 7.0.2', 'Vite 8.3.8']],
+      ['Tests', ['Vitest 4.1.12']],
+      ['Film and stills', ['playwright-core 1.59.0 for capture frame by frame', 'sharp 0.35.5 for pictures and their checks', 'meshoptimizer 1.3.0 for packed geometry', 'FFmpeg for the H.264 and AAC encode']],
+    ],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. The entry's words are kept less one sentence, the one
   // that says who supplied the music. The film's place carries the film's own alt text and caption, as on the other
