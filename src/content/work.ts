@@ -335,7 +335,7 @@ export const more: WorkItem[] = [
     slug: 'micro-interactions-library',
     name: 'Micro-Interactions Library',
     kind: 'Component Library',
-    year: '2026',
+    year: '2025',
     line: 'Fifteen copy-paste micro-interactions, zero animation libraries. The code you copy is the exact code you just watched run, and accessibility isn\u2019t a checkbox here, it\u2019s three of the fifteen patterns.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
     picture: { src: '/media/work/stand-in-art-2.webp', alt: 'A plain picture standing in for the Micro-Interactions Library, which has no screenshot yet' },

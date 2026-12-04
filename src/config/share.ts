@@ -1,5 +1,5 @@
 import { hero } from '../content/hero';
-import { SITE_NAME, SITE_URL } from './site';
+import { LAUNCHED, SITE_NAME, SITE_URL } from './site';
 import { STILLS } from './stills';
 
 // What a shared link shows: his own first paragraph and a picture of the hero's first screen. The words are his to
@@ -12,7 +12,9 @@ import { STILLS } from './stills';
 // (the project's own address: his domain once it points here, Vercel's address for the project until then), so it
 // is written nowhere. Built anywhere else, his domain. Until Nov 28 it was always his domain, which still served
 // the portfolio this one replaces: a link sent before the launch showed no picture.
-const SERVED = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : SITE_URL;
+// Once the site is launched it is his domain, said once in ./site: Vercel names the shortest of a project's
+// addresses, which is his domain's bare form, and that one only passes a visitor on.
+const SERVED = !LAUNCHED && process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : SITE_URL;
 export const pictureAt = (file: string): string => `${SERVED}${file}`;
 const SHOT = { ...STILLS.share, file: pictureAt(STILLS.share.file) };
 const PICTURE = { url: SHOT.file, width: SHOT.keep.w, height: SHOT.keep.h, alt: `${hero.name}, ${hero.role}` };

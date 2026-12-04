@@ -13,7 +13,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const found = projectOf((await params).slug);
-  if (!found) return {};
+  // No such project: the title is the missing page's own (src/app/not-found.tsx). With nothing said here the
+  // browser's tab took the home page's title once the page had loaded.
+  if (!found) return { title: 'Not found' };
   const { item, page } = found, url = `${ALL_WORK}/${page.slug}`;
   // Its own picture at the size link previews ask for, where it has one (npm run share). Else the hero's.
   const file = sharePicture(item), own = file && pictureAt(file);
