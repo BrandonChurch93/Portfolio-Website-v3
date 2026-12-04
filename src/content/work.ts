@@ -197,6 +197,24 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
+  // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
+  // figure with its source there. A draft of his to rewrite. It has no Code link, by the entry's own word, and no
+  // link out: by the word of the chat he keeps his projects in (Dec 3), the link to the page that shows how the
+  // film was made goes in as a piece of its own. The picture's alt is written from the loop's first frame.
+  // The line is not the entry's, which needed a fifth row on a laptop and lost its last word there: it is the
+  // shorter one the chat he keeps his projects in agreed on Dec 2, and it is the card's alone.
+  {
+    slug: 'the-carcass',
+    name: 'The Carcass',
+    kind: 'Narrated short film',
+    year: '2026',
+    line: 'A narrated three-minute film made completely with three.js. A grim voice walks through six places in a land that should not exist. Nothing is filmed: every frame is computed in code, and the last shot rises to orbit without a cut.',
+    tags: ['three.js', 'Narrated film', '4K 60 fps'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/the-carcass-card.webp', alt: 'Giant curved stone ribs rise into sea mist over shallow grey water, with long legged animals wading among dark stones, small birds in the air and a dark cliff on the left.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
+    page: `${ALL_WORK}/the-carcass`,
+    links: [],
+  },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
   // opens the page that shows how the film was made.
@@ -448,6 +466,7 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
+  'the-carcass': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],

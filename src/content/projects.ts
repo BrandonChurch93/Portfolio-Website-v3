@@ -93,6 +93,52 @@ export const projects: ProjectPage[] = [
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
   },
+  // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
+  // figure with its source there. A draft of his to rewrite. The entry's words are kept less one sentence, the one
+  // that says who supplied the music. The film's place carries the film's own alt text and caption, as on the other
+  // films' pages. The entry has a row for the poster and none for the film, so those two are put together from its
+  // words. The film here is the copy at 1920 by 1080 and 30 frames a second: the entry's sizes are the master's.
+  {
+    kind: 'study',
+    slug: 'the-carcass',
+    sub: 'Six places in a land that should not exist, and one rise that shows what it is.',
+    shots: [
+      { src: '/media/work/the-carcass-poster.webp', alt: 'The whole film: about three minutes through six places, then one rise from the last lake through the cloud to orbit, with a voice, music and every spoken line on screen as it is said.', caption: 'The film, about three minutes, with its sound and its words on screen.', slot: 'video', video: '/media/work/the-carcass-video.mp4' },
+      { src: '/media/work/the-carcass-1.webp', alt: 'Low over wet sand and shallow water at low tide, with huge curved stone ribs arching overhead into haze.', caption: 'Low tide in the strait, under the ribs.' },
+      { src: '/media/work/the-carcass-2.webp', alt: 'Lava pours from a wide dark opening in a rock wall and runs down in a bright orange stream to a lake of fire.', caption: 'The vessel mouth and its lava fall.' },
+      { src: '/media/work/the-carcass-3.webp', alt: 'Pale, long necked animals bend to drink in a shallow channel in warm haze, with rocks in the foreground.', caption: 'The pale herds feeding in the channel.' },
+      { src: '/media/work/the-carcass-4.webp', alt: 'Heavy, pale animals lie in red and white salt flats among thin red stalks under a flat grey sky.', caption: 'The heavy ones in the red salt flats.' },
+      { src: '/media/work/the-carcass-5.webp', alt: 'From orbit, a vast skeleton lies across a blue and green planet, with cloud, a storm and a small moon.', caption: 'From orbit, the land is a body.' },
+    ],
+    proved: [
+      { value: '3840 x 2160', label: 'the size of every frame of the master' },
+      { value: '60', label: 'frames a second, each computed in code' },
+      { value: '6', label: 'places, then one rise from the ground to orbit' },
+      { value: '34', label: 'approved pictures the build was held to' },
+    ],
+    why: [
+      'A film of a world like this is normally filmed, painted or made in a studio’s own tools. The aim here was to make it as a program: storm seas, a lake of lava, weather, herds of animals and a planet seen from orbit, all drawn in a web scene, and still have it read as a film and not as a demo.',
+      'It also had to hold a viewer for about three minutes with a voice. That means the picture, the narration and the music have to arrive together, the spoken words have to be on screen for anyone watching without sound, and the last shot has to pay off everything before it.',
+    ],
+    what: [
+      'The Carcass is a narrated film of about three minutes at 3840 x 2160 and 60 frames a second. It visits six places: a strait under stone ribs, a lake of fire under a black skin, a shelf of pits that breathe, red salt flats, a ridge above the storm and a lake with no bottom. Each has its own animals, weather and light. Then the camera rises from the last lake, without a cut, through the cloud and out to orbit.',
+      'None of it is footage. A web scene draws every frame, one at a time: the land, the water, the lava, the animals, the lightning, the cloud and the planet. The shapes, the motion and the light are code. The build was held to 34 approved pictures, five for each place and four for the rise, and each place was judged against its pictures, round after round.',
+      'A voice speaks over the film and its words appear on screen in time with it, on a background made for this film.',
+    ],
+    how: [
+      { title: 'Every frame is computed', text: 'The film is a program. A frame is drawn from its time, so the film can be drawn in pieces and joined.' },
+      { title: 'Held to approved pictures', text: 'Before anything was built, 34 pictures were approved: five for each of the six places and four for the rise. The build was judged against them, place by place.' },
+      { title: 'A voice, and its words on screen', text: 'The narration is short and plain. Every spoken line is shown on screen as it is said, so the film works with the sound off.' },
+      { title: 'One rise, no cut', text: 'The last shot starts at the surface of the lake and ends in orbit in a single move. Only then does the land show what it is.' },
+    ],
+    built: [
+      ['Scene', ['TypeScript', 'three.js', 'WebGL', 'GLSL shaders']],
+      ['Drawing the frames', ['Node.js', 'Playwright', 'A browser without a window']],
+      ['Film and pictures', ['ffmpeg', 'H.264', 'AAC', 'WebP']],
+      ['Site', ['Vite']],
+      ['Checks', ['Vitest', 'The gates in tools/']],
+    ],
+  },
   // From the project's own session, Nov 28 (Solar System Fly-Through - Portfolio Entry.md in the portfolio folder of
   // its repository), each figure with its source there. A draft of his to rewrite. The entry's words are kept.
   {
