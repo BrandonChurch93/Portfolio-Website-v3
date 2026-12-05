@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
 import { BOARD, CITY, CX, FIT, SKY, WORDS, WORK, WORLD } from '../../hero/board';
+import { DEPTH, depthFade, mountDepth } from '../../hero/depth';
 import type { HeroStage } from '../../hero/stage';
 import { HOST, isDrawn, isNewLook } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
@@ -106,6 +107,12 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     return () => { gone = true; if (world.current === made) world.current = null; made?.dispose(); };
   }, [wide, flat]);
 
+  // What lies behind the world answers the pointer (src/hero/depth.ts). The world and his words are not moved.
+  useEffect(() => {
+    if (!wide || !board.current || !sky.current || !city.current) return;
+    return mountDepth(board.current, sky.current, beside.current, city.current);
+  }, [wide]);
+
   // The sky is planned from where the page has put the words and the world.
   useEffect(() => {
     if (!wide || !webgl() || !board.current || !city.current || !sky.current || !words.current) return;
@@ -122,8 +129,10 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     // the city's glow, where the sky ends and the world's outline. How tall the sky was is worked out as the page
     // worked it out, from the whole pixel the world's box began on. Where the board is not held the two units are
     // one, nothing is moved in, and the plan is the one it was.
+    // Where the depth slides the sky's canvas in its box (src/hero/depth.ts), the canvas's two sides die away.
     const plan = () => {
       const u = b.offsetWidth / BOARD.w, top = c.offsetTop, tip = top + CITY.over * u, end = tip + CITY.edge * u, line = outline;
+      const sides = depthFade(new URLSearchParams(location.search));
       const wide = host.offsetWidth, was = wide / BOARD.w, spare = Math.max(0, (wide - b.offsetWidth) / 2), mid = spare + CX * u;
       const began = spare > 0 ? Math.round(parseFloat(getComputedStyle(host).height) - (CITY.over + CITY.edge + SKY.tail) * was) : top;
       return {
@@ -135,6 +144,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
         band: { x: SKY.band.x * was, y: SKY.band.y * was, rx: SKY.band.rx * was, ry: SKY.band.ry * was, turn: SKY.band.turn },
         end,
         ...(line ? { land: (x: number) => top + line((x - mid) / u) * u } : {}),
+        ...(sides ? { sides: sides * was } : {}),
       };
     };
     // The deep sky keeps clear of the world's outline, which is worked out from the world's own plan. If the outline
@@ -149,7 +159,11 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     const watch = new ResizeObserver(() => made?.replan());
     watch.observe(b);
     watch.observe(host);
-    return () => { gone = true; watch.disconnect(); made?.dispose(); };
+    // And when a window is dragged across the width at which the depth slides the sky's box instead: the board and
+    // the box are 2400 px wide on both sides of it.
+    const broad = matchMedia(DEPTH.wide), again = () => made?.replan();
+    broad.addEventListener('change', again);
+    return () => { gone = true; watch.disconnect(); broad.removeEventListener('change', again); made?.dispose(); };
   }, [wide]);
 
   // On a screen that is short for its width the board is held narrower than the screen (FIT in src/hero/board.ts).
