@@ -43,12 +43,14 @@ const DARK = 0.00015;
 
 // How many of the sky's pixels a canvas is made wider by for the depth: `css` pixels of the page and one of the
 // screen's over, taken up to the next width that is whole both in pixels of the page and in the sky's own (at 2,
-// 21 of the page and 42 of the sky's; at 1.75, 24 and 42; at 1.35, 40 and 54). The browser lays a canvas on whole
-// pixels of the page and draws it again, squeezed or stretched, where its box is not: made wider by a whole number
-// of them, a canvas is laid as it is without the depth, and its stars stay on the sky's own under the faded side.
-// Half a pixel of the page wider, they came out soft and a pixel of the screen off (measured at 2560 by 1440 at 2:
-// 41 of the sky's pixels put 57,078 pixels of the first screen off at rest). A scale with no such width within 40
-// pixels of the page gets the plain count.
+// 21 of the page and 42 of the sky's; at 1.75, 24 and 42; at 1.35, 40 and 54). A browser run at the screen's own
+// scale lays a canvas on whole pixels of the screen, and there the plain count stood one to one as well (measured
+// at 2560 by 1440 at 2 and at 2844 wide at 1.35). A test tool that sets the scale itself lays a canvas on whole
+// pixels of the page and draws it again, squeezed or stretched, where its box is not: half a pixel of the page
+// wider, the stars came out soft and a pixel of the screen off (under the tool at 2560 by 1440 at 2, 41 of the
+// sky's pixels put 57,078 pixels of the first screen off at rest). Made wider by a count whole in both, a canvas
+// is laid as it is without the depth under either rule, so a proof drawn by the tool shows what a visitor sees.
+// A scale with no such width within 40 pixels of the page gets the plain count.
 const whole = (css: number, k: number): number => {
   const least = Math.ceil(css + 1 / k);
   for (let m = least; m < least + 40; m++) if (Math.abs(m * k - Math.round(m * k)) < 1e-6) return Math.round(m * k);
