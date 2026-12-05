@@ -275,6 +275,14 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   .table-wrap td.empty { display: none; }
 }
 
+/* A narrow phone. The picture's size is 134 px wide at 20 px, and its box is 129 px on a screen of 360: the size
+   parted after its x on every screen narrower than 370 px. It is now held whole (index.html). Under 375 px the
+   four figures come down together as the screen narrows, to 15.8 px at 320 and 12.8 px at 280, which leaves the
+   size 2 px or more to spare in its box at every width. */
+@media (max-width: 374.98px) {
+  .facts dd { font-size: calc(7.5vw - 8.2px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

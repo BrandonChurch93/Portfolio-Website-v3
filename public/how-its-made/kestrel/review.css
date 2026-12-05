@@ -427,6 +427,14 @@ table.mini :is(th, td):nth-child(n + 2) { text-align: right; width: 22%; }
   .table-wrap td::before { content: attr(data-label); display: block; color: var(--ink-2); font-size: 12.5px; font-weight: 500; }
 }
 
+/* A narrow phone. The picture's size is 119 px wide at 27 px, and its box is 112 px on a screen of 320: the size
+   parted after its x on every screen narrower than 335 px. It is now held whole (index.html). Under 339 px the
+   four figures come down together as the screen narrows, to 24.9 px at 320 and 20.3 px at 280, which leaves the
+   size 2 px or more to spare in its box at every width. */
+@media (max-width: 338.98px) {
+  .facts dd { font-size: calc(11.3vw - 11.3px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
