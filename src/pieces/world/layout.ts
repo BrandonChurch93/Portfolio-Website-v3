@@ -58,10 +58,6 @@ export function pyramidal(x: number, z: number): [number, number] {
 
 // How it is looked at: from straight in front and from above by so many degrees, from far off. It never moves.
 export const VIEW = { el: 6, back: 9000 } as const;
-// The far city's canvas says which it is by this, so the first screen's depth finds it without knowing how the
-// world is built (src/hero/depth.ts).
-export const FAR_MARK = 'data-far';
-
 // Its host on the page: this wide whatever the screen, this tall, with its top this far over the spire's tip.
 export const HOST = { wide: 1460, tall: 1520, over: 80 } as const;
 

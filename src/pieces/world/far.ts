@@ -1,11 +1,10 @@
 import { hex, type PaletteName } from '../../config/palette';
-import { FAR_MARK, HOST, LAND, drawn, noise, ramp, seeded } from './layout';
+import { HOST, LAND, drawn, noise, ramp, seeded } from './layout';
 
 // The city going on behind the one that is built, as picture 10 has it (?look=d): a warm haze lying low over the
 // land's far edge and, in it, far towers as soft shapes at three depths, paler the further, a few of their rooms lit.
 // It is one picture, drawn once into a plain 2D canvas under the world's canvas: it shows only where the world is
-// clear, and it costs nothing a frame. It is never drawn again: on a desktop the page slides the canvas a little
-// with the pointer (src/hero/depth.ts). Being under the world it can never lie in front of a built
+// clear, and it costs nothing a frame. It never moves. Being under the world it can never lie in front of a built
 // tower: the same haze among the city's own back rows is laid on by their shader (MIST in
 // ./parts/towers/materials.ts, which takes the haze's numbers and its color from here, so the two stay one haze).
 // `on: false` takes it out.
@@ -179,8 +178,6 @@ export function far(canvas: HTMLCanvasElement, handheld: boolean, deeper = false
 
   const under = document.createElement('canvas');
   under.setAttribute('aria-hidden', 'true');
-  // So the first screen's depth finds it (src/hero/depth.ts).
-  under.setAttribute(FAR_MARK, '');
   // It is placed by the host's width alone, as the world's own view is: a margin's share is of the width.
   under.style.cssText = `position:absolute;left:0;top:0;margin-top:${(100 * top) / HOST.wide}%;width:100%;height:auto;display:block;z-index:-1;pointer-events:none`;
   under.width = wide;
