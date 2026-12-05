@@ -117,7 +117,8 @@
   max-width: none;
 }
 
-/* Under a mouse the layers slide: each is its own layer then, moved by a transform and never painted again. */
+/* Where the layers slide under a mouse (the plan's depth): each is its own layer then, moved by a transform and
+   never painted again. */
 .scene[data-depth] .sky,
 .scene[data-depth] .art,
 .scene[data-depth] .light {

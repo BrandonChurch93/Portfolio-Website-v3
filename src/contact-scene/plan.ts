@@ -1,7 +1,7 @@
 import { palette } from '../config/palette';
 
-// The scene behind the Contact page's form, as data. The machine (./scene.ts) knows painted layers that slide
-// under a mouse, a sky it draws once, a light at the pointer and a still that stands until the layers are in. Which
+// The scene behind the Contact page's form, as data. The machine (./scene.ts) knows painted layers that can
+// slide under a mouse, a sky it draws once, a light at the pointer and a still that stands until the layers are in. Which
 // picture it shows is all here and in the files this names: where its things stand, what its sky is made of, where
 // its light lands and how that light answers the form. Another picture is another plan and other files.
 //
@@ -78,6 +78,10 @@ export const SCENE = {
   // layer that slides never shows a bare strip. No slide below may be greater than either.
   over: 0.01,
   sink: 0.006,
+  // Whether the layers slide against each other under a mouse. They hold still: the pointer here is a light, and
+  // the ground behind a form does not move with the hand that reaches for a field. The slide's own numbers below
+  // are kept whole, so one word here brings it back.
+  depth: false as boolean,
   // A layer slides up and down by this share of what it slides to the sides.
   lift: 0.5,
   // How fast the layers follow the pointer, and the light follows it: the share of the way left that is covered
