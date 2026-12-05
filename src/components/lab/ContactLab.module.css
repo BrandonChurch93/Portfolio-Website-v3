@@ -516,6 +516,13 @@
     min-height: 9rem;
   }
 
+  /* Once a message has gone, what the plate says of it keeps room over it and under it. A wide screen's plate is
+     as tall as it was and the words stand in the middle of the room the form left. Here the plate is as tall as
+     its parts, so they had no room of their own: their first line stood hard under the buttons. */
+  .sent {
+    padding: var(--space-5) 0 var(--space-4);
+  }
+
   .foot {
     flex-wrap: wrap;
     gap: var(--space-3);

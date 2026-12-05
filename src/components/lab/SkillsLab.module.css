@@ -428,12 +428,9 @@
   color: var(--text-2);
 }
 
+/* The new tab's words come in as the old ones went, where they used to cut in whole after a blank. */
 .panel p {
   transition: opacity 0.16s linear;
-}
-
-/* The new tab's words come in as the old ones went, where they used to cut in whole after a blank. */
-.panel p:not(.tag) {
   animation: tabIn 0.24s var(--ease-settle) both;
 }
 
@@ -450,7 +447,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel p:not(.tag) {
+  .panel p {
     animation: none;
   }
 
@@ -459,25 +456,12 @@
   }
 }
 
-.panel[data-swapping='true'] p:not(.tag) {
+.panel[data-swapping='true'] p {
   opacity: 0;
 }
 
 .panel p + p {
   margin-top: calc(var(--u) * 16);
-}
-
-.panel .tag {
-  display: inline-block;
-  margin-bottom: calc(var(--u) * 12);
-  padding: calc(var(--u) * 2) calc(var(--u) * 8);
-  border: 1px dashed var(--line-strong);
-  border-radius: 99px;
-  font-family: var(--font-mono);
-  font-size: max(0.6875rem, calc(var(--u) * 11));
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--copper);
 }
 
 .switch {
