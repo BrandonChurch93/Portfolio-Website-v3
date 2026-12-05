@@ -1563,6 +1563,17 @@ dialog.lightbox::backdrop {
   }
 }
 
+/* A narrow phone. The picture's size is the widest of the four figures, 9.55 times its type across, and it is
+   kept on one line. Its box is 117 px wide on a screen of 320, where the size is 134: it ran past the block's
+   right edge on every screen narrower than 330 px. Under 344 px the four figures come down together as the
+   screen narrows, to 12.9 px at 320 and 10.8 px at 280, which keeps the size 6 px inside the block's edge at
+   every width, as it stands at 344. */
+@media (max-width: 343.98px) {
+  .facts dd {
+    font-size: calc(5.23vw - 3.88px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
