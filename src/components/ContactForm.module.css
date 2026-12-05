@@ -136,6 +136,21 @@
   transition: border-color var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle);
 }
 
+/* Under a finger, where the form stands on one column, the type in a field is never smaller than 16 px. An iPhone
+   zooms the page in when a field with smaller type takes the keyboard, and the visitor is left zoomed in on the
+   form. Under a mouse it keeps the size above, and so does the board (1100 px and wider), where the wells are
+   narrow and larger type would show less of an address. The line is taller by as much as the type is larger
+   (--larger), and the well gives that much back from the room over and under its line: a field is as tall as it
+   was, and nothing on the plate moves. */
+@media (pointer: coarse) and (max-width: 1099.98px) {
+  .field :is(input, textarea) {
+    --larger: max(0px, 16px - max(calc(var(--u) * 15), 13px));
+    padding-block: calc(var(--u) * 11 - var(--larger) / 2);
+    font-size: max(calc(var(--u) * 15), 16px);
+    line-height: calc(max(calc(var(--u) * 15), 13px) * 1.4 + var(--larger));
+  }
+}
+
 .field textarea {
   flex: 1;
   min-height: 0;
