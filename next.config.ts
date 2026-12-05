@@ -43,7 +43,11 @@ const nextConfig: NextConfig = {
     const rest = [{ source: '/projects', destination: '/work', permanent: true }, { source: '/projects/:path*', destination: '/work', permanent: true }];
     // The folder a page about a project's making is kept in is not an address of its own: it goes to the page.
     const made = [{ source: '/how-its-made/:slug', destination: '/work/:slug/how-its-made', permanent: false }];
-    return [...lab, ...moved, ...rest, ...made];
+    // The older portfolio named one link picture and one icon on every page, at these two addresses (read on Dec 4).
+    // A link he sent before the move keeps the preview that was drawn then, and the service that drew it may ask
+    // for the picture again: it gets this site's link picture and its icon, and not a page that is not here.
+    const kept = [{ source: '/opengraph-image', destination: '/media/share.jpg', permanent: false }, { source: '/favicon.svg', destination: '/icon.svg', permanent: false }];
+    return [...lab, ...moved, ...rest, ...made, ...kept];
   },
   // A project's page about how it was made is a plain page with a design of its own, kept whole in
   // public/how-its-made/<slug>/ and shown at /work/<slug>/how-its-made. It asks for its own files beside itself
