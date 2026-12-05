@@ -8,7 +8,8 @@
 //   a page reaches no address but his own sites and the few named below;
 //   no page names the tool it was made with, and no file carries that name or a signed note inside it;
 //   no film is marked to load whole as its page opens (a page may still start its own film, as its design has it);
-//   no file is too large for the repository.
+//   no file is too large for the repository;
+//   a frame's size among a page's figures stays whole on a narrow phone, on the pages mended for it.
 //
 //   node scripts/check-made.mjs
 //
@@ -82,6 +83,19 @@ const asked = (file, text) => {
   return [...out];
 };
 
+// A frame's size among a page's figures, held whole on a narrow phone. Each page came from its project's own
+// build, and a copy brought over from there again would lose the mend: the size written with no-break spaces,
+// and the page's own rule that brings its figures down together as the screen narrows. Each was measured at
+// every width from 280 to 440 px. Halation v2 draws its size as letters on one line, so it keeps the rule alone.
+const NARROW = {
+  'cyberpunk-car-showcase': { size: '1920&nbsp;x&nbsp;1080', sheet: 'review/review.css', rule: ['@media (max-width: 374.98px)', 'calc(7.5vw - 8.2px)'] },
+  'desktop-pc-builder': { size: '1920&nbsp;×&nbsp;1080', sheet: 'review.css', rule: ['@media (max-width: 420px)', 'min(1.1rem, 6.8vw - 7.4px)'] },
+  'galactic-war': { size: '3840&nbsp;×&nbsp;2160', sheet: 'index.html', rule: ['@media (max-width: 349.98px)', 'calc(8.2vw - 8.7px)'] },
+  halation: { size: '1920&nbsp;x&nbsp;1080', sheet: 'review.css', rule: ['@media (max-width: 349.98px)', 'calc(9vw - 11.5px)'] },
+  'halation-v2': { sheet: 'review.css', rule: ['@media (max-width: 343.98px)', 'calc(5.23vw - 3.88px)'] },
+  kestrel: { size: '1920&nbsp;x&nbsp;1080', sheet: 'review.css', rule: ['@media (max-width: 338.98px)', 'calc(11.3vw - 11.3px)'] },
+};
+
 for (const slug of kept) {
   const dir = path.join(HOME, slug), files = walk(dir), rel = (file) => path.relative(dir, file);
   const index = path.join(dir, 'index.html'), page = existsSync(index) ? readFileSync(index, 'utf8') : '';
@@ -90,6 +104,12 @@ for (const slug of kept) {
   check(`${slug}: the page names its own address`, new RegExp(`<link rel="canonical" href="${address.replace(/[.]/g, '\\.')}"`).test(page) && page.includes(`<meta property="og:url" content="${address}"`), 'its canonical address or og:url is another');
   check(`${slug}: the page has a way back to its project`, new RegExp(`<a [^>]*href="${ALL_WORK}/${slug}"[^>]*>(?:\\s*<[^>]+>)*\\s*Back to the portfolio`).test(page), 'no link "Back to the portfolio" to its project');
   check(`${slug}: the page's title is his`, /<title>[^<]+: how it’s made · Brandon Church<\/title>/.test(page), (page.match(/<title>[^<]*<\/title>/) ?? ['no title'])[0]);
+  const narrow = NARROW[slug];
+  if (narrow) {
+    const sheet = path.join(dir, narrow.sheet), rules = existsSync(sheet) ? readFileSync(sheet, 'utf8') : '';
+    const lost = [...(narrow.size && !page.includes(narrow.size) ? [`the size is not written ${narrow.size}`] : []), ...narrow.rule.filter((part) => !rules.includes(part)).map((part) => `${narrow.sheet} has no ${part}`)];
+    check(`${slug}: a frame's size is held whole on a narrow phone`, lost.length === 0, few(lost));
+  }
 
   const missing = [], abroad = [], named = [], signed = [], early = [], heavy = [];
   for (const file of files) {
