@@ -1,4 +1,5 @@
-/* The plain pages: a page that does not exist and a page that broke. The site's ground and type, nothing drawn. */
+/* The plain pages: a page that does not exist, a page that broke, and the page his photography has to itself while
+   it waits for its pictures. The site's ground and type, nothing drawn. */
 .main {
   display: grid;
   place-content: center;

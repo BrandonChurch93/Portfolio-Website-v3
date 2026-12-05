@@ -69,9 +69,15 @@
   color: var(--text);
 }
 
+/* One row of names, however many categories show (BAR in src/content/work.ts). A name takes the room its letters
+   need and an even share of what the bar has left, so the names stand evenly apart whatever their lengths: in
+   columns of one width, AI and Films in Code stood nearer to some neighbors than to others. The bar's own box is
+   set here and by nothing inside it, so it is the box it was with four names. The stream plans its route from that
+   box and draws it. */
 .bar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   width: calc(var(--grid) * 0.6 + 9rem);
   min-height: 3.5rem;
   margin-top: clamp(3.6rem, 6.6vw, 5.6rem);
@@ -96,6 +102,8 @@
   font-size: var(--step--1);
   letter-spacing: var(--track-label);
   text-transform: uppercase;
+  /* A name of several words stays on one line (Films in Code). */
+  white-space: nowrap;
   cursor: pointer;
   /* A press knocks the bar, and the words go with it (src/stream/surge.ts). */
   translate: 0 var(--knock, 0px);
@@ -187,6 +195,19 @@
   visibility: hidden;
 }
 
+/* A category may hold fewer than four projects (Games holds two), and then its set for the second row has no card
+   in it. On a screen wide enough for two columns the row keeps its room all the same: the first category's set
+   stays in the layout there, hidden, and holds the row open at its own height. The stream plans its route round
+   four places, and where the category that shows has no card it goes by the first category's
+   (src/stream/stream.ts). So the places it runs past are the ones it knows, and the stones, the rail and the button
+   stand where they stood. Closed up, the row left those two places lying over the rail and the button. */
+@media (min-width: 1100px) {
+  .row:has(> .layer[data-current='true']:empty) > .layer:first-child {
+    position: relative;
+    inset: auto;
+  }
+}
+
 /* A stone stands beside each side of the grid, level with the foot of the first row. Its near edge is where the
    post's was, and it is wider on the side away from the cards. The stream draws it: this is only where it stands. */
 .stone {
@@ -263,10 +284,10 @@
     --grid: min(40rem, 100vw - 6.25rem);
   }
 
-  /* One row of four, as on a wide screen, each as wide as its word: in two rows of two it was a block of words
-     twice the bar's height ("the category selection for one is really bad looks", his words on the phone). */
+  /* One row, as on a wide screen, each name as wide as its word: in two rows of two it was a block of words
+     twice the bar's height ("the category selection for one is really bad looks", his words on the phone). The
+     room the names leave lies between them. */
   .bar {
-    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
     width: min(calc(var(--grid) + 2.4rem), 100vw - 5.25rem);
     padding: 0 clamp(0.2rem, 1.4vw, 1.2rem);
@@ -275,7 +296,6 @@
   .category {
     padding: 0 clamp(0.3rem, 1.3vw, 0.9rem);
     font-size: clamp(0.5625rem, 2.78vw, var(--step--1));
-    white-space: nowrap;
   }
 
   .layer {
@@ -299,6 +319,46 @@
     position: static;
     translate: none;
   }
+
+  /* In one column a row with no card in it closes up (Games holds two projects, and both are in the first row).
+     The room between the two rows is still there above it, so that much comes off the room over the button, and
+     the button stands as far under the last card as it does under a fourth. */
+  .grid:has(> .row:last-child > .layer[data-current='true']:empty) + .foot {
+    margin-top: calc(clamp(5rem, 8.6vw, 7rem) - clamp(3.4rem, 6vw, 5.2rem));
+  }
+}
+
+/* A phone. The bar is as wide as the stream leaves it, which falls each side of it about 22 px in from the screen's
+   edge, and five names stand in it where four did, one of them three words long. At the spacing of a wide screen
+   the names stood little further from each other than the words of Films in Code stand from one another, and the
+   row read as one line of words. So the letters stand closer, as they already did on the narrowest screens, and the
+   words of a name closer still: what that frees lies between the names. The spacing is set through its token, so
+   whatever is measured from it inside a tab follows. */
+@media (max-width: 479.98px) {
+  .category {
+    --track-label: 0.04em;
+    word-spacing: -0.15em;
+  }
+}
+
+/* A sixth name (VR, once it holds a project: BAR in src/content/work.ts) still stands in the one row on a phone:
+   each name keeps less room at its sides and its words stand closer again. Tried with a sixth name put into the
+   built page: six names fit from 430 px down to 300 px wide (11 px between names at 390, 7 px at 300). At 280 px
+   the last name runs 11 to 17 px over the bar's rim, so that width will want closer letters or a row that
+   scrolls when the sixth name comes. */
+@media (max-width: 519.98px) {
+  .bar:has(> .category:nth-child(6)) .category {
+    --track-label: 0.04em;
+    padding: 0 clamp(0.2rem, 0.85vw, 0.9rem);
+    word-spacing: -0.2em;
+  }
+}
+
+/* A small phone (narrower than 375 px): each name keeps the least room at its sides. */
+@media (max-width: 374.98px) {
+  .category {
+    padding: 0 0.2rem;
+  }
 }
 
 /* Two cards to a row again from 919 px wide to under 1100, in a window at least 480 px tall (an iPad 1024 or 1032
@@ -320,8 +380,10 @@
     --grid: calc(100vw - 2 * (48px + 0.4375rem + 2.015625rem + 1.2rem));
   }
 
+  /* The names stand in columns of one width, however many names the bar holds: with four columns set by number, a
+     fifth name stood in a narrow column of its own at the bar's end. */
   .bar {
-    grid-template-columns: repeat(4, 1fr);
+    grid-auto-columns: 1fr;
     width: calc(var(--grid) + 2.4rem);
     padding: 0;
   }
@@ -340,19 +402,19 @@
 }
 
 /* Narrower than 320 px (a folded phone's cover, 280 px). The bar is as wide as the stream leaves it, which falls each
-   side of it about 22 px in from the screen's edge, and at a phone's least size of letter the four words were
-   wider than it: the last ran 26 px over its rim and under the stream. Still one row of four. The letters follow
-   the screen down to 8 px where they stopped at 9, stand closer, and keep less room each side. The bar is where
-   it was, so the stream's route is too. The spacing is set through its token, so whatever is measured from it
-   inside a tab follows. The page of all his work closes its words up under the same width (AllWork.module.css). */
+   side of it about 22 px in from the screen's edge, and at a phone's least size of letter the words were wider
+   than it: with four names the last ran 26 px over its rim and under the stream. Still one row. The letters follow
+   the screen down to 8 px where they stopped at 9, stand closer again, and keep less room each side. The bar is
+   where it was, so the stream's route is too. The page of all his work closes its words up as well
+   (AllWork.module.css). */
 @media (max-width: 319.98px) {
   .bar {
     padding: 0 0.1875rem;
   }
 
   .category {
-    --track-label: 0.04em;
-    padding: 0 var(--space-1);
+    --track-label: 0.02em;
+    padding: 0 0.15rem;
     font-size: clamp(0.5rem, 2.78vw, var(--step--1));
   }
 }

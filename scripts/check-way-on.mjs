@@ -1,8 +1,9 @@
 // The way on at the foot of a project's page (projectOf in src/content/projects.ts), held to its rule (number 370):
 // on every real project's page the project before and the project after are real projects with a page of their
-// own, and a stand in's own page keeps the cards of its category beside it. A stand in with no page opens the page
-// of all his work, and nothing on a page shows that until somebody presses it: this is where a category that loses
-// a real project, or gains its first, turns red.
+// own. A stand in with no page opens the page of all his work, and nothing on a page shows that until somebody
+// presses it: this is where a category that loses a real project, or gains its first, turns red.
+// Since Dec 4 no category holds a stand in, and the stand ins that keep a page (stood in src/content/work.ts) have
+// no card on the site: such a page still opens, by its address, with nothing before or after it. Both are held here.
 //
 //   node scripts/check-way-on.mjs
 //
@@ -19,14 +20,14 @@ import { fileURLToPath } from 'node:url';
 // as plain scripts, into a folder of the machine's own that is taken away again, and the check reads those.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-way-on-'));
-let projectOf, projects, ALL_WORK, catalog;
+let projectOf, projects, ALL_WORK, catalog, stood;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   ({ projectOf, projects } = load('./projects.js'));
-  ({ ALL_WORK, catalog } = load('./work.js'));
+  ({ ALL_WORK, catalog, stood } = load('./work.js'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
@@ -38,13 +39,14 @@ const check = (name, ok, found) => {
 };
 
 const cards = catalog.flatMap((c) => c.items);
-const standIn = (slug) => !!cards.find((i) => i.slug === slug)?.standIn;
+const standIn = (slug) => stood.some((i) => i.slug === slug);
 // A card has a page when it names one at its own address and projects.ts holds that page.
 const paged = (item) => !!item && item.page === `${ALL_WORK}/${item.slug}` && projects.some((p) => p.slug === item.slug);
 const said = (item) => (item ? `"${item.name}"${item.standIn ? ', a stand in' : ''}${paged(item) ? '' : ', with no page'}` : 'none');
 
-const real = projects.filter((p) => !standIn(p.slug)), stood = projects.filter((p) => standIn(p.slug));
+const real = projects.filter((p) => !standIn(p.slug)), alone = projects.filter((p) => standIn(p.slug));
 check('projects.ts holds the pages of real projects', real.length > 0, `found ${real.length}`);
+check('no category holds a stand in', !cards.some((i) => i.standIn), cards.filter((i) => i.standIn).map(said).join(', '));
 
 for (const { slug } of real) {
   const { prev = null, next = null } = projectOf(slug) ?? {};
@@ -52,11 +54,10 @@ for (const { slug } of real) {
   check(`${slug}: the project before and the project after are two real projects with a page`, good(prev) && good(next) && prev.slug !== next.slug, `before ${said(prev)}, after ${said(next)}`);
 }
 
-// A stand in's page is for judging the layout: the cards before and after it in its own category, going round.
-for (const { slug } of stood) {
-  const own = catalog.find((c) => c.items.some((i) => i.slug === slug)).items, at = own.findIndex((i) => i.slug === slug), n = own.length;
-  const want = [own[at - 1] ?? (n > 2 ? own[n - 1] : null), own[at + 1] ?? (n > 2 ? own[0] : null)], { prev = null, next = null } = projectOf(slug) ?? {};
-  check(`${slug}, a stand in's page: the cards before and after it in its own category`, prev?.slug === want[0]?.slug && next?.slug === want[1]?.slug, `before ${said(prev)}, after ${said(next)}`);
+// A stand in's page is for judging the layout. No card leads to it, so it opens with nothing before or after it.
+for (const { slug } of alone) {
+  const found = projectOf(slug);
+  check(`${slug}, a stand in's page: it opens, with nothing before or after it`, !!found && !found.prev && !found.next, found ? `before ${said(found.prev)}, after ${said(found.next)}` : 'it does not open');
 }
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');

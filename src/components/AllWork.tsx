@@ -5,13 +5,14 @@ import { flushSync } from 'react-dom';
 import type { Look } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import { HOME } from '../config/site';
-import { allWork } from '../content/site-pages';
+import { allWork, PHOTOGRAPHY_PAGE, photography } from '../content/site-pages';
 import { catalog, standIns } from '../content/work';
 import { clock } from '../world/clock';
 import { handheld } from '../world/device';
 
 // A count with its word, or nothing where there are none: "1 project", "5 stand ins".
 const said = (n: number, one: string, many: string): string => (n ? `${n} ${n === 1 ? one : many}` : '');
+import { Carried } from './ending';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
@@ -23,11 +24,13 @@ const HOLD = 2000;
 // How far past the screen a card still counts as near it, in px: the plates' own margin (src/metal/renderer.ts).
 const NEAR = 300;
 
-// The page of all his work (BRIEF.md, Open 33): the same four categories as the home page, each with everything it
-// holds, in two columns of the home page's own card. No stream runs here and no card sleeps: a visitor comes to
-// see all of it at once. What ties the page to the home page is its material, the cards, the type and the cursor's
-// light. Under the bar a category that is divided shows its sub categories, and picking one shows only what is
-// under it. Photography is not divided: a card there is a shoot.
+// The page of all his work (BRIEF.md, Open 33): the same categories as the home page, each with everything it
+// holds, in two columns of the home page's own card. A project may stand in more than one category (BAR in
+// src/content/work.ts). No stream runs here and no card sleeps: a visitor comes to see all of it at once. What ties
+// the page to the home page is its material, the cards, the type and the cursor's light. Under the bar a category
+// that is divided shows its sub categories, and picking one shows only what is under it. His photography is not on
+// the bar. A small link under the closing line, near the foot, leads to the page it has to itself
+// (src/app/photography/page.tsx).
 // A change of category keeps the cards that show until the next category's are whole (the visual audit's 144).
 // Before, the old cards went at the press and the wall stood bare while the new ones were made, then they came
 // up. Now, on a desktop or a laptop, the next category is made behind the one that shows, out of sight and out
@@ -132,6 +135,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
         <p className={styles.closeLine} data-casts="">{allWork.close.line}</p>
         <MetalButton label={allWork.close.button} variant="primary" href={`${HOME}#contact`} />
       </section>
+      <p className={styles.also}><Carried href={PHOTOGRAPHY_PAGE} className={styles.alsoLink}>{photography.link} <span aria-hidden="true">→</span></Carried></p>
     </main>
     <SiteFoot here="work" />
     </>
