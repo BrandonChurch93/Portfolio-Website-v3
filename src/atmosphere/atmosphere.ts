@@ -2,7 +2,7 @@ import { lamp } from '../lamp/lamp';
 import { clock } from '../world/clock';
 import { hideLost, sweep } from '../world/contexts';
 import { handheld } from '../world/device';
-import { MOST, NIGHT, SHAFT, VERT, WALL, WALL_TURNED } from './shaders';
+import { CARVE, DOTS, MOST, NIGHT, PLASTER, SHAFT, VERT, WALL, WALL_TURNED, steep, tall } from './shaders';
 
 // A room behind a page (Study 33): one canvas as large as the screen, fixed behind the page's things, drawn by one
 // shader that is told where the cards are, where the cursor's light is and how far the page is scrolled.
@@ -65,6 +65,9 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   const make = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getShaderInfoLog(s)}`); return s; };
   // Where a program takes what the room sends it.
   const places = (p: WebGLProgram) => { const u = (name: string) => gl.getUniformLocation(p, name); return { prog: p, res: u('uRes'), dpr: u('uDpr'), scroll: u('uScroll'), time: u('uTime'), led: u('uLed'), lamp: u('uLamp'), cards: u('uCards[0]'), on: u('uOn[0]'), fall: u('uFall'), lampK: u('uLampK'), house: u('uHouse'), count: u('uCount'), round: u('uRound[0]') }; };
+  // Tells a program of the wall's, the one in use, which of the plaster's three pictures is which (his number 70):
+  // the wall's first program as it is made, and its second (his number 270) before its first draw.
+  const pictures = (p: WebGLProgram) => ['uLarge', 'uMiddle', 'uFine'].forEach((name, k) => gl.uniform1i(gl.getUniformLocation(p, name), k));
   // Everything that is made in the context: with it, and again when the browser hands it back after taking it away.
   const build = () => {
     const prog = gl.createProgram()!;
@@ -80,6 +83,42 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     const at = gl.getAttribLocation(prog, 'aPos');
     gl.enableVertexAttribArray(at);
     gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    // The wall's plaster is carved once, here, into its three pictures (his number 70), and the wall reads them on
+    // every frame after. Each is one draw of DOTS by DOTS, and the pictures are the context's own: they go when it
+    // is swept, and they are carved again with the rest when the browser hands the context back. They stay where
+    // they are put here, one to a place, for both of the wall's programs.
+    if (look === 'wall') {
+      const carver = gl.createProgram()!, shaders = [make(gl.VERTEX_SHADER, VERT), make(gl.FRAGMENT_SHADER, CARVE)];
+      for (const shader of shaders) gl.attachShader(carver, shader);
+      gl.bindAttribLocation(carver, at, 'aPos');
+      gl.linkProgram(carver);
+      if (!gl.getProgramParameter(carver, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`atmosphere: ${gl.getProgramInfoLog(carver)}`);
+      gl.useProgram(carver);
+      const frame = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+      gl.viewport(0, 0, DOTS, DOTS);
+      PLASTER.forEach((picture, k) => {
+        const dots = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + k);
+        gl.bindTexture(gl.TEXTURE_2D, dots);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, DOTS, DOTS);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dots, 0);
+        gl.uniform3fv(gl.getUniformLocation(carver, 'uLayer[0]'), picture.layers.flat());
+        gl.uniform1i(gl.getUniformLocation(carver, 'uLayers'), picture.layers.length);
+        gl.uniform3f(gl.getUniformLocation(carver, 'uPicture'), picture.span / DOTS, tall(k), steep(k));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(frame);
+      for (const shader of shaders) gl.deleteShader(shader);
+      gl.deleteProgram(carver);
+      gl.useProgram(prog);
+      pictures(prog);
+    }
     return { at, ...places(prog) };
   };
   // first is the room's own program. U is the program the room draws with and where it takes what it is sent: the
@@ -126,6 +165,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
     gl.viewport(0, 0, 1, 1);
     gl.useProgram(making);
+    // The second program reads the plaster's three pictures as the first does (his number 70), from this draw on.
+    if (look === 'wall') pictures(making);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.useProgram(U.prog);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -137,15 +178,24 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   };
   // When each thing was last awake, turned or grown.
   const moved = new WeakMap<Element, number>();
+  // The things whose stylesheet is known to turn them. Where a stylesheet turns nothing (a card or a frame in
+  // Firefox, number 418), the thing leans in its light only, as a button does: the plate renderer writes the turn
+  // as it does everywhere, and the wall counts none, so its line and its shadows lie round the thing as it is
+  // drawn. A thing that turns is asked once. One that answers none is asked again each time.
+  const turns = new WeakSet<Element>();
   // Says whether a thing is turned or grown now and the second program is ready for it, and if so writes its six
   // numbers of uLean from to on. Its turn is what the plate renderer wrote on it this frame, its size and its depth
   // are the stylesheet's, as the browser has them.
   const lean = (el: Element, plate: HTMLElement | null, to: number): boolean => {
     if (!(want || T) || !(el instanceof HTMLElement)) return false;
-    const ax = parseFloat(el.style.getPropertyValue('--turn-x')) || 0, ay = parseFloat(el.style.getPropertyValue('--turn-y')) || 0;
-    const turned = Math.abs(ax) > LEAN.rest || Math.abs(ay) > LEAN.rest, awake = el.getAttribute('data-awake') === 'true', now = performance.now();
+    let ax = parseFloat(el.style.getPropertyValue('--turn-x')) || 0, ay = parseFloat(el.style.getPropertyValue('--turn-y')) || 0;
+    let turned = Math.abs(ax) > LEAN.rest || Math.abs(ay) > LEAN.rest;
+    const awake = el.getAttribute('data-awake') === 'true', now = performance.now();
     if (!turned && !awake && !(now - (moved.get(el) ?? -Infinity) < LEAN.watch)) return false;
     const inner = plate?.parentElement;
+    if (turned && inner && !turns.has(inner)) {
+      if (getComputedStyle(inner).transform === 'none') { ax = 0; ay = 0; turned = false; } else turns.add(inner);
+    }
     const k = (inner && parseFloat(getComputedStyle(inner).scale)) || 1;
     if (turned || awake || k !== 1) moved.set(el, now);
     if (!turned && k === 1) return false;

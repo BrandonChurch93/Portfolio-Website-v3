@@ -175,6 +175,21 @@
   scale: 1 1;
 }
 
+/* A forced palette gives every word one tone and paints the rule under a sub category as its own ground: nothing
+   told the picked category or the picked sub category from the rest. They are underlined, as the home page's lit
+   tab is (WorkLab.module.css), and as there the rule is taken out: painted as the ground, it lay over the
+   underline. Measured in Firefox's engine at 2560 by 1440 and a scale of 1.5. */
+@media (forced-colors: active) {
+  .sub::after {
+    display: none;
+  }
+
+  .category[aria-pressed='true'],
+  .sub[aria-pressed='true'] {
+    text-decoration: underline;
+  }
+}
+
 .sub:focus-visible {
   outline: var(--focus);
   outline-offset: -4px;

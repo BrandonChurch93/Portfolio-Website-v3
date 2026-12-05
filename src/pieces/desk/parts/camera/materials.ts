@@ -195,8 +195,9 @@ export function cameraMaterials(art: CameraArt): CameraMaterials {
   const glass = glassP('camGlass', new THREE.Color(hex('pale')).multiplyScalar(3.2), 0.06);
   const coat = glassP('camCoat', new THREE.Color(hex('hot')).multiplyScalar(0.9), 0.2);
 
-  // A short soft contact shadow under each thing: a rounded rectangle, in its own millimetres (uv), whose half sizes,
-  // corner and strength are in its cell attribute.
+  // A soft contact shadow under each thing: a rounded rectangle, in its own millimetres (uv), whose half sizes,
+  // corner and strength are in its cell attribute. It reaches a thumb's width out: at half that it was lost at the
+  // size the desk is looked at, and the three things lay on the mat without standing on it.
   const shadow = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     vertexShader: /* glsl */ `
@@ -209,7 +210,7 @@ void main(){
   vec2 q = abs(vP) - vC.xy + vC.z;
   float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - vC.z;
   float core = 1.0 - smoothstep(-3.0, 2.5, sd);
-  float soft = 1.0 - smoothstep(-6.0, 14.0, sd);
+  float soft = 1.0 - smoothstep(-6.0, 26.0, sd);
   float a = (core * 0.55 + soft * soft * 0.45) * vC.w;
   gl_FragColor = vec4(0.0, 0.0, 0.0, a);
 }`,

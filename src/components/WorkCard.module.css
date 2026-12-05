@@ -19,6 +19,17 @@
   will-change: transform;
 }
 
+/* In Firefox a card leans in its light only, as a button does (number 418): it grows and its light follows the
+   pointer, and it does not turn. Firefox draws the words of a turned box flat and lays them through the turn, and
+   on a machine that draws in software they were measured soft under the pointer, with the grow as well as
+   without. With no turn they were as sharp as at rest. How they look with a graphics card is not known.
+   Only Firefox knows -moz-appearance. The wall asks the browser whether a card turns (src/atmosphere). */
+@supports (-moz-appearance: none) {
+  .turn {
+    transform: none;
+  }
+}
+
 /* A card that is wholly asleep does not grow: the page may have been scrolled under a pointer at rest, and a blank
    that swelled there had been asked for nothing. The stream marks it (data-asleep). */
 @media (hover: hover) {
@@ -200,6 +211,27 @@
   border-radius: inherit;
 }
 
+/* Under a contrast theme (a forced palette) whatever the keyboard is on gets an edge of the palette's ground round
+   its ring (global.css). A project's title takes none: the edge is a filter, and a filter on the title would hold
+   its press area (.open::after) to the title's own line, where it is the whole panel. The panel's ring, which the
+   palette may paint dark on the dark room, gets a second ring of the palette's ground just outside it. That ring
+   takes no press (235). */
+@media (forced-colors: active) {
+  .open:focus-visible {
+    filter: none;
+  }
+
+  .open:focus-visible::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--u) * var(--radius));
+    outline: 2px solid Canvas;
+    outline-offset: calc(var(--focus-offset) + 7px);
+    pointer-events: none;
+  }
+}
+
 .line {
   margin-top: calc(var(--u) * 9);
   font-size: var(--line-size);
@@ -292,6 +324,31 @@
   outline: var(--focus);
   outline-offset: -4px;
   border-radius: var(--radius-1);
+}
+
+/* A link's ring lies 4px inside the link, and its lower side came to lie on the card's metal frame: the frame's
+   inner edge is about 4 units above the link's foot, and under the keyboard the card grows and carries the ring
+   about 4 units further down. One of a contrast theme's tones on lit copper is not plain there. So under a contrast
+   theme the ring is drawn on a box of its own inside the link: the same on three sides, the lower side lifted clear
+   of the frame. Its tone is LinkText, the link's own: Firefox's own colours setting sets that one, and does not
+   set Highlight. The box takes no press (235). */
+@media (forced-colors: active) {
+  .links a:focus-visible {
+    outline: none;
+    filter: none;
+  }
+
+  .links a:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 4px 4px calc(var(--u) * 6 + 5px);
+    border-radius: calc(var(--radius-1) - 4px);
+    outline: 2px solid LinkText;
+    /* The edge of the palette's ground (global.css) is on this box and not on the link: on the link it also went
+       round the backing a contrast theme lays under the link's words, and ran into one patch with it. */
+    filter: drop-shadow(2px 0 0 Canvas) drop-shadow(-2px 0 0 Canvas) drop-shadow(0 2px 0 Canvas) drop-shadow(0 -2px 0 Canvas);
+    pointer-events: none;
+  }
 }
 
 .out {

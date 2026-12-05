@@ -93,6 +93,51 @@ export const projects: ProjectPage[] = [
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
   },
+  // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
+  // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
+  // pages. What it is built with is the entry's four lines, each split at its commas into its names.
+  {
+    kind: 'study',
+    slug: 'snow-globe-seasons',
+    sub: 'One cottage under glass, four seasons, and a shake that turns each into the next.',
+    shots: [
+      { src: '/media/work/snow-globe-seasons-poster.webp', alt: 'A film of 76.8 seconds that moves through winter, spring, summer and fall inside a glass snow globe and ends on four globes in a row.', caption: 'The film: four seasons, seven shakes, cut on the beat.', slot: 'video', video: '/media/work/snow-globe-seasons-video.mp4' },
+      { src: '/media/work/snow-globe-seasons-1.webp', alt: 'Close on a snow covered stone cottage with a wreath on its wooden door, a lit street lamp beside it and snow falling.', caption: 'Winter, close on the cottage door and its lit lamp.' },
+      { src: '/media/work/snow-globe-seasons-2.webp', alt: 'The stone cottage under a tree in pink blossom, with petals in the air, tulips in the grass and rings on the pond in front.', caption: 'Spring from inside the glass, petals drifting over the pond.' },
+      { src: '/media/work/snow-globe-seasons-3.webp', alt: 'The cottage at dusk with a string of glowing paper lanterns running to the tree, sunflowers by a wooden fence and the pond below.', caption: 'Summer in the yard, paper lanterns strung from gable to tree.' },
+      { src: '/media/work/snow-globe-seasons-4.webp', alt: 'Three carved pumpkin faces glow orange in a base of dark woven twigs, their light reflected on the table.', caption: 'Fall, close on the carved faces lit inside the base.' },
+      { src: '/media/work/snow-globe-seasons-5.webp', alt: 'Three snow globes on a dark table, winter at the left, spring in the middle and summer nearest at the right, with soft lights behind.', caption: 'Three globes in one picture: winter, spring and summer.' },
+    ],
+    proved: [
+      { value: '4', label: 'seasons in one globe' },
+      { value: '21', label: 'takes in the film' },
+      { value: '7', label: 'shakes on screen' },
+      { value: '4,608', label: 'frames, each drawn on its own' },
+    ],
+    why: [
+      'A snow globe earns a second look only when it feels like an object: glass that bends the room behind it, weather that fills the dome and settles again, and a scene small enough to lean in to. The task was one globe that holds four seasons and turns from each to the next when it is shaken, in a browser, with nothing on screen but the globe and the controls needed to use it.',
+      'The film had a problem of its own. A first cut kept its distance, and the detail built into each season never reached the viewer. It had to become a film that goes inside the glass.',
+    ],
+    what: [
+      'The piece is a single glass globe on a dark table. Under the dome stand a stone cottage, a street lamp, one tree and a small pond on a carved base. Press Shake, or the space bar, and the globe lifts, the dome clouds over with the weather of its season, and the scene lands in the next one: snow and frost in winter, blossom and tulips in spring, paper lanterns and fireflies in summer, leaves, bats and carved faces glowing in the base in fall. Every season brings its own base, its own air and its own litter on the table around the globe.',
+      'The film runs 76.8 seconds in 21 takes, cut on the beats of its own score at 100 beats a minute. It opens close on the cottage in winter and pulls back to the whole globe, then goes inside each season in turn: the cottage door, the blossom from below, the string of lanterns, the lit faces. After summer three globes share the picture, and the last take holds four, shaken in turn until all four seasons stand side by side.',
+      'Each of the 4,608 frames is drawn on its own at 60 pictures a second, with 24 samples to a frame and up to 128 where the picture moves fast, behind a 180 degree shutter, so whatever moves blurs as it would in front of a camera. A loop of spring, 8 seconds long, closes on itself for the portfolio card.',
+    ],
+    how: [
+      { title: 'One scene, four seasons', text: 'The cottage, the lamp, the tree and the pond never move. Only the season changes around them, so a viewer knows where to look and reads every change at once.' },
+      { title: 'The storm is the transition', text: 'A shake fills the dome with the weather of the season, and the next season is set down behind it. No cut and no fade is needed.' },
+      { title: 'Go inside the glass', text: 'The film leaves the whole globe for close takes in every season, at the door, under the blossom, along the lanterns and across the carved faces, and then comes back out.' },
+      { title: 'Cut on the beat', text: 'All 17 cuts fall on beats of the score. Each single shake lifts on one bar line and lands on the next, so picture and sound arrive together.' },
+      { title: 'End on the whole year', text: 'The film closes on four globes in one picture, each shaken into its next season, so it ends on all four seasons and not back where it began.' },
+    ],
+    built: [
+      ['Rendering', ['three 0.187.0 on WebGL, with shaders written for the glass, the frost and the weather']],
+      ['Language and build', ['TypeScript 7.0.2', 'Vite 8.3.8']],
+      ['Tests', ['Vitest 4.1.12']],
+      ['Film and stills', ['playwright-core 1.59.0 for capture frame by frame', 'sharp 0.35.5 for pictures and their checks', 'meshoptimizer 1.3.0 for packed geometry', 'FFmpeg for the H.264 and AAC encode']],
+    ],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. The entry's words are kept less one sentence, the one
   // that says who supplied the music. The film's place carries the film's own alt text and caption, as on the other
@@ -137,6 +182,54 @@ export const projects: ProjectPage[] = [
       ['Film and pictures', ['ffmpeg', 'H.264', 'AAC', 'WebP']],
       ['Site', ['Vite']],
       ['Checks', ['Vitest', 'The gates in tools/']],
+    ],
+  },
+  // From the project's own portfolio entry (Galactic War - Portfolio Entry.md in the portfolio folder of its
+  // repository, as it came to this site on Dec 2), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
+  // pages. What it is built with is given there as rows of words, not as names, so each group shows its row whole.
+  // The film here is the copy at 1920 by 1080: the size among the figures is the master's, as its label says.
+  {
+    kind: 'study',
+    slug: 'galactic-war',
+    sub: 'Two fleets, one dying star, no words. A film cut to its music, bar by bar.',
+    shots: [
+      { src: '/media/work/galactic-war-poster.webp', alt: 'The whole film with its music, from the first view of the star to the wreck field.', caption: 'The finished film, 2 minutes 17 seconds, at 60 frames a second.', slot: 'video', video: '/media/work/galactic-war-video.mp4' },
+      { src: '/media/work/galactic-war-1.webp', alt: 'A green dish on a long boom gathers streams of light from the face of a white star.', caption: 'The collector drinks the light of the last star in reach.' },
+      { src: '/media/work/galactic-war-2.webp', alt: 'Dark angular warships with green engines pass in formation, seen from astern.', caption: 'The Builders’ fleet under way, armour dark and engines green.' },
+      { src: '/media/work/galactic-war-3.webp', alt: 'Bright bladed ships with violet light sweep past the white star and its shield bands.', caption: 'The Arrivals come in, all blades, mirrors and violet light.' },
+      { src: '/media/work/galactic-war-4.webp', alt: 'The Builders’ guns in the foreground point at the Arrivals flagship across open space under the star.', caption: 'Two fleets hold their fire across a narrow stretch of space.' },
+      { src: '/media/work/galactic-war-5.webp', alt: 'Two dark wrecked flagships drift among debris in front of a pale band of stars.', caption: 'After the star goes out, only the wrecks are left.' },
+    ],
+    proved: [
+      { value: '8,222', label: 'frames, each drawn offline' },
+      { value: '39', label: 'shots in seven scenes' },
+      { value: '3840x2160', label: 'master frame size, at 60 frames a second' },
+      { value: '2:17', label: 'running time' },
+    ],
+    why: [
+      'A battle between two fleets is easy to make loud and hard to make clear. With no narration and no text on screen, the picture alone has to say who is who, what is at stake and why the first shot matters. Both sides also had to be original designs that owe nothing to any existing ship or setting.',
+      'The film also had to hold up at 3840x2160 and 60 frames a second, where every thin line, every bolt and every flying plate is seen at full size. A scene this heavy cannot be played and recorded live at that size, so it had to be drawn one frame at a time and come out the same on every run.',
+    ],
+    what: [
+      'One 3D world holds everything: a star ringed by shield bands and a collector that drinks its light, the Builders’ fleet in dark angular armour with green light, the Arrivals’ fleet in mirror-bright blades with violet light, and the debris of older wars around them. Seven scenes are staged in that world: the star, the fleets, the standoff, the escalation, the duel, the ember and the aftermath.',
+      'The music was measured first. Its tempo and bars were mapped, and each of the 39 shots was given a place on that grid, so cuts and blows land on the music without any later retiming. The film uses 2 minutes 17 seconds of the track, with one join in the music at the start of the duel.',
+      'Every frame is a function of its frame number. Camera moves, bolts, blasts, fire and wreckage are all computed from the frame count, never from a running clock, so any frame can be drawn alone and drawn again with the same result. The whole film was drawn that way on a desktop graphics card, frame by frame, and joined to the final mix.',
+    ],
+    how: [
+      { title: 'Music before picture', text: 'Shot lengths came from the bar grid of the track. The cut was timed against the music with the approved design pictures before any scene was built.' },
+      { title: 'One scene before seven', text: 'The standoff was built first and in full. Light, colour, lens and camera were settled there, and the other six scenes inherited that world.' },
+      { title: 'Two fleets a viewer can tell apart in one glance', text: 'Green and hard edges for the Builders, violet and blades for the Arrivals, white for the star. Any object in any frame belongs plainly to one of the three.' },
+      { title: 'Restraint, then release', text: 'The film holds on a standoff, spends one shot and lets the tension build. The duel is the only stretch where it lets go.' },
+      { title: 'Frames from the frame number', text: 'Nothing in the picture depends on real time. That made an offline render possible, and it made any single frame repeatable for checking.' },
+      { title: 'Judged at the size it ships', text: 'Every shot was inspected at 3840x2160, pixel for pixel, and the last round of fixes was made there, not on a small preview.' },
+    ],
+    built: [
+      ['3D and picture', ['three 0.187.0, custom shaders, one grade and lens pass for the whole film']],
+      ['Motion and timing', ['gsap 3.15.1, a cut list generated from the music map']],
+      ['Language and build', ['TypeScript 7.0.2, Vite 8.3.8']],
+      ['Rendering', ['frame capture with playwright-core 1.59.1, sharp 0.35.5 for stills and checks, ffmpeg for the encode, an offline render at 3840x2160 and 60 frames a second on a desktop graphics card']],
+      ['Sound', ['a supplied music track, measured for tempo, bars and hits']],
     ],
   },
   // From the project's own session, Nov 28 (Solar System Fly-Through - Portfolio Entry.md in the portfolio folder of

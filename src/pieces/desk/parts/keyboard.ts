@@ -54,7 +54,7 @@ export const build: PartFactory = () => {
   // stepped along every skirt. The occlusion pass still darkens the caps' feet.
   for (const m of inner.build(board, 'keyboard-board')) m.receiveShadow = false;
 
-  const shadow = contactShadow(CW - 4, CD - 4, CASE.r, 9, 0.62);
+  const shadow = contactShadow(CW - 4, CD - 4, CASE.r, 16, 0.62);
   shadow.position.y = 0.15;
   group.add(shadow);
   // The light the keys spill belongs on the mat. Seen alone there is no mat, and it would hang in the air.

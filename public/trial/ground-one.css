@@ -1,6 +1,0 @@
-/* A trial behind a word in the address, ?ground=one (number 361). Asked for by src/components/lab/WholeLab.tsx and
-   by nothing else. A browser may hand on a strip of the page that holds nothing but the ground's one colour as a
-   plain colour, and a strip with anything more in it as a painted picture, and a screen may show the two a shade
-   apart. With this every strip of the home page's ground is painted. What is added is a clear picture over the
-   ground's own colour: no pixel changes. */
-html, body, main { background-image: linear-gradient(transparent, transparent) !important; }

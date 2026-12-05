@@ -24,9 +24,9 @@ export function strandsFor(tier: Tier): number {
 }
 
 // The board's unit and the stream's unit in CSS pixels for this screen, as the page has them (HeroLab.module.css,
-// --u, and unitFor), and how many of the host's units a unit of the world is drawn as at a place. Under ?fit=1 a
-// short screen's board is narrower than the screen (FIT in src/hero/board.ts), and its width is read from its own
-// box: left at the screen's width, the beam met the page's stream narrower than the stream is.
+// --u, and unitFor), and how many of the host's units a unit of the world is drawn as at a place. On a screen
+// that is short for its width the board is narrower than the screen (FIT in src/hero/board.ts), and its width is
+// read from its own box: left at the screen's width, the beam met the page's stream narrower than the stream is.
 export function rootScale(at: readonly [number, number, number], strands: number): RootScale {
   const w = typeof innerWidth === 'number' ? innerWidth : HOST.wide;
   const root = typeof document === 'object' ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 : 16;

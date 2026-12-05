@@ -109,7 +109,9 @@ float hGrain(vec2 q, float px){
     }
     float seenUse = 1.0 - smoothstep(0.5, 1.4, px);
     col *= (1.0 - 0.2 * worn) * (1.0 - 0.05 * ring) * (1.0 + 0.35 * scuff * seenUse);
-    hRough = 0.62 - 0.22 * worn - 0.06 * ring + 0.2 * scuff * seenUse + 0.06 * (mott - 0.5) + 0.12 * (0.5 - fine) * near;
+    // The mottle is in how the hide takes the light, wide enough to be seen from where the desk is looked at: what
+    // shows from there is its sheen, and one even sheen made the largest thing on the top a flat sheet.
+    hRough = 0.62 - 0.22 * worn - 0.06 * ring + 0.2 * scuff * seenUse + 0.22 * (mott - 0.5) + 0.12 * (0.5 - fine) * near;
     // Where it has worn, the grain is pressed flat.
     hGs = gslope * 0.9 * (1.0 - 0.75 * clamp(worn, 0.0, 1.0));
     hBump = vec3(0.0);

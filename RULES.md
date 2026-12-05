@@ -50,8 +50,8 @@ History, to look a thing up in and never to reread: `records/rules-until-dec-4.m
 
 - The first screen is the new look (the world of picture D with the deep sky) for every visitor: his word, Dec 4.
 - The footer is option B. The buttons are metal and their hover is Catch. Type is Sora, Inter and JetBrains Mono.
-- All Work shows three cards across on a wide screen. Fantasy Weapon Pack 1 stands in 3D art.
-- Contact keeps the rocket, and Contact's own page keeps the live launch pad.
+- The page of all his work is called Work and shows three cards across on a wide screen. Fantasy Weapon Pack 1 stands in 3D art.
+- Contact on the home page keeps the rocket. Contact's own page is designed again, on his word of Dec 4: the form centered on the screen, a 3D place of its own behind it.
 - The desk in Skills does not turn with the scroll: his no.
 - Films are not made to show him the site. Stills are short, three or four in place of one long one.
 - What was dropped stays dropped: `records/rules-until-dec-4.md`, part 8, has the list.

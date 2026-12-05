@@ -301,6 +301,44 @@
   }
 }
 
+/* Two cards to a row again from 919 px wide to under 1100, in a window at least 480 px tall (an iPad 1024 or 1032
+   wide held upright, one 1024 or 1080 wide on its side, a narrow window on a computer): the bar and the cards only.
+   Still no stones and no rail. The stream lands on the bar and falls off its ends past the cards' sides, as in the
+   one column, and all that the block above sets but these three things stays.
+   The room is counted from the screen's edge inward, each side: 48 px the stream's line never comes inside of, the
+   most the line sways outside its own place as it falls (under 7 px under 1000 px wide and under 6 from there, at
+   the usual size of type: 0.4375rem and 0.375rem), the 30 units the stream falls past the bar's end
+   (STREAM.work.bar.past in src/stream/config.ts; a unit of the stream is 0.0671875rem under 1000 px wide and
+   0.078125rem from there), and the 1.2rem the bar's end stands outside the cards, as in the one column. At the
+   usual size of type that is the line's own place 55 px from the screen's edge under 1000 px wide and 54 from
+   there, the bar's ends at 87.25 and 91.5, the cards at 106.45 and 110.7. The lengths that follow the type are in
+   rem because the stream's unit follows the type: in px the line would stand nearer the edge than 48 for a
+   visitor who has set larger type. 919 is the least width at which a card is then 340 px wide (340.18; at 918,
+   339.70). The widest is the block above's own. */
+@media (min-width: 919px) and (max-width: 1099px) and (min-height: 480px) {
+  .section {
+    --grid: calc(100vw - 2 * (48px + 0.4375rem + 2.015625rem + 1.2rem));
+  }
+
+  .bar {
+    grid-template-columns: repeat(4, 1fr);
+    width: calc(var(--grid) + 2.4rem);
+    padding: 0;
+  }
+
+  .layer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+}
+
+/* The stream's unit steps up at 1000 px wide (unitFor in src/stream/config.ts). */
+@media (min-width: 1000px) and (max-width: 1099px) and (min-height: 480px) {
+  .section {
+    --grid: calc(100vw - 2 * (48px + 0.375rem + 2.34375rem + 1.2rem));
+  }
+}
+
 /* Narrower than 320 px (a folded phone's cover, 280 px). The bar is as wide as the stream leaves it, which falls each
    side of it about 22 px in from the screen's edge, and at a phone's least size of letter the four words were
    wider than it: the last ran 26 px over its rim and under the stream. Still one row of four. The letters follow
@@ -352,6 +390,14 @@
    hero's picture of the world into Work: neither stands in for them, and Work keeps less room above it. */
 :global(html[data-plain]) :is(.stone, .rail) {
   display: none;
+}
+
+/* A stream whose graphics the browser has taken is hidden and marked off, and the page carries data-stream-lost
+   beside data-stream (src/whole/hub.ts). Neither stands in for the stones and the rail then either: the rail's own
+   line would be the line across the foot of Work. They are hidden and not taken out of the page, so no box changes
+   and the stream, which goes on planning its route from them, finds them where they were. */
+:global([data-stream-lost]) :is(.stone, .rail) {
+  visibility: hidden;
 }
 
 @media (min-width: 1100px) {

@@ -6,14 +6,14 @@ export interface WorkLink {
   // The first link says what it opens (his word, Nov 26: "Live is pretty ambiguous"). Play it: a game. View it live:
   // a marketing site or a working app. Try it out: an interactive 3D showcase, which the visitor handles in the
   // browser (his word, Nov 27: "We should change the link to try it out. I think that's better."). Today that is
-  // Desktop PC Builder and Meridian, and an interactive 3D project added later takes it too. How it’s made: a film,
-  // whose link opens the page that shows its making (his words, Nov 26). It does not say "Watch the film": the film
-  // already plays on its page here. No link reads "Live". 3D art and photography have no word yet: he has not
-  // chosen one, so add it here when he does.
-  // How it’s made is also a further link, after the main ones, on a project that plays or runs and has a film: there
-  // it opens the film's review page (his word, Nov 27: "Make sure all the other films I've created that are on my
-  // portfolio are public review pages"). That such a project keeps its first link and gains this one is the reading
-  // of the chat he keeps his projects in, his to overturn.
+  // Desktop PC Builder, Meridian and Snow Globe Seasons, and an interactive 3D project added later takes it too.
+  // How it’s made: a film, whose link opens the page that shows its making (his words, Nov 26). It does not say
+  // "Watch the film": the film already plays on its page here. No link reads "Live". 3D art and photography have
+  // no word yet: he has not chosen one, so add it here when he does.
+  // No project carries How it’s made today. The pages that showed a film's making stood at an address that is not
+  // his, and his later word is that every link goes to his own sites on his own host. A film's card and page
+  // therefore have no link, as The Carcass never had: the film plays on its page here. The word comes back, as the
+  // last link of a project, when the making has a page at an address of his own.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
   // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
@@ -59,6 +59,9 @@ export interface WorkCategory {
 }
 
 const GITHUB = 'https://github.com/BrandonChurch93';
+// Where Snow Globe Seasons runs today: the address its Try it out opens. It is written here and nowhere else on the
+// site, so that it is swapped in this one line when the globe is given another address.
+const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 // The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
 export const ALL_WORK = '/work';
 
@@ -197,6 +200,23 @@ export const software: WorkItem[] = [
 // The rest of his software, which the page of all his work shows after the four on the home page. The words are
 // the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
+  // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
+  // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. It is an interactive 3D piece, so its link reads Try it out and opens the globe itself,
+  // to shake in the browser, at the one address kept above (SNOW_GLOBE_LIVE). It has no Code link and no link to how
+  // it was made: the entry gives neither. The newest of his software, so it leads this list.
+  {
+    slug: 'snow-globe-seasons',
+    name: 'Snow Globe Seasons',
+    kind: 'Interactive 3D miniature',
+    year: '2026',
+    line: 'A glass snow globe to shake in the browser. Each shake fills the dome with the weather of its season and sets the same cottage, lamp, tree and pond down in the next: snow, then blossom, then paper lanterns, then lit pumpkin faces.',
+    tags: ['WebGL', 'Three.js', 'Motion design'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/snow-globe-seasons-card.webp', alt: 'A glass snow globe on a mossy stone base holds a stone cottage, a lit street lamp, a small pond and a tree in pink blossom, with petals lying on the dark table around it.', focus: [0.5, 0.5], loop: '/media/work/snow-globe-seasons-loop.mp4' },
+    page: `${ALL_WORK}/snow-globe-seasons`,
+    links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. It has no Code link, by the entry's own word, and no
   // link out: by the word of the chat he keeps his projects in (Dec 3), the link to the page that shows how the
@@ -215,6 +235,23 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/the-carcass`,
     links: [],
   },
+  // From the project's own portfolio entry (Galactic War - Portfolio Entry.md in the portfolio folder of its
+  // repository, as it came to this site on Dec 2), each figure with its source there. A draft of his to rewrite. The
+  // entry's words are kept. Its repository is private, so it has no Code link, and it has no link out: by the word
+  // of the chat he keeps his projects in (Dec 3), the link to the page that shows how the film was made goes in as
+  // a piece of its own. The second tag is the entry's 4K 60 film in The Carcass's words, so both cards say it one way.
+  {
+    slug: 'galactic-war',
+    name: 'Galactic War',
+    kind: 'Short film',
+    year: '2026',
+    line: 'A wordless short film at 3840x2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
+    tags: ['Three.js', '4K 60 fps', 'Music-led'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/galactic-war-card.webp', alt: 'The Builders’ gun deck in the foreground faces the violet Arrivals flagship under a white star.', focus: [0.5, 0.5], loop: '/media/work/galactic-war-loop.mp4' },
+    page: `${ALL_WORK}/galactic-war`,
+    links: [],
+  },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
   // opens the page that shows how the film was made.
@@ -228,7 +265,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'Saturn and its rings seen from above the ring plane, with the shadow of the planet across the rings and stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
     page: `${ALL_WORK}/solar-system-fly-through`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/solar-system-fly-through-revie-JcnDqi9ISLC3WVLFqVx59w#review' }],
+    links: [],
   },
   // From the project's own session, Nov 26 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. Its repository is private, so it has no Code link. Its link opens the page that
@@ -243,7 +280,7 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
     page: `${ALL_WORK}/cyberpunk-car-showcase`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/cyberpunk-car-showcase-review-CgLzUoxkSvO_O.Vb.U7kZg' }],
+    links: [],
   },
   // From its own repository (README.md, kit/02A-PRODUCT.md, kit/02B-WORLD.md, config/showcase.json), Nov 24. A draft
   // of his to rewrite.
@@ -259,7 +296,6 @@ export const more: WorkItem[] = [
     links: [
       { label: 'App', href: 'https://warehouse-robot-manager.vercel.app/app/' },
       { label: 'Site', href: 'https://warehouse-robot-manager.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/warehouse-robot-manager-review-1Y1WineOQ4WdkDgEsGK.fQ' },
     ],
   },
   // His video for the page is to be switched for a newer one before the site is launched (his word, Nov 23).
@@ -272,7 +308,7 @@ export const more: WorkItem[] = [
     tags: ['WebGL', 'Time Lapse', 'Music Sync'],
     picture: { src: '/media/work/sunflower-card.webp', alt: 'A closed sunflower bud ringed by pointed green bracts stands against a low, hazy sun and a blurred field.', focus: [0.5, 0.5], loop: '/media/work/sunflower-loop.mp4' },
     page: `${ALL_WORK}/sunflower`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/life-of-a-sunflower-review-0xhpZ5a_S3Kaj9U7He9UlQ' }],
+    links: [],
   },
   {
     slug: 'desktop-pc-builder',
@@ -286,7 +322,6 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/desktop-pc-builder`,
     links: [
       { label: 'Try it out', href: 'https://pc-desktop-builder.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/desktop-pc-builder-review-.rpN3cz4TBu_O3KOU7.bLQ' },
     ],
   },
   {
@@ -328,14 +363,13 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/meridian`,
     links: [
       { label: 'Try it out', href: 'https://meridian-calibre.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/meridian-review-zXolYCTaRFaWr0kGtNPQKw' },
     ],
   },
   {
     slug: 'micro-interactions-library',
     name: 'Micro-Interactions Library',
     kind: 'Component Library',
-    year: '2026',
+    year: '2025',
     line: 'Fifteen copy-paste micro-interactions, zero animation libraries. The code you copy is the exact code you just watched run, and accessibility isn\u2019t a checkbox here, it\u2019s three of the fifteen patterns.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
     picture: { src: '/media/work/stand-in-art-2.webp', alt: 'A plain picture standing in for the Micro-Interactions Library, which has no screenshot yet' },
@@ -383,7 +417,6 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation-v2`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/halation-v2-review-CkmYRdwySsSAYvQG6.wVbA' },
     ],
     subs: ['Web'],
   },
@@ -398,7 +431,6 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-perpelxity.vercel.app/' },
-      { label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/halation-how-it-s-made-tNoQnccqQUyeqNpCUNAiNA' },
     ],
     subs: ['Web'],
   },
@@ -423,7 +455,7 @@ export const made: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
     page: `${ALL_WORK}/fantasy-weapon-pack-1`,
-    links: [{ label: 'How it’s made', href: 'https://www.perplexity.ai/computer/a/fantasy-weapon-pack-1-review-p-4mJ75z6pQgqxE.AcdjfIaQ' }],
+    links: [],
     subs: ['Game asset'],
   },
 ];
@@ -466,7 +498,9 @@ const UNDER: Record<string, string[]> = {
   'modern-softworks': ['Sites'],
   'desktop-pc-builder': ['Sites'],
   sunflower: ['Sites'],
+  'snow-globe-seasons': ['Sites'],
   'the-carcass': ['Sites'],
+  'galactic-war': ['Sites'],
   'solar-system-fly-through': ['Sites'],
   'cyberpunk-car-showcase': ['Sites'],
   kestrel: ['Sites'],

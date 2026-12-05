@@ -3,8 +3,10 @@ import { hex, palette } from './palette';
 
 export const SITE_NAME = 'Brandon Church';
 // Where the site is served, for the addresses a shared link carries: the domain he named on Nov 16 (BRIEF.md,
-// Settled, Hero, "His résumé, the domain and the striped ground"). He sets up its DNS himself.
-export const SITE_URL = 'https://brandonchurchportfolio.com';
+// Settled, Hero, "His résumé, the domain and the striped ground"). He sets up its DNS himself. The www form, since
+// that is the one his domain answers with today (the bare name goes on to it), and the one his résumé, his GitHub
+// profile and the search results of the portfolio this one replaces carry.
+export const SITE_URL = 'https://www.brandonchurchportfolio.com';
 
 // How far down a page is still at its top, in CSS pixels. Above it the navigation has no band of its own
 // (src/components/SiteNav.tsx), and his name can be the preloader's name (src/components/Preloader.tsx): from it

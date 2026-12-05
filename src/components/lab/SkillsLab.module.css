@@ -405,6 +405,15 @@
   transform: scaleX(1);
 }
 
+/* A forced palette gives every tab one tone, paints the line under the chosen one as its own ground and drops its
+   glow: nothing told the chosen tab from the rest. It is underlined, as the home page's lit tab is
+   (WorkLab.module.css). */
+@media (forced-colors: active) {
+  .tab[aria-selected='true'] {
+    text-decoration: underline;
+  }
+}
+
 .tab:focus-visible {
   outline: var(--focus);
   outline-offset: var(--focus-offset);
@@ -929,5 +938,13 @@
 
   :global(html[data-plain]) .row {
     border-top: 1px solid var(--line);
+  }
+}
+
+/* A forced palette with a light ground, in a browser with no WebGL: drawn lighter only, the desk's picture was lost
+   against that ground. There it is drawn as it is. A forced palette with a dark ground keeps the rule above. */
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  :global(html[data-plain]) .still {
+    mix-blend-mode: normal;
   }
 }
