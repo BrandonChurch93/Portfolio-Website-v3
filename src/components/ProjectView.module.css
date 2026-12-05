@@ -173,6 +173,13 @@
   vertical-align: baseline;
 }
 
+/* A part kept whole is a box of its own, and a link's line stops at such a box. In a linked figure it asks for the
+   link's line by name, the line and its colour each: a Safari before 26.2 reads the short form as the line alone. */
+.figures a .keep {
+  text-decoration-line: inherit;
+  text-decoration-color: inherit;
+}
+
 /* In one row, shared between as many as there are: three in a row of four left its last quarter empty. From 730 px
    and not from 700: in between, four in a row left the longest figure wider than its cell. */
 @media (min-width: 730px) {
