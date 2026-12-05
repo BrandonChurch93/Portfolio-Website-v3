@@ -8,7 +8,7 @@ import { CORE, D2R, HOST, SPIRE, VIEW, drawn } from '../../layout';
 // the view's own rays cross where the pictures say, and the reader of those pictures.
 //
 // A picture whose four numbers a pixel are four different things is read here and not by the browser's picture
-// reader, which may multiply a picture's color by its alpha.
+// reader, which may multiply a picture's color by its alpha. The trees' atlas is read here too (../trees/atlas.ts).
 
 // The core's light drifting across the walls: two slow patterns laid over the directions out from the core, each
 // with which way it lies, how many times it repeats across the hollow, how fast it runs, in radians a second, and
@@ -75,9 +75,13 @@ export function sheet(window: readonly [number, number, number, number]): THREE.
 
 export interface Picture { wide: number; tall: number; data: Uint8Array<ArrayBuffer> }
 
-export async function picture(file: string, madeBy: string): Promise<Picture> {
+// One of the world's pictures, read by hand. `what` begins the words said when the file is not there. A browser
+// unpacks what it is handed where it is handed it, on the main thread, so a large file handed over whole holds the
+// page still for as long as it takes to unpack: with `piece` the file is handed over that many packed bytes at a
+// time, with the main thread handed back between pieces.
+export async function picture(file: string, madeBy: string, { what = "The rock's picture", piece = 0 } = {}): Promise<Picture> {
   const res = await ask(file);
-  if (!res.ok) throw new Error(`The rock's picture ${file} is missing (${res.status}). Make it with: ${madeBy}`);
+  if (!res.ok) throw new Error(`${what} ${file} is missing (${res.status}). Make it with: ${madeBy}`);
   const buf = new Uint8Array(await res.arrayBuffer()), head = new DataView(buf.buffer);
   let at = 8, wide = 0, tall = 0;
   const packed: Uint8Array<ArrayBuffer>[] = [];
@@ -92,7 +96,12 @@ export async function picture(file: string, madeBy: string): Promise<Picture> {
     at += 12 + long;
   }
   // Unpacked from memory and not through a Blob, as a world file is (../../files.ts).
-  const raw = new Uint8Array(await new Response(new ReadableStream<Uint8Array<ArrayBuffer>>({ start(to) { for (const p of packed) to.enqueue(p); to.close(); } }).pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const pieces = piece ? packed.flatMap((p) => Array.from({ length: Math.ceil(p.length / piece) }, (_, i) => p.subarray(i * piece, (i + 1) * piece))) : packed;
+  let next = 0;
+  const source = new ReadableStream<Uint8Array<ArrayBuffer>>(piece
+    ? { async pull(to) { await slice(); if (next < pieces.length) to.enqueue(pieces[next++]); else to.close(); } }
+    : { start(to) { for (const p of packed) to.enqueue(p); to.close(); } });
+  const raw = new Uint8Array(await new Response(source.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const row = wide * 4, data = new Uint8Array(row * tall);
   if (raw.length !== (row + 1) * tall) throw new Error(`${file} is not the size it says it is`);
   for (let y = 0; y < tall; y++) {

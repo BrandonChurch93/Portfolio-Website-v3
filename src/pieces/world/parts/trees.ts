@@ -6,7 +6,7 @@ import type { PartFactory } from '../part';
 import { TOWERS, TREES } from '../placed';
 import { HOUSES } from './houses/design';
 import { isDrawn, lampOf } from './rock/drawn';
-import { leaves, release } from './trees/atlas';
+import { leaves } from './trees/atlas';
 import { CROWN, DRAWN, FAR, FILES, MODELS, SHADE } from './trees/design';
 import { AIR, BROKEN, JITTER, treeDepth, treeMaterial, treeUniforms } from './trees/material';
 
@@ -355,6 +355,6 @@ export const build: PartFactory = async ({ query }) => {
       if (lamp) lampOf(s, lamp.value);
       return true;
     },
-    dispose() { for (const d of made) d.dispose(); release(map); },
+    dispose() { for (const d of made) d.dispose(); map.dispose(); },
   };
 };
