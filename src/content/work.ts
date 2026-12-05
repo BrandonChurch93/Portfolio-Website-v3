@@ -238,7 +238,7 @@ export const more: WorkItem[] = [
     line: 'A narrated three-minute film made completely with three.js. A grim voice walks through six places in a land that should not exist. Nothing is filmed: every frame is computed in code, and the last shot rises to orbit without a cut.',
     tags: ['three.js', 'Narrated film', '4K 60 fps'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/the-carcass-card.webp', alt: 'A giant skeleton lying across a continent, seen from orbit in daylight: a skull with two dark sockets, pale ribs and long limbs like mountain ranges, a red patch at its chest, and ocean, cloud and the spiral of a storm around it.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
+    picture: { src: '/media/work/the-carcass-card.webp', alt: 'A giant skeleton lying across a continent, seen from orbit in daylight: a skull with two dark sockets, pale ribs and long limbs like mountain ranges, a red patch in white just past its ribs, and ocean, cloud and the spiral of a storm around it.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
     page: `${ALL_WORK}/the-carcass`,
     links: [],
   },
