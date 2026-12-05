@@ -26,8 +26,9 @@ import styles from './ProjectView.module.css';
 // works, what it is built with.
 // A gallery, for a shoot and for a 3D piece: the pictures are the content, so the viewer is as wide as the page,
 // with his words about it under it.
-// Both end on the project before and the project after, each with its picture. No stream runs here. A part with
-// nothing written for it yet says so in its own place.
+// Both end on the project before and the project after, each with its picture. No stream runs here. On a stand
+// in's page a part with nothing written for it yet says so in its own place. On a real project's page such a part
+// is not drawn until its words are written (projects.ts), and the thread runs on from the part before to the next.
 const SHOWN = 4;
 // The shape of his films, every one of them: a frame of another shape stood the film in dark bands.
 const STUDY_ASPECT = 16 / 9;
@@ -227,6 +228,12 @@ function Words({ id, name, text, blank }: { id: string; name: string; text: stri
   );
 }
 
+// What the viewer holds, said for one who cannot see it: a film, pictures, or one picture.
+const held = (page: ProjectPage) => {
+  const film = page.shots.some((s) => s.slot === 'video'), stills = page.shots.length - (film ? 1 : 0);
+  return [film ? 'video' : '', stills > 1 ? 'pictures' : stills ? 'picture' : ''].filter(Boolean).join(' and ');
+};
+
 function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
   const [all, setAll] = useState(false);
   return (
@@ -241,7 +248,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
           <Viewer
             shots={page.shots}
             aspect={STUDY_ASPECT}
-            label={`${item.name}, video and pictures`}
+            label={`${item.name}, ${held(page)}`}
             under={item.links.length > 0 ? <div className={styles.links} data-main={mainLinks(item)}>{item.links.map((l, i) => <MetalButton key={l.label} label={l.label} variant={i === 0 ? 'primary' : 'accent'} href={l.href} out={i < mainLinks(item)} />)}</div> : undefined}
           />
         </div>
@@ -255,7 +262,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
         </ul>
       </div>
 
-      <Words id="why" name={words.parts.why} text={page.why} blank={words.why} />
+      {(page.why.length > 0 || item.standIn) && <Words id="why" name={words.parts.why} text={page.why} blank={words.why} />}
       <Words id="what" name={words.parts.what} text={page.what} blank="" />
 
       <section className={styles.part} aria-labelledby="how">
