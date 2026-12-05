@@ -938,6 +938,17 @@ uniform vec2 uCap;`, /* glsl */ `
     return;
   }`]);
 
+// The sky's two sides die away, where the page asks it (SkyPlan.sides): the last thing a frame draws, two rects at
+// the canvas's sides that hold only a share, and what is there is multiplied by it (index.ts). Nought at the
+// canvas's outermost pixel and whole uFade.y pixels in, in a straight line; uFade.x is how wide the canvas is.
+export const FADE_FS = HEAD + /* glsl */ `
+uniform vec2 uFade;
+out vec4 o;
+void main() {
+  float x = floor(gl_FragCoord.x);
+  o = vec4(0.0, 0.0, 0.0, clamp(min(x, uFade.x - 1.0 - x) / uFade.y, 0.0, 1.0));
+}`;
+
 // A meteor: a short fine streak with a bright head, the trail cooling behind it.
 export const METEOR_FS = HEAD + COMMON + TONE + /* glsl */ `
 uniform vec2 uA;

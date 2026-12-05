@@ -8,7 +8,7 @@ import { liven } from './alive';
 import { DEEP, DEEP_CAP, DEEP_HALO, FINDS, GAS, answering, clusterAt, clusterHeart, clusterPicture, clusterStars, deepMask, deepStars, farGalaxies, findDraws, findSize, follow, gasFrame, isDeep, type Pool, type Smudge } from './deep';
 import { CRATER, LONG, METEORS, SECOND, SPARK, SPLAT, TILT, TINT, craters, longMeteor, meteorAt, meteors, mix3, scale3, sparks, stars, type Meteor, type V3 } from './field';
 import { mountSides } from './sides';
-import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
+import { BAND_FS, BLIT_FS, BREATH_FS, BREATH_VS, DEEP_FIND_FS, DEEP_FIND_VS, DEEP_FOUND_FS, DEEP_FS, DEEP_GAS_FS, DEEP_LAY_FS, DEEP_SMUDGE_FS, DEEP_SPARK_FS, DEEP_SPARK_VS, DEEP_STAR_FS, FADE_FS, GLOW_FS, HEIGHT_FS, METEOR_FS, MOON_FS, RECT_VS, RESOLVE_FS, SPARK_FS, SPARK_VS, SPLAT_FS, SPLAT_VS } from './shaders';
 
 // The night sky of the hero, on its own canvas: the stars, the bright few with four points, a moon, a band of far
 // stars, the city's glow, and now and then a meteor. What never changes is drawn once into a texture when the plan
@@ -39,6 +39,12 @@ export interface SkyPlan {
   // The world's outline against the sky, where the page has one: how far down the host the highest thing is, at a
   // place across it. The deep sky keeps clear of it (deep.ts).
   land?: (x: number) => number;
+  // How far in from each of its two sides the sky's light dies away to nothing at the side. Given where the canvas
+  // is slid in its box, which fills the screen's width (../depth.ts): the side it has left is then the page's
+  // plain ground, and the canvas's own edge beside it holds no light, so no edge is seen. It is done in the canvas,
+  // where nothing times nothing is nothing: a strip of the ground's colour laid over the sky, or a mask on its
+  // box, is a blend with the ground, which a browser may round down. Left out: the sky runs to its sides.
+  sides?: number;
 }
 
 export interface Sky { replan(): void; dispose(): void; meteor(): void }
@@ -148,7 +154,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
   if (!glOr) return { replan() {}, dispose() { canvas.remove(); }, meteor() {} };
   const gl = glOr;
 
-  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'breath' | 'spark' | 'meteor', Prog>;
+  let progs: Record<'splat' | 'band' | 'glow' | 'height' | 'moon' | 'resolve' | 'blit' | 'breath' | 'spark' | 'meteor' | 'fade', Prog>;
   let quad: WebGLBuffer, splatVao: WebGLVertexArrayObject, sparkVao: WebGLVertexArrayObject, rectVao: WebGLVertexArrayObject, bareVao: WebGLVertexArrayObject;
   let splatBuf: WebGLBuffer, sparkBuf: WebGLBuffer;
   // The fine stars' breath: their places, how many corners that is, whether a held clock is to show it, and half
@@ -190,6 +196,7 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
       breath: program(gl, BREATH_VS, BREATH_FS),
       spark: program(gl, SPARK_VS, SPARK_FS),
       meteor: program(gl, RECT_VS, METEOR_FS),
+      fade: program(gl, RECT_VS, FADE_FS),
     };
     deep = pointer ? { star: program(gl, SPLAT_VS, DEEP_STAR_FS), find: program(gl, DEEP_FIND_VS, DEEP_FIND_FS), found: program(gl, RECT_VS, DEEP_FOUND_FS), smudge: program(gl, RECT_VS, DEEP_SMUDGE_FS), lay: program(gl, RECT_VS, DEEP_LAY_FS), gas: program(gl, RECT_VS, DEEP_GAS_FS), show: program(gl, RECT_VS, DEEP_FS), spark: program(gl, DEEP_SPARK_VS, DEEP_SPARK_FS) } : null;
     quad = gl.createBuffer()!;
@@ -862,6 +869,18 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
         gl.blendFuncSeparate(gl.CONSTANT_COLOR, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         rect(dp, x0, y0, x1, y1);
       }
+    }
+    // The sky's two sides die away, where the page asks: what the frame has drawn is multiplied, light and cover
+    // alike, by nought at the canvas's edge and by one where the fade ends. It is in every frame, since the canvas
+    // keeps none, and it goes with the canvas when the canvas is slid.
+    const side = current?.sides ? Math.min(Math.floor(W / 2), Math.round(current.sides * s)) : 0;
+    if (side > 0) {
+      const fd = progs.fade;
+      gl.useProgram(fd.p);
+      gl.uniform2f(fd.u('uFade'), W, side);
+      gl.blendFunc(gl.ZERO, gl.SRC_ALPHA);
+      rect(fd, 0, 0, side, H);
+      rect(fd, W - side, 0, W, H);
     }
     draws++;
     stats.skyFrameMs = performance.now() - t0;
