@@ -187,7 +187,14 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     const now = wide();
     if (laid !== null && laid !== now) plans.skills = plans.contact = plans.hero = null;
     laid = now;
+    // A stream let go here while it had no graphics leaves its mark on the page, and the mark comes off when the
+    // stream made in its place says it is on (start), as it does where the stream is made again after a loss (make).
+    // Taken off here, a hand over at which the browser had no graphics to give left a wide page with no stream, no
+    // word of one and no mark, and Work's plain stones and its rail's line showed (measured Dec 4, the graphics
+    // withheld by the test).
+    const host = page(), lost = host?.dataset.streamLost !== undefined;
     stop();
+    if (lost && host) { host.dataset.streamLost = ''; unseen = () => { delete host.dataset.streamLost; }; }
   };
 
   const mount = () => {
