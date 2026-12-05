@@ -141,7 +141,7 @@ export function ContactForm({ className, style, metal, awake, onTyped, onSent }:
           </form>
         )}
         {/* A message that did not send says so where his city stands, so nothing on the plate moves. */}
-        <p className={styles.based} data-failed={state === 'failed' || undefined} aria-hidden={state === 'failed' || undefined}>{state === 'failed' ? F.failed : contact.based}</p>
+        <p className={styles.based} data-failed={state === 'failed' || undefined} aria-hidden={state === 'failed' || undefined}>{state === 'failed' ? <span>{F.failed}</span> : contact.based}</p>
       </div>
     </div>
   );
