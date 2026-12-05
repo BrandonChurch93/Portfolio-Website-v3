@@ -80,11 +80,11 @@ export const projects: ProjectPage[] = [
     ],
     what: [
       'Nineteen weapons in three sets. Starfall is dark meteoric iron holding cosmos crystal. Sanctum is white steel, pale gold and ivory, and gives off light. Primeval is bone, antler, rootwood and obsidian, with venom in the cracks. Each set has a sword, a great sword, a battle axe, a huge hammer, a bow with its arrow and a staff. Sanctum keeps two staff designs, which makes nineteen.',
-      'Every weapon was drawn first as a design master, then built to its real length, with one unit as one metre and the origin at the grip. Each one comes as Blend, FBX and GLB files at three levels of detail, with 4096 px maps for base colour, normal, a packed occlusion, roughness and metallic map, and emissive. The glowing part of each weapon sits in its own material slot. The three bows carry eight bones each so the string can draw.',
+      'Every weapon was drawn first as a design master, then built to its real length, with one unit as one meter and the origin at the grip. Each one comes as Blend, FBX and GLB files at three levels of detail, with 4096 px maps for base color, normal, a packed occlusion, roughness and metallic map, and emissive. The glowing part of each weapon sits in its own material slot. The three bows carry eight bones each so the string can draw.',
       'The film runs 89.8 seconds in 39 shots, and every cut sits on a beat of the music. The first half is a build time-lapse, from plain boxes to finished materials. The second half reveals each set on one dark stage with its own lights, then fans the whole pack out for the end card.',
     ],
     how: [
-      { title: 'Real lengths first', text: 'Every weapon is built at a real length with one unit as one metre and the origin at the grip, so it drops into a hand without rescaling.' },
+      { title: 'Real lengths first', text: 'Every weapon is built at a real length with one unit as one meter and the origin at the grip, so it drops into a hand without rescaling.' },
       { title: 'The master is the bar', text: 'Each build is judged beside its approved master in the same framing, not against a description.' },
       { title: 'One sample before nineteen', text: 'The Starfall battle axe was finished first. Its materials were locked and then spread to the other eighteen, which keeps the sets consistent.' },
       { title: 'Glow in its own slot', text: 'Cosmos crystal, light and venom each sit in a separate material slot, so the glow can be driven on its own in an engine.' },
@@ -92,7 +92,7 @@ export const projects: ProjectPage[] = [
       { title: 'One stage, three lights', text: 'All reveals share one dark stage. Each set brings its own lights: blue and violet for Starfall, warm gold for Sanctum, ember and green for Primeval.' },
     ],
     built: [
-      ['Modelling, baking and export', ['Blender 5.3.0, driven by one Python build script and one written recipe per weapon. Exports are FBX and GLB, checked with the glTF validator.']],
+      ['Modeling, baking and export', ['Blender 5.3.0, driven by one Python build script and one written recipe per weapon. Exports are FBX and GLB, checked with the glTF validator.']],
       ['Film', ['Cycles, each frame rendered alone with a fixed seed at 1920 by 1080, 30 frames a second. ffmpeg assembles the frames and the sound.']],
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
@@ -156,7 +156,7 @@ export const projects: ProjectPage[] = [
       { src: '/media/work/the-carcass-1.webp', alt: 'Low over wet sand and shallow water at low tide, with huge curved stone ribs arching overhead into haze.', caption: 'Low tide in the strait, under the ribs.' },
       { src: '/media/work/the-carcass-2.webp', alt: 'Lava pours from a wide dark opening in a rock wall and runs down in a bright orange stream to a lake of fire.', caption: 'The vessel mouth and its lava fall.' },
       { src: '/media/work/the-carcass-3.webp', alt: 'Pale, long necked animals bend to drink in a shallow channel in warm haze, with rocks in the foreground.', caption: 'The pale herds feeding in the channel.' },
-      { src: '/media/work/the-carcass-4.webp', alt: 'Heavy, pale animals lie in red and white salt flats among thin red stalks under a flat grey sky.', caption: 'The heavy ones in the red salt flats.' },
+      { src: '/media/work/the-carcass-4.webp', alt: 'Heavy, pale animals lie in red and white salt flats among thin red stalks under a flat gray sky.', caption: 'The heavy ones in the red salt flats.' },
       { src: '/media/work/the-carcass-5.webp', alt: 'From orbit, a vast skeleton lies across a blue and green planet, with cloud, a storm and a small moon.', caption: 'From orbit, the land is a body.' },
     ],
     proved: [
@@ -200,7 +200,7 @@ export const projects: ProjectPage[] = [
     shots: [
       { src: '/media/work/galactic-war-poster.webp', alt: 'The whole film with its music, from the first view of the star to the wreck field.', caption: 'The finished film, 2 minutes 17 seconds, at 60 frames a second.', slot: 'video', video: '/media/work/galactic-war-video.mp4' },
       { src: '/media/work/galactic-war-1.webp', alt: 'A green dish on a long boom gathers streams of light from the face of a white star.', caption: 'The collector drinks the light of the last star in reach.' },
-      { src: '/media/work/galactic-war-2.webp', alt: 'Dark angular warships with green engines pass in formation, seen from astern.', caption: 'The Builders’ fleet under way, armour dark and engines green.' },
+      { src: '/media/work/galactic-war-2.webp', alt: 'Dark angular warships with green engines pass in formation, seen from astern.', caption: 'The Builders’ fleet under way, armor dark and engines green.' },
       { src: '/media/work/galactic-war-3.webp', alt: 'Bright bladed ships with violet light sweep past the white star and its shield bands.', caption: 'The Arrivals come in, all blades, mirrors and violet light.' },
       { src: '/media/work/galactic-war-4.webp', alt: 'The Builders’ guns in the foreground point at the Arrivals flagship across open space under the star.', caption: 'Two fleets hold their fire across a narrow stretch of space.' },
       { src: '/media/work/galactic-war-5.webp', alt: 'Two dark wrecked flagships drift among debris in front of a pale band of stars.', caption: 'After the star goes out, only the wrecks are left.' },
@@ -216,13 +216,13 @@ export const projects: ProjectPage[] = [
       'The film also had to hold up at 3840 by 2160 and 60 frames a second, where every thin line, every bolt and every flying plate is seen at full size. A scene this heavy cannot be played and recorded live at that size, so it had to be drawn one frame at a time and come out the same on every run.',
     ],
     what: [
-      'One 3D world holds everything: a star ringed by shield bands and a collector that drinks its light, the Builders’ fleet in dark angular armour with green light, the Arrivals’ fleet in mirror-bright blades with violet light, and the debris of older wars around them. Seven scenes are staged in that world: the star, the fleets, the standoff, the escalation, the duel, the ember and the aftermath.',
+      'One 3D world holds everything: a star ringed by shield bands and a collector that drinks its light, the Builders’ fleet in dark angular armor with green light, the Arrivals’ fleet in mirror-bright blades with violet light, and the debris of older wars around them. Seven scenes are staged in that world: the star, the fleets, the standoff, the escalation, the duel, the ember and the aftermath.',
       'The music was measured first. Its tempo and bars were mapped, and each of the 39 shots was given a place on that grid, so cuts and blows land on the music without any later retiming. The film uses 2 minutes 17 seconds of the track, with one join in the music at the start of the duel.',
       'Every frame is a function of its frame number. Camera moves, bolts, blasts, fire and wreckage are all computed from the frame count, never from a running clock, so any frame can be drawn alone and drawn again with the same result. The whole film was drawn that way on a desktop graphics card, frame by frame, and joined to the final mix.',
     ],
     how: [
       { title: 'Music before picture', text: 'Shot lengths came from the bar grid of the track. The cut was timed against the music with the approved design pictures before any scene was built.' },
-      { title: 'One scene before seven', text: 'The standoff was built first and in full. Light, colour, lens and camera were settled there, and the other six scenes inherited that world.' },
+      { title: 'One scene before seven', text: 'The standoff was built first and in full. Light, color, lens and camera were settled there, and the other six scenes inherited that world.' },
       { title: 'Two fleets a viewer can tell apart in one glance', text: 'Green and hard edges for the Builders, violet and blades for the Arrivals, white for the star. Any object in any frame belongs plainly to one of the three.' },
       { title: 'Restraint, then release', text: 'The film holds on a standoff, spends one shot and lets the tension build. The duel is the only stretch where it lets go.' },
       { title: 'Frames from the frame number', text: 'Nothing in the picture depends on real time. That made an offline render possible, and it made any single frame repeatable for checking.' },
@@ -291,7 +291,7 @@ export const projects: ProjectPage[] = [
     shots: [
       { src: '/media/work/cyberpunk-car-showcase-poster.webp', alt: 'A film of 46 seconds with music: a dark supercar on a rain soaked neon rooftop wakes its lamps, the camera moves in close over the paint, a wheel, the deck water and a headlamp, the engine starts and stops, and the camera pulls back to the opening view.', caption: 'The film, 46 seconds, with its music and the engine.', slot: 'video', video: '/media/work/cyberpunk-car-showcase-video.mp4' },
       { src: '/media/work/cyberpunk-car-showcase-1.webp', alt: 'Close on a curved body panel lit pink and violet by the billboard, covered in rain beads, with a sharp reflected edge across it.', caption: 'Rain beads on the paint under the billboard’s light.' },
-      { src: '/media/work/cyberpunk-car-showcase-2.webp', alt: 'Close on a front wheel with dark spokes and a red caliper, rain on the tyre and water spraying off the wet deck beside it.', caption: 'The front wheel, wet, with water on the deck.' },
+      { src: '/media/work/cyberpunk-car-showcase-2.webp', alt: 'Close on a front wheel with dark spokes and a red caliper, rain on the tire and water spraying off the wet deck beside it.', caption: 'The front wheel, wet, with water on the deck.' },
       { src: '/media/work/cyberpunk-car-showcase-3.webp', alt: 'Low across the wet deck, the billboard’s pink and violet reflection breaks up in rings and ripples as the bass hits.', caption: 'The deck water breaks up on a bass drop.' },
       { src: '/media/work/cyberpunk-car-showcase-4.webp', alt: 'Close on a headlamp: two round projectors behind wet glass and a bright white running light bending across the front.', caption: 'Inside the headlamp, rain beads on the glass.' },
       { src: '/media/work/cyberpunk-car-showcase-5.webp', alt: 'The car from low behind, red tail lamps lit, exhaust steam rising into the rain against neon towers and the billboard.', caption: 'Engine running, the exhaust plume rising into the rain.' },
@@ -307,13 +307,13 @@ export const projects: ProjectPage[] = [
       'It also has to work as one piece. It plays muted at first and loops, so the last frame must lead back into the first with no seam. The music, the engine and the picture have to agree to the frame: a cut on a downbeat, the water answering each bass hit, the exhaust answering each rev. And rain, grain and dark gradients are the first things a video upload destroys, so the picture has to survive being compressed.',
     ],
     what: [
-      'Cyberpunk Car Showcase is a film of 46 seconds at 1920 by 1080 and 60 frames a second, with music. A mid-engined supercar is parked across the bay lines on the open top deck of a multi-storey car park, at night, in heavy rain, among towers of neon signs and a large animated billboard. The car sits dark, its lamps wake in stages, and the camera moves in close over beads on the paint, a front wheel, the water on the deck, a headlamp and a grille. The engine starts, the exhaust plume sweeps the rain aside, the engine stops, and the camera pulls back to the opening picture so the film loops.',
+      'Cyberpunk Car Showcase is a film of 46 seconds at 1920 by 1080 and 60 frames a second, with music. A mid-engine supercar is parked across the bay lines on the open top deck of a multistory parking garage, at night, in heavy rain, among towers of neon signs and a large animated billboard. The car sits dark, its lamps wake in stages, and the camera moves in close over beads on the paint, a front wheel, the water on the deck, a headlamp and a grille. The engine starts, the exhaust plume sweeps the rain aside, the engine stops, and the camera pulls back to the opening picture so the film loops.',
       'None of it is footage. A web scene draws every frame: the car, built in code; the deck with its puddles, drains, rails and light poles; the city, its signs and billboard; layered rain with splashes, ripples, beads and run-off; ray marched haze and beams; and a lens with depth of field, oval bokeh, glare, grain and a grade. Apart from three free texture sets and three open fonts, everything in the picture is made in the repository, and no sign carries a real brand.',
       'The music sets the time. The score, with the engine recording mixed in, is mapped to bars and beats, and two tables measured from it drive the picture: one of bass hits for the water and one of engine speed and level for the car and the air behind it. Nothing in the scene keeps a clock of its own. In the opening and closing wide shots the billboard, the signs and two light strips on the parapet brighten on bass hits of the score; in the close-ups and the loop they hold steady. The same scene also gives the separate 9 second loop and the screenshot on this project’s card, both starting from the film’s hero pose.',
     ],
     how: [
       { title: 'The score is the clock', text: 'The picture is built to the score, never the other way round: 23 bars at 120 beats a minute, scenes changing on phrase boundaries and shots on downbeats. Every cue is written as a bar and a beat, compiled to frames and checked against the map of the music.' },
-      { title: 'The water follows the bass', text: '175 hits measured from the score, five of them large sub bass drops, send rings out from the tyres and throw small drops off the deck. The biggest picture in the film goes to the strongest drop, at 36.005 seconds.' },
+      { title: 'The water follows the bass', text: '175 hits measured from the score, five of them large sub bass drops, send rings out from the tires and throw small drops off the deck. The biggest picture in the film goes to the strongest drop, at 36.005 seconds.' },
       { title: 'The engine is read, not animated', text: 'Engine speed comes from the firing frequency of the recorded take, from the start at 30 seconds to the stop at 37. It drives the exhaust jet, the plume, the rain swept through it and the beads shaken loose. The true body roll on start is about 0.05 degrees, under a pixel, so it is one of only two numbers allowed to go past physics, and it is declared as such.' },
       { title: 'A lens that behaves like a lens', text: 'Focal lengths come only from 24, 35, 50, 85 and 100 mm, with an anamorphic oval aperture. Depth of field comes from sampling the aperture, not from a blur filter, and focus is pulled, never snapped.' },
       { title: 'One pose opens, closes and starts the loop', text: 'The hero pose at 6.5 seconds is the frame the screenshot and the 9 second loop start from. The film opens and closes on one composition, and the loop’s camera passes through that exact pose at both ends with matching speed and acceleration, so it joins with no dissolve.' },
@@ -428,10 +428,10 @@ export const projects: ProjectPage[] = [
     sub: 'The same game, rule for rule, drawn as a real 3D world.',
     shots: [
       { src: '/media/work/halation-v2-poster.webp', alt: 'The ship, ringed in blue light on the wet deck, in the middle of a crowd of orange box machines and purple chevrons, with sparks flying off the far wall.', caption: 'The film: one run of the game, cut on the beats of its music.', slot: 'video', video: '/media/work/halation-v2-video.mp4' },
-      { src: '/media/work/halation-v2-1.webp', alt: 'Close beside the ship as it skims the deck, firing yellow shots past a round grey machine, its plumes and hull reflected in the wet metal.', caption: 'The ship as a machine, with a dormant well beside it.' },
+      { src: '/media/work/halation-v2-1.webp', alt: 'Close beside the ship as it skims the deck, firing yellow shots past a round gray machine, its plumes and hull reflected in the wet metal.', caption: 'The ship as a machine, with a dormant well beside it.' },
       { src: '/media/work/halation-v2-2.webp', alt: 'The game from its own tilted camera, with the score and the multiplier at the top: the ship fires into purple chevrons as two bursts of purple and green sparks go off.', caption: 'The game as it is played, from its own camera.' },
       { src: '/media/work/halation-v2-3.webp', alt: 'A swarm of orange box machines bursting into sparks around the ship, which fans yellow shots into them, the multiplier at x120.', caption: 'A crowd of drifters coming apart.' },
-      { src: '/media/work/halation-v2-4.webp', alt: 'Low on the deck, a green serpent’s armoured head and the links of its tail beside a purple burst, as the ship flies past firing.', caption: 'A serpent, seen from the deck.' },
+      { src: '/media/work/halation-v2-4.webp', alt: 'Low on the deck, a green serpent’s armored head and the links of its tail beside a purple burst, as the ship flies past firing.', caption: 'A serpent, seen from the deck.' },
       { src: '/media/work/halation-v2-5.webp', alt: 'The game on a tablet, held sideways, with a thumb stick at each lower corner and a pause button at the top right.', caption: 'On a tablet, with its touch controls.' },
     ],
     proved: [
@@ -793,20 +793,20 @@ export const projects: ProjectPage[] = [
     shots: [
       { src: '/media/work/meridian-poster.webp', alt: 'The Meridian watch at night in its rose finish, its open movement and tourbillon under a violet sky crossed by ribbons of gold light, a clockwork moth perched on the case', caption: 'The film: the movement is built, runs down, is wound by hand and runs through the night to noon, cut to its music.', slot: 'video', video: '/media/work/meridian-video.mp4' },
       { src: '/media/work/meridian.webp', alt: 'The Meridian movement in its gold case, with its gears, bridges and blue screws, a clockwork moth perched on it, beside a card about how it runs', caption: 'The movement in its case, with the clockwork moth on it.' },
-      { src: '/media/work/meridian-1.webp', alt: 'The Dissected view at night: the movement taken apart into a rising stack of parts, each one labelled, beside the card that explains how the watch runs', caption: 'The Dissected view, with its labelled parts.' },
+      { src: '/media/work/meridian-1.webp', alt: 'The Dissected view at night: the movement taken apart into a rising stack of parts, each one labeled, beside the card that explains how the watch runs', caption: 'The Dissected view, with its labeled parts.' },
       { src: '/media/work/meridian-2.webp', alt: 'A low view across the movement at night, its chapter ring glowing in a spectrum of lume and a clockwork moth perched on the rim', caption: 'The movement at night.' },
       { src: '/media/work/meridian-3.webp', alt: 'A close view of the movement in its rose finish beside the card for the mainspring barrel, which stores the power; here one wind lasts forty seconds', caption: 'A part’s card, from the guided tour.' },
     ],
     proved: [
       { value: '0', label: 'imported models or textures' },
-      { value: '60:1', label: 'gear train, centre wheel to cage' },
+      { value: '60:1', label: 'gear train, center wheel to cage' },
       { value: '555', label: 'instances across 27 parts' },
       { value: 'Live', label: 'wind it yourself', href: 'https://meridian-calibre.vercel.app/' },
     ],
     why: [],
     what: [
       'A browser-native 3D specimen of a fictional hand-wound tourbillon, framed as a plate from a watchmaker’s reference folio. Nothing is imported. Every gear, jewel and texture, and the clockwork moth that lives on the bench, is generated in code. The mechanism runs on its own logic: real tooth counts, driven from a single beat counter. Visitors can wind it, take it apart, tour it part by part, and watch it run down.',
-      'A deterministic kinematic model, not an animation. The escapement, tourbillon and gear train all derive from one integer beat counter at 8 beats per second, and the train is solved backward from the cage by real tooth counts: 60:1 from the centre wheel to the cage, 12:1 between the hands.',
+      'A deterministic kinematic model, not an animation. The escapement, tourbillon and gear train all derive from one integer beat counter at 8 beats per second, and the train is solved backward from the cage by real tooth counts: 60:1 from the center wheel to the cage, 12:1 between the hands.',
       'The whole scene is procedural: 27 parts, 555 instances and 51 PBR material families, with perlage, Geneva stripes and engravings baked to canvas at load, at about a million triangles per frame. Material changes happen per fragment in custom shaders. A re-plating wave sweeps a new finish across the movement from the crown, and a terminator dissolve turns day into night.',
       'The build was spec-driven. I wrote fifteen specification documents with a 41-item acceptance list, an eight-step review ritual that gated each of twelve phases, and an override order for when rules collide. I then added a hidden menu of 23 scripted camera takes, so the page can film its own commercials.',
     ],
@@ -815,8 +815,8 @@ export const projects: ProjectPage[] = [
       { title: 'Wind it, watch it stop', text: 'Hold the crown or press W and the ratchet and click turn. The reserve drains with every beat, and at zero the balance winds down to a stop until it’s wound again.' },
       { title: 'Fully procedural', text: 'No imported models or texture images. Gears are generated from module and tooth count, and surface finishes and engravings are baked to canvas at load.' },
       { title: 'Shader-level transitions', text: 'A re-plating wave swaps Ice, Rhodium and Rose finishes per fragment across the whole movement, and day to night runs as a reversible terminator dissolve into a procedural night sky.' },
-      { title: 'Take it apart', text: 'The Dissected view fans the movement out by layer with labelled leaders. Click any of 27 parts for its card, or take a six-stop guided tour.' },
-      { title: 'A living companion', text: 'A procedurally modelled clockwork moth that perches on moving parts, flies, and reacts to the movement’s state, starring in a 12-second opening film where the watch assembles around it.' },
+      { title: 'Take it apart', text: 'The Dissected view fans the movement out by layer with labeled leaders. Click any of 27 parts for its card, or take a six-stop guided tour.' },
+      { title: 'A living companion', text: 'A procedurally modeled clockwork moth that perches on moving parts, flies, and reacts to the movement’s state, starring in a 12-second opening film where the watch assembles around it.' },
       { title: 'A page that films itself', text: 'A hidden reel menu of 23 scripted takes with a camera director, focus pulls and an on-page pointer that clicks the real controls, all frame-repeatable.' },
     ],
     built: [
