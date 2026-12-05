@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { isRock } from './curve.mjs';
-const PIC = '/Users/brandonchurch/Desktop/portfolio-website-v3/reference/concept/09-parts/09-the-whole-picture-at-1376.jpg';
+const PIC = new URL('../../../../reference/concept/09-parts/09-the-whole-picture-at-1376.jpg', import.meta.url).pathname;
 const load = async (f) => { const { data, info } = await sharp(f).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
 const reader = (im, isPic) => { const sc = isPic ? 1 : im.w / 869; return (px, py) => { const X = Math.round(isPic ? px : (434.5 + (px - 688) * 1.119) * sc), Y = Math.round(isPic ? py : (200 + (py - 437) * 1.119) * sc); const k = (X + Y * im.w) * 3; return [im.data[k], im.data[k + 1], im.data[k + 2]]; }; };
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
