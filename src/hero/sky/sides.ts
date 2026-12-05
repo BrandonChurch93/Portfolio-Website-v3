@@ -1,6 +1,7 @@
 import { stats } from '../../hooks/registry';
 import { SPLAT, TILT, beside, type V3 } from './field';
 import type { SkyPlan } from './index';
+import { sideRoom } from './room';
 
 // The sky beside the board. On a screen wider than the board (2400 px) the sky's own canvas ends at the board's
 // sides, where its box fades into the ground (HeroLab.module.css), and the screen beside it had fourteen small
@@ -17,7 +18,9 @@ import type { SkyPlan } from './index';
 // software at 150%, single rows of the stream and of the world came out a level or more off (Still 286).
 // Nothing is drawn after that: no frame, and nothing to load. The sky tells it when it has been built and when the
 // browser has taken its graphics away (index.ts), and a window made wider or narrower is painted again here.
-// Not with ?fit=1, which has its own sides, and not where the sky's box does not fade.
+// Not where the sky's box does not fade. On a screen short for its width the board is held narrower than the sky's
+// box (FIT in ../board.ts): the stars are measured from the sky's box, which they go on from, and only the block
+// from the board, which it lies on (room.ts).
 
 export interface Sides { paint(p: SkyPlan, s: number, W: number, H: number): void; hide(): void; dispose(): void }
 
@@ -128,13 +131,14 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
   const paint = (p: SkyPlan, s: number, W: number, H: number): void => {
     last = { p, s, W, H };
     const t0 = performance.now();
-    const past = board && page ? (page.getBoundingClientRect().width - board.getBoundingClientRect().width) / 2 : 0;
-    if (!board || !page || !(past > 0) || !wide.matches || board.hasAttribute('data-fit')) { clear(); return; }
-    // How many of the sky's pixels a canvas goes past the board, and how many under the sky's faded side.
+    const room = board && page ? sideRoom(page.getBoundingClientRect().width, board.getBoundingClientRect().width, p.w, wide.matches) : null;
+    if (!board || !page || !room) { clear(); return; }
+    const { past, out } = room;
+    // How many of the sky's pixels a canvas goes past the sky's side, and how many under the sky's faded side.
     const k = W / p.w, N = Math.ceil(past * k - 0.001), F = Math.ceil(FADE * W);
     const plan = [W, H, s, p.w, p.h, p.end, p.u, p.words.x, p.words.y, p.words.rx, p.words.ry, p.glow.x, p.glow.y, p.glow.rx, p.glow.ry, p.moon.x, p.moon.y, p.moon.r, p.moon.with, p.band.x, p.band.y, p.band.rx, p.band.ry, p.band.turn].join(':');
     const key = `${plan}|${N}`;
-    if (key === made) { box.style.left = box.style.right = `${-past}px`; return; }
+    if (key === made) { box.style.left = box.style.right = `${-out}px`; return; }
     if (!kept || kept.key !== plan || kept.reach < past) {
       const reach = Math.ceil(past / 128) * 128;
       kept = { key: plan, reach, ...beside(p, s, reach, FADE * p.w) };
@@ -153,7 +157,7 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     const both = [side(d, n, s, H, -N, N + F, h), side(d, n, s, H, W - F, N + F, h)];
     if (!both[0] || !both[1]) return;
     pair = both as HTMLCanvasElement[];
-    box.style.left = box.style.right = `${-past}px`;
+    box.style.left = box.style.right = `${-out}px`;
     pair.forEach((c, i) => {
       c.style.left = `${i ? past + p.w - F / k : past - N / k}px`;
       c.style.width = `${(N + F) / k}px`;
