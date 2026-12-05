@@ -40,9 +40,12 @@ function Wall() {
 // the middle of the window across and in the middle of the room between the site's bar and the window's foot. In
 // a window too short for that it begins under the bar and the page scrolls (ContactFrame.module.css).
 // A scene takes the wall's place by being given (scene): the block does not know what is behind it and stands
-// where it stood.
+// where it stood. One thing answers to it: with a place of its own behind, the frame is marked (data-placed) and
+// the word stands in the middle over the plate, where on the wall it stands at the plate's left edge (the
+// stylesheet).
 export function ContactFrame({ scene, onTyped, onSent }: Props) {
   const block = useRef<HTMLDivElement>(null), title = `${useId().replace(/:/g, '')}-title`;
+  const placed = scene !== undefined && scene !== null;
   // Whether the screen is wide enough for the lit metal plate. Narrower, the plate is in plain paint (ContactForm).
   const [wide, setWide] = useState(false);
 
@@ -87,8 +90,11 @@ export function ContactFrame({ scene, onTyped, onSent }: Props) {
   }, []);
 
   return (
-    <section className={styles.frame} style={MEASURES} aria-labelledby={title} data-contact-frame="">
-      <div className={styles.scene} data-part="scene" aria-hidden="true">{scene ?? <Wall />}</div>
+    <section
+      className={styles.frame} style={MEASURES} aria-labelledby={title}
+      data-contact-frame="" data-placed={placed ? '' : undefined}
+    >
+      <div className={styles.scene} data-part="scene" aria-hidden="true">{placed ? scene : <Wall />}</div>
       <div ref={block} className={styles.block} data-part="block">
         <h1 id={title} className={styles.word} data-part="title">{contact.title}</h1>
         <ContactForm className={styles.plate} metal={wide} awake onTyped={onTyped} onSent={onSent} />
