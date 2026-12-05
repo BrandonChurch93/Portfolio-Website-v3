@@ -2,6 +2,23 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-04 · What he approved on the preview goes live (Fable, web chat)
+
+- **What it is.** Everything that stood on the preview when he answered its list, in one merge.
+    - Two projects: Galactic War and Snow Globe Seasons, each with its card, its loop, its page and its film. Snow Globe Seasons' words are stand ins, and its Try it out opens the address it runs at today.
+    - No project links to a page that is not on one of his own sites. The nine How it's made links are off `main` until each page stands inside this site, which waits on the preview. Six pictures of The Carcass are saved again without the signed note in their file.
+    - The page is shown whole when a browser takes its graphics away (238, with 373). The wall behind the page of all his work is drawn from three small pictures (70). The fine stars reach both edges of a very wide screen (23). An iPad 1024 wide shows two cards to a row, and the top bar keeps its row (Still 178). In a short, wide window the first screen ends at the land's front edge (pick 10, held at 12.9 percent).
+    - The lighter band behind the title WORK takes the way called own (361).
+    - Mends: five for keyboard and screen reader users and for a contrast theme (399, 400, 401, 409, 410), two for Firefox (418, 419), two small ones (357, 235).
+    - The rocket's fire has a pale heart with shock diamonds, and the sand it blows up reads as dust lit by the fire. The things on the desk in Skills rest on it.
+    - The www address in the page tags, the title of a missing page, Micro-Interactions Library's year.
+    - The page of all his work is called Work: in its title, in the foot of every page and on a project's way back to it.
+- **What Brandon said.** Dec 4, 4:59 PM: "Just reviewed the link that says preview, waiting to approve and I approve everything here all that can go on the live site." Of the page's name, in the same message: "I noticed that the title still says all work. I thought I approved changing it to work?" He had, on Dec 3 at 11:36 PM: "I'll go with your recommendations on those two decisions", one of the two being "Rename: Work".
+- **Proved before the merge.** `npm test` and a build on this very tree. By a helper on a test machine, the approved pieces beside the tree before them, the home page at 2560 by 1440, three turns each in alternation: the loader lifts at a median of 36.0 s against 36.6 s, 110 requests on both, 3,051 bytes more, no error and the arrival whole in every turn.
+- **Open, and told to him.** On a phone in Safari's engine, on a test machine that draws without a graphics card, the page of all his work stopped answering in 6 of 31 openings with the approved pieces and in 1 of 29 without them. That leans one way and does not settle it, the cause is not found, and a real iPhone is not measured. He is asked for one look on his own iPhone, and a count piece by piece follows.
+- **Not in this merge.** What reached the preview after the list he answered: Solar System Fly-Through's new card, the nine How it's made pages inside this site, and the new cards of The Carcass and Halation v2. They wait for his yes.
+- **Undo.** Revert this merge.
+
 ## 2026-12-04 · The new look is what every visitor sees (Fable, web chat)
 
 - **What it is.** A page with no switch in its address draws the new look whole: the world of picture D under the deep sky. Until now it showed only with `?look=d&sky=deep`. `?look=was` draws the site as it stood, for a look back. The picture a shared link to the home page shows is taken again in the new look.

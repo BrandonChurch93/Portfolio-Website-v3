@@ -24,8 +24,11 @@ const ROWS = [0, 1];
 // (src/metal/wake.ts). A row the stream is not on does nothing when a category is picked. All of that only with the
 // blanks on (BLANKS in src/config/site.ts, or ?blanks=1): off, every card shows from the start, and a card the stream
 // is not on changes by a plain fade in its row's turn.
-// Software's cards are the live site's. The cards for the other three categories are stand ins, and the page says
-// so. The category bar's look and the button are stand ins too. ?ui=0 hides the label.
+// The bar shows each category that holds a project, and every card is a real project (BAR in
+// src/content/work.ts). A project may stand in more than one category, and so be on the page more than once, in
+// one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
+// runs by the first category's cards there, which lie hidden in those places (WorkLab.module.css).
+// The category bar's look and the button are stand ins. ?ui=0 hides the label.
 // On a page with more sections than this one (hub), it lays itself out and hands the hub its things, and the hub
 // mounts the one stream for all of them.
 // under says the hero stands over it there, so it keeps only the room the stream needs to fall from the city.
@@ -65,7 +68,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
         <header className={styles.head}>
           <p className={styles.label}>Study 10 · the stream through Work</p>
           <h1 className={styles.name}>Pick a category</h1>
-          <p className={styles.note}>Software&rsquo;s four cards are the live site&rsquo;s. The cards for Games, 3D art and Photography are stand ins: nothing on them is real. The category bar&rsquo;s look and the button are stand ins too.</p>
+          <p className={styles.note}>Every card is a real project, and a project may stand in more than one category. The category bar&rsquo;s look and the button are stand ins.</p>
         </header>
       )}
       <section id="work" className={styles.section} aria-labelledby="work-title">

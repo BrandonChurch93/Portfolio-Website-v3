@@ -77,9 +77,12 @@
   color: var(--text-2);
 }
 
+/* One row of names, however many categories show: each takes the room its letters need and an even share of what
+   the bar has left. */
 .bar {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   width: min(var(--grid), 42rem);
   min-height: 3.5rem;
   margin-top: clamp(1.5rem, 3vw, 2rem);
@@ -91,7 +94,9 @@
 
 .category {
   min-height: var(--touch);
-  padding: 0 var(--space-2);
+  /* The least room a name keeps at its sides. On a phone it is less, so that five names stand in the row, and
+     what the bar has left is shared out among them as before. */
+  padding: 0 clamp(0.2rem, 1.1vw, var(--space-2));
   border: 0;
   background: none;
   /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
@@ -100,16 +105,27 @@
   font-size: clamp(0.625rem, 2.6vw, var(--step--1));
   letter-spacing: var(--track-label);
   text-transform: uppercase;
+  /* A name of several words stays on one line (Films in Code). */
+  white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur-1) var(--ease-settle);
 }
 
-/* Narrower than 320 px (a folded phone's cover) the four words are wider than their bar, and the last ran over its
-   rim. They close up until they fit. */
+/* A small phone (under 360 px wide). Five names, one of them three words long, stood little further from each
+   other than the words of that one stand from one another. The letters stand closer, and the words of a name
+   closer still, so the names read apart. */
+@media (max-width: 359.98px) {
+  .category {
+    letter-spacing: 0.04em;
+    word-spacing: -0.15em;
+  }
+}
+
+/* Narrower than 320 px (a folded phone's cover) the words are wider than their bar, and the last ran over its
+   rim. The letters are a size smaller there, so the row fits. */
 @media (max-width: 319.98px) {
   .category {
-    padding: 0 var(--space-1);
-    letter-spacing: 0.04em;
+    font-size: 0.5625rem;
   }
 }
 
@@ -303,6 +319,37 @@
     --least: 18.125rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
   }
+}
+
+/* The way to his photography: one small line under the closing line and its button, near the foot of the page (his
+   thought of Dec 2, "a hidden bonus"). Quiet: the letters of the page's small labels in the tone of the count,
+   copper under the cursor. */
+.also {
+  margin: 0;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.alsoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--touch);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-2);
+  transition: color var(--dur-1) var(--ease-settle);
+}
+
+.alsoLink:hover {
+  color: var(--copper-light);
+}
+
+.alsoLink:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 .closeLine {

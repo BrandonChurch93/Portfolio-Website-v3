@@ -1,4 +1,4 @@
-import { catalog, type WorkItem } from './work';
+import { catalog, stood, type WorkItem } from './work';
 
 // A project's own page (BRIEF.md, Open 33). Two kinds. A case study, for software and games: a viewer with the
 // video and the pictures at the top beside a summary, then the problem, what was built, the decisions, and what
@@ -878,22 +878,29 @@ export const projects: ProjectPage[] = [
 
 export const STAND_IN_WORD = STAND_IN;
 
-// Whether a page belongs to a category that is all stand ins: such a page is for judging the layout, and is kept
+// Whether a page is a stand in's (stood, src/content/work.ts): such a page is for judging the layout, and is kept
 // out of the sitemap and away from search engines.
-export const standsIn = (slug: string): boolean => !!catalog.flatMap((c) => c.items).find((i) => i.slug === slug)?.standIn;
+export const standsIn = (slug: string): boolean => stood.some((i) => i.slug === slug);
 
 // A project's page with the card it belongs to, and the projects before and after it.
 // The way on passes over stand ins (number 370: the yes of Dec 1 of the chat he keeps his projects in, given in his
 // place and his to overturn). A stand in with no page of its own opens the page of all his work, which under a
 // project's name is a dead end for a visitor. So on a real project's page the two are the nearest real projects in
 // its own category, and where that holds fewer than three, the nearest real projects in the whole order of the page
-// of all his work. A stand in's own page keeps the cards of its category beside it, stand ins among them, as it had.
+// of all his work.
+// A project may stand in more than one category (his word of Dec 3). Its own is the first of them in the bar's
+// order, and the whole order holds it once, at its first place.
+// A stand in's page has no card on the site since Dec 4 (stood, src/content/work.ts), so nothing stands before or
+// after it: it shows no way on.
 // scripts/check-way-on.mjs holds every page to this in npm test.
 export function projectOf(slug: string): { page: ProjectPage; item: WorkItem; prev: WorkItem | null; next: WorkItem | null } | null {
   const page = projects.find((p) => p.slug === slug);
+  const alone = stood.find((i) => i.slug === slug);
+  if (page && alone) return { page, item: alone, prev: null, next: null };
   const own = catalog.find((c) => c.items.some((i) => i.slug === slug))?.items ?? [];
   const real = (items: WorkItem[]) => items.filter((i) => !i.standIn);
-  const among = own.find((i) => i.slug === slug)?.standIn ? own : real(own).length > 2 ? real(own) : real(catalog.flatMap((c) => c.items));
+  const once = (items: WorkItem[]) => items.filter((item, at) => items.findIndex((i) => i.slug === item.slug) === at);
+  const among = real(own).length > 2 ? real(own) : once(real(catalog.flatMap((c) => c.items)));
   const at = among.findIndex((i) => i.slug === slug);
   if (!page || at < 0) return null;
   // The way on goes round, so three or more always have a project before and one after.
