@@ -17,6 +17,7 @@ import { Carried } from './ending';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
+import { useSwitch } from './useSwitch';
 import { WorkCard } from './WorkCard';
 import styles from './AllWork.module.css';
 
@@ -60,6 +61,8 @@ export function AllWork({ look = null }: { look?: Look | null }) {
 
   // The sub category picked within the category, or none: everything in it.
   const [sub, setSub] = useState<string | null>(null);
+  // The change is moved (./useSwitch.ts): the cards that show step back at the press and go, and the new ones come.
+  const change = useSwitch(page, category, sub, next);
   const now = catalog[category], shown = sub ? now.items.filter((i) => i.subs?.includes(sub)) : now.items, n = shown.length;
   // Back, Forward and a reload show what the visitor left: the category, the sub category and where the page stood
   // (./chosen.ts). The page arrives as the server wrote it, with the first category, and what its entry holds
@@ -116,15 +119,15 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   }, [category, sub]);
   // The last press is the one that counts: the category that shows, or one of its sub categories, takes back a
   // pick that is still being made. A press on the category that shows puts it back to all of it, as before.
-  // A phone or an iPad changes as before, at the press, and nothing is made behind: for the moment of a change
+  // A phone or an iPad sends its cards off at the press and makes nothing behind: for the moment of a change
   // the page holds both sets of cards, and what that costs an iPad's memory cannot be measured on a test machine
   // (scripts/mem.mjs reads Safari's engine on a Mac alone). Asked at the press, never while the page is drawn.
   const pick = (index: number) => {
-    if (handheld()) { setCategory(index); setSub(null); return; }
+    if (handheld()) { change.after(index, null, () => { setCategory(index); setSub(null); }); return; }
     setNext(index === category ? null : index);
-    if (index === category) setSub(null);
+    if (index === category) change.after(category, null, () => setSub(null));
   };
-  const pickSub = (name: string | null) => { setNext(null); setSub(name); };
+  const pickSub = (name: string | null) => { setNext(null); change.after(category, name, () => setSub(name)); };
 
   // The picked category takes the place of the one that shows when each of its cards near the screen is whole:
   // its plate made and its picture read. Never later than the first frame that starts HOLD after the press.
@@ -153,6 +156,8 @@ export function AllWork({ look = null }: { look?: Look | null }) {
       // on their next frame.
       if (read && !near.some((card) => card.plate?.dataset.state === 'loading')) whole++;
       if (whole <= 2 && performance.now() - from < HOLD) return;
+      // The cards that show go first, and the change is made when they are gone.
+      if (!change.leave()) return;
       over = true;
       flushSync(() => { setCategory(next); setSub(null); setNext(null); });
     };
@@ -173,13 +178,13 @@ export function AllWork({ look = null }: { look?: Look | null }) {
       </header>
       <div ref={bar} className={styles.bar} role="group" aria-label="Categories" data-stands="">
         {catalog.map((cat, index) => (
-          <button key={cat.name} type="button" className={styles.category} aria-pressed={(next ?? category) === index} onClick={() => pick(index)}>{cat.name}</button>
+          <button key={cat.name} type="button" className={styles.category} aria-pressed={(next ?? change.lit.category) === index} onClick={() => pick(index)}>{cat.name}</button>
         ))}
       </div>
       {now.subs && (
         <div className={styles.subs} role="group" aria-label={`${now.name}, ${allWork.subs}`}>
           {[null, ...now.subs].map((name) => (
-            <button key={name ?? 'all'} type="button" className={styles.sub} aria-pressed={sub === name} onClick={() => pickSub(name)}>{name ?? allWork.all}</button>
+            <button key={name ?? 'all'} type="button" className={styles.sub} aria-pressed={change.lit.sub === name} onClick={() => pickSub(name)}>{name ?? allWork.all}</button>
           ))}
         </div>
       )}
