@@ -213,6 +213,13 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   .scores th, .scores td, .mini th, .mini td { display: block; padding: 2px 0; border: 0; }
   .scores td::before, .mini td::before { content: attr(data-label) ': '; color: var(--muted); font: 500 12px/1.3 var(--label); letter-spacing: 0.1em; text-transform: uppercase; }
 }
+/* A narrow phone. The picture's size is 111 px wide at 20 px, and its box is 110 px on a screen of 344: the size
+   parted after its x on every screen narrower than 346 px. It is now held whole (index.html). Under 350 px the
+   four figures come down together as the screen narrows, to 17.3 px at 320 and 13.7 px at 280, which leaves the
+   size 2 px or more to spare in its box at every width. */
+@media (max-width: 349.98px) {
+  .facts dd { font-size: calc(9vw - 11.5px); }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .btn { transition: none; }

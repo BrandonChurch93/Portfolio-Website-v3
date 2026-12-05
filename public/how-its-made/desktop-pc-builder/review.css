@@ -1443,6 +1443,22 @@ figcaption b {
   }
 }
 
+/* A phone. The picture's size is the widest of the four figures: 129 px at this size, in a box that was 127 px
+   wide on a screen of 390 and 92 on one of 320. So the size parted after its multiplication sign, on every screen
+   narrower than 394 px. The size is now held whole (index.html). Each fact gives its figure 8 px of the room at
+   each side, which keeps the figures at their size down to a screen of 368. Narrower than that the four come down
+   together as the screen narrows, to 14.4 px at 320 and 11.6 px at 280, which leaves the size 2 px or more to
+   spare in its box at every width. */
+@media (max-width: 420px) {
+  .fact {
+    padding-inline: 16px;
+  }
+
+  .fact b {
+    font-size: min(1.1rem, 6.8vw - 7.4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

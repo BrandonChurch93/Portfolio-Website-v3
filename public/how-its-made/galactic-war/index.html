@@ -113,6 +113,14 @@ footer.wrap { margin-top: 80px; padding-top: 24px; padding-bottom: 56px; border-
   .play svg { width: 22px; height: 22px; }
   .status { bottom: 12px; font-size: 13px; }
 }
+/* A narrow phone. The frame's size is 122 px wide at 20 px, and its box is 121 px on a screen of 344: the size
+   parted after its multiplication sign on every screen narrower than 346 px. It is now held whole. Under 350 px
+   the five figures come down together as the screen narrows, to 17.5 px at 320 and 14.3 px at 280, which leaves
+   the size 2 px or more to spare in its box at every width. The two columns stay equal whatever a cell holds. */
+@media (max-width: 349.98px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts b { font-size: calc(8.2vw - 8.7px); }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .play, .bar { transition: none; } }
 </style>
 </head>
@@ -135,7 +143,7 @@ footer.wrap { margin-top: 80px; padding-top: 24px; padding-bottom: 56px; border-
   <ul class="facts">
     <li><b>2 min 17 s</b><span>running time</span></li>
     <li><b>39 shots</b><span>in seven scenes</span></li>
-    <li><b>3840 × 2160</b><span>master frame size</span></li>
+    <li><b>3840&nbsp;×&nbsp;2160</b><span>master frame size</span></li>
     <li><b>60 a second</b><span>8,222 frames in all</span></li>
     <li><b>No words</b><span>the music carries it</span></li>
   </ul>
