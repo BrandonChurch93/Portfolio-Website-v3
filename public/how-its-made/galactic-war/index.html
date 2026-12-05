@@ -124,7 +124,7 @@ footer.wrap { margin-top: 80px; padding-top: 24px; padding-bottom: 56px; border-
   <p class="lede">Two fleets, one dying star, no words. A film cut to its music, bar by bar.</p>
 
   <div class="player">
-    <video id="film" playsinline preload="none" controlsList="nofullscreen nodownload" disablepictureinpicture poster="img/poster.jpg"></video>
+    <video id="film" aria-label="Galactic War, the film" playsinline preload="none" controlsList="nofullscreen nodownload" disablepictureinpicture poster="img/poster.jpg"></video>
     <button class="cover" id="cover" type="button" aria-label="Play the film" style="background-image:url(img/poster.jpg)">
       <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5v17L20 12z"/></svg></span>
       <span class="status" id="status">Play the film · 2 min 17 s · with sound</span>
@@ -262,6 +262,7 @@ footer.wrap { margin-top: 80px; padding-top: 24px; padding-bottom: 56px; border-
     film.controls = true;
     cover.hidden = true;
     cover.style.display = 'none';
+    film.focus({ preventScroll: true }); /* the keyboard goes to the film, so Space pauses it */
     var p = film.play();
     if (p && p.catch) p.catch(function () {});
   }
