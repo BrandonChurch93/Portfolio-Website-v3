@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
 import { BOARD, CITY, CX, FIT, SKY, WORDS, WORK, WORLD } from '../../hero/board';
+import { mountDepth } from '../../hero/depth';
 import type { HeroStage } from '../../hero/stage';
 import { HOST, isDrawn, isNewLook } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
@@ -105,6 +106,12 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     });
     return () => { gone = true; if (world.current === made) world.current = null; made?.dispose(); };
   }, [wide, flat]);
+
+  // What lies behind the world answers the pointer (src/hero/depth.ts). The world and his words are not moved.
+  useEffect(() => {
+    if (!wide || !board.current || !sky.current || !city.current) return;
+    return mountDepth(board.current, sky.current, beside.current, city.current);
+  }, [wide]);
 
   // The sky is planned from where the page has put the words and the world.
   useEffect(() => {

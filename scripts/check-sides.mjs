@@ -66,7 +66,13 @@ check('sides.ts leaves by the three widths alone: it asks sideRoom and reads no 
 // A canvas of its own height in a box of its own is rounded to whole pixels apart from the sky's. Under a held
 // board the sky's rows are not its box's, and at 2560 by 1300 at 2 the stars beside stood up to 0.9 of a pixel
 // under the sky's own. Each canvas has the sky's rows and the sky's height.
-check("sides.ts makes each canvas as tall as the sky's own, rows and height: the two are rounded as one", /side\(d, n, s, H, -N, N \+ F, H\)/.test(sides) && /side\(d, n, s, H, W - F, N \+ F, H\)/.test(sides) && /c\.style\.height = '100%'/.test(sides), 'a canvas has rows or a height of its own');
+check("sides.ts makes each canvas as tall as the sky's own, rows and height: the two are rounded as one", /side\(d, n, s, H, -N - E, N \+ E \+ F, H\)/.test(sides) && /side\(d, n, s, H, W - F, N \+ E \+ F, H\)/.test(sides) && /c\.style\.height = '100%'/.test(sides), 'a canvas has rows or a height of its own');
+
+// Where the first screen's depth is on, the sky and these stars go to either side with the pointer as one sheet
+// (src/hero/depth.ts). Each canvas is painted wider at the screen's edge by the sheet's reach, and that reach is
+// read from the one number the sheet is slid by, so the two cannot come apart and bare the screen's edge.
+const depth = readFileSync(path.join(root, 'src/hero/depth.ts'), 'utf8');
+check("sides.ts paints each canvas wider at the screen's edge by the reach depth.ts slides the sky by, and depth.ts slides the block's canvases with the sky", /\bE = depthWanted\([^;]*DEPTH\.sky\.x/.test(sides) && /-N - E, N \+ E \+ F/.test(sides) && /W - F, N \+ E \+ F/.test(sides) && /beside\.children/.test(depth) && /by: DEPTH\.sky\b/.test(depth), 'the canvases are not painted by the sky\'s reach, or are not slid with it');
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
