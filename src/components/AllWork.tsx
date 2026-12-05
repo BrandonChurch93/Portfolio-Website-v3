@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom';
 import type { Look } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import { HOME } from '../config/site';
-import { allWork, PHOTOGRAPHY_PAGE, photography } from '../content/site-pages';
+import { allWork, PHOTOGRAPHY_LINKED, PHOTOGRAPHY_PAGE, photography } from '../content/site-pages';
 import { catalog, standIns } from '../content/work';
 import { clock } from '../world/clock';
 import { handheld } from '../world/device';
@@ -135,7 +135,8 @@ export function AllWork({ look = null }: { look?: Look | null }) {
         <p className={styles.closeLine} data-casts="">{allWork.close.line}</p>
         <MetalButton label={allWork.close.button} variant="primary" href={`${HOME}#contact`} />
       </section>
-      <p className={styles.also}><Carried href={PHOTOGRAPHY_PAGE} className={styles.alsoLink}>{photography.link} <span aria-hidden="true">→</span></Carried></p>
+      {/* Drawn once his photographs are in (PHOTOGRAPHY_LINKED, src/content/site-pages.ts). */}
+      {PHOTOGRAPHY_LINKED && <p className={styles.also}><Carried href={PHOTOGRAPHY_PAGE} className={styles.alsoLink}>{photography.link} <span aria-hidden="true">→</span></Carried></p>}
     </main>
     <SiteFoot here="work" />
     </>
