@@ -88,10 +88,13 @@
 
 /* The words sit over the stream's canvas, which draws the bar itself. */
 .category {
+  /* The room a name keeps at each side. One token: its padding and its press area (below) are both measured from
+     it, so the two cannot part where a narrower screen sets less. */
+  --side-room: var(--space-2);
   position: relative;
   z-index: 4;
   min-height: var(--touch);
-  padding: 0 var(--space-2);
+  padding: 0 var(--side-room);
   border: 0;
   background: none;
   /* A tone lighter than the quietest text, the one a card's foot has (.go in WorkCard.module.css): the stream lights
@@ -108,6 +111,33 @@
   /* A press knocks the bar, and the words go with it (src/stream/surge.ts). */
   translate: 0 var(--knock, 0px);
   transition: color var(--dur-1) var(--ease-settle);
+}
+
+/* On a phone a name is as wide as its word, and the two shortest (AI, 3D) are about 24 px wide at 390 and 18 at
+   320: less than the 44 px a finger's target is to have. So a press also lands beside a name, as far as makes
+   44 px, and never on another name's letters.
+   Toward the name after, the area runs on to that name's box and no further: that box comes later in the row, so
+   it lies over the area, side room and all.
+   Toward the name before, the area lies over that name's box, so it is kept short: one side room (the name before
+   keeps as much after its last letter) and 2 px of the gap. Five names stand at least 2.9 px apart from 280 px
+   wide up (measured at every width to 430), so a pixel and more stays clear of the letters. A sixth name wants
+   that gap measured again.
+   Nothing is drawn there and nothing moves, as on the thumbnails (Viewer.module.css). A name 44 px wide or more
+   is its own target. */
+.category::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: min(0px, calc((100% - var(--touch)) / 2));
+  left: max(calc(-1 * (var(--side-room) + 2px)), min(0px, calc((100% - var(--touch)) / 2)));
+}
+
+/* The last name takes nothing toward the name before it. Nothing stands after it, so its other side is free; and
+   the gap before it is all the room the name before has on that side, which is the shorter of the two (3D beside
+   Games). So AI and 3D come to the same width. */
+.category:last-child::before {
+  left: 0;
 }
 
 .category:hover {
@@ -294,7 +324,7 @@
   }
 
   .category {
-    padding: 0 clamp(0.3rem, 1.3vw, 0.9rem);
+    --side-room: clamp(0.3rem, 1.3vw, 0.9rem);
     font-size: clamp(0.5625rem, 2.78vw, var(--step--1));
   }
 
@@ -349,7 +379,7 @@
 @media (max-width: 519.98px) {
   .bar:has(> .category:nth-child(6)) .category {
     --track-label: 0.04em;
-    padding: 0 clamp(0.2rem, 0.85vw, 0.9rem);
+    --side-room: clamp(0.2rem, 0.85vw, 0.9rem);
     word-spacing: -0.2em;
   }
 }
@@ -357,7 +387,7 @@
 /* A small phone (narrower than 375 px): each name keeps the least room at its sides. */
 @media (max-width: 374.98px) {
   .category {
-    padding: 0 0.2rem;
+    --side-room: 0.2rem;
   }
 }
 
@@ -414,7 +444,7 @@
 
   .category {
     --track-label: 0.02em;
-    padding: 0 0.15rem;
+    --side-room: 0.15rem;
     font-size: clamp(0.5rem, 2.78vw, var(--step--1));
   }
 }

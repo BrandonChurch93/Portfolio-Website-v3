@@ -107,9 +107,13 @@
   color: var(--copper-light);
 }
 
+/* What is wrong is in larger type than the name. Its line is given no height, so it stands on the name's line by
+   the feet of its letters and makes that line no taller: with a height of its own it did, and what was under it
+   moved. */
 .cap > em {
   font-style: normal;
   font-size: max(calc(var(--u) * 12), 11px);
+  line-height: 0;
   white-space: nowrap;
   color: var(--flame);
 }
@@ -194,7 +198,9 @@
   margin-inline: 0;
 }
 
-.send:disabled {
+/* While a message sends, the pointer says so. The button is not disabled then: it says it is busy and keeps the
+   focus (MetalButton.tsx), so it is found by what it says. Named twice, to stand over the button's own pointer. */
+.send.send[aria-disabled='true'] {
   cursor: progress;
 }
 
@@ -274,9 +280,12 @@
   color: color-mix(in srgb, var(--text-2) 62%, var(--text-3));
 }
 
-.based[data-failed] {
+/* What went wrong is said in the page's own type, larger than his city's. It is in a part of its own whose line
+   has no height, so the line it stands on is as tall as his city's and nothing over it is lifted. */
+.based[data-failed] > span {
   font-family: var(--font-body);
   font-size: max(calc(var(--u) * 12.5), 12px);
+  line-height: 0;
   letter-spacing: 0;
   text-transform: none;
   color: var(--flame);

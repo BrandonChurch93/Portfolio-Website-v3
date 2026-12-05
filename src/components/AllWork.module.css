@@ -93,10 +93,14 @@
 }
 
 .category {
+  /* The press area (below) is placed from this box. */
+  position: relative;
   min-height: var(--touch);
   /* The least room a name keeps at its sides. On a phone it is less, so that five names stand in the row, and
-     what the bar has left is shared out among them as before. */
-  padding: 0 clamp(0.2rem, 1.1vw, var(--space-2));
+     what the bar has left is shared out among them as before. One token: the padding and the press area are both
+     measured from it. */
+  --side-room: clamp(0.2rem, 1.1vw, var(--space-2));
+  padding: 0 var(--side-room);
   border: 0;
   background: none;
   /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
@@ -109,6 +113,37 @@
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur-1) var(--ease-settle);
+}
+
+/* On a phone the two shortest names (AI, 3D) are narrower than the 44 px a finger's target is to have: about 41 px
+   at 390 wide, 35.6 at 360, 29.8 at 320. The names' boxes touch here, so there is no gap to take. A strip at each
+   side of a short name takes the press instead: on the edge of the neighbour's box, as far as makes 44 px and no
+   further in than the least room a name keeps at its sides. Every name's letters stand at least that far inside
+   its box, so no press on a letter is taken. The strips lie over the neighbours' boxes, so they are one step up.
+   A strip is outside its own name's box and a name 44 px wide or more has none, so no name covers its neighbour's
+   strip. No word moves and nothing is drawn. */
+.category::before,
+.category::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: clamp(0px, calc((var(--touch) - 100%) / 2), var(--side-room));
+}
+
+.category::before {
+  right: 100%;
+}
+
+.category::after {
+  left: 100%;
+}
+
+/* The last name takes nothing toward the name before it, as on the home page's bar. Under 293 px wide Games is
+   short as well, and 3D and Games would each answer on a sliver of the other's edge. */
+.category:last-child::before {
+  width: 0;
 }
 
 /* A small phone (under 360 px wide). Five names, one of them three words long, stood little further from each
