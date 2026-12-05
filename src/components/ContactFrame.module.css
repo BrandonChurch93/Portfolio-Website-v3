@@ -83,6 +83,14 @@
   color: var(--text);
 }
 
+/* With a place of its own behind the block (a scene given: ContactFrame.tsx marks the frame), the word stands in
+   the middle over the plate, under the middle of the place. The room the letter spacing leaves after the last
+   letter is put before the first one too, so it is the letters that stand in the middle and not their box. */
+.frame[data-placed] .word {
+  padding-left: 0.04em;
+  text-align: center;
+}
+
 /* Where the form's plate stands: under the word. Named twice, as wherever a class is handed to another part: the
    plate's own class says how it is placed too (ContactForm.module.css). */
 .plate.plate {
