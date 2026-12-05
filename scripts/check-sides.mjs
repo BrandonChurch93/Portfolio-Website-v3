@@ -63,6 +63,10 @@ for (const [name, page, board, sky, wide, want] of SCREENS) {
 // The fault of Dec 4 was a mark read from the board. sides.ts asks the rule, and reads no mark.
 const sides = readFileSync(path.join(root, 'src/hero/sky/sides.ts'), 'utf8');
 check('sides.ts leaves by the three widths alone: it asks sideRoom and reads no mark from the page', /\bsideRoom\(/.test(sides) && !/hasAttribute|data-fit/.test(sides), 'it reads a mark, or does not ask sideRoom');
+// A canvas of its own height in a box of its own is rounded to whole pixels apart from the sky's. Under a held
+// board the sky's rows are not its box's, and at 2560 by 1300 at 2 the stars beside stood up to 0.9 of a pixel
+// under the sky's own. Each canvas has the sky's rows and the sky's height.
+check("sides.ts makes each canvas as tall as the sky's own, rows and height: the two are rounded as one", /side\(d, n, s, H, -N, N \+ F, H\)/.test(sides) && /side\(d, n, s, H, W - F, N \+ F, H\)/.test(sides) && /c\.style\.height = '100%'/.test(sides), 'a canvas has rows or a height of its own');
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);

@@ -282,7 +282,7 @@ export const more: WorkItem[] = [
     name: 'Cyberpunk Car Showcase',
     kind: 'Procedural Short Film',
     year: '2026',
-    line: 'A 46 second film of a mid-engined supercar alone on a rooftop car park at night, in heavy rain, in a neon city. Nothing is filmed: every frame is computed in code, and the water on the deck jumps to 175 measured bass hits.',
+    line: 'A 46 second film of a mid-engine supercar alone on a rooftop parking deck at night, in heavy rain, in a neon city. Nothing is filmed: every frame is computed in code, and the water on the deck jumps to 175 measured bass hits.',
     tags: ['WebGL', 'Rain Physics', 'Music Sync'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
