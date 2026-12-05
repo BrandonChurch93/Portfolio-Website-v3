@@ -1,4 +1,5 @@
 import { stats } from '../../hooks/registry';
+import { DEPTH, depthWanted } from '../depth';
 import { SPLAT, TILT, beside, type V3 } from './field';
 import type { SkyPlan } from './index';
 import { sideRoom } from './room';
@@ -21,12 +22,15 @@ import { sideRoom } from './room';
 // Not where the sky's box does not fade. On a screen short for its width the board is held narrower than the sky's
 // box (FIT in ../board.ts): the stars are measured from the sky's box, which they go on from, and only the block
 // from the board, which it lies on (room.ts).
+// Where the first screen's depth is on (../depth.ts) the sky and these go a little to either side with the pointer,
+// as one sheet. So each canvas is painted that much wider at the screen's edge, with the stars that stand there, and
+// the block cuts it off at the edge: the side the sheet has left is never bare.
 
 export interface Sides { paint(p: SkyPlan, s: number, W: number, H: number): void; hide(): void; dispose(): void }
 
 // The stylesheet's two numbers (HeroLab.module.css): the screen the sky's box fades on, and how far in from each
 // of its sides, as a share of its width.
-const WIDE = '(min-width: 2401px)', FADE = 0.09;
+const WIDE = DEPTH.wide, FADE = 0.09;
 
 // The sky's shaders' own sums (shaders.ts): a gaussian's light over the whole of one pixel, and the grain.
 const erf1 = (x: number): number => { const x2 = x * x, e = Math.sqrt(1 - Math.exp((-x2 * (1.2732395 + 0.147 * x2)) / (1 + 0.147 * x2))); return x < 0 ? -e : e; };
@@ -134,25 +138,27 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     const room = board && page ? sideRoom(page.getBoundingClientRect().width, board.getBoundingClientRect().width, p.w, wide.matches) : null;
     if (!board || !page || !room) { clear(); return; }
     const { past, out } = room;
-    // How many of the sky's pixels a canvas goes past the sky's side, and how many under the sky's faded side.
+    // How many of the sky's pixels a canvas goes past the sky's side, and how many under the sky's faded side. And
+    // how many more past the screen's edge, for the sheet to slide by: a pixel over, for the whole pixel it is slid to.
     const k = W / p.w, N = Math.ceil(past * k - 0.001), F = Math.ceil(FADE * W);
+    const E = depthWanted(new URLSearchParams(location.search)) ? Math.ceil(DEPTH.sky.x * p.u * k) + 1 : 0;
     const plan = [W, H, s, p.w, p.h, p.end, p.u, p.words.x, p.words.y, p.words.rx, p.words.ry, p.glow.x, p.glow.y, p.glow.rx, p.glow.ry, p.moon.x, p.moon.y, p.moon.r, p.moon.with, p.band.x, p.band.y, p.band.rx, p.band.ry, p.band.turn].join(':');
-    const key = `${plan}|${N}`;
+    const key = `${plan}|${N}|${E}`;
     if (key === made) { box.style.left = box.style.right = `${-out}px`; return; }
-    if (!kept || kept.key !== plan || kept.reach < past) {
-      const reach = Math.ceil(past / 128) * 128;
+    if (!kept || kept.key !== plan || kept.reach < past + E / k) {
+      const reach = Math.ceil((past + E / k) / 128) * 128;
       kept = { key: plan, reach, ...beside(p, s, reach, FADE * p.w) };
     }
     const d = kept.data, n = kept.count;
     clear();
     lit = 0;
-    const both = [side(d, n, s, H, -N, N + F, H), side(d, n, s, H, W - F, N + F, H)];
+    const both = [side(d, n, s, H, -N - E, N + E + F, H), side(d, n, s, H, W - F, N + E + F, H)];
     if (!both[0] || !both[1]) return;
     pair = both as HTMLCanvasElement[];
     box.style.left = box.style.right = `${-out}px`;
     pair.forEach((c, i) => {
-      c.style.left = `${i ? past + p.w - F / k : past - N / k}px`;
-      c.style.width = `${(N + F) / k}px`;
+      c.style.left = `${i ? past + p.w - F / k : past - (N + E) / k}px`;
+      c.style.width = `${(N + E + F) / k}px`;
       // The sky's own rows in the sky's own height (the block's is the sky's box's). The browser rounds each box to
       // whole pixels on its own, and where the sky's rows are not its box's (the board held) a lower canvas in a
       // lower box can be rounded the other way: a row off at its foot, its stars under the sky's. As tall as the
@@ -168,7 +174,7 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     page.setAttribute('data-beside', '');
     if (hooked) {
       stats.skySides = lit;
-      stats.skySidesPx = 2 * (N + F) * H;
+      stats.skySidesPx = 2 * (N + E + F) * H;
       stats.skySidesMs = performance.now() - t0;
     }
   };

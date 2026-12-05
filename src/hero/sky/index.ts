@@ -162,7 +162,9 @@ function mountLive(host: HTMLElement, plan: () => SkyPlan, keep: boolean, beside
   // The deep sky (deep.ts), with ?sky=deep: its stars with the things to find among them and its gas, each a picture
   // drawn once, and the pointer's pools, a few numbers a frame. mark is those numbers as one, so a pointer at rest
   // asks for no frame of its own. A handheld keeps today's sky.
-  const pointer = !still && !handheld() && isDeep(new URLSearchParams(location.search)) ? follow(host) : null;
+  // The pointer is read against the canvas and not its box: the first screen's depth slides the one inside the other
+  // (../depth.ts), and the reveal is to open where the pointer is on the sky as it is drawn.
+  const pointer = !still && !handheld() && isDeep(new URLSearchParams(location.search)) ? follow(canvas) : null;
   let deep: { star: Prog; find: Prog; found: Prog; smudge: Prog; lay: Prog; gas: Prog; show: Prog; spark: Prog } | null = null, plate: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null, plateH = 1, pools: Pool[] = [], mark = 0;
   let gas: { fb: WebGLFramebuffer; tex: WebGLTexture } | null = null, gasW = 1, gasH = 1, gasG = 1;
   const pooled = new Float32Array((DEEP.pools + 1) * 3);
