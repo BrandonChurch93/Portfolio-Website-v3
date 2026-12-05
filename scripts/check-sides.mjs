@@ -72,7 +72,7 @@ check("sides.ts makes each canvas as tall as the sky's own, rows and height: the
 // (src/hero/depth.ts). Each canvas is painted wider at the screen's edge by the sheet's reach, and that reach is
 // read from the one number the sheet is slid by, so the two cannot come apart and bare the screen's edge.
 const depth = readFileSync(path.join(root, 'src/hero/depth.ts'), 'utf8');
-check("sides.ts paints each canvas wider at the screen's edge by the reach depth.ts slides the sky by, and depth.ts slides the block's canvases with the sky", /\bE = depthWanted\([^;]*DEPTH\.sky\.x/.test(sides) && /-N - E, N \+ E \+ F/.test(sides) && /W - F, N \+ E \+ F/.test(sides) && /beside\.children/.test(depth) && /by: DEPTH\.sky\b/.test(depth), 'the canvases are not painted by the sky\'s reach, or are not slid with it');
+check("sides.ts paints each canvas wider at the screen's edge by the reach depth.ts slides the sky by, and depth.ts slides the block's canvases with the sky", /\bE = depthWanted\([^;]*DEPTH\.sky\.x/.test(sides) && /Math\.abs\(m \* k - Math\.round\(m \* k\)\) < 1e-6\) return Math\.round\(m \* k\)/.test(sides) && /-N - E, N \+ E \+ F/.test(sides) && /W - F, N \+ E \+ F/.test(sides) && /beside\.children/.test(depth) && /by: DEPTH\.sky\b/.test(depth), 'the canvases are not painted by the sky\'s reach, or are not slid with it');
 
 // A page can change its width by less than one of the sky's pixels: the preloader holds it with the scroll bar's
 // room kept as a whole number of CSS pixels, and at Windows' 175% the page let go is a quarter of a pixel wider than

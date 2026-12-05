@@ -41,6 +41,20 @@ const shown = (c: number): number => (c < 0.0031308 ? c * 12.92 : 1.055 * c ** (
 // The most light, in linear terms, that still shows as nothing: 12.92 times it is under half a level of 255.
 const DARK = 0.00015;
 
+// How many of the sky's pixels a canvas is made wider by for the depth: `css` pixels of the page and one of the
+// screen's over, taken up to the next width that is whole both in pixels of the page and in the sky's own (at 2,
+// 21 of the page and 42 of the sky's; at 1.75, 24 and 42; at 1.35, 40 and 54). The browser lays a canvas on whole
+// pixels of the page and draws it again, squeezed or stretched, where its box is not: made wider by a whole number
+// of them, a canvas is laid as it is without the depth, and its stars stay on the sky's own under the faded side.
+// Half a pixel of the page wider, they came out soft and a pixel of the screen off (measured at 2560 by 1440 at 2:
+// 41 of the sky's pixels put 57,078 pixels of the first screen off at rest). A scale with no such width within 40
+// pixels of the page gets the plain count.
+const whole = (css: number, k: number): number => {
+  const least = Math.ceil(css + 1 / k);
+  for (let m = least; m < least + 40; m++) if (Math.abs(m * k - Math.round(m * k)) < 1e-6) return Math.round(m * k);
+  return Math.ceil(least * k);
+};
+
 // box: the page's own block for it, the sky's twin, under the sky's. white: the sky's ceiling, in linear light.
 export function mountSides(box: HTMLElement, white: V3): Sides {
   const board = box.parentElement, page = board?.parentElement ?? null, wide = matchMedia(WIDE);
@@ -155,9 +169,10 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     if (!board || !page || !room) { clear(); return; }
     const { past, out } = room;
     // How many of the sky's pixels a canvas goes past the sky's side, and how many under the sky's faded side. And
-    // how many more past the screen's edge, for the sheet to slide by: a pixel over, for the whole pixel it is slid to.
+    // how many more past the screen's edge, for the sheet to slide by: a pixel over, for the whole pixel it is slid
+    // to, in whole pixels of the page (`whole`).
     const k = W / p.w, N = Math.ceil(past * k - 0.001), F = Math.ceil(FADE * W);
-    const E = depthWanted(new URLSearchParams(location.search)) ? Math.ceil(DEPTH.sky.x * p.u * k) + 1 : 0;
+    const E = depthWanted(new URLSearchParams(location.search)) ? whole(DEPTH.sky.x * p.u, k) : 0;
     const plan = [W, H, s, p.w, p.h, p.end, p.u, p.words.x, p.words.y, p.words.rx, p.words.ry, p.glow.x, p.glow.y, p.glow.rx, p.glow.ry, p.moon.x, p.moon.y, p.moon.r, p.moon.with, p.band.x, p.band.y, p.band.rx, p.band.ry, p.band.turn].join(':');
     const key = `${plan}|${N}|${E}`;
     if (key === made) { place(past, out, p.w, N, E, F, k); return; }
