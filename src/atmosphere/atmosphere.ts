@@ -3,6 +3,7 @@ import { clock } from '../world/clock';
 import { hideLost, sweep } from '../world/contexts';
 import { handheld } from '../world/device';
 import { CARVE, DOTS, MOST, NIGHT, PLASTER, SHAFT, VERT, WALL, WALL_TURNED, steep, tall } from './shaders';
+import { standing } from './standing';
 
 // A room behind a page (Study 33): one canvas as large as the screen, fixed behind the page's things, drawn by one
 // shader that is told where the cards are, where the cursor's light is and how far the page is scrolled.
@@ -272,7 +273,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
       }
       const row = lean(el, plate, m * 6) ? MOST - 1 - m++ : n++;
       boxes.set([r.left, r.top, r.width, r.height], row * 4);
-      on[row] = k * k * (3 - 2 * k);
+      // A card the page itself is bringing or taking away throws as much shadow as there is of it (./standing.ts).
+      on[row] = (standing.get(el) ?? 1) * k * k * (3 - 2 * k);
       round[row] = corner(el, r.width);
     }
     for (const el of type()) {
