@@ -14,6 +14,8 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2';
 import '../styles/tokens.css';
 import '../styles/global.css';
+// The sheets of the pages a link leads to, asked for here so that every page has them (the file says why).
+import '../styles/every-page';
 import { paletteVars } from '../config/palette';
 import { COLORS, LAUNCHED, SITE_NAME, SITE_URL } from '../config/site';
 import { SHARE, TITLE } from '../config/share';

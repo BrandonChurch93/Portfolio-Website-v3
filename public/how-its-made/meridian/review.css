@@ -637,6 +637,9 @@ code.hash { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.78em
   .film-start .w2 { display: none; }
   .act { height: 62px; padding-left: 5px; font-size: 10.5px; letter-spacing: 0.04em; }
   .acts-row li:nth-child(even) .act { padding-top: 24px; }
+  /* A button stands its mark in the middle of the room its padding leaves, so an even mark stood 8.5 px under an odd
+     one, less than a line, and III ran into IV. The odd marks stand 7 px higher, a clear line over the even ones. */
+  .acts-row li:nth-child(odd) .act { padding-bottom: 14px; }
   .reserve-acts { height: 36px; }
   .reserve-acts span:nth-child(even) { top: 21px; }
   .marks { grid-template-columns: 1fr; }
