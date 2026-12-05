@@ -276,7 +276,8 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
               {!alone && (
                 <>
                   <button type="button" onClick={() => step(-1)} aria-label={words.prev}>←</button>
-                  <span>{at + 1} / {n}</span>
+                  {/* A screen reader is told which picture came up: the count and the picture's own words, said after a step. */}
+                  <span aria-live="polite" aria-atomic="true">{at + 1} / {n}<span className="visually-hidden" style={{ textTransform: 'none' }}>: {now.alt}</span></span>
                   <button type="button" onClick={() => step(1)} aria-label={words.next}>→</button>
                 </>
               )}

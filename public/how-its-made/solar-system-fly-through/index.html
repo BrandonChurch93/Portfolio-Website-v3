@@ -19,7 +19,7 @@
 <link rel="preload" href="assets/font/lato-medium.woff" as="font" type="font/woff" crossorigin>
 <style>
 @font-face { font-family: 'Lato Film'; src: url('assets/font/lato-medium.woff') format('woff'); font-weight: 500; font-style: normal; font-display: swap; }
-:root { --ink: #fff; --dim: rgba(255,255,255,.70); --faint: rgba(255,255,255,.42); --night: #03040a; --rule: rgba(255,255,255,.13); --violet: #7c3aed; --w: min(1180px, 92vw); }
+:root { --ink: #fff; --dim: rgba(255,255,255,.70); --faint: rgba(255,255,255,.48); --night: #03040a; --rule: rgba(255,255,255,.13); --violet: #7c3aed; --w: min(1180px, 92vw); }
 * { box-sizing: border-box; }
 html { background: var(--night); color-scheme: dark; }
 body { margin: 0; font-family: 'Lato Film', Lato, 'Helvetica Neue', Arial, sans-serif; font-weight: 500; color: var(--ink); line-height: 1.55; font-size: 17px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -144,7 +144,7 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); line-height: 1.08; letter-spacing: -.0
 <main>
 <div class="film wrap" id="the-film">
   <div class="frame">
-    <video id="film" playsinline preload="metadata" poster="assets/stills/poster.jpg"></video>
+    <video id="film" aria-label="Solar System Fly-Through, the film" playsinline preload="metadata" poster="assets/stills/poster.jpg"></video>
     <button class="start" id="start" type="button" aria-label="Begin the flight. Plays the film with sound."><span class="say">Begin the flight</span></button>
   </div>
   <p class="fail" id="fail" hidden>The film did not load here. Give it a moment, then load the page again.</p>
@@ -284,7 +284,7 @@ v.addEventListener('loadedmetadata', function () {
   if (want != null && Math.abs(v.currentTime - want) > 1) { try { v.currentTime = want; } catch (e) {} }
   want = null;
 });
-function begin() { load(want); start.hidden = true; v.controls = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+function begin() { load(want); start.hidden = true; v.controls = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); v.focus({ preventScroll: true }); /* the keyboard goes to the film, so Space pauses it */ }
 function fly(t) {
   want = t; load(t);
   try { v.currentTime = t; } catch (e) {}

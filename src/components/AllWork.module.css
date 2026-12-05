@@ -179,6 +179,24 @@
   transition: scale var(--dur-2) var(--ease-settle);
 }
 
+/* A phone under 375 px wide. The words kept a rem at each side and half a rem between, and the row was too short
+   for them: Software's four stood as three and one (Apps alone) at 280, 320 and 344 px, 3D's three as two and one
+   (Game asset alone) from 280 to 360 px. The words keep their size and their 44 px. The room at their sides and
+   between them is halved, so one row holds Software's four from 280 px and 3D's three from 320 px. */
+@media (max-width: 374.98px) {
+  .subs {
+    column-gap: var(--space-1);
+  }
+
+  .sub {
+    padding: 0 var(--space-2);
+  }
+
+  .sub::after {
+    inset: auto var(--space-2) 0.55rem;
+  }
+}
+
 .sub:hover {
   color: var(--text-2);
 }

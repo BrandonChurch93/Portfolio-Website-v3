@@ -183,11 +183,17 @@
      screen's sides and the sky has no edge beside the board. The unit under it is the one the board would have
      had, and the two lengths after it are the board's own, worked out again in that unit: they are kept word for
      word as they stand on the board above. The page tells the sky where the held board has put his words and the
-     world (HeroLab.tsx). */
-  .board[data-fit] .sky {
+     world (HeroLab.tsx). The block of stars beside the sky (src/hero/sky/sides.ts) is as tall as the sky's box, and
+     its stars lie on the sky's own by that height: it takes the same unit and the same two lengths. How far it goes
+     out from the board's sides is given to it there. */
+  .board[data-fit] .sky,
+  .board[data-fit] .beside {
     --u: calc(min(100vw, 2400px) / 1460);
     --words-set: max(calc(var(--u) * var(--words-least)), calc(var(--screen) * var(--words-third) - var(--u) * var(--words-rise)));
     --tip: max(calc(var(--words-set) + var(--u) * (var(--words-tall) + var(--words-gap))), calc(var(--screen) - var(--u) * (var(--city-pole) + var(--city-show))));
+  }
+
+  .board[data-fit] .sky {
     left: calc((var(--fit-wide) - min(100vw, 2400px)) / 2);
     width: calc(var(--u) * 1460);
   }

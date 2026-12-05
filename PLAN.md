@@ -28,21 +28,22 @@ On the preview:
 
 - [~] Work's category bar drawn again: AI, Software, Films in Code, 3D and Games, so that Galactic War and Snow Globe Seasons show on the home page too. Photography has a page of its own behind a small link, which says the photographs are coming.
 - [~] Desktop PC Builder's film ends on its name alone.
-- [~] The three card loops he ordered on Dec 4. Solar System Fly-Through's opens on the whole Sun, then Mercury comes up, and it starts over there, as he ordered. The Carcass's shows the whole body from orbit. Halation v2's is being made again on his word of Dec 4, 5:09 PM, and is not ready for his yes.
+- [~] The three card loops he ordered on Dec 4. Solar System Fly-Through's opens on the whole Sun, then Mercury comes up, and it starts over there, as he ordered. The Carcass's shows the whole body from orbit. Halation v2's shows the game in full play from above, nine seconds that loop, made again on his word of Dec 4, 5:09 PM. Its How it's made page shows the same pair.
 - [~] A film's How it's made page inside this site, each in its own design, for nine projects (his word, Dec 4, 3:29 PM).
-
-Built and tested on a branch, next for the preview:
-
 - [~] A real project's page draws nothing that is still waited for, Micro-Interactions Library has its real picture, Meridian's two pictures are clean, and a strip of thumbnails stands under the film on The Carcass and Fantasy Weapon Pack 1.
 - [~] A frame's size is written one way on the project pages, and About has no stand in tag.
 - [~] The stream, one batch for his eye, since it changes `src/stream`: the seam under the core (pick 9), the stream's picture on whole pixel rows (151), a window opened narrow and made wide (240), the stream asks for no more of its core than it has laid (340), its pace on a fast screen (139), number 269, and thrown pieces between steps (67). Named for his eye: the small streams under the rock are brighter at their tops, one flat edge at the stream's first row while it first falls, and a sharper landing at Contact.
 - [~] The contact form is one part that any page can stand (`src/components/ContactForm.tsx`), and `npm test` holds it to what it sends and where (`scripts/check-form.mjs`).
+- [~] A fault in approved work, mended: since pick 10 the sky's fine stars beside the board (number 23) were not drawn on a screen wider than 2400 px. They are painted again, to both edges, and `npm test` holds the rule that decides when (`scripts/check-sides.mjs`).
+- [~] Small mends. Work's sub categories stay in one row on a narrow phone. The large view's count is read aloud with its picture's words. Two How it's made pages give their film a name and take the keyboard to it when it starts. Desktop PC Builder's How it's made page starts its film in Safari's engine, and that film has a file name of its own.
+
+Built and tested on a branch, next for the preview:
+
 - [~] More depth on a desktop, as a trial.
 
 Being made:
 
 - [~] Contact's own page designed again (his word, Dec 4, 4:59 PM: "I want the form to be centered on screen and then have like a 3-D environmental background behind it"). Six ideas went to him as pictures. Until he picks, the page's frame and its scene are built from the recommended one, for the preview only: another pick changes the picture and keeps the work.
-- [~] A fault in approved work: since pick 10 the sky's fine stars beside the board (number 23) are not drawn on a screen wider than 2400 px. The mend goes to the preview first.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
 
