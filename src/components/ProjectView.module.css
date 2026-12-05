@@ -146,7 +146,9 @@
 
 .value {
   font-family: var(--font-display);
-  font-size: var(--step-3);
+  /* A figure is never broken over two lines, so the longest, a frame's size, has to fit half of a narrow phone:
+     under 350 px of width the figures are set a little smaller, all of them alike. */
+  font-size: min(var(--step-3), 6.85vw);
   font-weight: 600;
   letter-spacing: var(--track-tight);
   line-height: 1;
@@ -171,8 +173,9 @@
   vertical-align: baseline;
 }
 
-/* In one row, shared between as many as there are: three in a row of four left its last quarter empty. */
-@media (min-width: 700px) {
+/* In one row, shared between as many as there are: three in a row of four left its last quarter empty. From 730 px
+   and not from 700: in between, four in a row left the longest figure wider than its cell. */
+@media (min-width: 730px) {
   .figures {
     grid-template-columns: repeat(var(--figures, 4), minmax(0, 1fr));
   }

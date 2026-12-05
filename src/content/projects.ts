@@ -93,7 +93,7 @@ export const projects: ProjectPage[] = [
     ],
     built: [
       ['Modelling, baking and export', ['Blender 5.3.0, driven by one Python build script and one written recipe per weapon. Exports are FBX and GLB, checked with the glTF validator.']],
-      ['Film', ['Cycles, each frame rendered alone with a fixed seed at 1920x1080, 30 frames a second. ffmpeg assembles the frames and the sound.']],
+      ['Film', ['Cycles, each frame rendered alone with a fixed seed at 1920 by 1080, 30 frames a second. ffmpeg assembles the frames and the sound.']],
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
   },
@@ -160,7 +160,7 @@ export const projects: ProjectPage[] = [
       { src: '/media/work/the-carcass-5.webp', alt: 'From orbit, a vast skeleton lies across a blue and green planet, with cloud, a storm and a small moon.', caption: 'From orbit, the land is a body.' },
     ],
     proved: [
-      { value: '3840 x 2160', label: 'the size of every frame of the master' },
+      { value: '3840×2160', label: 'the size of every frame of the master' },
       { value: '60', label: 'frames a second, each computed in code' },
       { value: '6', label: 'places, then one rise from the ground to orbit' },
       { value: '34', label: 'approved pictures the build was held to' },
@@ -170,7 +170,7 @@ export const projects: ProjectPage[] = [
       'It also had to hold a viewer for about three minutes with a voice. That means the picture, the narration and the music have to arrive together, the spoken words have to be on screen for anyone watching without sound, and the last shot has to pay off everything before it.',
     ],
     what: [
-      'The Carcass is a narrated film of about three minutes at 3840 x 2160 and 60 frames a second. It visits six places: a strait under stone ribs, a lake of fire under a black skin, a shelf of pits that breathe, red salt flats, a ridge above the storm and a lake with no bottom. Each has its own animals, weather and light. Then the camera rises from the last lake, without a cut, through the cloud and out to orbit.',
+      'The Carcass is a narrated film of about three minutes at 3840 by 2160 and 60 frames a second. It visits six places: a strait under stone ribs, a lake of fire under a black skin, a shelf of pits that breathe, red salt flats, a ridge above the storm and a lake with no bottom. Each has its own animals, weather and light. Then the camera rises from the last lake, without a cut, through the cloud and out to orbit.',
       'None of it is footage. A web scene draws every frame, one at a time: the land, the water, the lava, the animals, the lightning, the cloud and the planet. The shapes, the motion and the light are code. The build was held to 34 approved pictures, five for each place and four for the rise, and each place was judged against its pictures, round after round.',
       'A voice speaks over the film and its words appear on screen in time with it, on a background made for this film.',
     ],
@@ -208,12 +208,12 @@ export const projects: ProjectPage[] = [
     proved: [
       { value: '8,222', label: 'frames, each drawn offline' },
       { value: '39', label: 'shots in seven scenes' },
-      { value: '3840x2160', label: 'master frame size, at 60 frames a second' },
+      { value: '3840×2160', label: 'master frame size, at 60 frames a second' },
       { value: '2:17', label: 'running time' },
     ],
     why: [
       'A battle between two fleets is easy to make loud and hard to make clear. With no narration and no text on screen, the picture alone has to say who is who, what is at stake and why the first shot matters. Both sides also had to be original designs that owe nothing to any existing ship or setting.',
-      'The film also had to hold up at 3840x2160 and 60 frames a second, where every thin line, every bolt and every flying plate is seen at full size. A scene this heavy cannot be played and recorded live at that size, so it had to be drawn one frame at a time and come out the same on every run.',
+      'The film also had to hold up at 3840 by 2160 and 60 frames a second, where every thin line, every bolt and every flying plate is seen at full size. A scene this heavy cannot be played and recorded live at that size, so it had to be drawn one frame at a time and come out the same on every run.',
     ],
     what: [
       'One 3D world holds everything: a star ringed by shield bands and a collector that drinks its light, the Builders’ fleet in dark angular armour with green light, the Arrivals’ fleet in mirror-bright blades with violet light, and the debris of older wars around them. Seven scenes are staged in that world: the star, the fleets, the standoff, the escalation, the duel, the ember and the aftermath.',
@@ -226,13 +226,13 @@ export const projects: ProjectPage[] = [
       { title: 'Two fleets a viewer can tell apart in one glance', text: 'Green and hard edges for the Builders, violet and blades for the Arrivals, white for the star. Any object in any frame belongs plainly to one of the three.' },
       { title: 'Restraint, then release', text: 'The film holds on a standoff, spends one shot and lets the tension build. The duel is the only stretch where it lets go.' },
       { title: 'Frames from the frame number', text: 'Nothing in the picture depends on real time. That made an offline render possible, and it made any single frame repeatable for checking.' },
-      { title: 'Judged at the size it ships', text: 'Every shot was inspected at 3840x2160, pixel for pixel, and the last round of fixes was made there, not on a small preview.' },
+      { title: 'Judged at the size it ships', text: 'Every shot was inspected at 3840 by 2160, pixel for pixel, and the last round of fixes was made there, not on a small preview.' },
     ],
     built: [
       ['3D and picture', ['three 0.187.0, custom shaders, one grade and lens pass for the whole film']],
       ['Motion and timing', ['gsap 3.15.1, a cut list generated from the music map']],
       ['Language and build', ['TypeScript 7.0.2, Vite 8.3.8']],
-      ['Rendering', ['frame capture with playwright-core 1.59.1, sharp 0.35.5 for stills and checks, ffmpeg for the encode, an offline render at 3840x2160 and 60 frames a second on a desktop graphics card']],
+      ['Rendering', ['frame capture with playwright-core 1.59.1, sharp 0.35.5 for stills and checks, ffmpeg for the encode, an offline render at 3840 by 2160 and 60 frames a second on a desktop graphics card']],
       ['Sound', ['a supplied music track, measured for tempo, bars and hits']],
     ],
   },
@@ -307,7 +307,7 @@ export const projects: ProjectPage[] = [
       'It also has to work as one piece. It plays muted at first and loops, so the last frame must lead back into the first with no seam. The music, the engine and the picture have to agree to the frame: a cut on a downbeat, the water answering each bass hit, the exhaust answering each rev. And rain, grain and dark gradients are the first things a video upload destroys, so the picture has to survive being compressed.',
     ],
     what: [
-      'Cyberpunk Car Showcase is a film of 46 seconds at 1920 x 1080 and 60 frames a second, with music. A mid-engined supercar is parked across the bay lines on the open top deck of a multi-storey car park, at night, in heavy rain, among towers of neon signs and a large animated billboard. The car sits dark, its lamps wake in stages, and the camera moves in close over beads on the paint, a front wheel, the water on the deck, a headlamp and a grille. The engine starts, the exhaust plume sweeps the rain aside, the engine stops, and the camera pulls back to the opening picture so the film loops.',
+      'Cyberpunk Car Showcase is a film of 46 seconds at 1920 by 1080 and 60 frames a second, with music. A mid-engined supercar is parked across the bay lines on the open top deck of a multi-storey car park, at night, in heavy rain, among towers of neon signs and a large animated billboard. The car sits dark, its lamps wake in stages, and the camera moves in close over beads on the paint, a front wheel, the water on the deck, a headlamp and a grille. The engine starts, the exhaust plume sweeps the rain aside, the engine stops, and the camera pulls back to the opening picture so the film loops.',
       'None of it is footage. A web scene draws every frame: the car, built in code; the deck with its puddles, drains, rails and light poles; the city, its signs and billboard; layered rain with splashes, ripples, beads and run-off; ray marched haze and beams; and a lens with depth of field, oval bokeh, glare, grain and a grade. Apart from three free texture sets and three open fonts, everything in the picture is made in the repository, and no sign carries a real brand.',
       'The music sets the time. The score, with the engine recording mixed in, is mapped to bars and beats, and two tables measured from it drive the picture: one of bass hits for the water and one of engine speed and level for the car and the air behind it. Nothing in the scene keeps a clock of its own. In the opening and closing wide shots the billboard, the signs and two light strips on the parapet brighten on bass hits of the score; in the close-ups and the loop they hold steady. The same scene also gives the separate 9 second loop and the screenshot on this project’s card, both starting from the film’s hero pose.',
     ],
@@ -356,7 +356,7 @@ export const projects: ProjectPage[] = [
     what: [
       'The platform is a live 3D floor of a warehouse at night, with 38 robots at work on it: 28 tote carriers and 10 pallet movers, between racks, charging docks, dock doors and pack-out stations. Beside it are a queue of what needs attention and screens for robots, tasks, alerts, maps, analytics and settings. A fault can be sent to a technician, an aisle closed so that robots take another route, and a robot followed from the queue to its own page.',
       'The site sells it, with pages for the product, customers, pricing, a changelog, a live demo and its design system. Its hero is the same live floor.',
-      'The fleet is simulated in the browser from a fixed seed, so nothing talks to a server and every number on screen comes from the simulation. The product film and the card’s loop are drawn by the product’s own code, frame by frame at 3840 x 2160, and the loop’s frame after its last is its first frame exactly.',
+      'The fleet is simulated in the browser from a fixed seed, so nothing talks to a server and every number on screen comes from the simulation. The product film and the card’s loop are drawn by the product’s own code, frame by frame at 3840 by 2160, and the loop’s frame after its last is its first frame exactly.',
     ],
     how: [
       { title: 'One world, drawn everywhere', text: 'One class draws the floor in the site’s hero, in the platform, in the film and in the loop, so all four show the same warehouse, lit the same way.' },
@@ -399,7 +399,7 @@ export const projects: ProjectPage[] = [
       'The film also has to stop. When the frost comes and when the storm breaks, the time lapse gives way to real time and the plant must not grow at all, then carry on as if nothing had paused. All of it has to hold without a cut between the days, without nights long enough to lose the picture, and with each frame coming out the same every time it is drawn.',
     ],
     what: [
-      'Sunflower is a film of 2 minutes 7 seconds at 1920 x 1080 and 30 frames a second. One sunflower grows from bare soil to an open flower while the sky runs through fifteen days. Twice the time lapse stops and the plant stands still in real time, once under frost and once in a storm, and the film ends above a field at sunset.',
+      'Sunflower is a film of 2 minutes 7 seconds at 1920 by 1080 and 30 frames a second. One sunflower grows from bare soil to an open flower while the sky runs through fifteen days. Twice the time lapse stops and the plant stands still in real time, once under frost and once in a storm, and the film ends above a field at sunset.',
       'None of it is footage. A web scene draws every frame: a plant grown along a skeleton, with its stem, 24 leaves, hairs, a bud, 34 ray florets and 1,500 disc florets set out by the golden angle; soil, a field of sunflowers and the far land; a sky whose sun, moon, stars and clouds all follow one clock; rain, mist and frost; and a lens with focus, glare and a grade. Apart from one soil scan, everything in the picture is drawn by the code or read from maps made for the film.',
       'The music sets the time. The track is mapped to bars and beats, and each event of the film is written as a bar and a beat in a cue sheet that is compiled against that map. The plant has a clock of its own, which stands still in the two holds while the sky runs on. The frames are drawn one by one in a browser without a window, joined into the film and set to the track. The same scene also plays live on a web page, where the camera can be swung round the plant.',
     ],

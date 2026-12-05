@@ -42,7 +42,13 @@ export const ABOUT = {
   // the lens stands this far along it from there.
   line: { through: [1366, 126.85] as [number, number], angle: 52, lens: 45, enter: 0.47 },
   light: { host: 300 },
-  words: { l: 190, w: 470, title: 262, tabs: 358, text: 429 },
+  // The words: the title, the tabs under it and the text under them. Until Dec 4 the text began with a tag that
+  // called it a stand in, and the tag took close to 56 units over the first paragraph. The tag is gone and the block
+  // is that much shorter, so all three stand 28 lower than they did (the title at 262, the tabs at 358, the text at
+  // 429): the room is given back half over the block and half under it, and its middle is where it was, on him. off
+  // is how far down the stream's shards and sparks are kept off the block from (./stage.ts): 8 over where the title
+  // stood, and left there, so the stream is drawn as it was.
+  words: { l: 190, w: 470, title: 290, tabs: 386, text: 457, off: 254 },
   portrait: { x: 500, y: 100, w: 900, h: 873 },
   // How far under the foot of his portrait the stream is still on its line through him, and how far down his
   // portrait it is drawn again: at its foot, where his picture has faded away.

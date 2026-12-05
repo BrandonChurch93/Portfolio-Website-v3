@@ -236,7 +236,6 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
               ))}
             </div>
             <div className={styles.panel} role="tabpanel" tabIndex={0} id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} data-part="panel" data-swapping={showing !== tab} style={{ top: u(T.text) }}>
-              <p className={styles.tag}>Placeholder text</p>
               {ABOUT_TABS[showing].text.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
             </div>
           </div>

@@ -175,7 +175,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     const strike = { x: lens.x + (anchors.strike[0] - anchors.lens[0]) * host, y: lens.y + (anchors.strike[1] - anchors.lens[1]) * host };
     const face = on(ABOUT.reflector.x, ABOUT.reflector.y, A0);
     run = { ax: face.x, ay: face.y, bx: strike.x, by: strike.y };
-    const W = ABOUT.words, Pt = ABOUT.portrait, words = [on(W.l, W.title - 8, A0), on(W.l + W.w, W.title - 8, A0), on(W.l + W.w, WORDS_FOOT, A0), on(W.l, WORDS_FOOT, A0)];
+    const W = ABOUT.words, Pt = ABOUT.portrait, words = [on(W.l, W.off, A0), on(W.l + W.w, W.off, A0), on(W.l + W.w, WORDS_FOOT, A0), on(W.l, WORDS_FOOT, A0)];
     const spot = (x: number, y: number, z: number) => { const [ax, ay] = bench!.where(x, y, z), tall = D.b - D.t; return [(D.l + D.r) / 2 + ax * tall, (D.t + D.b) / 2 + ay * tall]; };
     const quad = (...pts: [number, number, number][]) => pts.flatMap((p) => spot(...p)) as Quad;
     const floor = -DESK.H, sx = SCREEN.x, sw = SCREEN.w / 2, mx = MAT.x, mw = MAT.w / 2, md = MAT.d / 2;
