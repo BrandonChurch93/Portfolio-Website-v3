@@ -303,6 +303,11 @@ export const STREAM = {
     follow: 10,         // how hard the leading end is drawn to where the scroll puts it, per second
     creep: 120,         // the least speed it will finish a move at
     hold: 0.45,         // seconds the pace of the last scroll is remembered for
+    read: 0.015,        // a frame this long or longer, in seconds, reads the scroll's pace from the frame before
+    stretch: 1 / 60,    // a shorter frame's is read over stretches this long: a frame of a screen that draws 60 a second
+    near: 0.0007,       // whole frames that end this near a stretch's end fill it, and are read as they stand
+    carry: 1 / 64,      // the least each new stretch counts for in the mean pace the page's place is carried on at
+    room: 16,           // after this many stretches the carried place has its full room: half a step of the scroll
     across: 0.55,       // along a sideways run it may go this much faster than the scroll: 1 over it
     most: 2600,         // it never runs faster than this
     quick: 16,          // how fast its speed can change, per second

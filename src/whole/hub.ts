@@ -176,6 +176,27 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
   };
   const stop = () => { rest(); unseen(); unseen = () => {}; real?.dispose(); real = null; };
 
+  // A section hands its plan over when its stage is made, and its stage is made again when the window crosses the
+  // line between the narrow layout and the wide one. A stream that is there then was mounted with the plan of a
+  // stage that is gone: it runs the other layout's route, and the new stage is told nothing by it. So it is let go
+  // here, and mount() makes the stream again once the sections of this layout have handed over, as on a page just
+  // opened at this width. Where the layout is another than at the last hand over, the plans held are of stages that
+  // are gone too, and each section that has a stage in this layout hands over again.
+  let laid: boolean | null = null;
+  const handed = () => {
+    const now = wide();
+    if (laid !== null && laid !== now) plans.skills = plans.contact = plans.hero = null;
+    laid = now;
+    // A stream let go here while it had no graphics leaves its mark on the page, and the mark comes off when the
+    // stream made in its place says it is on (start), as it does where the stream is made again after a loss (make).
+    // Taken off here, a hand over at which the browser had no graphics to give left a wide page with no stream, no
+    // word of one and no mark, and Work's plain stones and its rail's line showed (measured Dec 4, the graphics
+    // withheld by the test).
+    const host = page(), lost = host?.dataset.streamLost !== undefined;
+    stop();
+    if (lost && host) { host.dataset.streamLost = ''; unseen = () => { delete host.dataset.streamLost; }; }
+  };
+
   const mount = () => {
     const host = page();
     if (real && !wide() && !planned && plans.contact && !gone) stop();
@@ -226,9 +247,9 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
   return {
     page,
     work(parts) { work = parts; mount(); return () => { work = null; stop(); }; },
-    skills(top) { tops.skills = top; return (plan) => { plans.skills = plan; mount(); return handle; }; },
-    contact(top) { tops.contact = top; return (plan) => { plans.contact = plan; mount(); return handle; }; },
-    hero() { return (plan) => { plans.hero = plan; mount(); return handle; }; },
+    skills(top) { tops.skills = top; return (plan) => { handed(); plans.skills = plan; mount(); return handle; }; },
+    contact(top) { tops.contact = top; return (plan) => { handed(); plans.contact = plan; mount(); return handle; }; },
+    hero() { return (plan) => { handed(); plans.hero = plan; mount(); return handle; }; },
     workTop: () => work?.title ?? null,
     wake() { gone = false; mount(); },
     dispose() { gone = true; stop(); },
