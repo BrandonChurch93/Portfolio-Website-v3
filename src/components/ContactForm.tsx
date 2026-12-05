@@ -24,6 +24,11 @@ interface Props {
   // The words and the form are there to use from the start, as on the page Contact has to itself. Without it they
   // wait behind the plate's band until the stream's landing wakes it (src/contact/stage.ts), as on the home page.
   awake?: boolean;
+  // What a page is told, where it asks: of every change a visitor makes to the name, the address or the message
+  // (once for each, and never for the honey field), and once when a message has gone, after the plate says so.
+  // The home page asks for neither.
+  onTyped?: () => void;
+  onSent?: () => void;
 }
 
 // The contact form, as one part (lifted whole out of src/components/lab/ContactLab.tsx on Dec 4, so that any page can
@@ -35,7 +40,7 @@ interface Props {
 // The plate is one of the cards' family. Its words and its form are in the page, over it, so they are always there
 // for a screen reader. What the stream's landing sets going (src/contact/stage.ts) finds the plate and its content
 // by their data-part, and the plate renderer finds it by data-plate-area.
-export function ContactForm({ className, style, metal, awake }: Props) {
+export function ContactForm({ className, style, metal, awake, onTyped, onSent }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [copied, setCopied] = useState<'' | 'yes' | 'no'>('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
@@ -69,9 +74,10 @@ export function ContactForm({ className, style, metal, awake }: Props) {
   };
 
   // Focus goes with what replaced the thing it was on: to the confirmation when the form has gone, and back to the
-  // first field when the form is asked for again.
+  // first field when the form is asked for again. A page that asked is told of a message gone here, once for each:
+  // this runs when the state turns, and not again when the page hands in another function.
   useEffect(() => {
-    if (state === 'sent') sentAt.current?.focus({ preventScroll: true });
+    if (state === 'sent') { sentAt.current?.focus({ preventScroll: true }); onSent?.(); }
     else if (was.current === 'sent') form.current?.querySelector<HTMLElement>('[name="name"]')?.focus({ preventScroll: true });
     was.current = state;
   }, [state]);
@@ -92,6 +98,7 @@ export function ContactForm({ className, style, metal, awake }: Props) {
   const typed = (e: FormEvent<HTMLFormElement>) => {
     const k = (e.target as HTMLInputElement).name as Field;
     if (wrong[k]) setWrong((w) => ({ ...w, [k]: false }));
+    if (FIELDS.includes(k)) onTyped?.();
   };
 
   const F = contact.form;
