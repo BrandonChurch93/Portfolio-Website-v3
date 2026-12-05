@@ -85,6 +85,37 @@
   pointer-events: none;
 }
 
+/* While the first screen's depth is on (src/hero/depth.ts) the sky goes a little to either side with the pointer,
+   up to 12 units, and the side it has left would be a cut edge: at the screen's own side where the sky fills the
+   screen's width, and through the fade of its sides on a screen wider than the board (below). So its two sides
+   die away into the ground behind it: that ground for 13 units, and gone by 48. They are two plain strips that
+   never move. The ground is the page's, and on a screen wider than the board the sky's own black. */
+.board[data-depth] .sky::before,
+.board[data-depth] .sky::after {
+  --ground: var(--bg);
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--u) * 48);
+  background: linear-gradient(90deg, var(--ground) 27%, transparent);
+}
+
+.board[data-depth] .sky::after {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+
+@media (min-width: 2401px) {
+  .board[data-depth] .sky::before,
+  .board[data-depth] .sky::after {
+    --ground: #000;
+  }
+}
+
 /* On a screen wider than the board (2400 px) the sky's canvas ends at the board's sides, and the band of far stars
    was cut there by a straight line with flat black beside it. There its sides fade into the ground. The screen it
    begins at and the 9% are in src/hero/sky/sides.ts as well. */
