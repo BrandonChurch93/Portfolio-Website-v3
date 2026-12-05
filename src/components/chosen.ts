@@ -33,8 +33,13 @@ export function chosenIn(state: unknown, key: string, list: List): Shown | null 
 // The state the entry is to hold with the choice put in it, or with it taken out (null). Everything else in the
 // state is the router's and is handed back as it was. Null where the entry is right as it stands and is not to be
 // written: one that never held a choice is never touched for the first category.
+// Null too where the router has not marked the entry as its own (__NA). The browser makes such an entry for a link
+// within the page (the page's own "Skip to content"), and the router loads the whole page again when Back or
+// Forward comes to one that holds anything. So nothing is kept in it: what is chosen there is not put back, as
+// before, and the page does not load again.
 export function chosenOut(state: unknown, key: string, to: Chosen | null): Record<string, unknown> | null {
   const { [key]: was, ...rest } = (state && typeof state === 'object' ? state : {}) as Record<string, unknown>;
+  if (!rest.__NA) return null;
   if (!to) return was === undefined ? null : rest;
   return { ...rest, [key]: to };
 }
