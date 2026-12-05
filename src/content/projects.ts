@@ -160,7 +160,7 @@ export const projects: ProjectPage[] = [
       { src: '/media/work/the-carcass-5.webp', alt: 'From orbit, a vast skeleton lies across a blue and green planet, with cloud, a storm and a small moon.', caption: 'From orbit, the land is a body.' },
     ],
     proved: [
-      { value: '3840 by 2160', label: 'the size of every frame of the master' },
+      { value: '3840×2160', label: 'the size of every frame of the master' },
       { value: '60', label: 'frames a second, each computed in code' },
       { value: '6', label: 'places, then one rise from the ground to orbit' },
       { value: '34', label: 'approved pictures the build was held to' },
@@ -208,7 +208,7 @@ export const projects: ProjectPage[] = [
     proved: [
       { value: '8,222', label: 'frames, each drawn offline' },
       { value: '39', label: 'shots in seven scenes' },
-      { value: '3840 by 2160', label: 'master frame size, at 60 frames a second' },
+      { value: '3840×2160', label: 'master frame size, at 60 frames a second' },
       { value: '2:17', label: 'running time' },
     ],
     why: [
