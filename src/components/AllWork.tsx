@@ -1,17 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Look } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import { HOME } from '../config/site';
-import { allWork } from '../content/site-pages';
+import { allWork, PHOTOGRAPHY_LINKED, PHOTOGRAPHY_PAGE, photography } from '../content/site-pages';
 import { catalog, standIns } from '../content/work';
 import { clock } from '../world/clock';
 import { handheld } from '../world/device';
 
 // A count with its word, or nothing where there are none: "1 project", "5 stand ins".
 const said = (n: number, one: string, many: string): string => (n ? `${n} ${n === 1 ? one : many}` : '');
+import { chosenIn, chosenOut, placeOf, type Chosen, type Shown } from './chosen';
+import { Carried } from './ending';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
@@ -22,12 +24,25 @@ import styles from './AllWork.module.css';
 const HOLD = 2000;
 // How far past the screen a card still counts as near it, in px: the plates' own margin (src/metal/renderer.ts).
 const NEAR = 300;
+// The name this page's choice is kept under, in its entry in the browser's history (./chosen.ts).
+const CHOSEN = 'site:work';
+// The entry as it is read, and as it is written. A browser that refuses either keeps nothing, and Back shows the
+// first category as it did.
+const left = (): Shown | null => { try { return chosenIn(history.state, CHOSEN, catalog); } catch { return null; } };
+const keep = (to: Chosen | null): void => {
+  try {
+    const state = chosenOut(history.state, CHOSEN, to);
+    if (state) history.replaceState(state, '');
+  } catch { /* nothing is kept */ }
+};
 
-// The page of all his work (BRIEF.md, Open 33): the same four categories as the home page, each with everything it
-// holds, in two columns of the home page's own card. No stream runs here and no card sleeps: a visitor comes to
-// see all of it at once. What ties the page to the home page is its material, the cards, the type and the cursor's
-// light. Under the bar a category that is divided shows its sub categories, and picking one shows only what is
-// under it. Photography is not divided: a card there is a shoot.
+// The page of all his work (BRIEF.md, Open 33): the same categories as the home page, each with everything it
+// holds, in two columns of the home page's own card. A project may stand in more than one category (BAR in
+// src/content/work.ts). No stream runs here and no card sleeps: a visitor comes to see all of it at once. What ties
+// the page to the home page is its material, the cards, the type and the cursor's light. Under the bar a category
+// that is divided shows its sub categories, and picking one shows only what is under it. His photography is not on
+// the bar. A small link under the closing line, near the foot, leads to the page it has to itself
+// (src/app/photography/page.tsx).
 // A change of category keeps the cards that show until the next category's are whole (the visual audit's 144).
 // Before, the old cards went at the press and the wall stood bare while the new ones were made, then they came
 // up. Now, on a desktop or a laptop, the next category is made behind the one that shows, out of sight and out
@@ -46,6 +61,59 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // The sub category picked within the category, or none: everything in it.
   const [sub, setSub] = useState<string | null>(null);
   const now = catalog[category], shown = sub ? now.items.filter((i) => i.subs?.includes(sub)) : now.items, n = shown.length;
+  // Back, Forward and a reload show what the visitor left: the category, the sub category and where the page stood
+  // (./chosen.ts). The page arrives as the server wrote it, with the first category, and what its entry holds
+  // takes that one's place before the browser paints again. It goes straight in, as a phone changes at a press:
+  // no card shows yet for the next ones to wait behind. Then the page is put where it stood, which the first
+  // category's page may be too short for. Where the entry holds no place the browser's own stands: it is read
+  // here, before the change, and the change is not to move the page (placeOf in ./chosen.ts).
+  // For that one turn the browser is not to hold the page to a line of it either (overflow-anchor): the count
+  // stays through the change, a row of sub categories comes in above it, and Firefox's engine moved the page by
+  // that row's height a frame after it had been put right.
+  const back = useRef<(Shown & { stood: number; most: number }) | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const was = left();
+    if (!was) return;
+    const stood = was.y === null ? scrollY : 0;
+    back.current = { ...was, stood, most: stood > 0 ? document.documentElement.scrollHeight - innerHeight : 0 };
+    page.current?.style.setProperty('overflow-anchor', 'none');
+    setCategory(was.category);
+    setSub(was.sub);
+  }, []);
+  useLayoutEffect(() => {
+    const was = back.current;
+    if (!was || was.category !== category || was.sub !== sub) return;
+    back.current = null;
+    // A name in the bar takes its tone over a moment, which is a press's to show. Nobody pressed: for this one
+    // turn the names take their tone at once, or the first category's would be lit a little longer as it faded.
+    const names = [...(bar.current?.children ?? [])] as HTMLElement[];
+    for (const name of names) name.style.transition = 'none';
+    for (const name of names) void getComputedStyle(name).color;
+    for (const name of names) { name.style.transition = ''; if (!name.getAttribute('style')) name.removeAttribute('style'); }
+    const to = placeOf(was.y, was.stood, was.most, () => scrollY);
+    if (to !== null) scrollTo({ top: to, behavior: 'instant' });
+    // The page is the browser's to hold again.
+    const el = page.current;
+    if (el) { el.style.removeProperty('overflow-anchor'); if (!el.getAttribute('style')) el.removeAttribute('style'); }
+  }, [category, sub]);
+  // What shows is kept as it changes, and where the page stands is kept with it as the page is left by a full
+  // load: a card's link, a reload. Nothing is listened to for it but that leaving. The first category whole is
+  // kept as nothing, so an entry that never held a choice is never written. And the place is written only into
+  // an entry that still holds this choice: as a page is left for another entry of the history, Safari's engine
+  // already answers with that entry's state.
+  useEffect(() => {
+    if (back.current) return;
+    const shows = category || sub ? { category: catalog[category].name, sub } : null;
+    keep(shows);
+    if (!shows) return;
+    const leave = () => {
+      const held = left();
+      if (held && held.category === category && held.sub === sub) keep({ ...shows, y: scrollY });
+    };
+    addEventListener('pagehide', leave);
+    return () => removeEventListener('pagehide', leave);
+  }, [category, sub]);
   // The last press is the one that counts: the category that shows, or one of its sub categories, takes back a
   // pick that is still being made. A press on the category that shows puts it back to all of it, as before.
   // A phone or an iPad changes as before, at the press, and nothing is made behind: for the moment of a change
@@ -103,7 +171,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
         <h1 className={styles.title} data-casts="">{allWork.title}</h1>
         <p className={styles.lead}>{allWork.lead}</p>
       </header>
-      <div className={styles.bar} role="group" aria-label="Categories" data-stands="">
+      <div ref={bar} className={styles.bar} role="group" aria-label="Categories" data-stands="">
         {catalog.map((cat, index) => (
           <button key={cat.name} type="button" className={styles.category} aria-pressed={(next ?? category) === index} onClick={() => pick(index)}>{cat.name}</button>
         ))}
@@ -132,6 +200,8 @@ export function AllWork({ look = null }: { look?: Look | null }) {
         <p className={styles.closeLine} data-casts="">{allWork.close.line}</p>
         <MetalButton label={allWork.close.button} variant="primary" href={`${HOME}#contact`} />
       </section>
+      {/* Drawn once his photographs are in (PHOTOGRAPHY_LINKED, src/content/site-pages.ts). */}
+      {PHOTOGRAPHY_LINKED && <p className={styles.also}><Carried href={PHOTOGRAPHY_PAGE} className={styles.alsoLink}>{photography.link} <span aria-hidden="true">→</span></Carried></p>}
     </main>
     <SiteFoot here="work" />
     </>

@@ -20,18 +20,46 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 - [x] The rules are one page. Dec 4.
 - [x] The new look is what every visitor sees (his word, Dec 4). Dec 4. `?look=was` draws the site as it stood.
-- [x] What stood on the preview when he answered its list, in one merge (his word, Dec 4, 4:59 PM: "I approve everything here all that can go on the live site"). Dec 4. Numbers 238 with 373, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, Galactic War, Snow Globe Seasons, no link to a page that is not on one of his own sites, the stripe behind the title WORK (361, the way called own), the mends 399, 400, 401, 409, 410, 418, 419, 357 and 235, the rocket's fire, the desk in Skills, and the page of all his work named Work. `LOG.md`, top entry.
+- [x] What stood on the preview when he answered its list, in one merge (his word, Dec 4, 4:59 PM: "I approve everything here all that can go on the live site"). Dec 4. Numbers 238 with 373, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, Galactic War, Snow Globe Seasons, no link to a page that is not on one of his own sites, the stripe behind the title WORK (361, the way called own), the mends 399, 400, 401, 409, 410, 418, 419, 357 and 235, the rocket's fire, the desk in Skills, and the page of all his work named Work. `LOG.md`, the entry of Dec 4.
+- [x] What stood on the preview when he answered a second time, in one merge (his word, Dec 5, 12:08 PM: "Anything that I didn't mention here is approved and looks great."). Dec 5. `LOG.md`, top entry. Its pieces are the lines that follow.
+- [x] Work's category bar drawn again: AI, Software, Films in Code, 3D and Games, so that Galactic War and Snow Globe Seasons show on the home page too. Photography has a page of its own behind a small link, which says the photographs are coming. Dec 5.
+- [x] Desktop PC Builder's film ends on its name alone. Dec 5.
+- [x] The three card loops he ordered on Dec 4. Solar System Fly-Through's opens on the whole Sun, then Mercury comes up, and it starts over there, as he ordered. The Carcass's shows the whole body from orbit. Halation v2's shows the game in full play from above, nine seconds that loop, made again on his word of Dec 4, 5:09 PM. Its How it's made page shows the same pair. Dec 5.
+- [x] A film's How it's made page inside this site, each in its own design, for nine projects (his word, Dec 4, 3:29 PM). Dec 5.
+- [x] A real project's page draws nothing that is still waited for, Micro-Interactions Library has its real picture, Meridian's two pictures are clean, and a strip of thumbnails stands under the film on The Carcass and Fantasy Weapon Pack 1. Dec 5.
+- [x] A frame's size is written one way on the project pages, and About has no stand in tag. Dec 5.
+- [x] The stream, one batch for his eye, since it changes `src/stream`: the seam under the core (pick 9), the stream's picture on whole pixel rows (151), a window opened narrow and made wide (240), the stream asks for no more of its core than it has laid (340), its pace on a fast screen (139), number 269, and thrown pieces between steps (67). Named for his eye: the small streams under the rock are brighter at their tops, one flat edge at the stream's first row while it first falls, and a sharper landing at Contact. Dec 5.
+- [x] The contact form is one part that any page can stand (`src/components/ContactForm.tsx`), and `npm test` holds it to what it sends and where (`scripts/check-form.mjs`). Dec 5.
+- [x] A fault in approved work, mended: since pick 10 the sky's fine stars beside the board (number 23) were not drawn on a screen wider than 2400 px. They are painted again, to both edges, and `npm test` holds the rule that decides when (`scripts/check-sides.mjs`). Dec 5.
+- [x] Small mends. Work's sub categories stay in one row on a narrow phone. The large view's count is read aloud with its picture's words. Two How it's made pages give their film a name and take the keyboard to it when it starts. Desktop PC Builder's How it's made page starts its film in Safari's engine, and that film has a file name of its own. Dec 5.
+- [x] Contact's own page designed again (his word, Dec 4, 4:59 PM: "I want the form to be centered on screen and then have like a 3-D environmental background behind it"; of the design, Dec 5, 1:28 AM: "Love the design on the contact page!"; of the lines the dishes first sent up, Dec 5, 1:31 AM: "I’ll go with your recommendation on this."). The word and the form stand as one block in the middle of the screen, over copper dishes in dunes at night whose soft rays rise toward a small star over the word. Dec 5.
+- [x] The contact form: a wrong field or a failed send no longer nudges the fields or the Send button, and on a phone its fields are set in 16 px type. Dec 5.
+- [x] On a phone: AI and 3D in Work's bar take a press beside them, a home card's small line is whole at 320 px, Meridian's act marks no longer cross, and a project page's thumbnails stay under the finger. On an iPad upright the strip of thumbnails is as wide as the film. Dec 5.
+- [x] Beside the sky the fine stars lie on the sky's own rows in a browser window on a monitor used at 1440p. The home page asks for one style sheet fewer. On a project page a linked figure's underline runs under its last word and its arrow. Dec 5.
+- [x] Words, in text, captions and alt only: American spelling on the project pages and on four How it's made pages, and three facts set right on Desktop PC Builder's and Halation v2's How it's made pages. Dec 5.
+- [x] On Work, Back, Forward and a reload keep the category, the sub category and the place. Dec 5.
+- [x] The trees' atlas in a file about a quarter smaller, with every number kept. Dec 5.
+- [x] Three mends from a walk of the preview: a frame's size holds to one line on a phone on six How it's made pages, and Contact's page names his place and time once on a wide screen. Dec 5.
 
 ### To the preview, `look/next` (waits for his yes)
 
-- [ ] The stream, one batch for his eye, since it changes `src/stream`: the seam under the core (pick 9), the stream's picture on whole pixel rows (151), a window opened narrow and made wide (240), the stream asks for no more of its core than it has laid (340), its pace on a fast screen (139), number 269, and thrown pieces between steps (67).
+On the preview:
+
+- Nothing that is not on `main`.
+
+Built and tested on a branch, next for the preview:
+
+- Nothing yet.
+
+Being made:
+
+- [~] An animation for a change of category on Work (his word, Dec 5: "it just happens instantly").
+- [~] His name's size in the foot (his word, Dec 5: "probably a bit too big").
+- [~] An opening as the loader ends, his name holding its place (his word, Dec 5: "a missed opportunity").
+- [~] More parallax with the scroll, with the planet's broken pieces (his word, Dec 5: "I would like to see more of that throughout my site").
+- [~] The home page's Back: a return from a project keeps Work's category there too.
 - [ ] Small mends still to come: 411 and the fault 412.
-- [ ] Work's category bar drawn again: AI, Software, Films in Code, 3D, Games and VR, so that Galactic War and Snow Globe Seasons show on the home page too.
 - [ ] The 3D pieces not signed off: the palette and brush.
-- [ ] The three card loops he ordered on Dec 4: Solar System Fly-Through, The Carcass and Halation v2.
-- [ ] A film's How it's made page inside this site, each in its own design, for nine projects (his word, Dec 4, 3:29 PM).
-- [ ] Contact's own page designed again (his word, Dec 4, 4:59 PM: "I want the form to be centered on screen and then have like a 3-D environmental background behind it"). Ideas as pictures first, his pick, then the build.
-- [ ] More depth on a desktop, as a trial.
 
 ### Before the launch
 

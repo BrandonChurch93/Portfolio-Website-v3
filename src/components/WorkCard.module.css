@@ -171,6 +171,23 @@
   text-overflow: ellipsis;
 }
 
+/* A card under 244 px (a screen under 344 on the home page) is too short for the longest kinds at the band's own
+   spacing: on a 320 px screen Procedural Watch Movement and Interactive 3D miniature ended in three dots, and on a
+   280 px screen six kinds did. The band's letters are all one width, 0.6 of the type's size, which is 10.5 px on
+   every card this narrow. --letter is the room each has: the band inside its padding, less the gap between the
+   kind and the year and 2 px for a browser's rounding, shared among them (--band-n, set on the band by the card,
+   as where the card lies on its side, below). Where that is less than a letter takes at its own spacing the
+   letters close up, and no closer than no spacing at all: the type keeps its size. A kind with those 2 px to
+   spare keeps its spacing to the pixel, and so does every card from 244 px up. Every kind is whole from a 320 px
+   screen. On a 280 px screen the three longest still end in three dots: Procedural Watch Movement, Interactive 3D
+   miniature and Fleet Control Platform. */
+@container (max-width: 243.98px) {
+  .strip {
+    --letter: calc((100cqw - var(--u) * 56 - 2px) / var(--band-n, 1));
+    letter-spacing: clamp(0em, calc(var(--letter) - 0.6em), var(--track-label));
+  }
+}
+
 /* How many lines the title and the description have on a card this wide: the most a Software card's words take
    there. Measured, not worked out. A wider card's words are larger with it, so from 422 px up nothing changes. */
 .words {
@@ -505,8 +522,9 @@
 }
 
 /* Under 244 px (a screen under 344 on the home page) the foot is two rows: the links, and Case study under them on
-   the right. Nothing is hidden and a link is as tall as it was. A card with a case study and no links keeps the
-   first row empty, so the foot is still the same height on it. A card with neither has no foot, as before. */
+   the right. Nothing is hidden and a link is as tall as it was. A card with a case study and no links has no list
+   (WorkCard.tsx) and keeps the first row's room over Case study, so the foot is still the same height on it. A
+   card with neither has no foot, as before. */
 @container (max-width: 243.98px) {
   .foot {
     flex-direction: column;
@@ -515,6 +533,10 @@
 
   .links:not(:only-child) {
     min-height: var(--touch);
+  }
+
+  .go:only-child {
+    margin-top: var(--touch);
   }
 }
 

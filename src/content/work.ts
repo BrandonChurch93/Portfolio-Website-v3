@@ -10,10 +10,11 @@ export interface WorkLink {
   // How it’s made: a film, whose link opens the page that shows its making (his words, Nov 26). It does not say
   // "Watch the film": the film already plays on its page here. No link reads "Live". 3D art and photography have
   // no word yet: he has not chosen one, so add it here when he does.
-  // No project carries How it’s made today. The pages that showed a film's making stood at an address that is not
-  // his, and his later word is that every link goes to his own sites on his own host. A film's card and page
-  // therefore have no link, as The Carcass never had: the film plays on its page here. The word comes back, as the
-  // last link of a project, when the making has a page at an address of his own.
+  // How it’s made is always a project's last link, after the ones that play or run it, and it opens a page of this
+  // site: the project's own page about its making, kept whole with its own design (howMade, below). His words, Dec 4:
+  // "we could just host everything on my portfolio site" and "I still want each site to have its own design matching
+  // the project just like it does now". Before that the pages stood at an address that was not his, and every link
+  // goes to his own sites on his own host. A project with no such page has no such link, as The Carcass has none.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
   // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
@@ -43,18 +44,18 @@ export interface WorkItem {
   picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number }; beside?: { focus?: [number, number]; zoom?: number }; flat?: { focus?: [number, number]; zoom?: number } };
   page: string;
   links: WorkLink[];
-  // The sub categories it is under on the page of all his work. A project is in one category and may be under
-  // several of that category's sub categories.
+  // The sub categories it is under on the page of all his work, in the category that is showing: a project may
+  // stand in more than one category, and each has sub categories of its own (BAR, below, where they are set).
   subs?: string[];
   // Not a real project: a card that stands in until he has the work to show.
   standIn?: boolean;
 }
 
-// A kind of work, as the category bar names it, and the four projects it shows on the home page.
+// A kind of work, as the category bar names it, and the projects it shows: up to four on the home page.
 export interface WorkCategory {
   name: string;
   items: WorkItem[];
-  // Its sub categories, in the order they are shown. None: the category is not divided, as Photography is not.
+  // Its sub categories, in the order they are shown. None: the category is not divided, as Films in Code is not.
   subs?: string[];
 }
 
@@ -64,6 +65,11 @@ const GITHUB = 'https://github.com/BrandonChurch93';
 const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 // The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
 export const ALL_WORK = '/work';
+// A project's own How it’s made page. Its files are public/how-its-made/<slug>/, as the project's own build made
+// them and fitted for this site by nothing but their film's address, their head and a way back, and the page is
+// served at this address (next.config.ts). `npm test` holds every such folder to its link and to the site's rules
+// (scripts/check-made.mjs). A button knows such a page by the end of its address (MetalButton.tsx).
+const howMade = (slug: string): WorkLink => ({ label: 'How it’s made', href: `${ALL_WORK}/${slug}/how-its-made` });
 
 // The picture a shared link to a project's page shows (public/media/share/, made by `npm run share`): its card's own
 // view at 1200 by 630, the size link previews ask for. A stand in has none, and neither has a project whose picture
@@ -197,8 +203,9 @@ export const software: WorkItem[] = [
   },
 ];
 
-// The rest of his software, which the page of all his work shows after the four on the home page. The words are
-// the live site's and the pictures are its screenshots. The years are a guess until he says: the live site gives none.
+// The rest of what he has built in code: software, films drawn in code and 3D pieces. Which categories each stands
+// in is set at the foot of this file (BAR). The words are the live site's and the pictures are its screenshots. The
+// years are a guess until he says: the live site gives none.
 export const more: WorkItem[] = [
   // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
   // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
@@ -231,7 +238,7 @@ export const more: WorkItem[] = [
     line: 'A narrated three-minute film made completely with three.js. A grim voice walks through six places in a land that should not exist. Nothing is filmed: every frame is computed in code, and the last shot rises to orbit without a cut.',
     tags: ['three.js', 'Narrated film', '4K 60 fps'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/the-carcass-card.webp', alt: 'Giant curved stone ribs rise into sea mist over shallow grey water, with long legged animals wading among dark stones, small birds in the air and a dark cliff on the left.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
+    picture: { src: '/media/work/the-carcass-card.webp', alt: 'A giant skeleton lying across a continent, seen from orbit in daylight: a skull with two dark sockets, pale ribs and long limbs like mountain ranges, a red patch in white just past its ribs, and ocean, cloud and the spiral of a storm around it.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
     page: `${ALL_WORK}/the-carcass`,
     links: [],
   },
@@ -245,12 +252,12 @@ export const more: WorkItem[] = [
     name: 'Galactic War',
     kind: 'Short film',
     year: '2026',
-    line: 'A wordless short film at 3840x2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
+    line: 'A wordless short film at 3840 by 2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
     tags: ['Three.js', '4K 60 fps', 'Music-led'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/galactic-war-card.webp', alt: 'The Builders’ gun deck in the foreground faces the violet Arrivals flagship under a white star.', focus: [0.5, 0.5], loop: '/media/work/galactic-war-loop.mp4' },
     page: `${ALL_WORK}/galactic-war`,
-    links: [],
+    links: [howMade('galactic-war')],
   },
   // From the project's own session, Nov 28 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects in. Its link
@@ -263,9 +270,9 @@ export const more: WorkItem[] = [
     line: 'A three minute flight past nine worlds, from the surface of the Sun to the far side of Neptune. Nothing was filmed. A program draws every frame in a web browser, one at a time, and can draw any frame again exactly the same.',
     tags: ['Three.js', 'WebGL Shaders', 'Short Film'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'Saturn and its rings seen from above the ring plane, with the shadow of the planet across the rings and stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
+    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'The whole Sun as a granulated orange globe with dark spots, a bright corona and loops of plasma, stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
     page: `${ALL_WORK}/solar-system-fly-through`,
-    links: [],
+    links: [howMade('solar-system-fly-through')],
   },
   // From the project's own session, Nov 26 (the portfolio folder of its repository), each figure with its source
   // there. A draft of his to rewrite. Its repository is private, so it has no Code link. Its link opens the page that
@@ -275,12 +282,12 @@ export const more: WorkItem[] = [
     name: 'Cyberpunk Car Showcase',
     kind: 'Procedural Short Film',
     year: '2026',
-    line: 'A 46 second film of a mid-engined supercar alone on a rooftop car park at night, in heavy rain, in a neon city. Nothing is filmed: every frame is computed in code, and the water on the deck jumps to 175 measured bass hits.',
+    line: 'A 46 second film of a mid-engine supercar alone on a rooftop parking deck at night, in heavy rain, in a neon city. Nothing is filmed: every frame is computed in code, and the water on the deck jumps to 175 measured bass hits.',
     tags: ['WebGL', 'Rain Physics', 'Music Sync'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
     page: `${ALL_WORK}/cyberpunk-car-showcase`,
-    links: [],
+    links: [howMade('cyberpunk-car-showcase')],
   },
   // From its own repository (README.md, kit/02A-PRODUCT.md, kit/02B-WORLD.md, config/showcase.json), Nov 24. A draft
   // of his to rewrite.
@@ -296,6 +303,7 @@ export const more: WorkItem[] = [
     links: [
       { label: 'App', href: 'https://warehouse-robot-manager.vercel.app/app/' },
       { label: 'Site', href: 'https://warehouse-robot-manager.vercel.app/' },
+      howMade('kestrel'),
     ],
   },
   // His video for the page is to be switched for a newer one before the site is launched (his word, Nov 23).
@@ -308,7 +316,7 @@ export const more: WorkItem[] = [
     tags: ['WebGL', 'Time Lapse', 'Music Sync'],
     picture: { src: '/media/work/sunflower-card.webp', alt: 'A closed sunflower bud ringed by pointed green bracts stands against a low, hazy sun and a blurred field.', focus: [0.5, 0.5], loop: '/media/work/sunflower-loop.mp4' },
     page: `${ALL_WORK}/sunflower`,
-    links: [],
+    links: [howMade('sunflower')],
   },
   {
     slug: 'desktop-pc-builder',
@@ -322,6 +330,7 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/desktop-pc-builder`,
     links: [
       { label: 'Try it out', href: 'https://pc-desktop-builder.vercel.app/' },
+      howMade('desktop-pc-builder'),
     ],
   },
   {
@@ -363,6 +372,7 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/meridian`,
     links: [
       { label: 'Try it out', href: 'https://meridian-calibre.vercel.app/' },
+      howMade('meridian'),
     ],
   },
   {
@@ -372,7 +382,9 @@ export const more: WorkItem[] = [
     year: '2025',
     line: 'Fifteen copy-paste micro-interactions, zero animation libraries. The code you copy is the exact code you just watched run, and accessibility isn\u2019t a checkbox here, it\u2019s three of the fifteen patterns.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
-    picture: { src: '/media/work/stand-in-art-2.webp', alt: 'A plain picture standing in for the Micro-Interactions Library, which has no screenshot yet' },
+    // The live site's own first screen, taken on Dec 4 (projects.ts says how). The card keeps its three demos and
+    // the words over them. On its side, and in a link's preview, it keeps the heading over them as well.
+    picture: { src: '/media/work/micro-interactions-library.webp', alt: 'Three demos on the Micro-Interactions Library’s own site, under the words See Them in Action: a button that reads Success, a progress bar at 100% and a card with its content loaded', focus: [0.5, 0.7], zoom: 1.5, beside: { focus: [0.5, 1], zoom: 1.12 }, share: { focus: [0.5, 1], zoom: 1.05 } },
     page: `${ALL_WORK}/micro-interactions-library`,
     links: [
       { label: 'View it live', href: 'https://micro-interactions-library.vercel.app/' },
@@ -381,10 +393,9 @@ export const more: WorkItem[] = [
   },
 ];
 
-// Stand ins for the three categories that have no projects on the cards yet. Nothing on them is real: the names say
-// so, the words only fill the room real words will take, and the pictures are plain shapes. Every card is one size,
-// so their words are written to the length a Software card's are.
-// The stand ins that have a page of their own on this site, so the gallery page can be seen with one of each.
+// Stand ins. Nothing on them is real: the names say so, the words only fill the room real words will take, and the
+// pictures are plain shapes. No category shows one any more (BAR, below): what is left of them is the two that have
+// a page of their own on this site, so the gallery page can be seen with one of each (stood, below).
 const PAGED = new Set(['photo-stand-in-1', 'art-stand-in-1']);
 const standIn = (set: string, kind: string, names: string, n: number, line: string, tags: string[]): WorkItem => ({
   slug: `${set}-stand-in-${n}`,
@@ -413,10 +424,11 @@ export const played: WorkItem[] = [
     line: 'The same arena shooter, rule for rule, rebuilt as a 3D world of solid machines over a wet metal deck. Proven to play exactly as the first version does, and filmed by its own renderer, frame by frame.',
     tags: ['Three.js', 'WebGL2', 'Deterministic Sim'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/halation-v2-card.webp', alt: 'A grey arrowhead ship with twin blue engine plumes skims a wet metal deck crossed by channels of cyan light, toward glowing orange and purple machines and a burst of pink sparks.', focus: [0.5, 0.5], loop: '/media/work/halation-v2-loop.mp4' },
+    picture: { src: '/media/work/halation-v2-card.webp', alt: 'The arena seen from above at a tilt: a small pale blue arrowhead ship, left of center, fires gold bolts into a burst of pink sparks inside a thin pink ring, while orange, purple, magenta and green machines stand spread across a dark, wet steel deck ruled with a fine cyan grid.', focus: [0.5, 0.5], loop: '/media/work/halation-v2-loop.mp4' },
     page: `${ALL_WORK}/halation-v2`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
+      howMade('halation-v2'),
     ],
     subs: ['Web'],
   },
@@ -431,6 +443,7 @@ export const played: WorkItem[] = [
     page: `${ALL_WORK}/halation`,
     links: [
       { label: 'Play it', href: 'https://space-shooter-game-perpelxity.vercel.app/' },
+      howMade('halation'),
     ],
     subs: ['Web'],
   },
@@ -461,9 +474,6 @@ export const made: WorkItem[] = [
 ];
 
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
-const games = (n: number): WorkItem[] => count(n).map((n) => standIn('game', 'Game', 'Game', n,
-  'A stand in for a game. Its real words go here: what the game is, what it was built in and the one thing in it worth a closer look, in about as many words as a project card carries, and no more than that.',
-  ['Stand in', 'Game', 'Unity']));
 const art = (n: number): WorkItem[] => count(n).map((n) => standIn('art', '3D art', '3D piece', n,
   'A stand in for a 3D piece. Its real words go here: what the piece is, what it was made in and what was hard about it, in about as many words as a project card carries, and no more than that.',
   ['Stand in', '3D art', 'Blender']));
@@ -471,49 +481,87 @@ const photography = (n: number): WorkItem[] => count(n).map((n) => standIn('phot
   'A stand in for a set of photographs. Its real words go here: where the set was shot, what it was shot on and what light it was after, in about as many words as a project card carries.',
   ['Stand in', 'Photography', 'Natural light']));
 
-export const categories: WorkCategory[] = [
-  { name: 'Software', items: software },
-  { name: 'Games', items: [...played, ...games(4 - played.length)] },
-  { name: '3D art', items: [...made, ...art(4 - made.length)] },
-  { name: 'Photography', items: photography(4) },
+// The stand ins that keep a page of their own (PAGED, above), each as its card last stood. No card leads to them
+// now, so the pages open by their address alone: they are for judging the gallery page, and are kept out of the
+// sitemap and away from search engines (standsIn in projects.ts).
+export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D print' })), ...photography(1)];
+
+// The category bar, in its order, and what stands in each category, in the order it shows. His yes of Dec 3 ("I’ll
+// go with your recommendations on those two decisions") was to the proposal of that day: the bar reads AI, Software,
+// Films in Code, 3D, Games and VR, and a project may stand in more than one category (his words, Dec 3: "I think we
+// should overlap things in the categories", and of Design System Extractor "I think that should live in multiple
+// categories"). Photography left the bar for a page of its own (src/app/photography/page.tsx).
+// Which project stands where is that proposal's. The Carcass is not named in it: it is a film drawn in code, so it
+// stands under Films in Code. Snow Globe Seasons and Galactic War came after it: the globe stands under 3D and the
+// film under Films in Code (Fable's word, Dec 4).
+// The order within a category was set when this was built (Dec 4), and is his to say: a category's first four are
+// the ones the home page shows, and no place there holds the same project under two categories, so a press changes
+// every card. The two that came after stand where this file has them among the others, which is where the page of
+// all his work has shown them: the globe first in 3D, the film after The Carcass. Kestrel is last in 3D so that
+// Fantasy Weapon Pack 1 is among the four: the pack is in no other category, and Kestrel is among Software's four
+// (Fable's word, Dec 4).
+// AI is first, with the four cards the home page opened on before this, in their order: the stream plans its
+// route through Work round the first category's cards (src/stream/stream.ts), so that route is as it was.
+// VR has no project yet. A category with no real project is not shown, on the home page or on the page of all his
+// work, and comes onto the bar with its first one. Nothing is filled out with stand ins.
+// subs are a category's sub categories on the page of all his work, in the order they show, each with what is
+// under it. A project may be under several. Games' three and 3D's Game asset and 3D print are the ones he named
+// (Nov 17), and the rest are the proposal's. AI and Films in Code are not divided. Which project is under which
+// sub category was set when this was built (Dec 4), and is his to say. The two Halations and Fantasy Weapon Pack 1
+// still carry a subs line of their own further up, from before the bar was divided: the page reads these lists and
+// not those.
+const BAR: { name: string; slugs: string[]; subs?: [name: string, slugs: string[]][] }[] = [
+  { name: 'AI', slugs: ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'] },
+  {
+    name: 'Software',
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'design-system-extractor', 'desktop-pc-builder', 'micro-interactions-library'],
+    subs: [
+      ['Tools', ['design-system-extractor', 'hero-animation-builder', 'micro-interactions-library']],
+      ['Sites', ['modern-softworks', 'kestrel']],
+      ['Apps', ['kestrel', 'desktop-pc-builder']],
+    ],
+  },
+  { name: 'Films in Code', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
+  {
+    name: '3D',
+    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'kestrel'],
+    subs: [
+      ['Interactive', ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'kestrel']],
+      ['Game asset', ['fantasy-weapon-pack-1']],
+      ['3D print', []],
+    ],
+  },
+  { name: 'Games', slugs: ['halation-v2', 'halation'], subs: [['Web', ['halation-v2', 'halation']], ['Unreal', []], ['Unity', []]] },
+  { name: 'VR', slugs: [] },
 ];
 
-// Everything, for the page of all his work: the same four categories, each with all it holds. Every category shows,
-// the three without real projects as stand ins, until he adds the real ones (his word, Nov 17).
-// The sub categories (his words, Nov 17). Games' and 3D art's are the ones he named. Software's three are Fable's
-// answer to his asking for them (AI, tools, and sites, which takes his "marketing site"), and which project goes
-// under which is his to say. Photography has none: a card there is a shoot.
-const SUBS = {
-  software: ['AI', 'Tools', 'Sites'],
-  games: ['Web', 'Unreal', 'Unity'],
-  art: ['3D print', 'Game asset'],
-} as const;
-const UNDER: Record<string, string[]> = {
-  'proactive-ui-for-ai-glasses': ['AI'],
-  'ask-the-claude-docs': ['AI'],
-  'generative-ui-github': ['AI'],
-  'design-system-extractor': ['Tools'],
-  'hero-animation-builder': ['Tools'],
-  'micro-interactions-library': ['Tools'],
-  'modern-softworks': ['Sites'],
-  'desktop-pc-builder': ['Sites'],
-  sunflower: ['Sites'],
-  'snow-globe-seasons': ['Sites'],
-  'the-carcass': ['Sites'],
-  'galactic-war': ['Sites'],
-  'solar-system-fly-through': ['Sites'],
-  'cyberpunk-car-showcase': ['Sites'],
-  kestrel: ['Sites'],
-  meridian: ['Sites'],
+// Every real project. A name on the bar that is no project's, and a project that stands in no category, stop the
+// build here: the first would be a hole in a category, and the second a project no page of the site leads to.
+const real = [...software, ...more, ...played, ...made];
+const named = (slug: string): WorkItem => {
+  const item = real.find((i) => i.slug === slug);
+  if (!item) throw new Error(`work.ts: the bar names "${slug}", and no project is called that`);
+  return item;
 };
-// A stand in is put under each sub category in turn, so every one of them shows something, and its card says
-// which it is under, where the category's own name was: a visitor sees at once that a piece is a 3D print or a
-// game asset (his word, Nov 17).
-const turn = (items: WorkItem[], subs: readonly string[], kind: (sub: string) => string): WorkItem[] => items.map((item, i) => { const sub = subs[i % subs.length]; return { ...item, subs: [sub], kind: kind(sub) }; });
+const left = real.filter((item) => !BAR.some((c) => c.slugs.includes(item.slug)));
+if (left.length) throw new Error(`work.ts: in no category of the bar: ${left.map((i) => i.slug).join(', ')}`);
 
-export const catalog: WorkCategory[] = [
-  { name: 'Software', items: [...software, ...more].map((item) => ({ ...item, subs: UNDER[item.slug] ?? [] })), subs: [...SUBS.software] },
-  { name: 'Games', items: [...played, ...turn(games(6 - played.length), SUBS.games, (sub) => `${sub} game`)], subs: [...SUBS.games] },
-  { name: '3D art', items: [...made, ...turn(art(6 - made.length), SUBS.art, (sub) => sub)], subs: [...SUBS.art] },
-  { name: 'Photography', items: photography(6) },
-];
+// Everything, for the page of all his work: each category that holds a project, with all it holds. A sub category
+// shows once something is under it, and a category shows its sub categories once two of them do: one alone would
+// only say the category's own name again.
+export const catalog: WorkCategory[] = BAR.filter((c) => c.slugs.length).map(({ name, slugs, subs = [] }) => {
+  const held = subs.filter(([, under]) => under.length);
+  return {
+    name,
+    items: slugs.map((slug) => ({ ...named(slug), subs: held.filter(([, under]) => under.includes(slug)).map(([sub]) => sub) })),
+    ...(held.length > 1 ? { subs: held.map(([sub]) => sub) } : {}),
+  };
+});
+
+// The home page: the same categories, each with its first four. A category that holds fewer leaves its last places
+// empty (Games holds two). The first must fill all four: they are the places the stream is planned round.
+export const categories: WorkCategory[] = catalog.map(({ name, items }) => ({ name, items: items.slice(0, 4) }));
+if (categories[0].items.length < 4) throw new Error(`work.ts: ${categories[0].name} is first on the bar and must hold four projects`);
+
+// Every How it’s made page on this site, by its address, each once.
+export const madePages = (): string[] => [...new Set(catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => l.label === 'How it’s made').map((l) => l.href))];

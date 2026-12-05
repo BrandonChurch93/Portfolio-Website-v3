@@ -1,0 +1,120 @@
+/* The frame as the Contact page has it: one section at least as tall as the window, the scene's slot behind
+   everything in it, and the block (the word and the panel) in its middle. --soft is how far the block's shade
+   reaches past it before it has died away (twice this), by the real frame's own numbers. */
+.frame {
+  --soft: 56px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(3.5rem, 9vh, 6rem) var(--gut);
+}
+
+/* A narrow screen: the room the scene asks for under the block, as the real frame keeps it. */
+@media (max-width: 600px) {
+  .frame {
+    padding-bottom: calc(var(--space-6) + var(--under, 0px));
+  }
+}
+
+.slot {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.block {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  width: min(35rem, 100%);
+}
+
+/* Behind the block, the shade the real frame lays there: the page's ground at 38 in 100, whole under the block and
+   dying away past it on every side. The scene lays none of its own. */
+.block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-3);
+  background: color-mix(in srgb, var(--bg) 38%, transparent);
+  box-shadow: 0 0 var(--soft) var(--soft) color-mix(in srgb, var(--bg) 38%, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 1100px) {
+  .frame {
+    --soft: calc(min(100vw, 2400px) / 1460 * 56);
+  }
+}
+
+.word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6.2vw, 7rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* The form's size, and nothing of its look. It lets nothing of the scene through, as the form's own panel does not. */
+.panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  width: 100%;
+  min-height: 37.5rem;
+  padding: var(--space-6);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  background: var(--bg-2);
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field input {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.send {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--copper);
+  border-radius: var(--radius-1);
+  background: var(--bg-3);
+  color: var(--copper-light);
+  font: inherit;
+  cursor: pointer;
+}
+
+.field input:focus-visible,
+.send:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}

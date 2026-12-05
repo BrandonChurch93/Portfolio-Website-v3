@@ -30,6 +30,24 @@ export const allWork = {
   close: { line: 'Have something in mind?', button: 'Get in touch' },
 } as const;
 
+// The page his photography has to itself. Photography left the category bar (his thought of Dec 2, in the proposal
+// he said yes to on Dec 3), and a small link near the foot of the page of all his work leads here: "a hidden
+// bonus", in his words. The link's words are his own ("hey I also do photography"). The pictures are his alone to
+// supply, so until he does the page says they are coming, in words that are stand ins and his to rewrite. It is in
+// no sitemap and is kept from search engines until it has pictures (src/app/photography/page.tsx).
+export const PHOTOGRAPHY_PAGE = '/photography';
+// Whether the page of all his work draws the link to it. Until his pictures are in, the page says it is not ready,
+// and a visitor who follows the link lands on that (the launch read of Dec 5). So the link waits with the
+// pictures: when they are in, this turns true and nothing else changes.
+export const PHOTOGRAPHY_LINKED: boolean = false;
+export const photography = {
+  link: 'I also do photography',
+  label: 'Photography',
+  title: 'The photographs are coming.',
+  note: 'This page is not ready yet. The rest of my work is one step back.',
+  back: 'Back to Work',
+} as const;
+
 // A project's own page: the names of its parts and its ways out. Stand ins, his to rewrite.
 export const projectPage = {
   parts: { why: 'Why I built this', what: 'What this is', how: 'How it works', built: 'Built with', note: 'About it' },

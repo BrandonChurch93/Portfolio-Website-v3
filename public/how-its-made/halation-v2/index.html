@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halation v2: how it’s made · Brandon Church</title>
+<link rel="canonical" href="https://www.brandonchurchportfolio.com/work/halation-v2/how-its-made">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon Church">
+<meta property="og:title" content="Halation v2: how it’s made · Brandon Church">
+<meta property="og:description" content="The film of Halation, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
+<meta property="og:url" content="https://www.brandonchurchportfolio.com/work/halation-v2/how-its-made">
+<meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/halation-v2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="The film of Halation, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
+<meta name="theme-color" content="#000D29">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1.3%20-1.3%202.6%202.6%22%3E%3Crect%20x%3D%22-1.3%22%20y%3D%22-1.3%22%20width%3D%222.6%22%20height%3D%222.6%22%20rx%3D%220.5%22%20fill%3D%22%23000D29%22%2F%3E%3Cpath%20d%3D%22M0.71%20-0.71L-1%200.1L-0.45%200.17L-0.57%200.36L-0.36%200.57L-0.17%200.45L-0.1%201ZM-0.45%200.17L0.03%20-0.03L-0.17%200.45M0.18%20-0.18L-0.02%20-0.06L-0.13%200.13L0.06%200.02ZM-0.64%200.06L-0.1%20-0.21L-0.37%200ZM-0.06%200.64L0.21%200.1L0%200.37ZM-0.36%20-0.08L-0.3%20-0.06M0.08%200.36L0.06%200.3M-0.46%200.34L-0.38%200.26L-0.26%200.38L-0.34%200.46ZM-0.42%200.3L-0.3%200.42M-0.32%200.32L-0.25%200.25%22%20fill%3D%22none%22%20stroke%3D%22%23EAFBFF%22%20stroke-width%3D%220.11%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preload" href="fonts/body-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<a class="skip" href="#process">Skip to the process</a>
+
+<header class="film">
+  <div class="film-stage">
+    <div class="film-frame">
+      <video id="film" poster="media/poster.jpg" controls muted loop playsinline preload="metadata" width="1920" height="1080" data-bytes="84506046" aria-label="The Halation film: 79 seconds of one run of the game, with its music and the game's own sound">
+        <source src="/media/work/halation-v2-video.mp4" type="video/mp4">
+        <a href="/media/work/halation-v2-video.mp4">Download the film (MP4, 84.5 MB)</a>
+      </video>
+    </div>
+    <div class="scrub" id="scrub" hidden><input type="range" id="seek" min="0" max="79.38" step="0.1" value="0" aria-label="Position in the film"></div>
+  </div>
+  <div class="film-bar">
+    <div class="wrap bar">
+      <span class="bar-name" aria-hidden="true"><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></span>
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <button type="button" id="sound" aria-pressed="false">Unmute</button>
+      <span class="clock" id="clock" aria-hidden="true" hidden>0:00 / 1:19</span>
+      <span class="said" id="said" role="status"></span>
+      <span class="spec">1080p · 60 frames a second</span>
+      <a class="live" href="https://space-shooter-game-v2-rust.vercel.app/" target="_blank" rel="noopener">Play the game <svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9 1l5 5-5 5"/></svg></a>
+    </div>
+  </div>
+  <div class="intro wrap">
+    <h1><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></h1>
+    <p class="lede">A twin-stick arena shooter that plays in the browser, given a second look: the same game, rule for rule, redrawn from flat neon outlines into solid machines over a wet steel deck. The film is one run of the game itself, drawn frame by frame by the game's own renderer and cut to its track.</p>
+    <dl class="facts">
+      <div><dt>Length</dt><dd><span class="vh">79.38</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 30.1 9.2" style="width:5.02em;height:1.53em" focusable="false"><path d="M0 0L4.5 0L4.5 0.9L1.7 6M6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 2.65L6.85 3.4L10.6 3.4M14.17 6L14.73 6L14.73 5.44L14.17 5.44L14.17 6M18.3 0.75L19.05 0L22.05 0L22.8 0.75L22.8 2.15L22.05 2.9L19.8 2.9M22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25M25.15 2.9L24.4 2.15L24.4 0.75L25.15 0L28.15 0L28.9 0.75L28.9 2.15L28.15 2.9L25.15 2.9L24.4 3.65L24.4 5.25L25.15 6L28.15 6L28.9 5.25L28.9 3.65L28.15 2.9"/></svg></span><span class="unit">seconds</span></dd></div>
+      <div><dt>Picture</dt><dd><span class="vh">1920 x 1080</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 24 9.2" style="width:4em;height:1.53em" focusable="false"><path d="M0.7 1.4L2.25 0L2.25 6M0.5 6L4 6M6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 2.65L6.85 3.4L10.6 3.4M12.2 1.25L12.2 0.75L12.95 0L15.95 0L16.7 0.75L16.7 2.15L15.95 2.9L12.95 2.9L12.2 3.65L12.2 6L16.7 6M19.05 6L22.05 6L22.8 5.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6M19.5 4.5L21.6 1.5"/></svg><svg class="w" viewBox="-0.6 -1.6 5.7 9.2" style="width:0.95em;height:1.53em" focusable="false"><path d="M0 6L4.5 1.55M0 1.55L4.5 6"/></svg><svg class="w" viewBox="-0.6 -1.6 24 9.2" style="width:4em;height:1.53em" focusable="false"><path d="M0.7 1.4L2.25 0L2.25 6M0.5 6L4 6M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M7.3 4.5L9.4 1.5M12.95 2.9L12.2 2.15L12.2 0.75L12.95 0L15.95 0L16.7 0.75L16.7 2.15L15.95 2.9L12.95 2.9L12.2 3.65L12.2 5.25L12.95 6L15.95 6L16.7 5.25L16.7 3.65L15.95 2.9M19.05 6L22.05 6L22.8 5.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6M19.5 4.5L21.6 1.5"/></svg></span></dd></div>
+      <div><dt>Rate</dt><dd><span class="vh">60</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 11.8 9.2" style="width:1.97em;height:1.53em" focusable="false"><path d="M4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6L3.75 6L4.5 5.25L4.5 3.35L3.75 2.6L0 2.6M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M7.3 4.5L9.4 1.5"/></svg></span><span class="unit">frames a second</span></dd></div>
+      <div><dt>Frames</dt><dd><span class="vh">4,763</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 30.1 9.2" style="width:5.02em;height:1.53em" focusable="false"><path d="M3.4 6L3.4 0L0 4.1L4.5 4.1M8.6 5.25L8.6 6L7.8 7.25M12.2 0L16.7 0L16.7 0.9L13.9 6M22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.35L22.05 2.6L18.3 2.6M24.4 0.75L25.15 0L28.15 0L28.9 0.75L28.9 2.15L28.15 2.9L25.9 2.9M28.15 2.9L28.9 3.65L28.9 5.25L28.15 6L25.15 6L24.4 5.25"/></svg></span></dd></div>
+    </dl>
+    <p class="note">The film starts with its sound off, and the Sound button turns it on. The line under the picture jumps to any moment. Everything under the film is how it was made, what it was checked against and where it falls short.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="section wrap" id="process" aria-labelledby="h-01">
+  <p class="kicker">01</p>
+  <h2 id="h-01"><span class="vh">The still and the loop</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/></svg><svg class="w" viewBox="-0.6 -1.6 30.1 9.2" style="width:5.02em;height:1.53em" focusable="false"><path d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L10.6 0M8.35 0L8.35 6M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M18.3 0L18.3 6L22.8 6M24.4 0L24.4 6L28.9 6"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9"/></svg><svg class="w" viewBox="-0.6 -1.6 24 9.2" style="width:4em;height:1.53em" focusable="false"><path d="M0 0L0 6L4.5 6M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.4L22.05 3.15L18.3 3.15"/></svg></span></h2>
+  <p class="lede">On a portfolio the game is shown as a card: one still and one loop that share a frame. The loop shows the game from above for 9 seconds and closes on itself, and the still is its first frame.</p>
+  <div class="pair">
+    <figure>
+      <div class="shot"><img src="media/card-still.jpg" width="1920" height="1080" loading="lazy" alt="The game seen from above. Left of the center the ship flies over a dark deck of plates and fires two volleys of yellow shots down to the left, where a pink burst spreads inside its ring. Orange, pink, purple, green and blue machines are spread over the deck on every side of it."></div>
+      <figcaption><b>The still.</b> Frame 0 of the loop.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><video id="loop" poster="media/card-still.jpg" controls muted loop playsinline preload="none" width="1280" height="720" aria-label="The card loop: the game seen from above. The ship weaves between machines that arrive from several sides and shoots them apart, one bomb clears the deck, and the deck fills again. Silent.">
+        <source src="media/card-loop.mp4" type="video/mp4">
+        <a href="media/card-loop.mp4">Download the loop (MP4, 6.7 MB)</a>
+      </video></div>
+      <figcaption><b>The loop.</b> 9.00 seconds, 270 frames, silent. It plays while it is in view, and a click holds it.</figcaption>
+    </figure>
+  </div>
+  <p class="small">The loop's world repeats exactly every 9 seconds: drawn one period later, its first frame comes out the same byte for byte, so the last frame runs into the first like any two neighbors. An earlier pair, with the camera riding behind the ship, was delivered first. The scores and limits further down that name the loop or the large still were measured on that pair and its 3840 x 2160 still.</p>
+</section>
+
+<section class="section wrap" aria-labelledby="h-02">
+  <p class="kicker">02</p>
+  <h2 id="h-02"><span class="vh">Target and result</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 36.2 9.2" style="width:6.03em;height:1.53em" focusable="false"><path d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.95 0L16.7 0.75L16.7 2.25L15.95 3L12.2 3M14.15 3L16.7 6M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 3.2L20.7 3.2M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 0L35 0M32.75 0L32.75 6"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L10.6 6L10.6 0M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6"/></svg><svg class="w" viewBox="-0.6 -1.6 36.2 9.2" style="width:6.03em;height:1.53em" focusable="false"><path d="M0 6L0 0L3.75 0L4.5 0.75L4.5 2.25L3.75 3L0 3M1.95 3L4.5 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 0M24.4 0L24.4 6L28.9 6M30.5 0L35 0M32.75 0L32.75 6"/></svg></span></h2>
+  <p class="lede">One picture was approved as the look to reach before any of it was built. Beside it is the same moment as the game draws it. It is far from the first look and it is not a match: in the last judged round this frame scored 4 out of 10 for its match with the picture, against a bar of 9. This frame is one of 20 parts that Match was scored on, and the score that counts is the lowest of the 20, which is 3. That is the figure in the tables further down.</p>
+  <div class="pair">
+    <figure>
+      <div class="shot"><span class="tag">Target</span><img src="media/target.jpg" width="1672" height="941" loading="lazy" alt="The approved picture: a dark blue deck of square plates seen from a tilted camera. A pink burst on the left, a pink spiral well on the right, orange cubes around them, a green serpent and the pale ship between."></div>
+      <figcaption><b>The approved picture.</b> A tilted camera, solid machines, a deck of dark plates with light in its seams.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag tag-new">Result</span><img src="media/result.jpg" width="1672" height="940" loading="lazy" alt="The game's own frame of the same moment: the pink burst, the spiral well, orange cubes, the green serpent and the ship on a darker, wetter deck with streaks of reflected light."></div>
+      <figcaption><b>The game's frame.</b> Drawn by the delivered build at full quality. What the critics still found short is listed under Known limits.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="h-03">
+  <p class="kicker">03</p>
+  <h2 id="h-03"><span class="vh">Iterations</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 60.6 9.2" style="width:10.1em;height:1.53em" focusable="false"><path d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M18.3 6L18.3 0L22.05 0L22.8 0.75L22.8 2.25L22.05 3L18.3 3M20.25 3L22.8 6M24.4 6L24.4 1.5L25.9 0L27.4 0L28.9 1.5L28.9 6M24.4 3.7L28.9 3.7M30.5 0L35 0M32.75 0L32.75 6M38.85 6L38.85 0M37.3 6L40.4 6M37.3 0L40.4 0M43.45 6L46.45 6L47.2 5.25L47.2 0.75L46.45 0L43.45 0L42.7 0.75L42.7 5.25L43.45 6M48.8 6L48.8 0L53.3 6L53.3 0M59.4 1.25L59.4 0.75L58.65 0L55.65 0L54.9 0.75L54.9 2.15L55.65 2.9L58.65 2.9L59.4 3.65L59.4 5.25L58.65 6L55.65 6L54.9 5.25L54.9 4.75"/></svg></span></h2>
+  <p class="lede">The game began as flat outlines seen from straight above. The new look was worked on one moment first, round by round, and every round was judged before the next began. That took rounds 3 to 7 of the 23 the work was judged in: five rounds, the most allowed for the look. The look was fixed there because the limit was reached, not because it had passed.</p>
+
+  <figure class="ba">
+    <div class="ba-pair">
+      <div class="shot"><span class="tag">First look</span><img src="media/first-moment.jpg" width="1280" height="720" loading="lazy" alt="The moment in the first look: thin glowing outlines on a flat blue grid, seen from straight above."></div>
+      <div class="shot"><span class="tag tag-new">New look</span><img src="media/new-moment.jpg" width="1280" height="720" loading="lazy" alt="The same moment in the new look: solid bodies above a wet deck, seen from a tilted camera."></div>
+    </div>
+    <figcaption><b>One moment, drawn both ways.</b> The rules, the ten kinds of enemy and their hues are the same. The camera, the bodies and the deck are new.</figcaption>
+  </figure>
+
+  <p class="small grid-note">The same part of the moment at six stages: the blockout, rounds 4 to 7 of the look, and the delivered build. Round 3 is not pictured. Press a picture to see the whole frame.</p>
+  <div class="grid">
+    <figure>
+      <div class="shot"><span class="tag">Blockout</span><img src="media/moment-1-crop.jpg" data-full="media/moment-1-blockout.jpg" width="600" height="338" loading="lazy" alt="The moment as stand-in solid bodies on a bare tilted deck, with a soft pink burst."></div>
+      <figcaption><b>Blockout.</b> Stand-in bodies on a tilted deck, before any round of the look.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Round 4</span><img src="media/moment-2-crop.jpg" data-full="media/moment-2-round-004.jpg" width="600" height="338" loading="lazy" alt="The moment in round 4: columns of wet light on the deck, the well in a dark funnel, the burst dense and pink."></div>
+      <figcaption><b>Round 4.</b> Wet light on the deck's plates, a dark funnel under the spiral well, one of the enemies, a pale hull and a shadow for the ship.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Round 5</span><img src="media/moment-3-crop.jpg" data-full="media/moment-3-round-005.jpg" width="600" height="338" loading="lazy" alt="The moment in round 5: brushed streaks of light under the far rail and dark shards in the burst."></div>
+      <figcaption><b>Round 5.</b> Brushed streaks of light on wet plates, dark shards with lit rims in the burst, one clean bolt for each shot.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Round 6</span><img src="media/moment-4-crop.jpg" data-full="media/moment-4-round-006.jpg" width="600" height="338" loading="lazy" alt="The moment in round 6: a darker deck, the burst thrown out in fine rays, the well a pink ring."></div>
+      <figcaption><b>Round 6.</b> A dark gunmetal hull with one bright tube, and a body's image in the deck keeps the body's color.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Round 7</span><img src="media/moment-5-crop.jpg" data-full="media/moment-5-round-007.jpg" width="600" height="338" loading="lazy" alt="The moment in round 7: finer sparks, crisp points of light where the deck's seams cross."></div>
+      <figcaption><b>Round 7.</b> The last round of the look. Its settings were locked here, at the round limit.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag tag-new">Delivered</span><img src="media/moment-6-crop.jpg" data-full="media/new-moment.jpg" width="600" height="338" loading="lazy" alt="The moment as the delivered build draws it."></div>
+      <figcaption><b>Delivered.</b> After the ship, the enemies, the blasts and the interface each had three rounds of their own.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="ba">
+    <div class="ba-pair">
+      <div class="shot"><span class="tag">First look</span><img src="media/first-lineup.jpg" width="1280" height="720" loading="lazy" alt="The ship and the ten kinds of enemy as flat outlines, each in its own hue."></div>
+      <div class="shot"><span class="tag tag-new">New look</span><img src="media/new-lineup.jpg" width="1280" height="720" loading="lazy" alt="The ship and the same ten kinds as solid bodies above the deck, each in the same hue."></div>
+    </div>
+    <figcaption><b>The ship and all ten kinds of enemy.</b> Each body is built from the outline it had, so a kind keeps its shape from above and its hue.</figcaption>
+  </figure>
+
+  <figure class="ba">
+    <div class="ba-pair">
+      <div class="shot"><span class="tag">First look</span><img src="media/first-ship.jpg" width="1280" height="720" loading="lazy" alt="The ship in the first look: a small arrow of light among orange sparks."></div>
+      <div class="shot"><span class="tag tag-new">New look</span><img src="media/new-ship.jpg" width="1280" height="720" loading="lazy" alt="The ship in the new look: a pale steel hull close to the camera, low over the deck, with a burst of orange sparks beside it."></div>
+    </div>
+    <figcaption><b>The ship, close.</b> The first look could only be seen from above. The new one can be flown past.</figcaption>
+  </figure>
+
+  <div class="tablecard narrow">
+    <table class="scores cuts">
+      <caption>The film across its three cuts, each as scored when it was delivered. Out of 10.</caption>
+      <thead><tr><th scope="col" data-short="Judged">What was judged</th><th scope="col" class="num" data-short="First">First cut</th><th scope="col" class="num" data-short="Second">Second cut</th><th scope="col" class="num" data-short="Delivered">Delivered cut</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">The whole film</th><td data-label="First cut" class="num">4</td><td data-label="Second cut" class="num">6</td><td data-label="Delivered cut" class="num">6</td></tr>
+        <tr><th scope="row">Scroll stop</th><td data-label="First cut" class="num">6</td><td data-label="Second cut" class="num">5</td><td data-label="Delivered cut" class="num">8</td></tr>
+        <tr><th scope="row">Motion</th><td data-label="First cut" class="num">5</td><td data-label="Second cut" class="num">4</td><td data-label="Delivered cut" class="num">5</td></tr>
+        <tr><th scope="row">Compression</th><td data-label="First cut" class="num">4</td><td data-label="Second cut" class="num">3</td><td data-label="Delivered cut" class="num">4</td></tr>
+        <tr><th scope="row">Match</th><td data-label="First cut" class="num">3</td><td data-label="Second cut" class="num">3</td><td data-label="Delivered cut" class="num">3</td></tr>
+        <tr><th scope="row">Same game</th><td data-label="First cut" class="num">4</td><td data-label="Second cut" class="num">4</td><td data-label="Delivered cut" class="num">4</td></tr>
+      </tbody>
+    </table>
+    <p class="small">The film was delivered three times, and each column is one of those cuts. The second cut was longer, with a longer and harder run. The third rebuilt the shots seen from the player's camera, with continuous fire, closer calls and the late game. Scroll stop asks whether the first 2 seconds would stop someone scrolling past. Where a score has several parts, it is the lowest of them.</p>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="h-04">
+  <p class="kicker">04</p>
+  <h2 id="h-04"><span class="vh">Why it was made this way</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/></svg><svg class="w" viewBox="-0.6 -1.6 11.8 9.2" style="width:1.97em;height:1.53em" focusable="false"><path d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/></svg><svg class="w" viewBox="-0.6 -1.6 24 9.2" style="width:4em;height:1.53em" focusable="false"><path d="M0 6L0 0L2.25 3.1L4.5 0L4.5 6M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 6L12.2 0L15.5 0L16.7 1.2L16.7 4.8L15.5 6L12.2 6M22.8 0L18.3 0L18.3 6L22.8 6M18.3 2.9L21.7 2.9"/></svg><svg class="w" viewBox="-0.6 -1.6 24 9.2" style="width:4em;height:1.53em" focusable="false"><path d="M0 0L4.5 0M2.25 0L2.25 6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M14.45 6L14.45 0M12.9 6L16 6M12.9 0L16 0M22.8 1.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 2.15L19.05 2.9L22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25L18.3 4.75"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L14.45 3L16.7 0M14.45 3L14.45 6"/></svg></span></h2>
+  <p class="lede">Six decisions carry the film. Each one answers something that was found out, not something that was assumed.</p>
+
+  <div class="cards">
+    <article class="card">
+      <h3>A tilted camera and solid bodies</h3>
+      <p>Before the build, twelve pictures of one moment were made in four directions and judged. Every take seen from straight down read as the old look. The same picture tilted, with solid bodies, passed. So the game's camera is tilted 30 degrees from straight down with a 22 degree field of view, and light comes from the seams in a body: the body itself is never a glowing shape.</p>
+    </article>
+    <article class="card">
+      <h3>The rules did not move</h3>
+      <p>Nothing in the game's simulation changed. Three scripted pilots each played four games that always unfold the same way, and each of those was run four ways (replayed and live, with cosmetic effects on and off). All 48 runs equal the game as it was, across 8,688 fingerprints taken of the game's whole state and 145 minutes of play. The new look is a new way to draw the same game.</p>
+    </article>
+    <article class="card">
+      <h3>One run, not staged takes</h3>
+      <p>The film is a single run of the game's own simulation, one that unfolds the same way every time, flown by a script. Every enemy, shot and blast on screen is the game playing: 2,319 kills, the weapon climbing from its second level to its fourth, the multiplier from 27 to 325.</p>
+    </article>
+    <article class="card">
+      <h3>Two cameras</h3>
+      <p>Eight shots are on a film camera that flies low among the machines. Eight are on the camera the player has, so the film shows the game as it plays. Between the reveal and the ending lie 70.2 seconds of play: the film camera has 22.2 of them and the gameplay camera 48.0.</p>
+    </article>
+    <article class="card">
+      <h3>Cut to the track</h3>
+      <p>The track runs at 130 beats a minute, four beats to a bar. Every shot is a whole number of bars or half bars long, 43 bars in all, so each cut falls on the track's grid. The music holds back for 0.46 seconds before the bomb's blast.</p>
+    </article>
+    <article class="card">
+      <h3>Three screens</h3>
+      <p>The game plays on a tablet, a phone and a computer, and the film gives each a shot of its own: touch sticks on the first two, keys and pointer on the third. Each is the game drawn at that screen's own shape.</p>
+    </article>
+  </div>
+
+  <div class="pair pair-3">
+    <figure>
+      <div class="shot"><span class="tag">Tablet</span><img src="media/film-tablet.jpg" width="1280" height="720" loading="lazy" alt="A frame of the film: the game inside a tablet's outline, with two touch sticks and a bomb button."></div>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Phone</span><img src="media/film-phone.jpg" width="1280" height="720" loading="lazy" alt="A frame of the film: the game inside a phone's outline held sideways, labeled On phone, touch."></div>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Computer</span><img src="media/film-computer.jpg" width="1280" height="720" loading="lazy" alt="A frame of the film: the game full frame, labeled On computer, keys and pointer, with the W A S D keys drawn in the corner."></div>
+    </figure>
+  </div>
+
+  <div class="pair">
+    <figure>
+      <div class="shot"><span class="tag">Film camera</span><img src="media/film-chase.jpg" width="1280" height="720" loading="lazy" alt="A frame of the film from the film camera: the ship low over the deck beside a green serpent, a violet burst between them."></div>
+      <figcaption><b>The film camera,</b> in the chase. Low, close and moving with the ship.</figcaption>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">Gameplay camera</span><img src="media/film-crowd.jpg" width="1280" height="720" loading="lazy" alt="A frame of the film from the gameplay camera: the ship in the middle of the deck with hundreds of orange and violet machines closing on it."></div>
+      <figcaption><b>The gameplay camera,</b> in the crowd, the shot where the count of enemies in frame peaks at 379.</figcaption>
+    </figure>
+  </div>
+
+  <div class="tablecard narrow">
+    <div class="strip"><div class="strip-line" role="img" aria-label="The sixteen shots in order, each as wide as it is long: 8 on the film camera and 8 on the gameplay camera."><span class="seg seg-film" style="flex-grow:221" title="Reveal, 3.7 s, film camera"></span><span class="seg seg-film" style="flex-grow:111" title="Hook, 1.9 s, film camera"></span><span class="seg seg-game" style="flex-grow:443" title="Run, 7.4 s, gameplay camera"></span><span class="seg seg-film" style="flex-grow:277" title="Flank, 4.6 s, film camera"></span><span class="seg seg-film" style="flex-grow:166" title="Wake, 2.8 s, film camera"></span><span class="seg seg-game" style="flex-grow:222" title="Tablet, 3.7 s, gameplay camera"></span><span class="seg seg-game" style="flex-grow:221" title="Phone, 3.7 s, gameplay camera"></span><span class="seg seg-game" style="flex-grow:333" title="Computer, 5.5 s, gameplay camera"></span><span class="seg seg-game" style="flex-grow:498" title="Crowd, 8.3 s, gameplay camera"></span><span class="seg seg-film" style="flex-grow:222" title="Bomb, 3.7 s, film camera"></span><span class="seg seg-game" style="flex-grow:498" title="Wells, 8.3 s, gameplay camera"></span><span class="seg seg-game" style="flex-grow:443" title="Nest, 7.4 s, gameplay camera"></span><span class="seg seg-game" style="flex-grow:222" title="Surge, 3.7 s, gameplay camera"></span><span class="seg seg-film" style="flex-grow:332" title="Chase, 5.5 s, film camera"></span><span class="seg seg-film" style="flex-grow:222" title="Rise, 3.7 s, film camera"></span><span class="seg seg-film" style="flex-grow:332" title="Ending, 5.5 s, film camera"></span></div><p class="strip-key"><span>0:00</span><span class="cam cam-film">Film camera</span><span class="cam cam-game">Gameplay camera</span><span>1:19</span></p></div>
+    <table class="scores shots">
+      <caption>The sixteen shots, counted from the film's first frame</caption>
+      <thead><tr><th scope="col" data-short="Shot">Shot</th><th scope="col" data-short="">Camera</th><th scope="col" class="num" data-short="Start">Starts at</th><th scope="col" class="num" data-short="Runs">Runs for</th><th scope="col" class="num" data-short="Enemies">Most enemies in frame</th></tr></thead>
+      <tbody>
+            <tr><th scope="row">reveal</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">0.0 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">1</td></tr>
+            <tr><th scope="row">hook</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">3.7 s</td><td data-label="Runs for" class="num">1.9 s</td><td data-label="Enemies" class="num">12</td></tr>
+            <tr><th scope="row">run</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">5.5 s</td><td data-label="Runs for" class="num">7.4 s</td><td data-label="Enemies" class="num">61</td></tr>
+            <tr><th scope="row">flank</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">12.9 s</td><td data-label="Runs for" class="num">4.6 s</td><td data-label="Enemies" class="num">7</td></tr>
+            <tr><th scope="row">wake</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">17.5 s</td><td data-label="Runs for" class="num">2.8 s</td><td data-label="Enemies" class="num">13</td></tr>
+            <tr><th scope="row">tablet</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">20.3 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">38</td></tr>
+            <tr><th scope="row">phone</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">24.0 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">14</td></tr>
+            <tr><th scope="row">computer</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">27.7 s</td><td data-label="Runs for" class="num">5.5 s</td><td data-label="Enemies" class="num">106</td></tr>
+            <tr><th scope="row">crowd</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">33.2 s</td><td data-label="Runs for" class="num">8.3 s</td><td data-label="Enemies" class="num">379</td></tr>
+            <tr><th scope="row">bomb</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">41.5 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">194</td></tr>
+            <tr><th scope="row">wells</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">45.2 s</td><td data-label="Runs for" class="num">8.3 s</td><td data-label="Enemies" class="num">271</td></tr>
+            <tr><th scope="row">nest</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">53.5 s</td><td data-label="Runs for" class="num">7.4 s</td><td data-label="Enemies" class="num">226</td></tr>
+            <tr><th scope="row">surge</th><td data-label="Camera"><span class="cam cam-game"><span class="cam-chip" aria-hidden="true">G</span><span class="cam-word">Gameplay</span></span></td><td data-label="Starts at" class="num">60.9 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">47</td></tr>
+            <tr><th scope="row">chase</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">64.6 s</td><td data-label="Runs for" class="num">5.5 s</td><td data-label="Enemies" class="num">37</td></tr>
+            <tr><th scope="row">rise</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">70.2 s</td><td data-label="Runs for" class="num">3.7 s</td><td data-label="Enemies" class="num">35</td></tr>
+            <tr><th scope="row">ending</th><td data-label="Camera"><span class="cam cam-film"><span class="cam-chip" aria-hidden="true">F</span><span class="cam-word">Film</span></span></td><td data-label="Starts at" class="num">73.8 s</td><td data-label="Runs for" class="num">5.5 s</td><td data-label="Enemies" class="num">0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="h-05">
+  <p class="kicker">05</p>
+  <h2 id="h-05"><span class="vh">Design system</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 36.2 9.2" style="width:6.03em;height:1.53em" focusable="false"><path d="M0 6L0 0L3.3 0L4.5 1.2L4.5 4.8L3.3 6L0 6M10.6 0L6.1 0L6.1 6L10.6 6M6.1 2.9L9.5 2.9M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M20.55 6L20.55 0M19 6L22.1 6M19 0L22.1 0M28.9 1.4L28.9 0.75L28.15 0L25.15 0L24.4 0.75L24.4 5.25L25.15 6L28.15 6L28.9 5.25L28.9 3.2L26.8 3.2M30.5 6L30.5 0L35 6L35 0"/></svg><svg class="w" viewBox="-0.6 -1.6 36.2 9.2" style="width:6.03em;height:1.53em" focusable="false"><path d="M4.5 1.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 2.15L0.75 2.9L3.75 2.9L4.5 3.65L4.5 5.25L3.75 6L0.75 6L0 5.25L0 4.75M6.1 0L8.35 3L10.6 0M8.35 3L8.35 6M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75M18.3 0L22.8 0M20.55 0L20.55 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M30.5 6L30.5 0L32.75 3.1L35 0L35 6"/></svg></span></h2>
+  <p class="lede">A few saturated hues on a dark field. The deck is navy, never neutral black and never gray. Each kind owns one hue, and no enemy uses the ship's color or the color of its shots.</p>
+
+  <h3 class="sub">The field</h3>
+  <ul class="swatches">
+    <li><span class="chip" style="--c:#000D29"></span><b>Deck</b><code>#000D29</code></li>
+    <li><span class="chip" style="--c:#0B5C8C"></span><b>Seam</b><code>#0B5C8C</code></li>
+    <li><span class="chip" style="--c:#39D0FF"></span><b>Seam, lit</b><code>#39D0FF</code></li>
+    <li><span class="chip" style="--c:#EAFBFF"></span><b>Ship</b><code>#EAFBFF</code></li>
+    <li><span class="chip" style="--c:#FFEF38"></span><b>Shot</b><code>#FFEF38</code></li>
+    <li><span class="chip" style="--c:#7CFFE0"></span><b>Shard</b><code>#7CFFE0</code></li>
+  </ul>
+
+  <h3 class="sub">The ten kinds</h3>
+  <ul class="kinds">
+    <li style="--c:#FF9A14"><svg class="kind" viewBox="-1 -1 2 2" aria-hidden="true" focusable="false"><path d="M0.11 -0.41L-0.41 -0.11L-0.11 0.41L0.41 0.11Z" opacity="0.64"/><path d="M0.7 -0.7L0.7 0.7M-0.7 -0.7L0.7 -0.7M-0.7 0.7L-0.7 -0.7M0.7 0.7L-0.7 0.7"/></svg><b>Drifter</b><code>#FF9A14</code></li>
+    <li style="--c:#7426FF"><svg class="kind" viewBox="-1.25 -1.18 2.52 2.37" aria-hidden="true" focusable="false"><path d="M0.97 -0.05L0.14 -0.88L0.06 -0.81M0.97 0.05L0.14 0.89L0.06 0.81M-0.11 -0.05L-0.94 -0.88M-0.11 0.05L-0.94 0.89"/></svg><b>Seeker</b><code>#7426FF</code></li>
+    <li style="--c:#22F294"><svg class="kind" viewBox="-1.65 -1.65 3.3 3.3" aria-hidden="true" focusable="false"><path d="M0.2 0L0.17 -0.1L0.1 -0.17L0 -0.2L-0.1 -0.17L-0.17 -0.1L-0.2 0L-0.17 0.1L-0.1 0.17L0 0.2L0.1 0.17L0.17 0.1ZM0.1 -0.17L0.71 -0.55L1.35 0L0.17 0.1M-0.17 -0.1L-0.55 -0.71L0 -1.35L0.1 -0.17M-0.1 0.17L-0.71 0.55L-1.35 0L-0.17 -0.1M0.17 0.1L0.55 0.71L0 1.35L-0.1 0.17"/></svg><b>Splitter</b><code>#22F294</code></li>
+    <li style="--c:#FF2FD0"><svg class="kind" viewBox="-1.42 -1.34 2.84 2.68" aria-hidden="true" focusable="false"><path d="M-0.47 -0.08L0 -0.55L0.47 -0.08M-0.47 0.08L0 0.55L0.47 0.08" opacity="0.74"/><path d="M0.08 -1.04L1.12 0L0.08 1.04M-0.08 -1.04L-1.12 0L-0.08 1.04"/></svg><b>Dodger</b><code>#FF2FD0</code></li>
+    <li style="--c:#2D6BFF"><svg class="kind" viewBox="-1.3 -1.3 2.6 2.6" aria-hidden="true" focusable="false"><path d="M0.41 0.38L0.48 0.29L0.53 0.18L0.56 0.06L0.56 -0.06L0.53 -0.18L0.48 -0.29L0.41 -0.38M0.13 -0.55L0.01 -0.56L-0.11 -0.55L-0.23 -0.51L-0.33 -0.45L-0.42 -0.37L-0.49 -0.27L-0.54 -0.16M-0.54 0.16L-0.49 0.27L-0.42 0.37L-0.33 0.45L-0.23 0.51L-0.11 0.55L0.01 0.56L0.13 0.55" opacity="0.61"/><path d="M0.25 0L0.23 -0.11L0.16 -0.19L0.06 -0.24L-0.05 -0.24L-0.15 -0.2M-0.25 0L-0.23 0.11L-0.16 0.19L-0.06 0.24L0.05 0.24L0.15 0.2" opacity="0.68"/><path d="M0.05 0L0.03 -0.04L-0.02 -0.04L-0.05 0L-0.03 0.04L0.03 0.04Z" opacity="0.94"/><path d="M1 0L0.99 -0.14L0.96 -0.28L0.91 -0.42L0.84 -0.54L0.76 -0.65L0.65 -0.76L0.54 -0.84L0.42 -0.91L0.28 -0.96L0.14 -0.99L0 -1L-0.14 -0.99L-0.28 -0.96L-0.42 -0.91L-0.54 -0.84L-0.65 -0.76L-0.76 -0.65L-0.84 -0.54L-0.91 -0.42L-0.96 -0.28L-0.99 -0.14L-1 0L-0.99 0.14L-0.96 0.28L-0.91 0.42L-0.84 0.54L-0.76 0.65L-0.65 0.76L-0.54 0.84L-0.42 0.91L-0.28 0.96L-0.14 0.99L0 1L0.14 0.99L0.28 0.96L0.42 0.91L0.54 0.84L0.65 0.76L0.76 0.65L0.84 0.54L0.91 0.42L0.96 0.28L0.99 0.14Z"/></svg><b>Well</b><code>#2D6BFF</code></li>
+    <li style="--c:#FF4040"><svg class="kind" viewBox="-2.28 -0.8 4.98 1.6" aria-hidden="true" focusable="false"><path d="M1.9 0L-1.4 0" opacity="0.61"/><path d="M1.9 -0.07L-1.9 -0.15M-1 -0.11L-1.72 -0.5L-1.98 -0.5L-1.62 -0.1M0.5 -0.16L0.12 -0.38L-0.2 -0.14M1.9 0.07L-1.9 0.15M-1 0.11L-1.72 0.5L-1.98 0.5L-1.62 0.1M0.5 0.16L0.12 0.38L-0.2 0.14M1.9 -0.07L2.4 0L1.9 0.07"/></svg><b>Lancer</b><code>#FF4040</code></li>
+    <li style="--c:#B6FF3C"><svg class="kind" viewBox="-7.71 -1.31 9.31 2.68" aria-hidden="true" focusable="false"><path d="M0.3 -1L0.05 -0.36M0.42 -0.52L0.88 -0.2M0.3 1L0.05 0.36M0.42 0.52L0.88 0.2M-1.62 -0.99L-2.38 0.33M-1.62 0.33L-2.38 -0.99M-3.17 -1.01L-3.93 0.31M-3.17 0.31L-3.93 -1.01M-4.72 -0.55L-5.48 0.76M-4.72 0.76L-5.48 -0.55M-6.27 -0.24L-7.03 1.08M-6.27 1.08L-7.03 -0.24" opacity="0.68"/><path d="M-0.45 0L0.35 0M-2.76 -0.33L-1.24 -0.33M-4.31 -0.35L-2.79 -0.35M-5.86 0.11L-4.34 0.11M-7.41 0.42L-5.89 0.42" opacity="0.74"/><path d="M1.3 0L0.3 -1L-0.9 -0.75L-0.45 0L-0.9 0.75L0.3 1ZM-1.24 -0.33L-1.62 -0.99L-2.38 -0.99L-2.76 -0.33L-2.38 0.33L-1.62 0.33ZM-2.79 -0.35L-3.17 -1.01L-3.93 -1.01L-4.31 -0.35L-3.93 0.31L-3.17 0.31ZM-4.34 0.11L-4.72 -0.55L-5.48 -0.55L-5.86 0.11L-5.48 0.76L-4.72 0.76ZM-5.89 0.42L-6.27 -0.24L-7.03 -0.24L-7.41 0.42L-7.03 1.08L-6.27 1.08Z"/></svg><b>Serpent</b><code>#B6FF3C</code></li>
+    <li style="--c:#8AB6FF"><svg class="kind" viewBox="-0.8 -1.34 2.2 2.68" aria-hidden="true" focusable="false"><path d="M-0.5 -0.05L0.15 -0.73M-0.5 0.05L0.15 0.73" opacity="0.74"/><path d="M0.56 -0.05L0.16 -0.25L-0.2 -0.05M0.56 0.05L0.16 0.25L-0.2 0.05" opacity="0.87"/><path d="M0.36 1.04L0.55 0.95L0.72 0.83L0.56 0.65L0.43 0.74L0.28 0.81ZM0.83 0.72L0.95 0.55L1.04 0.36L0.81 0.28L0.74 0.43L0.65 0.56ZM1.08 0.21L1.1 0L1.08 -0.21L0.84 -0.16L0.86 0L0.84 0.16ZM1.04 -0.36L0.95 -0.55L0.83 -0.72L0.65 -0.56L0.74 -0.43L0.81 -0.28ZM0.72 -0.83L0.55 -0.95L0.36 -1.04L0.28 -0.81L0.43 -0.74L0.56 -0.65Z"/></svg><b>Bulwark</b><code>#8AB6FF</code></li>
+    <li style="--c:#FF6FB1"><svg class="kind" viewBox="-2.52 -1.79 4.92 3.59" aria-hidden="true" focusable="false"><path d="M0.62 0L1.34 0M-1.78 -0.95L-1.06 -0.95M-1.78 0.95L-1.06 0.95" opacity="0.61"/><path d="M2.1 -0.05L0.18 -0.54L0.62 -0.05M2.1 0.05L0.18 0.54L0.62 0.05M-0.3 -1L-2.22 -1.49L-1.78 -1M-0.3 -0.9L-2.22 -0.41L-1.78 -0.9M-0.3 0.9L-2.22 0.41L-1.78 0.9M-0.3 1L-2.22 1.49L-1.78 1"/></svg><b>Swarmling</b><code>#FF6FB1</code></li>
+    <li style="--c:#FFBE2E"><svg class="kind" viewBox="-1.4 -1.02 2.9 2.04" aria-hidden="true" focusable="false"><path d="M0.45 -0.36L-0.5 -0.36M0.45 0.36L-0.5 0.36M1.2 0L0.45 -0.36L0.45 0.36L1.2 0M-1.1 0L-0.5 -0.36L-0.5 0.36L-1.1 0" opacity="0.61"/><path d="M0.45 -0.72L-0.5 -0.72M0.45 0.72L-0.5 0.72M0.45 -0.72L1.2 0L0.45 0.72M-0.5 -0.72L-1.1 0L-0.5 0.72"/></svg><b>Courier</b><code>#FFBE2E</code></li>
+  </ul>
+  <p class="small">Each outline is the game's own shape data, the same data the solid bodies are built from.</p>
+
+  <h3 class="sub">Type</h3>
+  <div class="type">
+    <div class="specimen">
+      <p class="spec-name">The game's letters</p>
+      <p class="spec-letters"><span class="vh">ABCDEFGHIJKLM</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 78.9 9.2" style="width:13.15em;height:1.53em" focusable="false"><path d="M0 6L0 1.5L1.5 0L3 0L4.5 1.5L4.5 6M0 3.7L4.5 3.7M6.1 6L6.1 0L9.55 0L10.3 0.75L10.3 2.15L9.55 2.9L6.1 2.9M9.55 2.9L9.85 2.9L10.6 3.65L10.6 5.25L9.85 6L6.1 6M16.7 1.4L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6L15.95 6L16.7 5.25L16.7 4.6M18.3 6L18.3 0L21.6 0L22.8 1.2L22.8 4.8L21.6 6L18.3 6M28.9 0L24.4 0L24.4 6L28.9 6M24.4 2.9L27.8 2.9M35 0L30.5 0L30.5 6M30.5 2.9L33.9 2.9M41.1 1.4L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6L40.35 6L41.1 5.25L41.1 3.2L39 3.2M42.7 6L42.7 0M47.2 6L47.2 0M42.7 2.9L47.2 2.9M51.05 6L51.05 0M49.5 6L52.6 6M49.5 0L52.6 0M56.4 0L59.4 0L59.4 5.25L58.65 6L55.65 6L54.9 5.25L54.9 4.1M61 6L61 0M65.5 0L62.3 2.9L65.5 6M61 2.9L62.3 2.9M67.1 0L67.1 6L71.6 6M73.2 6L73.2 0L75.45 3.1L77.7 0L77.7 6"/></svg></span></p>
+      <p class="spec-letters"><span class="vh">NOPQRSTUVWXYZ</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 78.9 9.2" style="width:13.15em;height:1.53em" focusable="false"><path d="M0 6L0 0L4.5 6L4.5 0M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.2 6L12.2 0L15.95 0L16.7 0.75L16.7 2.4L15.95 3.15L12.2 3.15M19.05 6L22.05 6L22.8 5.25L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6M21 4.4L23.05 6.6M24.4 6L24.4 0L28.15 0L28.9 0.75L28.9 2.25L28.15 3L24.4 3M26.35 3L28.9 6M35 1.25L35 0.75L34.25 0L31.25 0L30.5 0.75L30.5 2.15L31.25 2.9L34.25 2.9L35 3.65L35 5.25L34.25 6L31.25 6L30.5 5.25L30.5 4.75M36.6 0L41.1 0M38.85 0L38.85 6M42.7 0L42.7 5.25L43.45 6L46.45 6L47.2 5.25L47.2 0M48.8 0L51.05 6L53.3 0M54.9 0L54.9 6L57.15 2.9L59.4 6L59.4 0M61 6L65.5 0M61 0L65.5 6M67.1 0L69.35 3L71.6 0M69.35 3L69.35 6M73.2 0L77.7 0L73.2 6L77.7 6"/></svg></span></p>
+      <p class="spec-letters"><span class="vh">0123456789</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 60.6 9.2" style="width:10.1em;height:1.53em" focusable="false"><path d="M0.75 6L3.75 6L4.5 5.25L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6M1.2 4.5L3.3 1.5M6.8 1.4L8.35 0L8.35 6M6.6 6L10.1 6M12.2 1.25L12.2 0.75L12.95 0L15.95 0L16.7 0.75L16.7 2.15L15.95 2.9L12.95 2.9L12.2 3.65L12.2 6L16.7 6M18.3 0.75L19.05 0L22.05 0L22.8 0.75L22.8 2.15L22.05 2.9L19.8 2.9M22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25M27.8 6L27.8 0L24.4 4.1L28.9 4.1M35 0L30.5 0L30.5 2.6L34.25 2.6L35 3.35L35 5.25L34.25 6L31.25 6L30.5 5.25M41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6L40.35 6L41.1 5.25L41.1 3.35L40.35 2.6L36.6 2.6M42.7 0L47.2 0L47.2 0.9L44.4 6M49.55 2.9L48.8 2.15L48.8 0.75L49.55 0L52.55 0L53.3 0.75L53.3 2.15L52.55 2.9L49.55 2.9L48.8 3.65L48.8 5.25L49.55 6L52.55 6L53.3 5.25L53.3 3.65L52.55 2.9M54.9 5.25L55.65 6L58.65 6L59.4 5.25L59.4 0.75L58.65 0L55.65 0L54.9 0.75L54.9 2.65L55.65 3.4L59.4 3.4"/></svg></span></p>
+      <p class="small">The game draws its own letters as strokes: capitals, digits and a few signs, each in a cell 4.5 units wide and 6 tall. The headings of this page are drawn from the same strokes.</p>
+    </div>
+    <div class="specimen">
+      <p class="spec-name">Reading text</p>
+      <p class="spec-body">Sixteen shots, forty-three bars, one run of the game.</p>
+      <p class="spec-body spec-body-2">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p>
+      <p class="small">A squared sans with cut corners, chosen to sit beside the strokes. It is used on this page only.</p>
+    </div>
+  </div>
+
+  <h3 class="sub">Look rules</h3>
+  <div class="cards cards-3">
+    <article class="card">
+      <h3>Lit by what is in it</h3>
+      <p>Seams, cores, shots, sparks, blasts, the channels in the deck and the wall light the scene. There is no sun and no studio light. Dark is not empty: the deck between the lights still has plates, seams and a sheen.</p>
+    </article>
+    <article class="card">
+      <h3>Glow is spill</h3>
+      <p>Glow is light spilling from something bright. It is never a blur laid over the frame and it never eats a shape. Light keeps its color: a magenta burst is magenta at its edge and white only at its heart.</p>
+    </article>
+    <article class="card">
+      <h3>The ship reads first</h3>
+      <p>The brightest things, in order: the ship and its shots, a burst on its first frames, the light of enemies, then sparks, shards and the deck. A reflection is dimmer and softer than the thing it reflects.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="h-06">
+  <p class="kicker">06</p>
+  <h2 id="h-06"><span class="vh">How it was checked</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 5.25L6.85 6M12.2 0L12.2 6L14.45 2.9L16.7 6L16.7 0"/></svg><svg class="w" viewBox="-0.6 -1.6 11.8 9.2" style="width:1.97em;height:1.53em" focusable="false"><path d="M2.25 6L2.25 0M0.7 6L3.8 6M0.7 0L3.8 0M6.1 0L10.6 0M8.35 0L8.35 6"/></svg><svg class="w" viewBox="-0.6 -1.6 17.9 9.2" style="width:2.98em;height:1.53em" focusable="false"><path d="M0 0L0 6L2.25 2.9L4.5 6L4.5 0M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M16.7 1.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 2.15L12.95 2.9L15.95 2.9L16.7 3.65L16.7 5.25L15.95 6L12.95 6L12.2 5.25L12.2 4.75"/></svg><svg class="w" viewBox="-0.6 -1.6 42.3 9.2" style="width:7.05em;height:1.53em" focusable="false"><path d="M4.5 1.4L4.5 0.75L3.75 0L0.75 0L0 0.75L0 5.25L0.75 6L3.75 6L4.5 5.25L4.5 4.6M6.1 6L6.1 0M10.6 6L10.6 0M6.1 2.9L10.6 2.9M16.7 0L12.2 0L12.2 6L16.7 6M12.2 2.9L15.6 2.9M22.8 1.4L22.8 0.75L22.05 0L19.05 0L18.3 0.75L18.3 5.25L19.05 6L22.05 6L22.8 5.25L22.8 4.6M24.4 6L24.4 0M28.9 0L25.7 2.9L28.9 6M24.4 2.9L25.7 2.9M35 0L30.5 0L30.5 6L35 6M30.5 2.9L33.9 2.9M36.6 6L36.6 0L39.9 0L41.1 1.2L41.1 4.8L39.9 6L36.6 6"/></svg></span></h2>
+  <p class="lede">The work was judged in 23 rounds: two on the stand-in blockout, five on the look, three each on the ship, the enemies, the blasts and the interface, one on the film, and three on everything at once, one each time the film was delivered. Each score was given against a rubric, a written list of what to look for, from a fixed set of pictures, by critics given nothing but those pictures and the rubric. Three questions went to juries instead, where each juror saw one frame and gave one answer. Round 23 was the last, on the build that was delivered. The bar for every score out of 10 is 9, and it was not reached. These are that round's scores as they were recorded.</p>
+
+  <div class="pair pair-4">
+    <figure>
+      <div class="shot"><span class="tag">A crowd</span><img src="media/judged-chaos.jpg" width="1280" height="720" loading="lazy" alt="A judged frame: the ship firing a line of yellow shots through a dense crowd of orange, violet and pink machines."></div>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">After a bomb</span><img src="media/judged-bomb.jpg" width="1280" height="720" loading="lazy" alt="A judged frame: the ship alone on a cleared deck, with the last sparks of a bomb fading at the right edge."></div>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">A hunt</span><img src="media/judged-hunt.jpg" width="1280" height="720" loading="lazy" alt="A judged frame: the ship among scattered machines, a violet and a green burst beside it."></div>
+    </figure>
+    <figure>
+      <div class="shot"><span class="tag">A burst</span><img src="media/judged-burst.jpg" width="1280" height="720" loading="lazy" alt="A judged frame: the ship close to the camera, an orange ring of light spreading over the deck behind it."></div>
+    </figure>
+  </div>
+  <p class="small">Four frames of the fixed list the rounds were judged on, as the delivered build draws them. Frames were added to that list and never taken off it.</p>
+
+  <div class="tablecard">
+    <table class="scores round">
+      <caption>Round 23 scores, out of 10 unless noted</caption>
+      <thead><tr><th scope="col">Rubric</th><th scope="col">What it judges</th><th scope="col" class="num">Score</th><th scope="col" class="num">Bar</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Match</th><td data-label="What it judges">The game's frames beside the approved picture and the references made from it</td><td data-label="Score" class="num"><span class="mark low">3</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Kind of game, a jury</th><td data-label="What it judges">Each juror sees one frame and says what kind of game it is. It passes when enough of them say a top-budget 3D game</td><td data-label="Score" class="num"><span class="mark low">Fail, 0 of 140</span></td><td data-label="Bar" class="num">62.5% of answers</td></tr>
+        <tr><th scope="row">Detail</th><td data-label="What it judges">Crops at full size of the ship, every kind of enemy, sparks, the deck, the wall and the interface</td><td data-label="Score" class="num"><span class="mark mid">6</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Motion</th><td data-label="What it judges">Sheets of consecutive frames: each thing appearing, moving and being destroyed, and every cut</td><td data-label="Score" class="num"><span class="mark low">5</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Finding the ship, a jury</th><td data-label="What it judges">Each juror points at the player's ship in one frame and counts the kinds of enemy that can be told apart</td><td data-label="Score" class="num"><span class="mark ok">Pass, 83 of 84</span></td><td data-label="Bar" class="num">80% of answers</td></tr>
+        <tr><th scope="row">The whole film</th><td data-label="What it judges">Sheets of the film's frames in order, and its judged frames</td><td data-label="Score" class="num"><span class="mark mid">6</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Scroll stop</th><td data-label="What it judges">Whether it would stop someone scrolling past: the first 2 seconds at phone size with the sound off, and the card beside another card</td><td data-label="Score" class="num"><span class="mark mid">8</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Compression</th><td data-label="What it judges">The film squeezed hard, to 5 megabits a second, beside the same frames before squeezing. A test, not the delivered file</td><td data-label="Score" class="num"><span class="mark low">4</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">The loop's seam, a jury</th><td data-label="What it judges">Each juror looks for the jump in strips of consecutive frames of the loop</td><td data-label="Score" class="num"><span class="mark ok">Pass, 0 of 3 named it</span></td><td data-label="Bar" class="num">at most 1</td></tr>
+        <tr><th scope="row">Same game</th><td data-label="What it judges">The new look beside the first look at the same instant of the same game</td><td data-label="Score" class="num"><span class="mark low">4</span></td><td data-label="Bar" class="num">9</td></tr>
+        <tr><th scope="row">Sound</th><td data-label="What it judges">Not judged by ear. The sound was held to measurements of loudness, peak and timing made by program</td><td data-label="Score" class="num"><span class="mark none">No score</span></td><td data-label="Bar" class="num">9</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="checks">
+    <li><b>The round.</b> 58 scored parts and 227 jury answers. The critics left 135 severe, 283 major and 48 minor findings open, and none of them is reported as closed.</li>
+    <li><b>Measures of the picture.</b> 290 of 290 checks passed across seven sets of frames: brightness inside its band, saturation of the lit parts, sharpness.</li>
+    <li><b>Tests of the code.</b> 993 of 993 pass, in 93 files.</li>
+    <li><b>The same game.</b> 48 of 48 scripted runs equal the game as it was before the new look.</li>
+    <li><b>The final checklist.</b> 56 items, run once: 47 passed. Of the nine that did not, one was mended and eight are still not met. They are listed under Known limits.</li>
+    <li><b>The automated checks.</b> 22 of 24 met at the end. The two that are not are the scaled-up still and a short test export of the film, both under Known limits.</li>
+    <li><b>The film's frames.</b> The film was trimmed from a longer cut without drawing a frame again: 4,763 of 4,763 decoded frames are identical.</li>
+    <li><b>The film's file.</b> 84,506,046 bytes. SHA-256 <code class="hash">5b5b87dcba1d91e13add7b39eb30d578e37e496ecb341ffaff5d80a1bde92827</code></li>
+  </ul>
+</section>
+
+<section class="section wrap" aria-labelledby="h-07">
+  <p class="kicker">07</p>
+  <h2 id="h-07"><span class="vh">Known limits</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 30.1 9.2" style="width:5.02em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 0L1.3 2.9L4.5 6M0 2.9L1.3 2.9M6.1 6L6.1 0L10.6 6L10.6 0M12.95 6L15.95 6L16.7 5.25L16.7 0.75L15.95 0L12.95 0L12.2 0.75L12.2 5.25L12.95 6M18.3 0L18.3 6L20.55 2.9L22.8 6L22.8 0M24.4 6L24.4 0L28.9 6L28.9 0"/></svg><svg class="w" viewBox="-0.6 -1.6 36.2 9.2" style="width:6.03em;height:1.53em" focusable="false"><path d="M0 0L0 6L4.5 6M8.35 6L8.35 0M6.8 6L9.9 6M6.8 0L9.9 0M12.2 6L12.2 0L14.45 3.1L16.7 0L16.7 6M20.55 6L20.55 0M19 6L22.1 6M19 0L22.1 0M24.4 0L28.9 0M26.65 0L26.65 6M35 1.25L35 0.75L34.25 0L31.25 0L30.5 0.75L30.5 2.15L31.25 2.9L34.25 2.9L35 3.65L35 5.25L34.25 6L31.25 6L30.5 5.25L30.5 4.75"/></svg></span></h2>
+  <p class="lede">What is not right, as plainly as the scores.</p>
+
+  <div class="cards">
+    <article class="card limit">
+      <h3>It still reads as its first look</h3>
+      <p>Asked what kind of game one frame shows, 139 of 140 answers were a retro or vector style arcade game, and the other one a small independent or hobby 3D game. The new look set out to change that answer and has not. Same game scored 4, and match to the approved picture 3.</p>
+      <div class="card-pics">
+        <figure><div class="shot"><span class="tag">First look</span><img src="media/first-moment.jpg" width="1280" height="720" loading="lazy" alt="One moment of the game in the first look: thin glowing outlines on a flat blue grid, seen from straight above."></div></figure>
+        <figure><div class="shot"><span class="tag tag-new">New look</span><img src="media/new-moment.jpg" width="1280" height="720" loading="lazy" alt="The same moment in the new look: solid bodies above a wet deck, seen from a tilted camera."></div></figure>
+      </div>
+      <p class="small">One moment in the first look, and the same moment in the new one.</p>
+    </article>
+    <article class="card limit">
+      <h3>The opening is dark</h3>
+      <p>Of the first 2 seconds at phone size, the critic wrote: "The first thing a muted scroller sees is a dark, nearly empty floor." And of the last frame it was shown: "The ship has shrunk to a small sliver amid the floor grid."</p>
+      <div class="card-pics">
+        <figure><div class="shot"><span class="tag">0:00</span><img src="media/film-first.jpg" width="960" height="540" loading="lazy" alt="The film's first frame: dark deck plates with two faint seams of light and nothing else."></div></figure>
+        <figure><div class="shot"><span class="tag">0:02</span><img src="media/film-2s.jpg" width="960" height="540" loading="lazy" alt="The film's frame at 2 seconds: the ship small in the middle of the deck, the lit rail and a dark skyline behind it."></div></figure>
+      </div>
+      <p class="small">The film's first frame, and its frame at 2 seconds.</p>
+    </article>
+    <article class="card limit">
+      <h3>The large still is scaled up</h3>
+      <p>The 3840 x 2160 still is the loop's first frame as drawn at 1920 x 1080, scaled up. Set against the loop's first decoded frame, its likeness measures 33.6 dB (peak signal to noise, where higher is closer) and the check asks for 36.</p>
+    </article>
+    <article class="card limit">
+      <h3>The sound was measured, not heard</h3>
+      <p>No critic scored the sound by ear, so it has no score. The measurements made of it by program miss on one line: two single shots in the stream of continuous fire do not rise 3 dB over what sounds under them.</p>
+    </article>
+  </div>
+
+  <div class="tablecard">
+    <table class="scores red">
+      <caption>The eight checklist items still not met</caption>
+      <thead><tr><th scope="col" class="num">Item</th><th scope="col">What it asks</th><th scope="col">Where it falls short</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="num">2</th><td data-label="What it asks">Every kind of enemy is recognizably what it was in the first look, at a glance</td><td data-label="Where it falls short">Same game scored 4 at its lowest, against 9</td></tr>
+        <tr><th scope="row" class="num">21</th><td data-label="What it asks">Every planned moment of the film is on screen</td><td data-label="Where it falls short">49 of 50 counts are met. The one that is not: the count of enemy kinds with a close shot of their own on the film camera reads 2 where 4 are asked for</td></tr>
+        <tr><th scope="row" class="num">27</th><td data-label="What it asks">The still is the loop's first frame</td><td data-label="Where it falls short">The scaled-up still above, short of its measure</td></tr>
+        <tr><th scope="row" class="num">29</th><td data-label="What it asks">The film carries its track with the game's effects under it</td><td data-label="Where it falls short">One line of the sound's measurements, the two single shots above</td></tr>
+        <tr><th scope="row" class="num">30</th><td data-label="What it asks">The delivery holds exactly its four files (the film at two lengths, 85.40 and 79.38 seconds, the loop and the still), each as it should be</td><td data-label="Where it falls short">The same finding as item 27</td></tr>
+        <tr><th scope="row" class="num">32</th><td data-label="What it asks">The card and the film cannot be taken for the first look's</td><td data-label="Where it falls short">Scroll stop scored 8 against 9, with one severe and one major finding open</td></tr>
+        <tr><th scope="row" class="num">40</th><td data-label="What it asks">The automated checks and the delivery checks all pass</td><td data-label="Where it falls short">22 of 24 met</td></tr>
+        <tr><th scope="row" class="num">45</th><td data-label="What it asks">A short test export of the film exists and its record is clean</td><td data-label="Where it falls short">17 of that export's 18 checks pass. The one that does not is about a small preview film, not the delivered film</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-name"><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></p>
+    <ul class="foot-links">
+      <li><a href="https://space-shooter-game-v2-rust.vercel.app/" target="_blank" rel="noopener">Play the game <svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9 1l5 5-5 5"/></svg></a></li>
+      <li><a href="/media/work/halation-v2-video.mp4" download="halation-film.mp4">Download the film (MP4, 84.5 MB)</a></li>
+      <li><a href="#film">Back to the film <svg class="arr arr-up" viewBox="0 0 12 16" aria-hidden="true" focusable="false"><path d="M6 15V2M1 7l5-5 5 5"/></svg></a></li>
+      <li><a href="/work/halation-v2">Back to the portfolio</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="review.js" defer></script>
+</body>
+</html>

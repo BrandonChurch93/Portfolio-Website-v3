@@ -1,0 +1,463 @@
+/* The form's plate (ContactForm.tsx): how it looks and how its parts lie on it, on whatever page stands it. Where
+   it stands is the page's to say, in the page's own stylesheet (lab/ContactLab.module.css for Contact). Every size
+   here is in the board's unit (--u), which the page sets. The plate holds what lies on it, so it is whole on a
+   page that gives it no place of its own. */
+.plate {
+  position: relative;
+  --r: calc(var(--u) * 20);
+}
+
+/* Named through the plate it lies in, so it outranks the plate renderer's own `position: relative` whichever
+   stylesheet a build happens to load last: at one class each, a production build loaded that one last, the
+   metal's box was no height at all, and Contact's plate was never drawn on a wide screen (found Nov 20). */
+.plate .metal {
+  position: absolute;
+  inset: 0;
+}
+
+/* The words and the form lie over the plate and are uncovered behind its band, in step with the metal under them
+   (--veil is set by src/contact/stage.ts). */
+.content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* In this file a mask-image with var() and a mask-composite have no -webkit- line: the build writes that twin. */
+  mask-image: var(--veil, none);
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 20);
+}
+
+.book.book {
+  width: calc(var(--u) * 262);
+  min-width: 0;
+}
+
+/* Its words grow with the type and not with the board: on a narrow board it holds room for them and the book button
+   gives way. Fixed and not from its label, so it does not change width when it says Copied. */
+.copy.copy {
+  flex-shrink: 0;
+  width: calc(var(--u) * 178);
+  min-width: 9.75rem;
+}
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  margin: calc(var(--u) * 22) 0 calc(var(--u) * 16);
+  font-family: var(--font-mono);
+  font-size: max(0.625rem, calc(var(--u) * 10.5));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-2) 62%, var(--text-3));
+}
+
+.rule::before,
+.rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.honey {
+  display: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 14);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 7);
+}
+
+/* A field's name, and at its right what is wrong with it when the form was sent with it empty: on the name's own
+   line, so nothing on the plate moves. */
+.cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--u) * 10);
+}
+
+.cap > span {
+  font-family: var(--font-mono);
+  font-size: max(0.625rem, calc(var(--u) * 10.5));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--copper-light);
+}
+
+/* What is wrong is in larger type than the name. Its line is given no height, so it stands on the name's line by
+   the feet of its letters and makes that line no taller: with a height of its own it did, and what was under it
+   moved. */
+.cap > em {
+  font-style: normal;
+  font-size: max(calc(var(--u) * 12), 11px);
+  line-height: 0;
+  white-space: nowrap;
+  color: var(--flame);
+}
+
+/* A field is a well milled into the plate: darker than the face, shadowed under its upper edge and lit along its
+   lower one, as a recess is under a light from above. */
+.field :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--u) * 11) calc(var(--u) * 13);
+  border: 1px solid color-mix(in srgb, var(--bronze) 55%, transparent);
+  border-radius: calc(var(--u) * 7);
+  background: linear-gradient(color-mix(in srgb, #000 74%, var(--bronze-deep)), color-mix(in srgb, #000 52%, var(--bronze-deep)));
+  box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 5) rgb(0 0 0 / 0.7), inset 0 -1px 0 color-mix(in srgb, var(--pale) 13%, transparent), 0 1px 0 color-mix(in srgb, var(--pale) 6%, transparent);
+  font-family: var(--font-body);
+  font-size: max(calc(var(--u) * 15), 13px);
+  line-height: 1.4;
+  color: var(--text);
+  caret-color: var(--flame);
+  transition: border-color var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle);
+}
+
+/* Under a finger, where the form stands on one column, the type in a field is never smaller than 16 px. An iPhone
+   zooms the page in when a field with smaller type takes the keyboard, and the visitor is left zoomed in on the
+   form. Under a mouse it keeps the size above, and so does the board (1100 px and wider), where the wells are
+   narrow and larger type would show less of an address. The line is taller by as much as the type is larger
+   (--larger), and the well gives that much back from the room over and under its line: a field is as tall as it
+   was, and nothing on the plate moves. */
+@media (pointer: coarse) and (max-width: 1099.98px) {
+  .field :is(input, textarea) {
+    --larger: max(0px, 16px - max(calc(var(--u) * 15), 13px));
+    padding-block: calc(var(--u) * 11 - var(--larger) / 2);
+    font-size: max(calc(var(--u) * 15), 16px);
+    line-height: calc(max(calc(var(--u) * 15), 13px) * 1.4 + var(--larger));
+  }
+}
+
+.field textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+}
+
+.field :is(input, textarea):hover {
+  border-color: color-mix(in srgb, var(--copper) 60%, transparent);
+}
+
+.field :is(input, textarea):focus-visible {
+  outline: none;
+  border-color: var(--copper-light);
+  box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 5) rgb(0 0 0 / 0.7), inset 0 -1px 0 color-mix(in srgb, var(--pale) 22%, transparent), 0 0 0 1px color-mix(in srgb, var(--flame) 55%, transparent), 0 0 calc(var(--u) * 16) color-mix(in srgb, var(--ember) 45%, transparent);
+}
+
+/* Under a contrast theme (a forced palette) the light a field wears while the keyboard is in it is taken away with
+   every other shadow, and nothing shows which field it is. There the field wears the site's ring (235). */
+@media (forced-colors: active) {
+  .field :is(input, textarea):focus-visible {
+    outline: var(--focus);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+.field :is(input, textarea)[aria-invalid='true'] {
+  border-color: var(--flame);
+  box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 5) rgb(0 0 0 / 0.7), inset 0 -1px 0 color-mix(in srgb, var(--pale) 13%, transparent), 0 0 0 1px color-mix(in srgb, var(--flame) 60%, transparent);
+}
+
+/* A wrong field that holds the focus wears the site's own ring. The rule above comes after the focus rule and has
+   its weight, so it won: the field the form sends the visitor back to looked the same as the other wrong ones. */
+.field :is(input, textarea)[aria-invalid='true']:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.message {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(var(--u) * 14);
+}
+
+.send.send {
+  /* What a visitor reads as its edge is its cut border, the bright line 5 of its 48 units in from its metal's edge
+     (src/metal/mask.ts), and a field's edge is its border, at its own edge. So it is that much wider than the
+     fields at each side, less half a field's border, and its line stands on theirs. */
+  --cut: calc(max(var(--touch), 3rem) * 5 / 48 - 0.5px);
+  width: calc(100% + 2 * var(--cut));
+  min-width: 0;
+  margin-top: calc(var(--u) * 16);
+  margin-inline: calc(-1 * var(--cut));
+  /* A button this wide grows less under the pointer: at the others' share it would overhang the plate's edge. */
+  --rise-scale: 1.015;
+}
+
+/* With no metal to draw it, it is in plain paint (Plate.module.css) and its border is at its own edge. */
+.send.send:has([data-state='failed']) {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* While a message sends, the pointer says so. The button is not disabled then: it says it is busy and keeps the
+   focus (MetalButton.tsx), so it is found by what it says. Named twice, to stand over the button's own pointer. */
+.send.send[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.again:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.sent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 10);
+  text-align: center;
+  animation: sent 0.45s var(--ease-settle) both;
+}
+
+.sent:focus {
+  outline: none;
+}
+
+@keyframes sent {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--u) * 10);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sent {
+    animation: none;
+  }
+}
+
+.sentHead {
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 30);
+  font-weight: 500;
+  color: var(--copper-light);
+}
+
+.sentBody {
+  font-size: max(calc(var(--u) * 15), 13px);
+  color: var(--text-2);
+}
+
+.again {
+  margin-top: calc(var(--u) * 14);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: max(0.6875rem, calc(var(--u) * 11));
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-2) 62%, var(--text-3));
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-settle);
+}
+
+.again:hover {
+  color: var(--copper-light);
+}
+
+/* Over the Send button's shadow, which falls across this line: under it, the line's first word stood clear of the
+   shadow and was brighter than the rest (seen Nov 20). */
+.based {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--u) * 14);
+  font-family: var(--font-mono);
+  font-size: max(0.625rem, calc(var(--u) * 10.5));
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-2) 62%, var(--text-3));
+}
+
+/* What went wrong is said in the page's own type, larger than his city's. It is in a part of its own whose line
+   has no height, so the line it stands on is as tall as his city's and nothing over it is lifted. */
+.based[data-failed] > span {
+  font-family: var(--font-body);
+  font-size: max(calc(var(--u) * 12.5), 12px);
+  line-height: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--flame);
+}
+
+/* A screen too narrow for the board's layout: one column, and the plate as wide as its column and as tall as its
+   parts. */
+@media (max-width: 1099.98px) {
+  .plate {
+    width: auto !important;
+    height: auto !important;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-3);
+    /* A plate and not an outline, in plain paint: a dark bronze face that is a little lighter toward its top, a bead
+       of copper along its upper edge, and its own shadow. The lit metal plate is a wide screen's. */
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--bronze) 16%, var(--bg-2)), var(--bg-2) 34%, color-mix(in srgb, var(--bronze-deep) 12%, var(--bg)) 100%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--copper-light) 34%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--bg) 60%, transparent),
+      0 1.2rem 2.4rem -1.2rem #000;
+  }
+
+  .content {
+    position: static;
+    padding: var(--space-5) !important;
+    pointer-events: auto !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .book.book,
+  .copy.copy {
+    flex: 1 1 11rem;
+    width: auto;
+    min-width: 11rem;
+  }
+
+  .message textarea {
+    min-height: 9rem;
+  }
+
+  /* Once a message has gone, what the plate says of it keeps room over it and under it. A wide screen's plate is
+     as tall as it was and the words stand in the middle of the room the form left. Here the plate is as tall as
+     its parts, so they had no room of their own: their first line stood hard under the buttons. */
+  .sent {
+    padding: var(--space-5) 0 var(--space-4);
+  }
+}
+
+/* On a phone a name and an email side by side are each too narrow to read what was typed. */
+@media (max-width: 559.98px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .content {
+    padding: var(--space-4) !important;
+  }
+}
+
+/* A phone held sideways, and any small window that lies on its side (lab/ContactLab.module.css has the whole of
+   it, with the pad's half): the form is in two halves, the name and the address beside the message and its
+   button, so the whole plate is on one screen. */
+@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  .form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: calc(var(--u) * 20);
+  }
+
+  .pair {
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .message {
+    grid-area: 1 / 2;
+    margin-top: 0;
+  }
+
+  /* As tall as the room beside the name and the address leaves it, and not as its four rows ask. */
+  .message textarea {
+    flex: 1 1 0px;
+    min-height: 3.5rem;
+  }
+
+  .send.send {
+    grid-area: 2 / 2;
+    margin-top: 0.875rem;
+  }
+}
+
+/* Nothing under a finger there is less than 44 px tall. */
+@media (pointer: coarse) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+  .field :is(input, textarea),
+  .again {
+    min-height: var(--touch);
+  }
+}
+
+/* A window as short as a phone held sideways, under 520 px tall: the plate keeps less room round its parts, so all
+   of it is on a screen that short. */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+  .content {
+    padding: 1.125rem var(--space-5) var(--space-4) !important;
+  }
+
+  .rule {
+    margin: 0.875rem 0 0.625rem;
+  }
+
+  .based {
+    margin-top: 0.75rem;
+  }
+}
+
+/* Narrower than 320 px (a folded phone's cover, 280 px), the plate's column is 170 px.
+   The two buttons were held to 11rem, 6 px wider than it, and stood out of line with the fields under them: they
+   are as wide as the column, as on any phone.
+   The label between them and the form is 146 px long and keeps 14 px clear each side, 4 px more than the column
+   has, so it broke in two. It keeps one line and stands in the middle. Its two lines get what room is left, as
+   they always did: nothing at 280 px, and from 285 px what they had. */
+@media (max-width: 319.98px) {
+  .book.book,
+  .copy.copy {
+    min-width: 0;
+  }
+
+  .rule {
+    justify-content: center;
+  }
+
+  .rule span {
+    white-space: nowrap;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>): the plate is in plain paint (Plate.module.css) and awake, so its
+   form can be used. */
+:global(html[data-plain]) .content {
+  pointer-events: auto !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* Awake from the start, on a page where nothing comes to wake it (awake, in ContactForm.tsx): the page Contact has
+   to itself, where the title and the form are there to use at once and stay. */
+.content.awake {
+  pointer-events: auto !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}

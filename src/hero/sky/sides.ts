@@ -1,6 +1,7 @@
 import { stats } from '../../hooks/registry';
 import { SPLAT, TILT, beside, type V3 } from './field';
 import type { SkyPlan } from './index';
+import { sideRoom } from './room';
 
 // The sky beside the board. On a screen wider than the board (2400 px) the sky's own canvas ends at the board's
 // sides, where its box fades into the ground (HeroLab.module.css), and the screen beside it had fourteen small
@@ -17,7 +18,9 @@ import type { SkyPlan } from './index';
 // software at 150%, single rows of the stream and of the world came out a level or more off (Still 286).
 // Nothing is drawn after that: no frame, and nothing to load. The sky tells it when it has been built and when the
 // browser has taken its graphics away (index.ts), and a window made wider or narrower is painted again here.
-// Not with ?fit=1, which has its own sides, and not where the sky's box does not fade.
+// Not where the sky's box does not fade. On a screen short for its width the board is held narrower than the sky's
+// box (FIT in ../board.ts): the stars are measured from the sky's box, which they go on from, and only the block
+// from the board, which it lies on (room.ts).
 
 export interface Sides { paint(p: SkyPlan, s: number, W: number, H: number): void; hide(): void; dispose(): void }
 
@@ -125,41 +128,50 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     return canvas;
   };
 
+  // The block and its two canvases in their places, for the page as wide as it now is. Done at every painting, and
+  // at the ones that paint nothing as well: a page can change its width by less than one of the sky's pixels, and
+  // then the canvases are the same ones and their places are not. The preloader holds the page with the scroll
+  // bar's room kept as a whole number of CSS pixels (src/components/Preloader.tsx), and where a pixel of the screen
+  // is not a whole number of them (Windows at 175%) the page let go is a part of a pixel wider or narrower than
+  // the page held. Canvases left where the held page had them were rounded to the pixel beside the sky's own: under
+  // the sky's faded sides every star stood twice, a pixel apart.
+  // past and sky in CSS pixels; N and F in the sky's own pixels, k of them to a CSS pixel.
+  const place = (past: number, out: number, sky: number, N: number, F: number, k: number): void => {
+    box.style.left = box.style.right = `${-out}px`;
+    pair.forEach((c, i) => {
+      c.style.left = `${i ? past + sky - F / k : past - N / k}px`;
+      c.style.width = `${(N + F) / k}px`;
+    });
+  };
+
   const paint = (p: SkyPlan, s: number, W: number, H: number): void => {
     last = { p, s, W, H };
     const t0 = performance.now();
-    const past = board && page ? (page.getBoundingClientRect().width - board.getBoundingClientRect().width) / 2 : 0;
-    if (!board || !page || !(past > 0) || !wide.matches || board.hasAttribute('data-fit')) { clear(); return; }
-    // How many of the sky's pixels a canvas goes past the board, and how many under the sky's faded side.
+    const room = board && page ? sideRoom(page.getBoundingClientRect().width, board.getBoundingClientRect().width, p.w, wide.matches) : null;
+    if (!board || !page || !room) { clear(); return; }
+    const { past, out } = room;
+    // How many of the sky's pixels a canvas goes past the sky's side, and how many under the sky's faded side.
     const k = W / p.w, N = Math.ceil(past * k - 0.001), F = Math.ceil(FADE * W);
     const plan = [W, H, s, p.w, p.h, p.end, p.u, p.words.x, p.words.y, p.words.rx, p.words.ry, p.glow.x, p.glow.y, p.glow.rx, p.glow.ry, p.moon.x, p.moon.y, p.moon.r, p.moon.with, p.band.x, p.band.y, p.band.rx, p.band.ry, p.band.turn].join(':');
     const key = `${plan}|${N}`;
-    if (key === made) { box.style.left = box.style.right = `${-past}px`; return; }
+    if (key === made) { place(past, out, p.w, N, F, k); return; }
     if (!kept || kept.key !== plan || kept.reach < past) {
       const reach = Math.ceil(past / 128) * 128;
       kept = { key: plan, reach, ...beside(p, s, reach, FADE * p.w) };
     }
     const d = kept.data, n = kept.count;
-    // No taller than the lowest row a star's light reaches: the field ends where the sky does.
-    let h = 1;
-    for (let i = 0; i < n; i++) {
-      const o = i * SPLAT, halo = d[o + 6];
-      const ext = halo > 0 ? Math.max(Math.ceil(3.5 * d[o + 5] + 1), Math.ceil(1.3 * s * 7), d[o + 7] + 2) : Math.ceil(3.5 * d[o + 5] + 1);
-      h = Math.max(h, Math.ceil(d[o + 1] + ext - 0.5));
-    }
-    h = Math.min(H, h);
     clear();
     lit = 0;
-    const both = [side(d, n, s, H, -N, N + F, h), side(d, n, s, H, W - F, N + F, h)];
+    const both = [side(d, n, s, H, -N, N + F, H), side(d, n, s, H, W - F, N + F, H)];
     if (!both[0] || !both[1]) return;
     pair = both as HTMLCanvasElement[];
-    box.style.left = box.style.right = `${-past}px`;
-    pair.forEach((c, i) => {
-      c.style.left = `${i ? past + p.w - F / k : past - N / k}px`;
-      c.style.width = `${(N + F) / k}px`;
-      // As a share of the block's height, which is the sky's box's own: the browser fits the sky's H rows to that
-      // box, and these rows go by the same measure, so a star here lies on the sky's own star to the pixel.
-      c.style.height = `${(100 * h) / H}%`;
+    place(past, out, p.w, N, F, k);
+    pair.forEach((c) => {
+      // The sky's own rows in the sky's own height (the block's is the sky's box's). The browser rounds each box to
+      // whole pixels on its own, and where the sky's rows are not its box's (the board held) a lower canvas in a
+      // lower box can be rounded the other way: a row off at its foot, its stars under the sky's. As tall as the
+      // sky's, what is done to the sky's canvas is done to these.
+      c.style.height = '100%';
       box.appendChild(c);
     });
     made = key;
@@ -170,7 +182,7 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     page.setAttribute('data-beside', '');
     if (hooked) {
       stats.skySides = lit;
-      stats.skySidesPx = 2 * (N + F) * h;
+      stats.skySidesPx = 2 * (N + F) * H;
       stats.skySidesMs = performance.now() - t0;
     }
   };

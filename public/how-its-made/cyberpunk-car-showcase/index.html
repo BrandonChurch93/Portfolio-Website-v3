@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cyberpunk Car Showcase: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/cyberpunk-car-showcase/how-its-made" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Cyberpunk Car Showcase: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A 46 second film of a mid-engine supercar in the rain on a city roof deck at night, rendered frame by frame, with the process behind it." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/cyberpunk-car-showcase/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/cyberpunk-car-showcase.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="description" content="A 46 second film of a mid-engine supercar in the rain on a city roof deck at night, rendered frame by frame, with the process behind it." />
+    <meta name="color-scheme" content="dark" />
+    <link rel="preload" href="assets/third-party/fonts/doto/Doto-ROND-wght.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="assets/third-party/fonts/barlow-condensed/BarlowCondensed-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="review/review.css" />
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+
+    <header class="film" aria-label="The film">
+      <div class="film-frame">
+        <video
+          id="film"
+          class="film-video"
+          poster="/media/work/cyberpunk-car-showcase-poster.webp"
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          width="1920"
+          height="1080"
+          aria-label="Cyberpunk Car Showcase, the finished film, 46 seconds"
+        >
+          <source src="/media/work/cyberpunk-car-showcase-video.mp4" type="video/mp4" data-rung="1080p" />
+          <p>Your browser cannot play this video. <a href="/media/work/cyberpunk-car-showcase-video.mp4">Download the film (1080p, MP4)</a>.</p>
+        </video>
+      </div>
+
+      <div class="film-bar">
+        <div class="film-buttons">
+          <button type="button" class="btn btn-play" id="play" aria-controls="film">Play</button>
+          <button type="button" class="btn btn-sound" id="sound" aria-controls="film" aria-pressed="false">Sound off</button>
+          <span class="film-rung" id="rung" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="intro wrap">
+        <h1 class="title">Cyberpunk Car Showcase</h1>
+        <p class="lede">A mid-engine supercar stands in heavy rain on a city roof deck at night. Every frame of the film was computed from its own number, then joined into one 46 second piece with its own score and engine sound. In the wide shots the billboard and the signs brighten on the bass of the score; in the close-ups they hold steady.</p>
+        <dl class="facts">
+          <div><dt>Length</dt><dd>46 s</dd></div>
+          <div><dt>Picture</dt><dd>1920&nbsp;x&nbsp;1080</dd></div>
+          <div><dt>Rate</dt><dd>60 frames a second</dd></div>
+          <div><dt>Frames</dt><dd>2,760</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <main id="process">
+      <section class="section wrap" aria-labelledby="h-still">
+        <p class="kicker">01</p>
+        <h2 id="h-still">The still and the loop</h2>
+        <p class="section-lede">Two pieces were asked for beside the film: one hero still of the car, and a short seamless loop that starts and ends on the same view.</p>
+        <div class="pair">
+          <figure>
+            <img src="review/media/film-wide-frame.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The car head on in the rain, headlamp light guides lit in thin white strokes, a magenta billboard and cyan and amber signs behind it, their colors reflected in the wet deck." />
+            <figcaption>The hero still, 1920 x 1080, drawn at the camera and moment of the loop's first frame.</figcaption>
+          </figure>
+          <figure>
+            <video id="loop" class="loop" muted loop playsinline controls preload="none" poster="review/media/film-wide-frame.webp" width="1280" height="720" aria-label="A 9 second seamless loop of the hero view, rain falling and reflections moving">
+              <source src="review/media/loop.mp4" type="video/mp4" />
+            </video>
+            <figcaption>The 9 second loop. Its last frame runs straight back into its first.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-target">
+        <p class="kicker">02</p>
+        <h2 id="h-target">Target and result</h2>
+        <p class="section-lede">Three look directions were drawn up at the start. The owner approved one image, and from then on it was the target the hero frame was measured against, region by region, for level and color.</p>
+        <div class="pair">
+          <figure>
+            <img src="review/media/target-approved.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The approved target image: the car in rain under magenta and cyan city light, thick wet haze and a soft lit overcast." />
+            <figcaption><span class="tag tag-amber">Target</span> The approved look image.</figcaption>
+          </figure>
+          <figure>
+            <img src="/media/work/cyberpunk-car-showcase-poster.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The hero view in the finished film: the same view of the car, the billboard, the signs and the wet deck, with clearer air than the target." />
+            <figcaption><span class="tag tag-cyan">Film</span> The same view in the finished film.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-iter">
+        <p class="kicker">03</p>
+        <h2 id="h-iter">Iterations</h2>
+        <p class="section-lede">From a gray blockout to the finished water.</p>
+        <ol class="grid">
+          <li>
+            <figure>
+              <img src="review/media/iter-01-animatic.webp" width="960" height="540" loading="lazy" decoding="async" alt="A gray blockout frame: a plain gray car with lit headlamp strokes in front of untextured gray buildings." />
+              <figcaption>The gray blockout animatic of the 46 second cut, played against the score before any costly frame was rendered. Shot order and lengths were accepted from it.</figcaption>
+            </figure>
+          </li>
+          <li class="span-2">
+            <figure>
+              <img src="review/media/iter-02-blockout-sheet.webp" width="1400" height="394" loading="lazy" decoding="async" alt="A contact sheet of gray blockout stills of each beat: wide views, a wheel, a lamp and a close pass." />
+              <figcaption>Blockout stills of each beat. Lenses, camera heights and moves were set here over seven review rounds.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-03-first-light.webp" width="1280" height="720" loading="lazy" decoding="async" alt="An early lit pass of the hero frame: signs, billboard and rain are in place, and the car reads mostly as a dark shape." />
+              <figcaption>An early lit pass of the hero frame. The city and rain are in, but the car reads as a dark silhouette: its reflections landed on dark sky and unlit walls.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-04-update-9.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A later pass of the hero frame: magenta and cyan reflections now run across the hood and flanks." />
+              <figcaption>A later pass. Lit structures were built where the body's reflections land, so the panels now pick up the city.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-05-round10-beauty.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The hero frame as judged in round 10, with beaded paint, lit signs and a reflective wet deck." />
+              <figcaption>The hero frame as judged in round 10, at the final tier, each frame the average of 48 jittered renders.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-06-clay.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame in clay: every surface a uniform matte gray under the same lighting." />
+              <figcaption>Clay view of the same frame: one matte gray, no textures, the same lights. It shows shape and light with the paint taken away.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-07-zebra.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The same frame in zebra: black and white stripes reflected across the car's glossy body." />
+              <figcaption>Zebra view: a stripe environment in every glossy surface. A break in the stripes is a bump or seam. Round 10 still found stair steps on the lamp surround.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure>
+              <img src="review/media/iter-09-macro.webp" width="1280" height="720" loading="lazy" decoding="async" alt="A close up of beaded black paint with a magenta billboard reflection running across a panel shoulder." />
+              <figcaption>The paint close up as judged in round 10: beads on the clear coat with the billboard's reflection sliding through them.</figcaption>
+            </figure>
+          </li>
+          <li class="full">
+            <figure>
+              <img src="review/media/iter-08-bodies.webp" width="1600" height="362" loading="lazy" decoding="async" alt="Two car bodies side by side in the zebra view. The left one shows torn, broken stripes; the right one shows smoother, continuous stripes." />
+              <figcaption>Two candidate bodies in the zebra view. One fresh reviewer scored every build from clay and zebra; the body on the right scored 5 against 2 for the one on the left, and it was kept.</figcaption>
+            </figure>
+          </li>
+          <li class="full">
+            <div class="ba">
+              <figure>
+                <img src="review/media/iter-10-water-before.webp" width="960" height="540" loading="lazy" decoding="async" alt="Before: beaded paint crossed by thin straight dark lines that look like scratches." />
+                <figcaption><span class="tag tag-magenta">Before</span> The earlier water left thin straight tracks that read as scratches.</figcaption>
+              </figure>
+              <figure>
+                <img src="review/media/iter-11-water-after.webp" width="960" height="540" loading="lazy" decoding="async" alt="After: the same panel with rounded beads and without the scratch-like tracks." />
+                <figcaption><span class="tag tag-cyan">After</span> The rebuilt bead water at the same moment in the finished film. The tracks are gone.</figcaption>
+              </figure>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-why">
+        <p class="kicker">04</p>
+        <h2 id="h-why">Why it was made this way</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Music first, cut in bars</h3>
+            <p>The score was fixed before the picture: 23 bars at 120 beats a minute, 46 seconds. The film was storyboarded in bars against it, and a gray animatic with the score was reviewed before any costly frame was made. Sections were rearranged in whole bars and never time stretched.</p>
+          </article>
+          <article class="card">
+            <h3>The engine on the beat</h3>
+            <p>The engine voice was chosen from several takes, then performed to the grid: the car fires on a beat, each rev crest lands on the grid, the strongest rev peaks on the drop, and the drum is removed under the moment the key goes off.</p>
+          </article>
+          <article class="card">
+            <h3>Water that hears the bass</h3>
+            <p>Bass hits measured from the music become a table of cues that the deck water reads. The puddles shiver and drops are thrown on the strong hits; the camera does not pulse. Thrown drops and the body roll on a rev are the two declared exceptions to physics, kept because the water had to be plainly visible.</p>
+          </article>
+          <article class="card">
+            <h3>A frame is a function of its number</h3>
+            <p>Every time law is written in seconds and every sample sequence is seeded, so a frame renders the same on any machine, in any order. That let 60 machines render pieces of the first delivery at once, and let the final film keep its close-ups from that delivery while the wide beats were drawn again. The film is joined from three builds of the scene: the close-ups are kept from the first delivery, and in the wide beats the frames without a pulse come from one new build and the pulsing frames from another. Every one of the film's 2,760 frames, decoded from the lossless stream the release was encoded from, matches the SHA-256 recorded when it was rendered (1,680 frames of build ea1d7fa7d798d511, 714 of bc7b125b2bb79e8e and 366 of b06c035cbd8bbb06), in order, with no mismatches.</p>
+          </article>
+          <article class="card">
+            <h3>1080p first</h3>
+            <p>The film was first planned at 3840 x 2160. A frame at that size measured more than three times the cost of 1920 x 1080, and the owner set the delivery to 1920 x 1080 at 60 frames a second. A larger pass stays possible later from the same scene.</p>
+          </article>
+          <article class="card">
+            <h3>Software rendering, many machines</h3>
+            <p>One render path runs on every machine, so a frame renders the same way whether it is being judged or delivered. Here that path ran in software with no graphics card: in the first delivery, warm frames took 168 to 213 s on the wide shots and 255 to 430 s on the wheel, lamp and vent shots.</p>
+          </article>
+          <article class="card">
+            <h3>How it was judged</h3>
+            <p>Each round, fresh reviewers saw the frames cold. A blind jury scored single images, ours mixed in with real photographs, without being told which was which. Separate critics scored observation, materials, geometry, composition and the match to the target. Music was judged by ear, by the owner.</p>
+          </article>
+          <article class="card card-wide" aria-labelledby="h-lights">
+            <h3 id="h-lights">Lights that hold still and follow the bass</h3>
+            <div class="wide-cols">
+              <div class="wide-text">
+                <p>Small lights in the wide city shots at the start and the end flickered from frame to frame. Two changes went into the wide beats, 0 to 10 s and 38 to 46 s.</p>
+                <p><b>Steadier lights.</b> In the wide beats and the loop, each frame now draws 4 samples at positions held fixed from frame to frame, instead of 2 that changed every frame. Rain and water still move every frame.</p>
+                <p><b>Lights that follow the music.</b> The billboard, the signs and two parapet strips brighten on the bass cues of the score: 24 cues, 14 between 2.5 and 9.0 s and 10 between 38.5 and 43.5 s, each rising in 0.12 s and falling over 0.33 s. The first and last 2 s stay calm, and the close-ups and the loop do not pulse.</p>
+                <p><b>The air.</b> In a first version the haze and the sky brightened with the lights, and the whole picture seemed to pump: the sky rose 6.8 gray levels at the biggest hit. The air's share was cut to a quarter. The sky now rises 1.9 at the biggest hit and 0.3 on an ordinary beat, and the car body moves 1.2.</p>
+                <p><b>Cost.</b> A held frame takes about 440 s to render at 1080p, against about 270 s before.</p>
+              </div>
+              <div class="wide-tables">
+                <table class="mini">
+                  <caption>Change from one frame to the next at 40 to 41 s, in gray levels</caption>
+                  <thead><tr><th scope="col">Region</th><th scope="col">Before</th><th scope="col">Now</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Lit windows</th><td data-label="Before">6.8</td><td data-label="Now">2.7</td></tr>
+                    <tr><th scope="row">Sign edges</th><td data-label="Before">6.4</td><td data-label="Now">2.3</td></tr>
+                    <tr><th scope="row">Parapet strips</th><td data-label="Before">8.1</td><td data-label="Now">1.9</td></tr>
+                    <tr><th scope="row">Light wash</th><td data-label="Before">9.3</td><td data-label="Now">2.7</td></tr>
+                    <tr><th scope="row">Sky</th><td data-label="Before">2.2</td><td data-label="Now">2.1</td></tr>
+                    <tr><th scope="row">Rain</th><td data-label="Before">13.5</td><td data-label="Now">13.8</td></tr>
+                  </tbody>
+                </table>
+                <table class="mini">
+                  <caption>How far the lights rise on a cue, in gray levels. The biggest hit is at 6.0 s.</caption>
+                  <thead><tr><th scope="col">Region</th><th scope="col">Biggest hit</th><th scope="col">Ordinary beat</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">HOTEL sign</th><td data-label="Biggest hit">16.4</td><td data-label="Ordinary beat">8.0</td></tr>
+                    <tr><th scope="row">Billboard</th><td data-label="Biggest hit">11.5</td><td data-label="Ordinary beat">5.3</td></tr>
+                    <tr><th scope="row">Sky</th><td data-label="Biggest hit">1.9</td><td data-label="Ordinary beat">0.3</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="pair wide-pics">
+              <figure>
+                <img src="review/media/lights-rest.webp" width="1208" height="680" loading="lazy" decoding="async" alt="The wide hero view at rest, just before the biggest hit: the signs and the billboard at their normal level." />
+                <figcaption><span class="tag tag-cyan">Rest</span> Just before the biggest hit.</figcaption>
+              </figure>
+              <figure>
+                <img src="review/media/lights-peak.webp" width="1208" height="680" loading="lazy" decoding="async" alt="The same view at the peak of the biggest hit: the HOTEL sign, the other signs and the billboard brighter, the sky almost unchanged." />
+                <figcaption><span class="tag tag-magenta">Peak</span> The biggest hit, 6.0 s. The signs and the billboard lift; the sky barely moves.</figcaption>
+              </figure>
+              <figure>
+                <img src="review/media/lights-city-before.webp" width="1140" height="900" loading="lazy" decoding="async" alt="An enlarged crop of the far city in the delivered film: lit windows and small signs broken up by speckled noise." />
+                <figcaption><span class="tag tag-amber">Before</span> The far city near the end, 2 samples with a new pattern every frame.</figcaption>
+              </figure>
+              <figure>
+                <img src="review/media/lights-city-after.webp" width="1140" height="900" loading="lazy" decoding="async" alt="The same crop with the fix: the windows and signs read as clean, steady points of light." />
+                <figcaption><span class="tag tag-cyan">After</span> The same crop, 4 samples held fixed from frame to frame.</figcaption>
+              </figure>
+            </div>
+          </article>
+          <article class="card card-open">
+            <h3>Known limits</h3>
+            <p>The lit headlamps throw little visible cone through the rain, and the rain can still read as an even overlay. The lamp surround shows stair steps in the zebra view. The signs and towers read flatter than the target, and the air is clearer than its wet haze.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-design">
+        <p class="kicker">05</p>
+        <h2 id="h-design">Design system</h2>
+        <p class="section-lede">There is no moon and no clean white light. The signage colors sit against neutral darks, and the blacks keep their detail.</p>
+        <ul class="swatches" aria-label="Palette">
+          <li style="--c: #0b0c10"><span class="chip"></span><b>Ground</b><code>#0b0c10</code></li>
+          <li style="--c: #0b0b10"><span class="chip"></span><b>Black pearl base</b><code>#0b0b10</code></li>
+          <li style="--c: #6f5bd6"><span class="chip"></span><b>Pearl flake</b><code>#6f5bd6</code></li>
+          <li style="--c: #e43fd0"><span class="chip"></span><b>Magenta</b><code>#e43fd0</code></li>
+          <li style="--c: #3fe4ef"><span class="chip"></span><b>Cyan</b><code>#3fe4ef</code></li>
+          <li style="--c: #c79f55"><span class="chip"></span><b>Amber</b><code>#c79f55</code></li>
+          <li style="--c: #e4e0d8"><span class="chip"></span><b>Ink</b><code>#e4e0d8</code></li>
+          <li style="--c: #2c3039"><span class="chip"></span><b>Line</b><code>#2c3039</code></li>
+        </ul>
+        <div class="type">
+          <div class="type-sample">
+            <p class="type-doto" aria-hidden="true">LEVEL 9 &middot; 24H</p>
+            <p class="type-name">Doto, a dot matrix face, for the title and the sign-like labels</p>
+          </div>
+          <div class="type-sample">
+            <p class="type-barlow" aria-hidden="true">STAIRS &middot; EXIT &middot; PAY HERE</p>
+            <p class="type-name">Barlow Condensed, a narrow grotesque, for the panels and the reading text</p>
+          </div>
+        </div>
+        <div class="cards cards-3">
+          <article class="card">
+            <h3>Signs are lights</h3>
+            <p>Signs act as area lights with real falloff, not as glowing pictures. Neon tubes, LED panels, backlit boxes and painted walls lit by a spot.</p>
+          </article>
+          <article class="card">
+            <h3>Warm against cool</h3>
+            <p>A cool sign group rims the car from one side and a warm group from the other. A large billboard of slow abstract gradients is the moving key on the paint and the deck.</p>
+          </article>
+          <article class="card">
+            <h3>Words from a list</h3>
+            <p>Sign text comes only from a fixed list of plain words such as PARKING, EXIT and HOTEL, plus invented names that were each searched first so none belongs to a real business.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap" aria-labelledby="h-check">
+        <p class="kicker">06</p>
+        <h2 id="h-check">How it was checked</h2>
+        <p class="section-lede">The last judged round is round 10. The pass bar was not reached, and the owner chose to stop the rounds for this project. Round 10 judged the build before the water rebuild; the builds in the finished film were not put through a further round.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Round 10 scores, out of 10 unless noted</caption>
+            <thead>
+              <tr><th scope="col">Critic</th><th scope="col">What it judges</th><th scope="col">Score</th><th scope="col">Bar</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">C1</th><td data-label="What it judges">Blind jury against real photographs</td><td data-label="Score">gap -60.3 (renders 29.3, photographs 89.7)</td><td data-label="Bar">gap no worse than -10</td></tr>
+              <tr><th scope="row">C2</th><td data-label="What it judges">Observation of the real world</td><td data-label="Score">4</td><td data-label="Bar">7, no severe or major issue</td></tr>
+              <tr><th scope="row">C3</th><td data-label="What it judges">Materials and light</td><td data-label="Score">7</td><td data-label="Bar">7, no severe or major issue</td></tr>
+              <tr><th scope="row">C4</th><td data-label="What it judges">Build quality and geometry</td><td data-label="Score">4</td><td data-label="Bar">7, no severe or major issue</td></tr>
+              <tr><th scope="row">C8</th><td data-label="What it judges">Cinematography</td><td data-label="Score">8</td><td data-label="Bar">7, no severe or major issue</td></tr>
+              <tr><th scope="row">C9</th><td data-label="What it judges">Match to the target</td><td data-label="Score">6</td><td data-label="Bar">does not block</td></tr>
+              <tr><th scope="row">C5 to C7</th><td data-label="What it judges">Motion, scroll stop, compression</td><td data-label="Score">not run</td><td data-label="Bar" class="empty">&nbsp;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="checks">
+          <li>The close crops passed the blind test on their own: paint 75 and deck 75 against a floor of 50. The wide hero frame did not: 1.</li>
+          <li>Materials rose from 3 to 7 and composition from 4 to 8 against round 9; geometry fell from 6 to 4 on a larger set of stripe views.</li>
+          <li>The film itself was checked by measurement: 2,760 frames, 46 s, 60 frames a second, sound and picture both starting at zero, and the sound identical to the first delivery. Every one of the film's 2,760 frames, decoded from the lossless stream the release was encoded from, matches the SHA-256 recorded when it was rendered (1,680 frames of build ea1d7fa7d798d511, 714 of bc7b125b2bb79e8e and 366 of b06c035cbd8bbb06), in order, with no mismatches.</li>
+          <li>The film file, cyberpunk-car-showcase-video.mp4, is 70.5 MB. Its SHA-256 is <code class="hash">9e871f7a0a0f5fccb495181cb236010bf3b4d8c9e7354e2e6606c1028f69fec8</code>.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot wrap">
+      <p>Cyberpunk Car Showcase.</p>
+      <p><a href="/media/work/cyberpunk-car-showcase-video.mp4" download>Download the film (1080p, 70.5 MB)</a></p>
+      <p><a href="/work/cyberpunk-car-showcase">Back to the portfolio</a></p>
+    </footer>
+
+    <script src="review/review.js" defer></script>
+  </body>
+</html>

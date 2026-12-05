@@ -78,6 +78,39 @@
   .viewer[data-rail='side'] .under {
     align-self: center;
   }
+
+  /* One picture alone has no thumbnails (Viewer.tsx): what stands under it has the whole row, from the left edge. */
+  .viewer[data-rail='side'][data-alone] {
+    grid-template-areas:
+      'stage stage'
+      'caption caption'
+      'under under';
+  }
+
+  /* Nothing under it (Viewer.tsx, a film's page with no link): the thumbnails have the whole row. In its left
+     column, with the right one empty, they ended 438px short of the large one's right edge at 1000px wide. */
+  .viewer[data-rail='side'][data-strip] {
+    grid-template-areas:
+      'stage stage'
+      'caption caption'
+      'thumbs thumbs';
+  }
+}
+
+/* Nothing under it (Viewer.tsx, a film's page with no link), on one column wider than a phone's: six thumbnails
+   of a phone's size ended short of the large one's right edge with nothing beside them, by 180px at 820px wide
+   (an iPad upright). From 600px the thumbnails are the strip they are where the page has two columns (below): as
+   wide as the frame's copper, which they share between them, and each of the large one's own shape. Under 600px
+   they stay as they are: up to 620px six of a phone's size are as wide as the large one by themselves. */
+@media (min-width: 600px) {
+  .viewer[data-rail='side'][data-strip] .thumbs {
+    grid-template-columns: repeat(var(--strip), minmax(0, 1fr));
+    margin-inline: calc(var(--edge) * 100%);
+  }
+
+  .viewer[data-rail='side'][data-strip] .thumb {
+    aspect-ratio: var(--shape);
+  }
 }
 
 /* Where the page has two columns (ProjectView.module.css, the same condition): a rail of thumbnails beside the
@@ -177,6 +210,46 @@
 
   .viewer[data-rail='side'] .under {
     align-self: end;
+  }
+
+  /* One picture alone (Viewer.tsx): there is no rail, and the frame has its room, so the picture is as wide as its
+     column and stands from the column's own edge. The struts above and below it are as they were. */
+  .viewer[data-rail='side'][data-alone] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'stage'
+      'foot'
+      'caption'
+      'under';
+  }
+
+  /* Nothing under it (Viewer.tsx, a film's page with no link): the thumbnails are no rail but a strip under the
+     large one, which is as wide as its column. The strip is as wide as the frame's copper and shares that width
+     between its thumbnails, each of the large one's own shape, and it keeps to the viewer's foot, where the links
+     stood: so a viewer stretched to stand level with what is beside it ends on its strip and not on a hole. What
+     the rail gives a thumbnail holds in the strip too: its picture laid over it, the chosen one's ring inside it,
+     and a finger's target half a gap taller than it, which a thumbnail in a window under 1000px wide needs. */
+  .viewer[data-rail='side'][data-strip] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'top'
+      'stage'
+      'foot'
+      'caption'
+      'thumbs';
+  }
+
+  .viewer[data-rail='side'][data-strip] .thumbs {
+    grid-template-rows: none;
+    grid-template-columns: repeat(var(--strip), minmax(0, 1fr));
+    grid-auto-flow: row;
+    align-self: end;
+    margin: var(--space-4) calc(var(--edge) * 100%) 0;
+  }
+
+  .viewer[data-rail='side'][data-strip] .thumb {
+    aspect-ratio: var(--shape);
   }
 }
 
@@ -413,10 +486,14 @@
   }
 }
 
+/* The line of every picture and of the film stands in this one place (Viewer.tsx), each from the place's top and
+   as tall as its own words: the place is then as tall as the tallest of them, and nothing under it moves when
+   another one is shown. */
 .caption {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  align-self: start;
   grid-area: caption;
   gap: 0 var(--space-3);
   min-height: 1.4em;
@@ -424,6 +501,22 @@
   font-size: var(--step--1);
   line-height: 1.4;
   color: var(--text-2);
+}
+
+/* The lines that are not the shown one's keep their room and nothing else: they are not drawn, take no press, and
+   are not read out (Viewer.tsx marks them). */
+.caption[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+/* Where the page has two columns (the condition above) they do not keep it, and the page is as it was there, at
+   rest and on a press. That leaves the one page a press moves there: Meridian's, whose links stand 38.6px higher
+   under a picture than under its film at 1728px wide, the film's line being three rows there and a picture's
+   one. Without this rule they stay where they are. */
+@media (min-width: 1100px), (min-width: 960px) and (max-height: 820px) {
+  .caption[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .count {

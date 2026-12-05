@@ -4,7 +4,7 @@ import { ProjectSchema } from '../../../components/PageSchema';
 import { ProjectView } from '../../../components/ProjectView';
 import { SHARE, pictureAt } from '../../../config/share';
 import { SITE_NAME } from '../../../config/site';
-import { projectOf, projects, standsIn, wayOn } from '../../../content/projects';
+import { drawn, projectOf, projects, standsIn, wayOn } from '../../../content/projects';
 import { ALL_WORK, SHARE_SIZE, sharePicture } from '../../../content/work';
 
 export function generateStaticParams() {
@@ -37,10 +37,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const found = projectOf((await params).slug);
   if (!found) notFound();
-  // The way on is handed what it draws of the project before and of the project after, and no more (number 416).
+  // The page is handed the shots it draws (drawn, in projects.ts: a real project's page draws no place that is
+  // still waited for), and the way on what it draws of the project before and of the project after, and no more
+  // (number 416).
   return (
     <>
-      <ProjectView page={found.page} item={found.item} prev={wayOn(found.prev)} next={wayOn(found.next)} />
+      <ProjectView page={{ ...found.page, shots: drawn(found.page, found.item) }} item={found.item} prev={wayOn(found.prev)} next={wayOn(found.next)} />
       {!standsIn(found.page.slug) && <ProjectSchema item={found.item} page={found.page} />}
     </>
   );

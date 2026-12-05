@@ -77,9 +77,12 @@
   color: var(--text-2);
 }
 
+/* One row of names, however many categories show: each takes the room its letters need and an even share of what
+   the bar has left. */
 .bar {
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
   width: min(var(--grid), 42rem);
   min-height: 3.5rem;
   margin-top: clamp(1.5rem, 3vw, 2rem);
@@ -90,8 +93,14 @@
 }
 
 .category {
+  /* The press area (below) is placed from this box. */
+  position: relative;
   min-height: var(--touch);
-  padding: 0 var(--space-2);
+  /* The least room a name keeps at its sides. On a phone it is less, so that five names stand in the row, and
+     what the bar has left is shared out among them as before. One token: the padding and the press area are both
+     measured from it. */
+  --side-room: clamp(0.2rem, 1.1vw, var(--space-2));
+  padding: 0 var(--side-room);
   border: 0;
   background: none;
   /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
@@ -100,16 +109,58 @@
   font-size: clamp(0.625rem, 2.6vw, var(--step--1));
   letter-spacing: var(--track-label);
   text-transform: uppercase;
+  /* A name of several words stays on one line (Films in Code). */
+  white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur-1) var(--ease-settle);
 }
 
-/* Narrower than 320 px (a folded phone's cover) the four words are wider than their bar, and the last ran over its
-   rim. They close up until they fit. */
+/* On a phone the two shortest names (AI, 3D) are narrower than the 44 px a finger's target is to have: about 41 px
+   at 390 wide, 35.6 at 360, 29.8 at 320. The names' boxes touch here, so there is no gap to take. A strip at each
+   side of a short name takes the press instead: on the edge of the neighbour's box, as far as makes 44 px and no
+   further in than the least room a name keeps at its sides. Every name's letters stand at least that far inside
+   its box, so no press on a letter is taken. The strips lie over the neighbours' boxes, so they are one step up.
+   A strip is outside its own name's box and a name 44 px wide or more has none, so no name covers its neighbour's
+   strip. No word moves and nothing is drawn. */
+.category::before,
+.category::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: clamp(0px, calc((var(--touch) - 100%) / 2), var(--side-room));
+}
+
+.category::before {
+  right: 100%;
+}
+
+.category::after {
+  left: 100%;
+}
+
+/* The last name takes nothing toward the name before it, as on the home page's bar. Under 293 px wide Games is
+   short as well, and 3D and Games would each answer on a sliver of the other's edge. */
+.category:last-child::before {
+  width: 0;
+}
+
+/* A small phone (under 360 px wide). Five names, one of them three words long, stood little further from each
+   other than the words of that one stand from one another. The letters stand closer, and the words of a name
+   closer still, so the names read apart. */
+@media (max-width: 359.98px) {
+  .category {
+    letter-spacing: 0.04em;
+    word-spacing: -0.15em;
+  }
+}
+
+/* Narrower than 320 px (a folded phone's cover) the words are wider than their bar, and the last ran over its
+   rim. The letters are a size smaller there, so the row fits. */
 @media (max-width: 319.98px) {
   .category {
-    padding: 0 var(--space-1);
-    letter-spacing: 0.04em;
+    font-size: 0.5625rem;
   }
 }
 
@@ -161,6 +212,24 @@
   background: var(--copper-light);
   scale: 0 1;
   transition: scale var(--dur-2) var(--ease-settle);
+}
+
+/* A phone under 375 px wide. The words kept a rem at each side and half a rem between, and the row was too short
+   for them: Software's four stood as three and one (Apps alone) at 280, 320 and 344 px, 3D's three as two and one
+   (Game asset alone) from 280 to 360 px. The words keep their size and their 44 px. The room at their sides and
+   between them is halved, so one row holds Software's four from 280 px and 3D's three from 320 px. */
+@media (max-width: 374.98px) {
+  .subs {
+    column-gap: var(--space-1);
+  }
+
+  .sub {
+    padding: 0 var(--space-2);
+  }
+
+  .sub::after {
+    inset: auto var(--space-2) 0.55rem;
+  }
 }
 
 .sub:hover {
@@ -303,6 +372,37 @@
     --least: 18.125rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
   }
+}
+
+/* The way to his photography: one small line under the closing line and its button, near the foot of the page (his
+   thought of Dec 2, "a hidden bonus"). Quiet: the letters of the page's small labels in the tone of the count,
+   copper under the cursor. */
+.also {
+  margin: 0;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.alsoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: var(--touch);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-2);
+  transition: color var(--dur-1) var(--ease-settle);
+}
+
+.alsoLink:hover {
+  color: var(--copper-light);
+}
+
+.alsoLink:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
 .closeLine {

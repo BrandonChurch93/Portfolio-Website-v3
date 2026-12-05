@@ -18,6 +18,12 @@ for (const dir of ['world', 'media/world', 'media/world-d']) {
 const BUILD = (process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now())).slice(0, 12);
 const live = process.env.NODE_ENV === 'production';
 // The eight project pages in the older portfolio's sitemap (read on Nov 28). Each has a page here under /work.
+// Everything the site runs is its own. The form posts to FormSubmit, pictures may be made in the page, and Next
+// writes small scripts and styles into the page itself.
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://formsubmit.co";
+// Galactic War's page about its making sets its words in Satoshi, which it takes from Fontshare as its own build
+// made it. That one page may fetch that one stylesheet and its type, and nothing else from anywhere.
+const CSP_GALACTIC_WAR_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://api.fontshare.com").replace("font-src 'self' data:", "font-src 'self' data: https://cdn.fontshare.com");
 const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
 const nextConfig: NextConfig = {
@@ -35,7 +41,27 @@ const nextConfig: NextConfig = {
     // address under /projects goes to the page of all his work, as the older site sent its retired ones.
     const moved = OLD_PROJECTS.map((slug) => ({ source: `/projects/${slug}`, destination: `/work/${slug}`, permanent: true }));
     const rest = [{ source: '/projects', destination: '/work', permanent: true }, { source: '/projects/:path*', destination: '/work', permanent: true }];
-    return [...lab, ...moved, ...rest];
+    // The folder a page about a project's making is kept in is not an address of its own: it goes to the page.
+    const made = [{ source: '/how-its-made/:slug', destination: '/work/:slug/how-its-made', permanent: false }];
+    // The older portfolio named one link picture and one icon on every page, at these two addresses (read on Dec 4).
+    // A link he sent before the move keeps the preview that was drawn then, and the service that drew it may ask
+    // for the picture again: it gets this site's link picture and its icon, and not a page that is not here.
+    const kept = [{ source: '/opengraph-image', destination: '/media/share.jpg', permanent: false }, { source: '/favicon.svg', destination: '/icon.svg', permanent: false }];
+    return [...lab, ...moved, ...rest, ...made, ...kept];
+  },
+  // A project's page about how it was made is a plain page with a design of its own, kept whole in
+  // public/how-its-made/<slug>/ and shown at /work/<slug>/how-its-made. It asks for its own files beside itself
+  // (media/still.webp), which from that address is /work/<slug>/media/still.webp, so both are answered from its
+  // folder. The two are tried last, after every page and every file of the site, and can take nothing from it.
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        { source: '/work/:slug/how-its-made', destination: '/how-its-made/:slug/index.html' },
+        { source: '/work/:slug/:file+', destination: '/how-its-made/:slug/:file+' },
+      ],
+    };
   },
   async headers() {
     // Only on a built site: the dev server serves files that change under it.
@@ -50,9 +76,7 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
-          // Everything the site runs is its own. The form posts to FormSubmit, pictures may be made in the page,
-          // and Next writes small scripts and styles into the page itself.
-          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://formsubmit.co" },
+          { key: 'Content-Security-Policy', value: CSP },
         ],
       },
       {
@@ -61,6 +85,16 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         has: [{ type: 'host', value: '.*\\.vercel\\.app' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
+        // A page about a project's making has one address, /work/<slug>/how-its-made. The folder its files are kept
+        // in answers too, and that address is never for a search engine.
+        source: '/how-its-made/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
+        source: '/work/galactic-war/how-its-made',
+        headers: [{ key: 'Content-Security-Policy', value: CSP_GALACTIC_WAR_MADE }],
       },
       {
         // The world's files, when asked for by a name: their own, or this build's.

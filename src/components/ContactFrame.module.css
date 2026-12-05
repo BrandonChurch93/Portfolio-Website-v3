@@ -1,0 +1,139 @@
+/* The frame of the page Contact has to itself (ContactFrame.tsx): one section at least as tall as the window, with
+   the word and the form's plate as one block in its middle and a slot behind them for the place the page stands
+   in. The section has no ground of its own: what is in the slot is its ground, and where nothing is drawn there the
+   page's own shows.
+   --u is the board's unit, which the form's plate is sized in (ContactForm.module.css): 1 px on a screen too narrow
+   for the board, and from 1100 px wide what the home page's board has (lab/ContactLab.module.css), so the word and
+   the plate are as large here as they were on this page before, and as far apart. */
+.frame {
+  --u: 1px;
+  /* What lies behind the block, so the word and the plate read on any ground: how dark it is and how far it
+     reaches past the block before it has died away (twice this). */
+  --behind: color-mix(in srgb, var(--bg) 38%, transparent);
+  --soft: calc(var(--u) * 56);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* The block clears the site's bar by the room a page's first line has under it, and keeps as much over the
+     section's foot: the same above and below, so the middle of what is left is the middle of the room between the
+     bar's foot and the window's foot. */
+  padding: calc(var(--nav) + env(safe-area-inset-top, 0px) + var(--space-6)) var(--gut) var(--space-6);
+}
+
+/* The slot: as large as the section, behind everything in it, and out of the pointer's way. What is put in it
+   fills it and goes up the screen with the section. */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* The block: in the middle across, and in the middle of the room left over it and under it. Where the section is
+   no taller than the block and its room, nothing is left to share out: the block begins under the bar and the
+   section is as tall as it needs, so the page scrolls and nothing is cut off. One column no wider than the plate
+   on a narrow screen, as this page had it. */
+.block {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--narrow);
+  margin-block: auto;
+}
+
+/* Behind the word and the plate, a soft dark shade of the page's own ground. It is whole under the block and dies
+   away past it on every side with no edge: the shadow is spread as far as it is soft, so where the block ends it
+   is as dark as the block's own ground. On a dark ground it is barely there, and on a light one it is what the
+   word is read against. */
+.block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-3);
+  background: var(--behind);
+  box-shadow: 0 0 var(--soft) var(--soft) var(--behind);
+  pointer-events: none;
+}
+
+/* A forced palette draws no shadow, and puts its own colours on the word: the block stands on that palette's own
+   ground, whole, so the word is read against it whatever is behind. */
+@media (forced-colors: active) {
+  .block::before {
+    background: Canvas;
+    box-shadow: none;
+  }
+}
+
+/* The word: the type, the weight and the size it has on the home page and had on this page. */
+.word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-5);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* With a place of its own behind the block (a scene given: ContactFrame.tsx marks the frame), the word stands in
+   the middle over the plate, under the middle of the place. It is the letters that stand in the middle and not
+   their box: the room the letter spacing leaves after the last letter (0.04em) is put before the first one too,
+   less what the first letter, a C, keeps at its own left over what the last, a T, keeps at its right (0.026em).
+   Measured, the middle of the ink is then within a third of a pixel of the plate's middle from a phone to a
+   screen 2560 px wide. */
+.frame[data-placed] .word {
+  padding-left: 0.014em;
+  text-align: center;
+}
+
+/* A narrow screen, with a place behind: the form is nearly as tall as the window there, so the place would show
+   only over the block and beside it. The section keeps more room under the block, as much as the place asks for
+   (--under, handed on by the page: ContactFrame.tsx), and the page is that much longer. Once a message has gone
+   the plate is short, and the section is no taller than the window unless the block and this room need more. */
+@media (max-width: 600px) {
+  .frame[data-placed] {
+    padding-bottom: calc(var(--space-6) + var(--under, 0px));
+  }
+}
+
+/* Where the form's plate stands: under the word. Named twice, as wherever a class is handed to another part: the
+   plate's own class says how it is placed too (ContactForm.module.css). */
+.plate.plate {
+  margin-top: var(--space-6);
+}
+
+/* A window as short as a phone held sideways, under 520 px tall: the plate stands closer under the word, as the
+   home page's does there, and keeps less room round its parts (ContactForm.module.css). */
+@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+  .plate.plate {
+    margin-top: var(--space-5);
+  }
+}
+
+/* A screen wide enough for the board: the word and the plate in the board's units. */
+@media (min-width: 1100px) {
+  .frame {
+    --u: calc(min(100vw, 2400px) / 1460);
+  }
+
+  .block {
+    width: calc(var(--u) * var(--wide));
+    max-width: none;
+  }
+
+  .word {
+    font-size: calc(var(--u) * var(--word));
+  }
+
+  .plate.plate {
+    margin-top: calc(var(--u) * var(--gap));
+  }
+}
