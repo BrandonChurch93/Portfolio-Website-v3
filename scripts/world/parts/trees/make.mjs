@@ -17,7 +17,9 @@ import { seats } from './seats.mjs';
 const draft = process.argv.includes('--draft'), from = Date.now();
 
 const atlas = paint({ seed: 7 });
-png(`public/world/${FILES.leaves}`, atlas.width, atlas.height, atlas.data, 4);
+// Each row stored as its difference from the row above: the same numbers in a file about a quarter smaller, and the
+// atlas is the heaviest picture the first screen asks for. A browser decodes it, so nothing in the page changes.
+png(`public/world/${FILES.leaves}`, atlas.width, atlas.height, atlas.data, 4, { rows: 'above' });
 
 const meshes = [];
 for (let m = 0; m < MODELS.length; m++) {
