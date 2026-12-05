@@ -382,7 +382,9 @@ export const more: WorkItem[] = [
     year: '2025',
     line: 'Fifteen copy-paste micro-interactions, zero animation libraries. The code you copy is the exact code you just watched run, and accessibility isn\u2019t a checkbox here, it\u2019s three of the fifteen patterns.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
-    picture: { src: '/media/work/stand-in-art-2.webp', alt: 'A plain picture standing in for the Micro-Interactions Library, which has no screenshot yet' },
+    // The live site's own first screen, taken on Dec 4 (projects.ts says how). The card keeps its three demos and
+    // the words over them. On its side, and in a link's preview, it keeps the heading over them as well.
+    picture: { src: '/media/work/micro-interactions-library.webp', alt: 'Three demos on the Micro-Interactions Library’s own site, under the words See Them in Action: a button that reads Success, a progress bar at 100% and a card with its content loaded', focus: [0.5, 0.7], zoom: 1.5, beside: { focus: [0.5, 1], zoom: 1.12 }, share: { focus: [0.5, 1], zoom: 1.05 } },
     page: `${ALL_WORK}/micro-interactions-library`,
     links: [
       { label: 'View it live', href: 'https://micro-interactions-library.vercel.app/' },

@@ -14,6 +14,11 @@ import styles from './Viewer.module.css';
 // it they stand only where the page has two columns: on one column they are always under it.
 // under is what stands under the large one, as wide as it is: a case study's links. It keeps to the viewer's foot,
 // so a viewer that is stretched to stand level with something beside it ends on its links.
+// One picture alone is a picture and not a choice: no count, no thumbnail of itself and no arrows are drawn, and
+// the frame has the thumbnails' room as well (the stylesheet's data-alone).
+// Beside the large one with nothing under it (a film's page with no link), the viewer ended on its caption and
+// stood open from there to its foot, where the links were. There the thumbnails are a strip under the large one,
+// which is as wide as its column, and the strip keeps to the viewer's foot as the links did (data-strip).
 // How many thumbnails stand in a row under the large one, on a narrow screen and on a wide one: every row holds
 // the same number, so a second row is never one thumbnail alone.
 const FEW = 6, MANY = 10;
@@ -21,6 +26,9 @@ const FEW = 6, MANY = 10;
 // at most to a column, and never fewer than four shares, which would be thumbnails taller than they are wide.
 const RAIL = { least: 4, most: 6 };
 const rows = (n: number, most: number) => Math.ceil(n / Math.ceil(n / most));
+// The strip shares its row between as many as there are, and never between fewer than a narrow screen's row holds:
+// two or three thumbnails would each be most of a picture wide.
+const strip = (n: number) => Math.max(rows(n, MANY), FEW);
 // How many columns the rail is. The stylesheet makes the rail that many thumbnails wide by rule and does not take
 // its width from the thumbnails in it: a browser can draw the page before it has read as far as them, and the
 // large one was then drawn wider for that frame and narrower when they came (number 246).
@@ -54,7 +62,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   const [at, setAt] = useState(0);
   const [large, setLarge] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const now = shots[at], n = shots.length;
+  const now = shots[at], n = shots.length, alone = n < 2;
   const list = useRef<HTMLUListElement>(null);
   // The browser's controls show only while the film is watched (his pick 7). Before that and after its end the
   // film wears the site's play sign: the controls were the one white thing on the page, over the film's picture.
@@ -121,6 +129,8 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     setAt(to);
   };
   // An arrow key moves to the next one, and takes the keyboard's focus with it when the focus was on a thumbnail.
+  // One picture alone has no next: on the page its arrows stay the page's own (onPage). Opened large they are
+  // still taken, and move nothing, so the page behind it stays where it stood.
   const step = (by: number) => {
     const to = (at + by + n) % n, on = list.current?.contains(document.activeElement);
     show(to);
@@ -130,6 +140,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
   };
+  const onPage = alone ? undefined : keys;
   // Space and Enter on the film itself pause it and play it again, and the page stays where it is. Not every
   // browser does that by itself: one moved the page on Space, and two did nothing on Enter. The key is taken on its
   // way down to the film, before the browser's own way with it, so no browser acts a second time. With the keyboard
@@ -201,7 +212,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   const pill = <span className={styles.pill}>{words.standIn}</span>;
   const play = <span className={styles.play} aria-hidden="true" />;
   return (
-    <div className={styles.viewer} data-rail={rail} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--columns': columns(n), '--frame': frame(aspect), '--edge': EDGE } as CSSProperties}>
+    <div className={styles.viewer} data-rail={rail} data-alone={alone || undefined} data-strip={(rail === 'side' && !alone && !under) || undefined} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--strip': strip(n), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--columns': columns(n), '--frame': frame(aspect), '--shape': aspect, '--edge': EDGE } as CSSProperties}>
       <div className={styles.stage}>
         <Framed aspect={aspect} light={now.slot === 'video' && now.video ? { on: plays, film } : undefined}>
           <div className={styles.window}>
@@ -220,12 +231,12 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
                     style={started && !moved ? { background: `url(${JSON.stringify(now.src)}) center / contain no-repeat` } : undefined}
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />
-                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={keys} aria-label={`${words.play}: ${now.alt}`}
+                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={onPage} aria-label={`${words.play}: ${now.alt}`}
                     onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>{play}</button>}
                 </>
               )
               : (
-                <button ref={open} type="button" className={styles.open} onClick={() => setLarge(true)} onKeyDown={keys} aria-label={`${words.open}: ${now.alt}`}>
+                <button ref={open} type="button" className={styles.open} onClick={() => setLarge(true)} onKeyDown={onPage} aria-label={`${words.open}: ${now.alt}`}>
                   {/* At once, when a pale picture comes late: left to React's own time the picture could be drawn a
                       frame before its sheet. */}
                   <img ref={picture} key={`${now.src}-${at}`} src={now.src} alt={now.alt} decoding="async" onLoad={pale ? () => flushSync(came) : undefined} />
@@ -236,21 +247,25 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
           </div>
         </Framed>
       </div>
-      <p className={styles.caption}>
-        <span className={styles.count}>{at + 1} / {n}</span>
-        {now.standIn && pill}
-        <span>{now.caption}</span>
-      </p>
-      <ul ref={list} className={styles.thumbs} onKeyDown={keys}>
-        {shots.map((s, i) => (
-          <li key={`${s.src}-${i}`}>
-            <button type="button" className={styles.thumb} aria-pressed={i === at} aria-label={`${s.slot === 'video' ? words.video : words.picture} ${i + 1}: ${s.caption}`} onClick={() => show(i)}>
-              <img src={s.src} alt="" decoding="async" />
-              {s.slot === 'video' && play}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {(!alone || now.standIn || now.caption) && (
+        <p className={styles.caption}>
+          {!alone && <span className={styles.count}>{at + 1} / {n}</span>}
+          {now.standIn && pill}
+          <span>{now.caption}</span>
+        </p>
+      )}
+      {!alone && (
+        <ul ref={list} className={styles.thumbs} onKeyDown={keys}>
+          {shots.map((s, i) => (
+            <li key={`${s.src}-${i}`}>
+              <button type="button" className={styles.thumb} aria-pressed={i === at} aria-label={`${s.slot === 'video' ? words.video : words.picture} ${i + 1}${s.caption && `: ${s.caption}`}`} onClick={() => show(i)}>
+                <img src={s.src} alt="" decoding="async" />
+                {s.slot === 'video' && play}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {under && <div className={styles.under}>{under}</div>}
 
       <dialog ref={dialog} tabIndex={-1} className={styles.large} aria-label={label} onClose={() => setLarge(false)} onClick={(e) => { if (e.target === dialog.current) setLarge(false); }} onKeyDown={keys}>
@@ -258,9 +273,13 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
           <>
             <img src={now.src} alt={now.alt} />
             <div className={styles.bar}>
-              <button type="button" onClick={() => step(-1)} aria-label={words.prev}>←</button>
-              <span>{at + 1} / {n}</span>
-              <button type="button" onClick={() => step(1)} aria-label={words.next}>→</button>
+              {!alone && (
+                <>
+                  <button type="button" onClick={() => step(-1)} aria-label={words.prev}>←</button>
+                  <span>{at + 1} / {n}</span>
+                  <button type="button" onClick={() => step(1)} aria-label={words.next}>→</button>
+                </>
+              )}
               <button type="button" onClick={() => setLarge(false)}>{words.close}</button>
             </div>
           </>

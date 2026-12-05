@@ -308,17 +308,20 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
               {item.tags.map((t) => <li key={t}>{t}</li>)}
             </ul>
             <div className={styles.foot}>
-              <ul className={styles.links}>
-                {cardLinks(item).map((l, i) => (
-                  <li key={l.label} className={extra(l.label, i) ? styles.extra : undefined}>
-                    <a href={l.href} target="_blank" rel="noopener noreferrer">
-                      <span>{first(l.label)}{first(l.label) !== l.label && <span className={styles.rest}>{l.label.slice(first(l.label).length)}</span>}</span>
-                      <span aria-hidden="true" className={styles.out}>↗</span>
-                      <span className="visually-hidden">, {item.name} (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              {/* A card with no link out has no list of them, where it had a list with nothing in it. */}
+              {cardLinks(item).length > 0 && (
+                <ul className={styles.links}>
+                  {cardLinks(item).map((l, i) => (
+                    <li key={l.label} className={extra(l.label, i) ? styles.extra : undefined}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer">
+                        <span>{first(l.label)}{first(l.label) !== l.label && <span className={styles.rest}>{l.label.slice(first(l.label).length)}</span>}</span>
+                        <span aria-hidden="true" className={styles.out}>↗</span>
+                        <span className="visually-hidden">, {item.name} (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {item.page && <span className={styles.go} aria-hidden="true">Case study <span className={styles.arrow}>→</span></span>}
             </div>
           </div>

@@ -3,11 +3,14 @@ import { catalog, stood, type WorkItem } from './work';
 // A project's own page (BRIEF.md, Open 33). Two kinds. A case study, for software and games: a viewer with the
 // video and the pictures at the top beside a summary, then the problem, what was built, the decisions, and what
 // it is built with. A gallery, for a shoot and for a 3D piece: the pictures first, a short note, and a few facts.
-// The words are the live site's own wherever it has them. Where it has none, the page says so with a stand in,
-// and never with words made up in his voice. All of it is his to rewrite.
+// The words are the live site's own wherever it has them. Where it has none, a stand in's page says so with a stand
+// in, and a real project's page leaves the part out until it is written (drawn, below, and ProjectView.tsx): never
+// words made up in his voice. All of it is his to rewrite.
 
 // One thing in a viewer. slot 'video' is a video's place: it plays `video` when there is one, and until then
 // shows `src` as its picture and says it is a stand in.
+// standIn: a place kept for a picture or a video that is not here yet. A real project's page does not draw it
+// (drawn, below). It stays in the list, and comes back on the page when the real one is written in its place.
 export interface Shot { src: string; alt: string; caption: string; slot?: 'video'; video?: string; standIn?: boolean }
 export interface ProjectFigure { value: string; label: string; href?: string }
 export interface ProjectStep { title: string; text: string }
@@ -21,7 +24,8 @@ interface Base {
 export interface StudyPage extends Base {
   kind: 'study';
   proved: ProjectFigure[];
-  // Empty until he has written it: the page shows a stand in.
+  // Empty until he has written it. A real project's page then has no such part, and gets it back when the words
+  // are written here. A stand in's page says in its place that it is not written yet.
   why: string[];
   what: string[];
   how: ProjectStep[];
@@ -824,7 +828,11 @@ export const projects: ProjectPage[] = [
     slug: 'micro-interactions-library',
     sub: '15 components, zero animation libraries, built in a weekend',
     shots: [
-      video('/media/work/stand-in-art-2.webp', 'A plain picture standing in for a video of the Micro-Interactions Library'),
+      video('/media/work/micro-interactions-library.webp', 'A still from a video of the Micro-Interactions Library'),
+      // The live site's own first screen (micro-interactions-library.vercel.app), taken on Dec 4 in a window 2048 by
+      // 1152, where its three demos stand whole, with the three finished, and kept 1600 wide. It has no caption
+      // until he writes one: its page's name stands beside it, and a caption in his voice is his to write.
+      { src: '/media/work/micro-interactions-library.webp', alt: 'The Micro-Interactions Library’s own site: its heading, 15 Copy-Paste Micro-Interactions, over three of its demos, a button that reads Success, a progress bar at 100% and a card with its content loaded', caption: '' },
       still('photo', 3, 'A screenshot goes here: the library’s fifteen components.'),
       still('game', 2, 'A screenshot goes here: a demo beside its code, ready to copy.'),
       still('photo', 1, 'A screenshot goes here: the command palette search.'),
@@ -877,6 +885,13 @@ export const projects: ProjectPage[] = [
 ];
 
 export const STAND_IN_WORD = STAND_IN;
+
+// What a page draws of its shots. A stand in's page is for judging the layout, and draws every place it has. A real
+// project's page draws what is here and nothing that is waited for: a place kept for a picture or a video that is
+// not here yet (standIn) is left out, so no plain shape and no word about a video to come stands on a real project.
+// The places stay in the list above. One comes back on its page when its real picture, or its film, is written
+// there in its stead. scripts/check-way-on.mjs holds every real project's page to at least one real picture.
+export const drawn = (page: ProjectPage, item: Pick<WorkItem, 'standIn'>): Shot[] => (item.standIn ? page.shots : page.shots.filter((s) => !s.standIn));
 
 // Whether a page is a stand in's (stood, src/content/work.ts): such a page is for judging the layout, and is kept
 // out of the sitemap and away from search engines.

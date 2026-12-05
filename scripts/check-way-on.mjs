@@ -4,6 +4,8 @@
 // presses it: this is where a category that loses a real project, or gains its first, turns red.
 // Since Dec 4 no category holds a stand in, and the stand ins that keep a page (stood in src/content/work.ts) have
 // no card on the site: such a page still opens, by its address, with nothing before or after it. Both are held here.
+// It also holds every real project's page to a picture of its own (drawn in src/content/projects.ts): such a page
+// draws no place that is still waited for, so one whose places are all waited for would have nothing in its frame.
 //
 //   node scripts/check-way-on.mjs
 //
@@ -20,13 +22,13 @@ import { fileURLToPath } from 'node:url';
 // as plain scripts, into a folder of the machine's own that is taken away again, and the check reads those.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-way-on-'));
-let projectOf, projects, ALL_WORK, catalog, stood;
+let drawn, projectOf, projects, ALL_WORK, catalog, stood;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
-  ({ projectOf, projects } = load('./projects.js'));
+  ({ drawn, projectOf, projects } = load('./projects.js'));
   ({ ALL_WORK, catalog, stood } = load('./work.js'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
@@ -58,6 +60,12 @@ for (const { slug } of real) {
 for (const { slug } of alone) {
   const found = projectOf(slug);
   check(`${slug}, a stand in's page: it opens, with nothing before or after it`, !!found && !found.prev && !found.next, found ? `before ${said(found.prev)}, after ${said(found.next)}` : 'it does not open');
+}
+
+// What a real project's page draws in its viewer: at least one picture or film, and none of them a plain shape.
+for (const page of real) {
+  const shots = drawn(page, cards.find((i) => i.slug === page.slug)), plain = shots.filter((s) => s.standIn || s.src.includes('/stand-in-'));
+  check(`${page.slug}: its page draws a picture of its own and no plain shape`, shots.length > 0 && !plain.length, `${shots.length} drawn, ${plain.length} of them plain`);
 }
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
