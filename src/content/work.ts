@@ -252,7 +252,7 @@ export const more: WorkItem[] = [
     name: 'Galactic War',
     kind: 'Short film',
     year: '2026',
-    line: 'A wordless short film at 3840x2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
+    line: 'A wordless short film at 3840 by 2160 and 60 frames a second. Two fleets meet over a dying star and fight for its last light. All 39 shots are drawn in code from one 3D world and placed on the bars of the music.',
     tags: ['Three.js', '4K 60 fps', 'Music-led'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/galactic-war-card.webp', alt: 'The Builders’ gun deck in the foreground faces the violet Arrivals flagship under a white star.', focus: [0.5, 0.5], loop: '/media/work/galactic-war-loop.mp4' },
