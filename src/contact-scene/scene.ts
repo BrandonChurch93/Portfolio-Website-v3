@@ -9,9 +9,9 @@ import styles from './scene.module.css';
 // The machine behind the Contact page's form. It fills the slot it is put in and knows nothing of the form but
 // where its block stands. Back to front: the kept still (in the page from the start), then, once they are in, the
 // sky (one picture, worked out from the plan's numbers), the painted plate, the light's own layer (./beams.ts) and
-// the near dune. The shade behind the block is the frame's own: the scene lays none. Under a mouse the layers
-// slide a little against each other and the pointer is a light: what it adds to the plate and to the dune is shown
-// through a soft round window that goes where the pointer goes.
+// the near dune. The shade behind the block is the frame's own: the scene lays none. Under a mouse the pointer is
+// a light: what it adds to the plate and to the dune is shown through a soft round window that goes where the
+// pointer goes. Where the plan asks for it (SCENE.depth) the layers also slide a little against each other.
 // Nothing is painted again from frame to frame: transforms and opacities only. The clock is listened to only while
 // something is on its way, so with the pointer at rest and no light rising no line of this runs. Where the plan
 // asks for one, a timer sends a light of the array's own now and then with nobody at the page: never in a tab
@@ -58,7 +58,8 @@ export function mountScene(root: HTMLElement): () => void {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A mouse, or what moves like one. A finger has no place to rest, so it gets neither the depth nor the light.
   const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const depth = mouse && !reduced;
+  // The layers slide only where the plan asks for it. The light needs no more than the mouse.
+  const depth = SCENE.depth && mouse && !reduced;
   const frame = root.closest('[data-contact-frame]');
   const block = frame?.querySelector<HTMLElement>('[data-part="block"]') ?? null;
   const hosts = Array.from(root.querySelectorAll<HTMLElement>('[data-cut]'));
