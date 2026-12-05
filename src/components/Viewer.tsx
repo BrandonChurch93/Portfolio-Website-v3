@@ -247,13 +247,20 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
           </div>
         </Framed>
       </div>
-      {(!alone || now.standIn || now.caption) && (
-        <p className={styles.caption}>
-          {!alone && <span className={styles.count}>{at + 1} / {n}</span>}
-          {now.standIn && pill}
-          <span>{now.caption}</span>
+      {/* The line under the large one: its count and its caption. Every one's line is laid in that place, the
+          shown one's to be seen and read out and the others' for their room alone (the stylesheet's .caption):
+          so on one column the place is as tall as the tallest line this page has at that width, and what stands
+          under it stays where it is when a thumbnail is pressed. With the shown one's line alone there, the
+          thumbnails moved under the finger that had pressed one: by 35.4px on The Carcass at 390px wide, where
+          the film's line is three rows and a picture's is one. Where the page has two columns the others' lines
+          keep no room (the stylesheet again), and the page is as it was. */}
+      {shots.map((s, i) => (!alone || s.standIn || s.caption) && (
+        <p key={`${s.src}-${i}`} className={styles.caption} aria-hidden={i !== at || undefined}>
+          {!alone && <span className={styles.count}>{i + 1} / {n}</span>}
+          {s.standIn && pill}
+          <span>{s.caption}</span>
         </p>
-      )}
+      ))}
       {!alone && (
         <ul ref={list} className={styles.thumbs} onKeyDown={keys}>
           {shots.map((s, i) => (
