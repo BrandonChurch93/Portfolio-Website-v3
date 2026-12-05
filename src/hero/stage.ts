@@ -55,6 +55,8 @@ export function mountHero(parts: HeroParts, host?: StreamHost): HeroStage {
     });
     return {
       falls: WORLD.shown ? falls : [],
+      // The world draws the neck of light the stream begins under, once it is whole.
+      neck: () => parts.world?.()?.whole?.() === true,
       route: routeThroughHero({ width: c.width, unit: c.unit, board: k, source: at(SOURCE), bar: { x: (bar.l + bar.r) / 2, y: bar.t - (host ? SEAM * k : 0) }, joined: !!host }),
       after: frame,
     };
