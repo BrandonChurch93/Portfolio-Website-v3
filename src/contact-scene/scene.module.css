@@ -1,0 +1,268 @@
+/* The scene behind the Contact page's form (./scene.ts). It fills what it is put in, takes no pointer, and what
+   reaches past it is cut off. Its sizes are read from its own box, so it is right in a slot of any size. */
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  container-type: size;
+  /* The small things of the light are in this unit: a pixel on a laptop, more on a wide screen, less on a phone. */
+  --u: clamp(0.8px, 0.058cqw, 1.6px);
+}
+
+/* The scene's last pixels die into the page's ground, so it meets the page's foot with no edge: one still shade
+   over everything in the scene, eased, never drawn again. The form's block stands over it. So many pixels
+   (--foot), or a share of the frame's width where that is less (--foot-share): a phone's is shorter. */
+.scene::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: min(var(--foot), calc(100cqw * var(--foot-share)));
+  background: linear-gradient(
+    to top,
+    var(--bg),
+    color-mix(in srgb, var(--bg) 97%, transparent) 10%,
+    color-mix(in srgb, var(--bg) 87%, transparent) 22%,
+    color-mix(in srgb, var(--bg) 70%, transparent) 36%,
+    color-mix(in srgb, var(--bg) 50%, transparent) 50%,
+    color-mix(in srgb, var(--bg) 30%, transparent) 64%,
+    color-mix(in srgb, var(--bg) 13%, transparent) 78%,
+    color-mix(in srgb, var(--bg) 3%, transparent) 90%,
+    transparent
+  );
+}
+
+/* As tall as the site's bar, and never seen: the machine reads it (./scene.ts). */
+.bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: calc(var(--nav, 0px) + env(safe-area-inset-top, 0px));
+  visibility: hidden;
+}
+
+/* One picture for a window that is wide, another for a phone held upright. Only one is shown, and only that one's
+   files are asked for. The window's width decides, by the same words the frame keeps its room under the block by,
+   so the phone's picture and that room always come together. */
+.cut {
+  position: absolute;
+  inset: 0;
+}
+
+.cut[data-cut='phone'] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .cut[data-cut='desk'] {
+    display: none;
+  }
+
+  .cut[data-cut='phone'] {
+    display: block;
+  }
+}
+
+/* The picture's own box in the frame. It is a little wider than the frame (--over at each side) and stands on the
+   frame's foot, a little under it (--sink), so a layer that slides never shows a bare strip. In a frame so wide
+   and short that this would lift the dishes' tops (--keep) out of it, it stands with those tops just under the
+   frame's top (--head) and its foot is cut off. The still and every painted layer are placed by this one rule. */
+.art {
+  --wide: calc(100cqw * (1 + 2 * var(--over)));
+  position: absolute;
+  left: calc(-100% * var(--over));
+  top: max(calc(100cqh - var(--wide) * var(--sh) / var(--sw) + 100cqw * var(--sink)), calc(var(--head) - var(--wide) * var(--keep) / var(--sw)));
+  width: calc(100% * (1 + 2 * var(--over)));
+  aspect-ratio: var(--sw) / var(--sh);
+}
+
+/* The kept still stands from the first paint. The layers come in over it, in the same place to the pixel, and it
+   is put away when they are in. */
+.still {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.cut[data-in] .still {
+  visibility: hidden;
+  transition: visibility 0s 0.8s;
+}
+
+.live {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.cut[data-in] .live {
+  opacity: 1;
+}
+
+.sky {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.sprite {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* Under a mouse the layers slide: each is its own layer then, moved by a transform and never painted again. */
+.scene[data-depth] .sky,
+.scene[data-depth] .art,
+.scene[data-depth] .light {
+  will-change: transform;
+}
+
+/* What the pointer's light adds to a layer: black where it adds nothing, laid over that layer as light is laid
+   over a thing, and seen through a soft round window that goes where the pointer goes. The window moves and what
+   it holds moves back by as much (.hold), so two transforms change as the pointer moves and nothing is painted. */
+.lit {
+  opacity: 0;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  transition: opacity 0.45s ease;
+}
+
+.scene[data-light] .cut[data-lit] .lit {
+  opacity: 1;
+}
+
+.reach {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.8) 25%, rgb(0 0 0 / 0.4) 52%, rgb(0 0 0 / 0.1) 78%, transparent);
+  mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.8) 25%, rgb(0 0 0 / 0.4) 52%, rgb(0 0 0 / 0.1) 78%, transparent);
+}
+
+.hold {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+/* The light's own layer: the rays, the touch of light on each dish's feed, the point the rays turn to and what
+   rises along them (./beams.ts). */
+.light {
+  position: absolute;
+  inset: 0;
+}
+
+/* A dish's ray: the one soft picture, laid from the feed and turned toward the point. It is drawn once. Only how
+   strong it is shown changes, and that only when the form is used. */
+.ray {
+  position: absolute;
+  left: 0;
+  display: block;
+  max-width: none;
+  opacity: 0;
+  transform-origin: 0 50%;
+  will-change: opacity;
+}
+
+/* The touches as one layer whose strength is one number: the plan's at rest, more while a message's light rises. */
+.glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* The touch: a small hot spot, laid over the dish as paint is, so it is never paler than the palette's pale. */
+.touch {
+  position: absolute;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+  margin: calc(var(--u) * -11) 0 0 calc(var(--u) * -11);
+  background: radial-gradient(circle closest-side, var(--pale), var(--hot) 13%, color-mix(in srgb, var(--flame) 52%, transparent) 30%, color-mix(in srgb, var(--flame) 14%, transparent) 62%, transparent);
+}
+
+.point {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+/* The point is a small star: a core and four fine rays. */
+.star {
+  position: absolute;
+  left: calc(var(--u) * -17);
+  top: calc(var(--u) * -17);
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  will-change: transform;
+  background:
+    radial-gradient(circle closest-side, var(--pale), var(--hot) 9%, color-mix(in srgb, var(--flame) 55%, transparent) 14%, transparent 19%),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--hot) 62%, transparent), transparent) center / 100% var(--u) no-repeat,
+    linear-gradient(transparent, color-mix(in srgb, var(--hot) 62%, transparent), transparent) center / var(--u) 100% no-repeat;
+}
+
+/* A little light round the star, as strong as the feeds' touches are at rest: a small flare, close to the star,
+   and nothing wide. */
+.halo {
+  position: absolute;
+  left: calc(var(--u) * -24);
+  top: calc(var(--u) * -24);
+  width: calc(var(--u) * 48);
+  height: calc(var(--u) * 48);
+  opacity: 0;
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--hot) 85%, transparent), color-mix(in srgb, var(--flame) 42%, transparent) 22%, color-mix(in srgb, var(--flame) 12%, transparent) 55%, transparent);
+}
+
+/* What the point throws when a message's light would have come in. Dark at rest. */
+.flare {
+  position: absolute;
+  left: calc(var(--u) * -120);
+  top: calc(var(--u) * -120);
+  width: calc(var(--u) * 240);
+  height: calc(var(--u) * 240);
+  opacity: 0;
+  will-change: transform, opacity;
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+  background: radial-gradient(circle closest-side, var(--pale), var(--hot) 7%, color-mix(in srgb, var(--flame) 62%, transparent) 20%, color-mix(in srgb, var(--copper) 22%, transparent) 46%, transparent);
+}
+
+/* With reduced motion a message sent leaves the point a little brighter, and steady. */
+.point[data-steady] .star {
+  transform: scale(1.35);
+}
+
+.point[data-steady] .flare {
+  opacity: 0.4;
+  transform: scale(0.3);
+}
+
+/* The light on its way up a ray: a soft glow, longer than it is wide, with no edge. It is moved and faded, never
+   painted again. */
+.pulse {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0);
+  will-change: transform, opacity;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--hot) 56%, transparent), color-mix(in srgb, var(--hot) 38%, transparent) 28%, color-mix(in srgb, var(--flame) 17%, transparent) 58%, color-mix(in srgb, var(--flame) 5%, transparent) 82%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live,
+  .lit {
+    transition: none;
+  }
+}

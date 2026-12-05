@@ -16,6 +16,11 @@ interface Props {
   // What is drawn behind the block: it fills the slot and goes up the screen with the page. With none given, the
   // wall the page of all his work stands on.
   scene?: ReactNode;
+  // How much more room what is behind asks for under the block on a narrow screen, as a CSS length. There the form
+  // is nearly as tall as the window, so a place behind it would show only over the block and beside it: with this
+  // the section is that much taller and the place stands under the form. The page hands it on from the place's own
+  // code, and the frame does not know what it is for. It counts only with a scene given (the stylesheet).
+  under?: string;
   // Told on by the form as they are (./ContactForm.tsx): every change to the name, the address or the message, and
   // a message gone.
   onTyped?: () => void;
@@ -43,7 +48,7 @@ function Wall() {
 // where it stood. One thing answers to it: with a place of its own behind, the frame is marked (data-placed) and
 // the word stands in the middle over the plate, where on the wall it stands at the plate's left edge (the
 // stylesheet).
-export function ContactFrame({ scene, onTyped, onSent }: Props) {
+export function ContactFrame({ scene, under, onTyped, onSent }: Props) {
   const block = useRef<HTMLDivElement>(null), title = `${useId().replace(/:/g, '')}-title`;
   const placed = scene !== undefined && scene !== null;
   // Whether the screen is wide enough for the lit metal plate. Narrower, the plate is in plain paint (ContactForm).
@@ -91,7 +96,7 @@ export function ContactFrame({ scene, onTyped, onSent }: Props) {
 
   return (
     <section
-      className={styles.frame} style={MEASURES} aria-labelledby={title}
+      className={styles.frame} style={{ ...MEASURES, '--under': under } as CSSProperties} aria-labelledby={title}
       data-contact-frame="" data-placed={placed ? '' : undefined}
     >
       <div className={styles.scene} data-part="scene" aria-hidden="true">{placed ? scene : <Wall />}</div>

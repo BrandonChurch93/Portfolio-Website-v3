@@ -84,11 +84,24 @@
 }
 
 /* With a place of its own behind the block (a scene given: ContactFrame.tsx marks the frame), the word stands in
-   the middle over the plate, under the middle of the place. The room the letter spacing leaves after the last
-   letter is put before the first one too, so it is the letters that stand in the middle and not their box. */
+   the middle over the plate, under the middle of the place. It is the letters that stand in the middle and not
+   their box: the room the letter spacing leaves after the last letter (0.04em) is put before the first one too,
+   less what the first letter, a C, keeps at its own left over what the last, a T, keeps at its right (0.026em).
+   Measured, the middle of the ink is then within a third of a pixel of the plate's middle from a phone to a
+   screen 2560 px wide. */
 .frame[data-placed] .word {
-  padding-left: 0.04em;
+  padding-left: 0.014em;
   text-align: center;
+}
+
+/* A narrow screen, with a place behind: the form is nearly as tall as the window there, so the place would show
+   only over the block and beside it. The section keeps more room under the block, as much as the place asks for
+   (--under, handed on by the page: ContactFrame.tsx), and the page is that much longer. Once a message has gone
+   the plate is short, and the section is no taller than the window unless the block and this room need more. */
+@media (max-width: 600px) {
+  .frame[data-placed] {
+    padding-bottom: calc(var(--space-6) + var(--under, 0px));
+  }
 }
 
 /* Where the form's plate stands: under the word. Named twice, as wherever a class is handed to another part: the
