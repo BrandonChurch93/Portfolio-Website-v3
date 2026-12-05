@@ -128,6 +128,22 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     return canvas;
   };
 
+  // The block and its two canvases in their places, for the page as wide as it now is. Done at every painting, and
+  // at the ones that paint nothing as well: a page can change its width by less than one of the sky's pixels, and
+  // then the canvases are the same ones and their places are not. The preloader holds the page with the scroll
+  // bar's room kept as a whole number of CSS pixels (src/components/Preloader.tsx), and where a pixel of the screen
+  // is not a whole number of them (Windows at 175%) the page let go is a part of a pixel wider or narrower than
+  // the page held. Canvases left where the held page had them were rounded to the pixel beside the sky's own: under
+  // the sky's faded sides every star stood twice, a pixel apart.
+  // past and sky in CSS pixels; N and F in the sky's own pixels, k of them to a CSS pixel.
+  const place = (past: number, out: number, sky: number, N: number, F: number, k: number): void => {
+    box.style.left = box.style.right = `${-out}px`;
+    pair.forEach((c, i) => {
+      c.style.left = `${i ? past + sky - F / k : past - N / k}px`;
+      c.style.width = `${(N + F) / k}px`;
+    });
+  };
+
   const paint = (p: SkyPlan, s: number, W: number, H: number): void => {
     last = { p, s, W, H };
     const t0 = performance.now();
@@ -138,7 +154,7 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     const k = W / p.w, N = Math.ceil(past * k - 0.001), F = Math.ceil(FADE * W);
     const plan = [W, H, s, p.w, p.h, p.end, p.u, p.words.x, p.words.y, p.words.rx, p.words.ry, p.glow.x, p.glow.y, p.glow.rx, p.glow.ry, p.moon.x, p.moon.y, p.moon.r, p.moon.with, p.band.x, p.band.y, p.band.rx, p.band.ry, p.band.turn].join(':');
     const key = `${plan}|${N}`;
-    if (key === made) { box.style.left = box.style.right = `${-out}px`; return; }
+    if (key === made) { place(past, out, p.w, N, F, k); return; }
     if (!kept || kept.key !== plan || kept.reach < past) {
       const reach = Math.ceil(past / 128) * 128;
       kept = { key: plan, reach, ...beside(p, s, reach, FADE * p.w) };
@@ -149,10 +165,8 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     const both = [side(d, n, s, H, -N, N + F, H), side(d, n, s, H, W - F, N + F, H)];
     if (!both[0] || !both[1]) return;
     pair = both as HTMLCanvasElement[];
-    box.style.left = box.style.right = `${-out}px`;
-    pair.forEach((c, i) => {
-      c.style.left = `${i ? past + p.w - F / k : past - N / k}px`;
-      c.style.width = `${(N + F) / k}px`;
+    place(past, out, p.w, N, F, k);
+    pair.forEach((c) => {
       // The sky's own rows in the sky's own height (the block's is the sky's box's). The browser rounds each box to
       // whole pixels on its own, and where the sky's rows are not its box's (the board held) a lower canvas in a
       // lower box can be rounded the other way: a row off at its foot, its stars under the sky's. As tall as the
