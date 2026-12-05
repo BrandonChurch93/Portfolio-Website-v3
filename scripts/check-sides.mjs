@@ -66,7 +66,14 @@ check('sides.ts leaves by the three widths alone: it asks sideRoom and reads no 
 // A canvas of its own height in a box of its own is rounded to whole pixels apart from the sky's. Under a held
 // board the sky's rows are not its box's, and at 2560 by 1300 at 2 the stars beside stood up to 0.9 of a pixel
 // under the sky's own. Each canvas has the sky's rows and the sky's height.
-check("sides.ts makes each canvas as tall as the sky's own, rows and height: the two are rounded as one", /side\(d, n, s, H, -N, N \+ F, H\)/.test(sides) && /side\(d, n, s, H, W - F, N \+ F, H\)/.test(sides) && /c\.style\.height = '100%'/.test(sides), 'a canvas has rows or a height of its own');
+check("sides.ts makes each canvas as tall as the sky's own, rows and height: the two are rounded as one", /side\(d, n, s, H, -N - E, N \+ E \+ F, H\)/.test(sides) && /side\(d, n, s, H, W - F, N \+ E \+ F, H\)/.test(sides) && /c\.style\.height = '100%'/.test(sides), 'a canvas has rows or a height of its own');
+
+// Where the first screen's depth is on, the sky and these stars go to either side with the pointer as one sheet
+// (src/hero/depth.ts). Each canvas is painted wider at the screen's edge by the sheet's reach, and that reach is
+// read from the one number the sheet is slid by, so the two cannot come apart and bare the screen's edge.
+const depth = readFileSync(path.join(root, 'src/hero/depth.ts'), 'utf8');
+check("sides.ts paints each canvas wider at the screen's edge by the reach depth.ts slides the sky by, and depth.ts slides the block's canvases with the sky", /\bE = depthWanted\([^;]*DEPTH\.sky\.x/.test(sides) && /-N - E, N \+ E \+ F/.test(sides) && /W - F, N \+ E \+ F/.test(sides) && /beside\.children/.test(depth) && /by: DEPTH\.sky\b/.test(depth), 'the canvases are not painted by the sky\'s reach, or are not slid with it');
+
 // A page can change its width by less than one of the sky's pixels: the preloader holds it with the scroll bar's
 // room kept as a whole number of CSS pixels, and at Windows' 175% the page let go is a quarter of a pixel wider than
 // the page held. No star is painted anew for that. Until Dec 5 only the block was then put in its place, the two
@@ -77,7 +84,7 @@ const placed = /const place = \(([^)]*)\): void => \{([\s\S]*?)\n  \};/.exec(sid
 const lays = placed ? placed[2] : '', rest = placed ? sides.replace(placed[0], '') : sides;
 check('sides.ts has one function that places the block and its two canvases', /box\.style\.left = box\.style\.right = /.test(lays) && /c\.style\.left = /.test(lays) && /c\.style\.width = /.test(lays), 'no place(), or it leaves out the block, a canvas\'s left or its width');
 check('sides.ts places a canvas nowhere else', !/\.style\.(left|width|right) = `/.test(rest), 'a left, a right or a width is set outside place()');
-check('sides.ts places them at a painting that paints nothing, as at one that paints', /if \(key === made\) \{ place\(past, out, p\.w, N, F, k\); return; \}/.test(rest) && (rest.match(/\bplace\(past, out, p\.w, N, F, k\);/g) ?? []).length === 2, 'the painting that paints nothing does not call place(), or the painting does not');
+check('sides.ts places them at a painting that paints nothing, as at one that paints', /if \(key === made\) \{ place\(past, out, p\.w, N, E, F, k\); return; \}/.test(rest) && (rest.match(/\bplace\(past, out, p\.w, N, E, F, k\);/g) ?? []).length === 2, 'the painting that paints nothing does not call place(), or the painting does not');
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
