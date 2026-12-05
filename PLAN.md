@@ -20,17 +20,17 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 - [x] The rules are one page. Dec 4.
 - [x] The new look is what every visitor sees (his word, Dec 4). Dec 4. `?look=was` draws the site as it stood.
-- [ ] Approved and built, not yet merged, in one batch: numbers 238, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, and Galactic War's links (396).
+- [x] What stood on the preview when he answered its list, in one merge (his word, Dec 4, 4:59 PM: "I approve everything here all that can go on the live site"). Dec 4. Numbers 238 with 373, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, Galactic War, Snow Globe Seasons, no link to a page that is not on one of his own sites, the stripe behind the title WORK (361, the way called own), the mends 399, 400, 401, 409, 410, 418, 419, 357 and 235, the rocket's fire, the desk in Skills, and the page of all his work named Work. `LOG.md`, top entry.
 
 ### To the preview, `look/next` (waits for his yes)
 
 - [ ] The stream, one batch for his eye, since it changes `src/stream`: the seam under the core (pick 9), the stream's picture on whole pixel rows (151), a window opened narrow and made wide (240), the stream asks for no more of its core than it has laid (340), its pace on a fast screen (139), number 269, and thrown pieces between steps (67).
-- [ ] Mends for keyboard and screen reader users: 399, 400, 401, 409 and 410.
-- [ ] Firefox: 418 and 419. Small mends: 357, 235, 411 and the fault 412.
-- [ ] The stripe behind the title WORK (361): one of the two trials as the default, for his look on his own screen.
-- [ ] Snow Globe Seasons: its card and its page, when its package arrives. Its button reads Try it out.
-- [ ] Work's category bar drawn again, and the page of all his work named Work.
-- [ ] The 3D pieces not signed off: the desk in Skills, the palette and brush, the rocket as built.
+- [ ] Small mends still to come: 411 and the fault 412.
+- [ ] Work's category bar drawn again: AI, Software, Films in Code, 3D, Games and VR, so that Galactic War and Snow Globe Seasons show on the home page too.
+- [ ] The 3D pieces not signed off: the palette and brush.
+- [ ] The three card loops he ordered on Dec 4: Solar System Fly-Through, The Carcass and Halation v2.
+- [ ] A film's How it's made page inside this site, each in its own design, for nine projects (his word, Dec 4, 3:29 PM).
+- [ ] Contact's own page designed again (his word, Dec 4, 4:59 PM: "I want the form to be centered on screen and then have like a 3-D environmental background behind it"). Ideas as pictures first, his pick, then the build.
 - [ ] More depth on a desktop, as a trial.
 
 ### Before the launch

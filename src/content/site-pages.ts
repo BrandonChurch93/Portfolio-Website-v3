@@ -7,7 +7,7 @@ export const pages = {
 
 // The navigation: his name, which is the hero's own, and one link. On the page of all his work the link goes home.
 // Its link to Contact says what the foot's does (foot.contact, below).
-export const nav = { label: 'Site', work: 'All work', home: 'Home', skip: 'Skip to content' } as const;
+export const nav = { label: 'Site', work: 'Work', home: 'Home', skip: 'Skip to content' } as const;
 
 // The foot of every page: the names of its two groups of links and its way back up. Stand ins, his to rewrite.
 export const foot = { site: 'Site', elsewhere: 'Elsewhere', contact: 'Contact', top: 'Back to top' } as const;
@@ -16,9 +16,10 @@ export const foot = { site: 'Site', elsewhere: 'Elsewhere', contact: 'Contact', 
 // name in the tab is Contact's own title (src/content/contact.ts), a stand in as that is.
 export const CONTACT_PAGE = '/contact';
 
-// The page of all his work. The lead is his live site's own line. The rest are stand ins, his to rewrite.
+// The page of all his work. It is called Work (his word, Dec 3 and Dec 4), here, in the foot of every page and on a
+// project's way back to it. The lead is his live site's own line. The rest are stand ins, his to rewrite.
 export const allWork = {
-  title: 'All work',
+  title: 'Work',
   lead: 'The full catalog. Everything here is real and running, and the list grows as I build.',
   project: 'project',
   projects: 'projects',
@@ -39,7 +40,7 @@ export const projectPage = {
   fewer: 'Show fewer',
   prev: 'Previous',
   next: 'Next',
-  all: 'All work',
+  all: 'Work',
   open: 'Open large',
   play: 'Play the film',
   close: 'Close',
