@@ -36,6 +36,10 @@ export const allWork = {
 // supply, so until he does the page says they are coming, in words that are stand ins and his to rewrite. It is in
 // no sitemap and is kept from search engines until it has pictures (src/app/photography/page.tsx).
 export const PHOTOGRAPHY_PAGE = '/photography';
+// Whether the page of all his work draws the link to it. Until his pictures are in, the page says it is not ready,
+// and a visitor who follows the link lands on that (the launch read of Dec 5). So the link waits with the
+// pictures: when they are in, this turns true and nothing else changes.
+export const PHOTOGRAPHY_LINKED: boolean = false;
 export const photography = {
   link: 'I also do photography',
   label: 'Photography',

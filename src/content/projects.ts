@@ -447,7 +447,7 @@ export const projects: ProjectPage[] = [
       'The film is made from the real game. One run of the game’s own simulation from a fixed seed is drawn frame by frame by the game’s renderer, at 1920 by 1080 and 60 frames a second, and cut on the beats of a music track.',
     ],
     how: [
-      { title: 'The same game, proven', text: 'The rules are frozen. Recorded runs of the first version, 3 pilots on 4 seeds, are played through the new code and compared at 8,688 points over 145 minutes of play. All 48 runs match.' },
+      { title: 'The same game, proven', text: 'The rules are frozen. Recorded runs of the first version, 3 pilots on 4 seeds, each run four ways, are played through the new code and compared at 8,688 points over 145 minutes of play. All 48 runs match.' },
       { title: 'A picture that is a function of the state', text: 'The renderer reads a state and writes pixels and keeps nothing between frames. Motion blur is drawn from several states inside one frame, never from the frame before, so any frame can be drawn again on any machine and match.' },
       { title: 'Solid machines, not outlines', text: 'Each enemy keeps the silhouette and the color it had from above, now as a hull with beveled edges, seams of light in its own hue and a glass core, throwing its light onto the wet deck.' },
       { title: 'A deck that moves', text: 'The grid of the first version became the seams between the plates. A woken well drags the deck down into a funnel, and a burst sends a ring rolling outward.' },
