@@ -144,26 +144,20 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
       kept = { key: plan, reach, ...beside(p, s, reach, FADE * p.w) };
     }
     const d = kept.data, n = kept.count;
-    // No taller than the lowest row a star's light reaches: the field ends where the sky does.
-    let h = 1;
-    for (let i = 0; i < n; i++) {
-      const o = i * SPLAT, halo = d[o + 6];
-      const ext = halo > 0 ? Math.max(Math.ceil(3.5 * d[o + 5] + 1), Math.ceil(1.3 * s * 7), d[o + 7] + 2) : Math.ceil(3.5 * d[o + 5] + 1);
-      h = Math.max(h, Math.ceil(d[o + 1] + ext - 0.5));
-    }
-    h = Math.min(H, h);
     clear();
     lit = 0;
-    const both = [side(d, n, s, H, -N, N + F, h), side(d, n, s, H, W - F, N + F, h)];
+    const both = [side(d, n, s, H, -N, N + F, H), side(d, n, s, H, W - F, N + F, H)];
     if (!both[0] || !both[1]) return;
     pair = both as HTMLCanvasElement[];
     box.style.left = box.style.right = `${-out}px`;
     pair.forEach((c, i) => {
       c.style.left = `${i ? past + p.w - F / k : past - N / k}px`;
       c.style.width = `${(N + F) / k}px`;
-      // As a share of the block's height, which is the sky's box's own: the browser fits the sky's H rows to that
-      // box, and these rows go by the same measure, so a star here lies on the sky's own star to the pixel.
-      c.style.height = `${(100 * h) / H}%`;
+      // The sky's own rows in the sky's own height (the block's is the sky's box's). The browser rounds each box to
+      // whole pixels on its own, and where the sky's rows are not its box's (the board held) a lower canvas in a
+      // lower box can be rounded the other way: a row off at its foot, its stars under the sky's. As tall as the
+      // sky's, what is done to the sky's canvas is done to these.
+      c.style.height = '100%';
       box.appendChild(c);
     });
     made = key;
@@ -174,7 +168,7 @@ export function mountSides(box: HTMLElement, white: V3): Sides {
     page.setAttribute('data-beside', '');
     if (hooked) {
       stats.skySides = lit;
-      stats.skySidesPx = 2 * (N + F) * h;
+      stats.skySidesPx = 2 * (N + F) * H;
       stats.skySidesMs = performance.now() - t0;
     }
   };
