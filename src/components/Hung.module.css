@@ -50,10 +50,10 @@
   }
 }
 
-/* A browser with no WebGL (data-plain on <html>) has no stream, and the page closes the room the stream runs in:
-   the pieces lower down would stand on the sections there. Only the fall under the first screen, which lies above
-   Work's title on every page, is hung on a plain page. */
-:global(html[data-plain]) .piece:not([data-at='work']) {
+/* A browser with no WebGL (data-plain on <html>) is given no pieces: Hung.tsx hangs none there and asks for none
+   of their pictures, and the page is as it was before them. This keeps the two halves out of such a page should
+   the mark ever come after they were hung. */
+:global(html[data-plain]) .hung {
   display: none;
 }
 
