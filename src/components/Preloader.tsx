@@ -25,12 +25,13 @@ import styles from './Preloader.module.css';
 // where his name is not whole on the screen.
 // The first lift of a page's load, where his name is the preloader's name, is the opening: the ground does not fade
 // as a whole, it opens round his name. A round of clear begins at his name's own width and grows until it has
-// passed the far corner of the screen, with a low band of copper light where the clear meets the dark, and the
-// world is uncovered from his name outward: the sky, then the city, which comes to rest a little from below, then
-// his line, his paragraph and the buttons by his name, and the bar at the top of the screen last
-// (Preloader.module.css, its foot). His name does not move. A visitor who scrolls, presses a key or presses on the
-// page ends it at once, with everything arrived, and so does a window that is hidden. It plays once in a page's
-// load: a lift after it (the home page come back to from another page of the site) is the short order.
+// passed the far corner of the screen, with a low band of copper light where the clear meets the dark, and
+// everything else on the first screen is uncovered by it, from his name outward: the rest of his words, the sky,
+// the bar at the top of the screen and the city, which comes to rest a little from below as the round grows
+// (Preloader.module.css, its foot). It is one motion: nothing else has an entrance of its own or a time of its own.
+// His name does not move. A visitor who scrolls, presses a key or presses on the page ends it at once, with
+// everything in place, and so does a window that is hidden. It plays once in a page's load: a lift after it (the
+// home page come back to from another page of the site) is the short order.
 // A browser with no WebGL2 (src/world/device.ts, webgl) has the short order at its first lift too. It draws every
 // frame with the processor, and there the opening kept a visitor's first scroll waiting. Measured Dec 6 on a
 // machine that draws in software, at 1728 by 1117 at 2, twelve openings each way: a turn of the wheel in the first
@@ -47,34 +48,32 @@ import styles from './Preloader.module.css';
 // is given to say what it is waiting for before nothing awaited counts as ready. How long it takes to lift: the
 // ground gives way over 700, and his words, which begin 120 after it, have arrived by 820 (Preloader.module.css).
 // How long where the first screen arrives in its order: the buttons, which come last, have arrived by 1200.
-// How long the opening is, where it plays: the bar at the top of the screen, which comes last, has arrived by 2400.
+// How long the opening is, where it plays: its round has passed the far corner of the screen by 1650, and nothing
+// comes after it.
 // The preloader goes when the last to arrive says it has: the buttons in the order, the opening's own picture in
 // the opening. Those lengths, and `late` more, are the longest it stays where nothing says.
 // The longest his name waits for its own letters before it is shown in whatever letters the browser has.
-const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, opens: 2400, late: 1500, name: 3000 } as const;
+const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, opens: 1650, late: 1500, name: 3000 } as const;
 // How far the line may creep past what is really done, and how fast, as shares of the whole a second.
 const CREEP = { most: 0.07, pace: 0.02 } as const;
 // The site's clock at the moment the lift began, on a page held for a still (seconds).
 const HELD_FROM = 2;
 // The opening's picture: a square of the ground with a round of clear in its middle, drawn once by the browser from
-// a gradient (Preloader.module.css) and only ever grown. As shares of half its side: it is clear out to `clear` and
+// a gradient (Preloader.module.css) and only ever grown. It is his heading's own, under its letters, and so over
+// the rest of his words as it is over the sky. As shares of half its side: it is clear out to `clear` and
 // half way to the ground at `half`, which are its stylesheet's own stops. It begins with `half` at the ends of his
 // name, never smaller than covers the screen with its ground and never more than `most` of the way to the far
 // corner, and it ends with `clear` at `past` times the way to that corner, so nothing of it is left on the screen.
 // `side` is its own side in CSS pixels, at most, and `of` the share of the screen's shorter side it is on a phone.
 const OPEN = { clear: 0.18, half: 0.25, most: 0.7, past: 1.03, side: 480, of: 0.6 } as const;
-// The bar at the top of the screen comes last in the opening: its row, his name and the links in it, from `at`
-// over `over` (milliseconds), and its end is the opening's. The bar is not in the preloader's page, and the one
-// rule of the preloader's sheet that could reach it would have every block of the page styled again whenever the
-// bar changed its state, for as long as the page is open. So its step is written on the row itself for the
-// length of the opening, by the sheet's own name for it and the page's own curve and variables, and the browser
-// plays it as it plays the sheet's. The row is in the page and takes a press and the keyboard all the while.
-const BAR = { row: 'nav[data-state] > div', at: 1800, over: 600 } as const;
+// What the opening tells his heading: where the picture stands in it, how large it is and how far it grows, and
+// where the screen is from it and how large, for the whole ground. Taken off again when the opening is over.
+const TOLD = ['size', 'x', 'y', 'from', 'to', 'left', 'top', 'wide', 'tall'] as const;
 // What a visitor does that ends the opening, and the keys that are no press of their own.
 const HAND = ['wheel', 'keydown', 'pointerdown', 'scroll'] as const;
 const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
 // The steps of the opening, by the names the stylesheet plays them under.
-const STEPS: string[] = [styles.open, styles.leave, styles.over, styles.rest, styles.come, styles.arrive, styles.ink];
+const STEPS: string[] = [styles.open, styles.leave, styles.over, styles.rest, styles.ink];
 // Whether the opening has played in this page's load.
 let opened = false;
 
@@ -151,7 +150,6 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     const doc = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0, timer = 0, late = 0, alive = true, lifted = false, locked = false, playing = false, top = 0;
-    let row: HTMLElement | null = null;
     const was = { overflow: doc.style.overflow, pad: doc.style.paddingRight };
     // The page does not scroll under it. Where the scrollbar has room of its own beside the page (a mouse, a PC),
     // that room is kept as padding while the page is held: taken away and given back at the lift, it moved his
@@ -205,20 +203,27 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       done();
     };
     // Where the opening's picture stands and how far it grows: read where his name's own letters are, so the round
-    // is about his name whatever the screen has made of the layout, and told to the preloader as its own
-    // variables. It answers whether the opening can play: his name is there to open round.
+    // is about his name whatever the screen has made of the layout, and told to his heading, whose picture it is,
+    // as its variables (TOLD). The screen is the preloader's own box, and the whole ground is told where that is
+    // from his heading, a pixel past it on every side. It answers whether the opening can play: his name is there
+    // to open round.
     const centre = (): boolean => {
-      const el = root.current, text = line.root?.parentElement?.firstChild;
-      if (!el || !text) return false;
+      const el = root.current, host = line.root?.parentElement, text = host?.firstChild;
+      if (!el || !host || !text) return false;
       const letters = document.createRange();
       letters.selectNodeContents(text);
-      const its = letters.getBoundingClientRect(), box = el.getBoundingClientRect();
+      const its = letters.getBoundingClientRect(), box = el.getBoundingClientRect(), at = host.getBoundingClientRect();
       if (!(its.width > 0 && box.width > 0 && box.height > 0)) return false;
       const x = its.left + its.width / 2 - box.left, y = its.top + its.height / 2 - box.top;
       const across = Math.max(x, box.width - x), down = Math.max(y, box.height - y), far = Math.hypot(across, down);
       const side = Math.round(Math.min(OPEN.side, OPEN.of * Math.min(box.width, box.height))), half = side / 2;
       const from = Math.max(Math.max(across, down) * OPEN.half * 1.02, Math.min(its.width / 2, far * OPEN.most));
-      for (const [k, v] of [['size', `${side}px`], ['x', `${(x - half).toFixed(1)}px`], ['y', `${(y - half).toFixed(1)}px`], ['from', (from / (OPEN.half * half)).toFixed(4)], ['to', ((far * OPEN.past) / (OPEN.clear * half)).toFixed(4)]]) el.style.setProperty(`--open-${k}`, v);
+      const left = box.left - at.left, up = box.top - at.top, px = (v: number): string => `${v.toFixed(1)}px`;
+      const told: Record<(typeof TOLD)[number], string> = {
+        size: `${side}px`, x: px(x - half + left), y: px(y - half + up), from: (from / (OPEN.half * half)).toFixed(4), to: ((far * OPEN.past) / (OPEN.clear * half)).toFixed(4),
+        left: px(left - 1), top: px(up - 1), wide: px(box.width + 2), tall: px(box.height + 2),
+      };
+      for (const k of TOLD) host.style.setProperty(`--open-${k}`, told[k]);
       return true;
     };
     // A visitor's own hand ends the opening at once, in its final state: a scroll, a turn of the wheel, a key, a
@@ -243,19 +248,18 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       addEventListener('resize', end);
       document.addEventListener('visibilitychange', end);
     };
+    // What his heading was told (TOLD) is taken off it with the listeners, whenever the opening is over: it is then
+    // as the page wrote it.
     const unwatch = (): void => {
       for (const n of HAND) removeEventListener(n, end, { capture: true });
       removeEventListener('resize', end);
       document.removeEventListener('visibilitychange', end);
-      if (row) row.style.animation = '';
-      row = null;
+      const host = line.root?.parentElement;
+      if (host && playing) {
+        for (const k of TOLD) host.style.removeProperty(`--open-${k}`);
+        if (!host.getAttribute('style')) host.removeAttribute('style');
+      }
       playing = false;
-    };
-    // The bar's step (BAR). Taken away again with the listeners above, whenever the opening is over: the bar is
-    // then as its own sheet has it.
-    const bar = (): void => {
-      row = document.querySelector<HTMLElement>(BAR.row);
-      if (row) row.style.animation = `${styles.arrive} ${BAR.over}ms var(--ease-settle) calc(${BAR.at}ms - var(--open-at, 0s)) both var(--open-run, running)`;
     };
     // The opening is paced by the clock from the lift itself, the page's one moment. Left to themselves its steps
     // count from the first frame drawn after the lift, and a machine late with that frame played all of them from
@@ -307,7 +311,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       loading.show(from);
       clock.freeze(from + k);
       registry.freezeAll(from + k);
-      if (playing) { bar(); watch(); }
+      if (playing) watch();
       return loading.opening();
     };
     registry.tool('opening', hold);
@@ -377,7 +381,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       // in.
       addEventListener('animationend', arrived);
       timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : playing ? WAIT.opens : WAIT.order) + WAIT.late);
-      if (playing) { opened = true; bar(); pace(); watch(); }
+      if (playing) { opened = true; pace(); watch(); }
     };
     const tick = (): void => {
       const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), age = now - from, s = loading.state();

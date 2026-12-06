@@ -253,71 +253,84 @@
 }
 
 /* The opening: the first lift of a page's load, where his name is on the screen (data-opens, Preloader.tsx). It
-   is one idea: the ground opens round his name, and the world is uncovered from his name outward. About 2.4
-   seconds, and his name does not move.
+   is one motion with one cause: the ground opens round his name, and everything else on the first screen is
+   uncovered by it, from his name outward. About 1.65 seconds, and his name does not move.
    The ground does not fade as a whole. In its place is one small picture of it, a square of the ground with a
    round of clear in its middle, which stands with its middle on his name and is grown until the clear has passed
-   the far corner of the screen (1.65 seconds; --open-x, -y, -size, -from and -to are read from where his name is,
+   the far corner of the screen (--open-x, -y, -size, -from and -to are read from where his name is,
    Preloader.tsx). It is drawn once and moved by transform alone. Where the clear meets the dark the picture has
    a low band of copper light, a few levels over the ground (--rim: none of it at 0%): light gathers round his
    name as the opening begins and then crosses the world as a front, and nothing of it is left when the opening
    is over. For its first 0.3 second the whole ground is still over it and gives way, so the opening begins from
-   the preloader as it stood.
-   What the front uncovers is there as it is reached: the sky, the moon, the city. The city, live or as its
-   picture, comes to rest from a little below as it is crossed, on the site's own curve; the sky does not move.
-   Then his line, his paragraph and the buttons settle in by his name, each a little after the one before, and
-   the bar at the top of the screen comes last. All of them are in the page from the first frame and only not
-   seen: the bar takes a press and the keyboard from the start.
-   The bar is not in the preloader's page and no rule here reaches it: its step is written on its own row by the
-   preloader (Preloader.tsx, BAR).
+   the preloader as it stood. The preloader's line goes in the first 0.14 second, as at every lift: his paragraph
+   stands where it stood, and is not yet half uncovered when the line has gone.
+   The picture and the whole ground are his heading's own: they lie under its letters and over everything else on
+   the screen, the sky, the moon, the city, the bar at the top of the screen and the rest of his words. So his
+   line, his paragraph and the buttons have no entrance of their own, and neither has the bar. They stand where
+   the page has them from the first frame of the lift, whole, under the dark, and the round uncovers them as it
+   uncovers the sky; its light crosses them where its edge does, and it is the picture's own. On a wide screen
+   they stand inside the round as it begins and are there with it. On a narrow one its edge crosses the
+   paragraph and the buttons.
+   The city, live or as its picture, comes to rest from a little below over the round's own length and on the
+   round's own curve: it begins when the round does and is at rest when the round is. The sky does not move.
+   All of them take a press and the keyboard from the start.
    A visitor who scrolls, presses a key or presses on the page takes the preloader out of the page in that frame
    (Preloader.tsx), and with it every rule here: the page is at rest.
    A visitor who asks for reduced motion has none of it. */
 @media (prefers-reduced-motion: no-preference) {
   .loader[data-state='lift'][data-opens] {
-    --rim: 9%;
-    --lit: color-mix(in srgb, var(--copper) var(--rim), transparent);
-    overflow: hidden;
     background: none;
     animation: none;
+  }
+
+  /* His heading stacks what is in it for as long as the opening plays, so that what lies under its letters still
+     lies over the rest of his words. */
+  .loader[data-state='lift'][data-opens] ~ * .named {
+    --rim: 9%;
+    --lit: color-mix(in srgb, var(--copper) var(--rim), transparent);
+    z-index: 1;
   }
 
   /* The picture: the band of light over the ground. Each is a round of stops out from the picture's middle, as
      shares of half its side: clear to 18%, the ground whole from 32.5%, the light at its most there and gone by
      47% (Preloader.tsx, OPEN, has the same two shares). */
-  .loader[data-state='lift'][data-opens]::before {
+  .loader[data-state='lift'][data-opens] ~ * .named::before {
     content: '';
     position: absolute;
     left: 0;
     top: 0;
+    z-index: -1;
     width: var(--open-size);
     height: var(--open-size);
+    pointer-events: none;
     background:
       radial-gradient(circle closest-side, transparent 18%, color-mix(in srgb, var(--lit) 7%, transparent) 20.4%, color-mix(in srgb, var(--lit) 26%, transparent) 22.8%, color-mix(in srgb, var(--lit) 50%, transparent) 25.2%, color-mix(in srgb, var(--lit) 74%, transparent) 27.7%, color-mix(in srgb, var(--lit) 93%, transparent) 30.1%, var(--lit) 32.5%, color-mix(in srgb, var(--lit) 93%, transparent) 34.9%, color-mix(in srgb, var(--lit) 74%, transparent) 37.3%, color-mix(in srgb, var(--lit) 50%, transparent) 39.75%, color-mix(in srgb, var(--lit) 26%, transparent) 42.2%, color-mix(in srgb, var(--lit) 7%, transparent) 44.6%, transparent 47%),
       radial-gradient(circle closest-side, transparent 18%, color-mix(in srgb, var(--bg) 7%, transparent) 20.4%, color-mix(in srgb, var(--bg) 26%, transparent) 22.8%, color-mix(in srgb, var(--bg) 50%, transparent) 25.2%, color-mix(in srgb, var(--bg) 74%, transparent) 27.7%, color-mix(in srgb, var(--bg) 93%, transparent) 30.1%, var(--bg) 32.5%);
-    animation: open 2.4s cubic-bezier(0.4, 0, 0.6, 1) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+    animation: open 1.65s cubic-bezier(0.4, 0, 0.6, 1) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
   }
 
-  /* The whole ground, as the preloader had it, over the picture for its first moment. */
-  .loader[data-state='lift'][data-opens]::after {
+  /* The whole ground, as the preloader had it, over the picture for its first moment: as large as the screen and
+     where the screen is (--open-left, -top, -wide and -tall, Preloader.tsx). */
+  .loader[data-state='lift'][data-opens] ~ * .named::after {
     content: '';
     position: absolute;
-    inset: 0;
+    left: var(--open-left);
+    top: var(--open-top);
+    z-index: -1;
+    width: var(--open-wide);
+    height: var(--open-tall);
+    pointer-events: none;
     background: var(--bg);
     animation: leave 0.3s linear calc(0s - var(--open-at, 0s)) both var(--open-run, running);
   }
 
-  /* His words stand over the picture for as long as it is there: his name is its middle. */
+  /* His words stand over the page for as long as the picture is there: his name is its middle. */
   .loader[data-state='lift'][data-opens] ~ * .words {
-    animation-duration: 2.4s;
+    animation-duration: 1.65s;
   }
 
-  .loader[data-state='lift'][data-opens] ~ * .under {
-    animation-duration: 0.3s;
-  }
-
-  /* The city is not faded in: the front uncovers it. What it is drawn on (the live world's own host, or its
-     picture) comes to rest from below. The box it is laid out in is not moved. */
+  /* The city is not faded in: the round uncovers it. What it is drawn on (the live world's own host, or its
+     picture) comes to rest from below, with the round. The box it is laid out in is not moved. */
   .loader[data-state='lift'][data-opens] ~ * .second {
     animation: none;
   }
@@ -325,19 +338,12 @@
   .loader[data-state='lift'][data-opens] ~ * .second > [data-piece],
   .loader[data-state='lift'][data-opens] ~ * .second > [data-part],
   .loader[data-state='lift'][data-opens] ~ * .second[data-part='still'] {
-    animation: rest 1.8s var(--ease-settle) calc(0.2s - var(--open-at, 0s)) both var(--open-run, running);
+    animation: rest 1.65s cubic-bezier(0.4, 0, 0.6, 1) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
   }
 
+  /* The rest of his words: nothing of theirs plays. */
   .loader[data-state='lift'][data-opens] ~ * .late {
-    animation: come 0.6s var(--ease-settle) calc(1.25s - var(--open-at, 0s)) both var(--open-run, running);
-  }
-
-  .loader[data-state='lift'][data-opens] ~ * .named ~ .late {
-    animation-delay: calc(1.4s - var(--open-at, 0s));
-  }
-
-  .loader[data-state='lift'][data-opens] ~ * .last {
-    animation-delay: calc(1.55s - var(--open-at, 0s));
+    animation: none;
   }
 
   /* A name that was not shown before the lift comes up at once: it is what the opening is about. */
@@ -347,22 +353,14 @@
   }
 }
 
-/* The picture grows from about his name's width until its clear has passed the far corner, and then stays so to
-   the opening's end: its end is the opening's (Preloader.tsx). Grown, all of it that is on the screen is clear,
-   and it is not drawn. */
+/* The picture grows from about his name's width until its clear has passed the far corner of the screen, and its
+   end is the opening's (Preloader.tsx). Grown, all of it that is on the screen is clear. */
 @keyframes open {
   from {
-    opacity: 1;
     transform: translate(var(--open-x), var(--open-y)) scale(var(--open-from));
   }
 
-  68.74% {
-    opacity: 1;
-  }
-
-  68.75%,
   to {
-    opacity: 0;
     transform: translate(var(--open-x), var(--open-y)) scale(var(--open-to));
   }
 }
@@ -370,13 +368,6 @@
 @keyframes rest {
   from {
     transform: translateY(calc(var(--u, 1px) * 14));
-  }
-}
-
-@keyframes come {
-  from {
-    opacity: 0;
-    transform: translateY(calc(var(--u, 1px) * 6));
   }
 }
 
