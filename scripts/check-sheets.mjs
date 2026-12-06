@@ -8,7 +8,9 @@
 //   when a sheet is named before the sheet of a part it is drawn over (where both have a rule for the same thing
 //   the one named last holds, and that has to be the one drawn over the part);
 //   when a page draws a sheet of its own that is not a module (its rules would be every page's if it were named);
-//   when the layout stops asking for the list.
+//   when the layout stops asking for the list;
+//   when a box whose pieces the scroll moves at a pace of their own could be what a browser holds the page to
+//   (the last check below says why).
 //
 // The pages held are every page.tsx under src/app but two kinds, each left out for a reason this check cannot see
 // change: the studies (src/app/lab), which no page of the site links to, and a project's own page
@@ -139,6 +141,22 @@ check('each sheet is named after the sheets of the parts it is drawn over', earl
 
 const loose = pages.flatMap((p) => p.others.map((s) => `${p.address} draws ${s}`));
 check('no page draws a sheet of its own that is not a module', loose.length === 0, `${loose.join('; ')}: make it a module and name it in ${LIST}, or ask for it in ${LAYOUT}`);
+
+// A box whose pieces are passed at a pace of their own as the page scrolls (src/components/passing.ts; its sheet
+// has a rule under the box's data-passing mark) is never what a browser holds the page to. When a page's layout
+// is made again a browser keeps the page steady by holding on to a box on the screen, and one that counts where a
+// box has been moved to takes such a piece's own way for a shift and scrolls the page by it. On Dec 6 Firefox did,
+// with the home page's hung pieces: a Page Down just after a load went 1082 px where 948 was asked. So the box
+// says  overflow-anchor: none;  which leaves it and its pieces out, and the page is held to what stands still.
+const PASSING = 'src/components/passing.ts', MARK = /\.([\w-]+)\[data-passing\]/g;
+const rules = (sheet) => readFileSync(at(sheet), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const boxes = named.flatMap((sheet) => [...new Set([...rules(sheet).matchAll(MARK)].map((m) => m[1]))].map((box) => ({ sheet, box })));
+const let_go = ({ sheet, box }) => new RegExp(`(?:^|\\})\\s*\\.${box}\\s*\\{[^}]*\\boverflow-anchor:\\s*none\\s*;`).test(rules(sheet));
+check(`${PASSING} marks the box it moves the pieces of, and a sheet has rules under the mark (${boxes.length})`,
+  /\bdataset\.passing\b/.test(readFileSync(at(PASSING), 'utf8')) && boxes.length > 0,
+  'the mark is written another way now, or no sheet reads it: hold the check below to the mark as it is');
+const held = boxes.filter((b) => !let_go(b)).map(({ sheet, box }) => `${name(sheet)}: .${box} has pieces the scroll moves, and its own rule lacks  overflow-anchor: none;`);
+check('a box whose pieces the scroll moves is never what a browser holds the page to', held.length === 0, held.join('  '));
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);

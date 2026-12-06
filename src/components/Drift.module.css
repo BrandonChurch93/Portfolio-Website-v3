@@ -4,6 +4,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* When the page's layout changes a browser may hold the page to a box that is on the screen. Never to a piece of
+     this field: where it is passed at a pace of its own the page would be scrolled by as far as the piece has moved
+     (Hung.module.css has the same line). */
+  overflow-anchor: none;
 }
 
 .piece {
