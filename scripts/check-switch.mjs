@@ -11,6 +11,7 @@
 //   a pose is told as opacity and transform, and nothing else;
 //   a motion tells the browser all that is not at rest at both its ends, so nothing shows whole while it moves;
 //   the new cards come in the order they are read, and however many come the last is whole within 700 ms;
+//   a card that stays but stood too far from the window to take part comes as a new one does;
 //   nothing goes before the next are whole, a pick taken back puts every card to rest, and the last press is the
 //   one that counts;
 //   only a press plays the change: a page that wakes with what the visitor left (Back, Forward, a reload) has
@@ -156,6 +157,7 @@ check('only a press plays the change: a page that wakes with what the visitor le
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const mover = read('src/components/useSwitch.ts'), ruled = read('src/components/switch.ts'), page = read('src/components/AllWork.tsx');
 check('the change is moved on the site\'s own curve, and none is written into it', /--ease-settle:\s*cubic-bezier\(/.test(read('src/styles/tokens.css')) && mover.includes("getPropertyValue('--ease-settle')") && !/cubic-bezier|steps\(/.test(mover + ruled), 'another curve');
+check('a card that stays but stood too far from the window to take part comes as a new one does, in its turn: it does not cross the page', /if \(!old \|\| \(!old\.near && !moving\.has\(el\)\)\) \{ if \(near\(r\)\) fresh\.push\(\[el, /.test(mover) && /if \(moving\.has\(el\) \|\| \(moved && \(old\.near \|\| near\(r\)\)\)\) go\(el, 'rest', frameOf\(1\), SWITCH\.glide,/.test(mover), 'the mover sends it across');
 check('the change writes no style and no class: the browser moves opacity and transform, and what ends at rest is taken off', !/\.style\b|setProperty|classList|className/.test(mover) && mover.includes('.animate(between(') && mover.includes('anim.cancel()'), 'something is written');
 const doors = [/const change = useSwitch\(page, category, sub, next\);/, /if \(!change\.leave\(\)\) return;\s*\n\s*over = true;/, /if \(handheld\(\)\) \{ change\.after\(index, null,/, /change\.after\(category, null, \(\) => setSub\(null\)\)/, /change\.after\(category, name, \(\) => setSub\(name\)\)/].filter((line) => !line.test(page)).map(String);
 check('the page sends every press and its own change through the rule (AllWork.tsx)', doors.length === 0 && (page.match(/change\.after\(/g) ?? []).length === 3, few(doors));
