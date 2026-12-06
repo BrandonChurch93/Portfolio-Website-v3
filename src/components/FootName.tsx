@@ -13,9 +13,10 @@ import styles from './SiteFoot.module.css';
 //
 // The light is written twice, each only when it changes. For what the letters throw it is written on the part
 // that holds them, held to a box round the name (THROW, src/config/foot.ts): those two are pictures the browser
-// moves, so nothing is drawn again for them. For the letters and the lighter patch behind them it is written on
-// the name only while the light's pool can reach them (POOL), and taken off when it cannot. So with the light
-// elsewhere on the screen, and when it drifts by itself with the mouse at rest, no letter is drawn again.
+// moves, so nothing is drawn again for them. For the letters it is written on the name only while the light's
+// pool can reach them (POOL), and taken off when it cannot. So with the light elsewhere on the screen, and when
+// it drifts by itself with the mouse at rest out of their reach, no letter is drawn again. The lighter patch
+// behind the name takes no light (Dec 6), so nothing behind the letters is drawn again either.
 //
 // The letters are worn metal (Dec 5): one picture laid in them (src/config/foot.ts). It is asked for when the name
 // is within half a screen of the window, and laid once it can be drawn whole and the page's type has come, so a
@@ -76,9 +77,9 @@ export function FootName({ className, children: name }: { className: string; chi
           shade.style.setProperty('--from-x', `${fx}px`);
           shade.style.setProperty('--from-y', `${fy}px`);
         }
-        // How far the light is from the patch, as a share of its pool's reach: at 1 and over it cannot be seen there.
-        const dx = Math.max(-POOL.side * em - nx, 0, nx - w - POOL.side * em) / (POOL.x * rem);
-        const dy = Math.max(-POOL.over * em - ny, 0, ny - h - POOL.over * em) / (POOL.y * rem);
+        // How far the light is from the name's box, as a share of its pool's reach: at 1 and over no letter shows it.
+        const dx = Math.max(-nx, 0, nx - w) / (POOL.x * rem);
+        const dy = Math.max(-ny, 0, ny - h) / (POOL.y * rem);
         if (dx * dx + dy * dy >= 1) {
           if (!lit) return;
           lit = false;
