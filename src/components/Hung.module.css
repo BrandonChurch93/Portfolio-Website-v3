@@ -1,0 +1,89 @@
+/* The planet's pieces down the home page (Hung.tsx, src/config/hung.ts). Nothing here takes the pointer. */
+.hung {
+  --u: calc(min(100vw, 2400px) / 1460);
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+/* A screen wide enough for the board. */
+@media (min-width: 1100px) {
+  .hung {
+    display: block;
+  }
+}
+
+/* The far half is the first thing in the page, so all of the page lies over it. The near half is under the stream's
+   drawing (3), so no piece can stand between the stream and the eye, and hangs only at the screen's edges. */
+.hung[data-hung='front'] {
+  z-index: 2;
+}
+
+.piece {
+  position: absolute;
+  left: calc(50% + var(--u) * var(--x));
+  top: calc(var(--at) + var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+}
+
+.piece[data-at='work'] {
+  --at: var(--at-work, 0px);
+}
+
+.piece[data-at='skills'] {
+  --at: var(--at-skills, 0px);
+}
+
+.piece[data-at='contact'] {
+  --at: var(--at-contact, 0px);
+}
+
+/* A far piece is fainter. A near one keeps its picture's own light, which is dark with a warm rim: nothing is laid
+   over it and nothing is worked out for it again as it moves. */
+.piece img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  scale: var(--flip) 1;
+  rotate: var(--turn);
+  opacity: var(--dim);
+}
+
+/* Passed at the layer's own pace. The piece is where it rests when it is in the middle of the screen, and from one
+   edge of the screen to the other it gains or loses `--lag` of the way the page has gone. Its pass runs from a
+   fifth of a screen before its box comes in to a fifth after it has gone, so a slow piece is already at its pace
+   when it comes into sight and still at it when it leaves: 70vh is half of that way. Where the browser cannot tie a
+   movement to the scroll a listener writes `--pass` (passing.ts), the same sum, and the half carries its mark. */
+@supports (animation-timeline: view(block -20%)) {
+  .piece {
+    animation: pass linear both;
+    animation-timeline: view(block -20%);
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes pass {
+    from {
+      translate: 0 calc(var(--lag) * 70vh);
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * -70vh);
+    }
+  }
+}
+
+.hung[data-passing] .piece {
+  animation: none;
+  translate: 0 var(--pass, 0px);
+  will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    animation: none;
+  }
+}

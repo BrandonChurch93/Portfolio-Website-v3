@@ -65,6 +65,12 @@ export const SKY = {
   moon: { x: 1296, y: 132, r: 46 },
   band: { x: 210, y: 150, rx: 420, ry: 54, turn: -24 },
 } as const;
+// The sky goes by a touch slower than the land as the page is scrolled, which sets it further off: the share of the
+// way the page has gone that it hangs back (HeroLab.module.css moves the sky's canvas and the block of stars beside
+// it, each by one transform, on a desktop). 0 leaves it out, and the sky goes by with the page as it did.
+// It stands at 0. With the sky's canvas under a movement tied to the scroll, the first screen at rest was measured
+// not to be drawn as it was (why is not yet found), and at rest it is not to change. The trial's value was 0.08.
+export const LAG: { sky: number } = { sky: 0 };
 // Work, under the world: how far under the lowest of what broke away its bar is, so the torn underside, the core
 // and what broke away fill a screen with nothing of Work in sight. How wide the stand in for the bar is, and how
 // much page follows on this page, where Work itself is not.

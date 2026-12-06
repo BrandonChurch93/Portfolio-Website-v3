@@ -1,0 +1,91 @@
+// A piece that is passed at a pace of its own as the page scrolls (Drift.module.css, Hung.module.css): where it
+// rests when it is in the middle of the screen, and from one edge of the screen to the other it gains or loses
+// `--lag` of the way the page has gone. Where the browser can tie an animation to the scroll the stylesheet does
+// all of it and nothing here runs. Where it cannot (Safari before 26, and any browser that does not know the
+// timeline as the stylesheet writes it) this does the same sum: one scroll listener for the whole page, which
+// takes no part in the scroll, and one write a frame, of a length the piece's own transform reads. Nothing is
+// listened for while no field is near the screen, and nothing is written for a piece that has not moved.
+// With reduced motion nothing here runs and the pieces hang where they rest.
+// ?pass=script in the address asks for this way where the browser has the other, to look at it.
+
+// How far past each edge of the screen a piece's pass begins and ends, as a share of the screen's height. The
+// stylesheets have the same number, as view(block -20%) and as 70vh, which is half of a screen and its two reaches.
+const REACH = 0.2;
+const TIED = 'animation-timeline: view(block -20%)';
+
+interface Piece { el: HTMLElement; lag: number; top: number; tall: number; at: number }
+interface Field { el: HTMLElement; pieces: Piece[]; near: boolean }
+
+const fields = new Map<HTMLElement, Field>();
+let listening = false, frame = 0;
+let seen: IntersectionObserver | null = null, sized: ResizeObserver | null = null;
+
+// Whether the stylesheet moves the pieces here.
+export const tied = (): boolean => typeof CSS !== 'undefined' && CSS.supports(TIED) && new URLSearchParams(location.search).get('pass') !== 'script';
+
+// Where a piece's box is on the page before anything moves or turns it, which is the box the browser's own
+// timeline goes by, and how tall it is.
+function measure(f: Field): void {
+  for (const p of f.pieces) {
+    let top = 0;
+    for (let e: HTMLElement | null = p.el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop + (e === p.el ? 0 : e.clientTop);
+    p.top = top;
+    p.tall = p.el.offsetHeight;
+  }
+}
+
+function move(): void {
+  frame = 0;
+  const y = scrollY, tall = innerHeight;
+  for (const f of fields.values()) {
+    if (!f.near) continue;
+    for (const p of f.pieces) {
+      const k = Math.min(1, Math.max(0, (y + tall * (1 + REACH) - p.top) / (tall * (1 + 2 * REACH) + p.tall)));
+      const at = Math.round(p.lag * tall * (0.5 + REACH) * (1 - 2 * k) * 10) / 10;
+      if (at === p.at) continue;
+      p.at = at;
+      p.el.style.setProperty('--pass', `${at}px`);
+    }
+  }
+}
+
+const ask = (): void => { if (!frame) frame = requestAnimationFrame(move); };
+const again = (): void => { for (const f of fields.values()) if (f.near) measure(f); ask(); };
+
+// The scroll is listened to only while a field is near the screen.
+function listen(): void {
+  let any = false;
+  for (const f of fields.values()) any ||= f.near;
+  if (any === listening) return;
+  listening = any;
+  if (any) { addEventListener('scroll', ask, { passive: true }); addEventListener('resize', again, { passive: true }); }
+  else { removeEventListener('scroll', ask); removeEventListener('resize', again); }
+}
+
+// Takes a field's pieces, each marked data-pass with its `--lag`, and moves them with the scroll. It answers with
+// what lets them go.
+export function follow(el: HTMLElement): () => void {
+  if (tied() || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const f: Field = { el, near: false, pieces: [...el.querySelectorAll<HTMLElement>('[data-pass]')].map((p) => ({ el: p, lag: parseFloat(getComputedStyle(p).getPropertyValue('--lag')) || 0, top: 0, tall: 0, at: 0 })) };
+  fields.set(el, f);
+  // The stylesheet's own movement is off under this mark, and each piece is kept as a picture the browser can move
+  // without drawing it again.
+  el.dataset.passing = 'script';
+  seen ??= new IntersectionObserver((all) => {
+    for (const e of all) { const g = fields.get(e.target as HTMLElement); if (!g) continue; g.near = e.isIntersecting; if (g.near) measure(g); }
+    listen();
+    ask();
+  }, { rootMargin: '45% 0px' });
+  // The page above a field may grow or shrink (Work's rows), which moves the field: its pieces are measured again.
+  sized ??= new ResizeObserver(again);
+  seen.observe(el);
+  if (fields.size === 1) sized.observe(document.body);
+  return () => {
+    fields.delete(el);
+    seen?.unobserve(el);
+    if (!fields.size) { sized?.disconnect(); sized = null; seen?.disconnect(); seen = null; cancelAnimationFrame(frame); frame = 0; }
+    listen();
+    delete el.dataset.passing;
+    for (const p of f.pieces) p.el.style.removeProperty('--pass');
+  };
+}
