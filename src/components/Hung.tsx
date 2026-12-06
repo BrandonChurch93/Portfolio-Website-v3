@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ROCKS } from '../config/debris';
 import { LAYERS, WIDE, type Anchor, type Hung as Piece } from '../config/hung';
+import { webgl } from '../world/device';
 import { loading } from '../world/loading';
 import { follow } from './passing';
 import styles from './Hung.module.css';
@@ -18,6 +19,10 @@ import styles from './Hung.module.css';
 // comes first. A page that never had a preloader hangs them at its first scroll. Their pictures are lazy besides,
 // but the fall under the first screen uses all seven and hangs within the reach a browser loads lazy pictures
 // from, so that alone holds none of them back.
+// A browser with no WebGL is given none (src/world/device.ts): there the processor draws the page, each piece is
+// one more picture for it to keep and to lay over the page at every step of a scroll, and the page has no stream
+// and has closed the room the lower pieces hang in. Its page is as it was before the pieces, and asks for none of
+// their pictures.
 const ANCHORS: readonly Anchor[] = ['work', 'skills', 'contact'];
 // A screen wide enough for the board (Hung.module.css has the same width). On a narrower one the pieces are not in
 // the page at all, so a phone is never asked for a picture that only a wide screen hangs.
@@ -51,9 +56,9 @@ export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'ba
     return () => board.removeEventListener('change', is);
   }, []);
 
-  // Whether the pieces may be hung yet.
+  // Whether the pieces may be hung yet. Never on a plain page.
   useEffect(() => {
-    if (shown) return;
+    if (shown || !webgl()) return;
     let scrolled = scrollY > 0;
     const look = () => { if (loading.state().gone || (scrolled && !loading.covered())) setShown(true); };
     const moved = () => { scrolled = true; look(); };
