@@ -109,12 +109,15 @@
    them, in the tone the plates' shadows have (Plate.module.css): once close and nearly sharp, once further and
    soft, each a little larger than the letters. They are made larger from where the light is, so each letter
    throws away from the light, further the further it stands from it, and one that is under the light throws
-   straight down. The light is the cursor's, where FootName.tsx has written it, held to a box round the name so
-   that a light across the screen throws no further than one at the box's edge; with none written it stands
-   over the name's middle, three of the type's sizes up. A little of the throw is always downward, from the
-   room's own light. With reduced motion the light for this stands still over the name's middle.
-   The two are words the sheet writes from the name (data-name, FootName.tsx), in a part with no words of its
-   own, so nothing is read, found or copied twice. */
+   straight down. The light is the cursor's, where FootName.tsx has written it for them (--from-x, --from-y, on
+   the part that holds the two), held to a box round the name so that a light across the screen throws no
+   further than one at the box's edge (THROW, src/config/foot.ts); with none written it stands over the name's
+   middle, three of the type's sizes up. A little of the throw is always downward, from the room's own light.
+   With reduced motion the light for this stands still over the name's middle.
+   The two are words the sheet writes from the name (data-name, FootName.tsx), in parts with no words of their
+   own, so nothing is read, found or copied twice. Each part is moved and made larger; the words in it are
+   softened and thinned. So the soft edge is worked out once, when the words are drawn, and not again each time
+   the light moves the part. */
 .name {
   --out: min(0.7em, var(--gut) - 1px);
   position: relative;
@@ -130,45 +133,54 @@
   user-select: none;
 }
 
-.shade::before,
-.shade::after {
-  content: attr(data-name);
+.shade span {
   position: absolute;
   top: 0;
   left: 0;
-  color: rgb(4, 3, 2);
-  transform-origin: clamp(-1em, var(--at-x, 3.9em), 8.85em) clamp(-5em, var(--at-y, -3em), 2em);
+  transform-origin: var(--from-x, 3.9em) var(--from-y, -3em);
 }
 
-.shade::before {
-  opacity: 0.8;
-  filter: blur(0.15em);
+.shade span::before {
+  content: attr(data-name);
+  display: block;
+  color: rgb(4, 3, 2);
+}
+
+.shade span:first-child {
   transform: translateY(0.11em) scale(1.04);
 }
 
-.shade::after {
-  opacity: 0.78;
-  filter: blur(0.03em);
+.shade span:first-child::before {
+  opacity: 0.8;
+  filter: blur(0.15em);
+}
+
+.shade span:last-child {
   transform: translateY(0.05em) scale(1.013);
 }
 
+.shade span:last-child::before {
+  opacity: 0.78;
+  filter: blur(0.03em);
+}
+
 /* While the cursor's light can move them (FootName.tsx) each is kept as a picture and moved, not drawn again. */
-.name[data-lit] .shade::before,
-.name[data-lit] .shade::after {
+.name[data-lit] .shade span {
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shade::before,
-  .shade::after {
+  .shade span {
     transform-origin: 3.9em -3em;
   }
 }
 
 /* A shadow is not seen on a page as dark as this one. Behind the name the page is a shade lighter, bronze at
    less than a fifth, dying away before the patch's edge, so what the letters throw can be told from the page.
-   The cursor's light falls on it as on the letters, a sixth as strong. To each side it reaches no further than
-   the room the page keeps at its edges (--out, on the name), so no screen is laid out wider for it. */
+   The cursor's light falls on it as on the letters, a sixth as strong, and is written only while its pool can
+   reach the patch (POOL, src/config/foot.ts), so a light elsewhere draws nothing here again. To each side the
+   patch reaches no further than the room the page keeps at its edges (--out, on the name), so no screen is laid
+   out wider for it. */
 .name::before {
   content: '';
   position: absolute;

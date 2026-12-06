@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { WEAR } from '../config/foot';
+import { POOL, THROW, WEAR } from '../config/foot';
 import { lamp } from '../lamp/lamp';
 import styles from './SiteFoot.module.css';
 
@@ -11,15 +11,21 @@ import styles from './SiteFoot.module.css';
 // where a mouse leads the page, and only while the name is on the screen: under a finger nothing points and
 // nothing is written.
 //
+// The light is written twice, each only when it changes. For what the letters throw it is written on the part
+// that holds them, held to a box round the name (THROW, src/config/foot.ts): those two are pictures the browser
+// moves, so nothing is drawn again for them. For the letters and the lighter patch behind them it is written on
+// the name only while the light's pool can reach them (POOL), and taken off when it cannot. So with the light
+// elsewhere on the screen, and when it drifts by itself with the mouse at rest, no letter is drawn again.
+//
 // The letters are worn metal (Dec 5): one picture laid in them (src/config/foot.ts). It is asked for when the name
 // is within half a screen of the window, and laid once it can be drawn whole and the page's type has come, so a
 // page that is opened and left at its top fetches nothing for it. Until then, and with no script, the letters are
 // the plain bronze.
 //
-// What the letters throw is drawn from the name itself, in a part that says nothing: it has no words of its own,
-// so the name is read once, found once and copied once.
+// What the letters throw is drawn from the name itself, in a part that says nothing: its two pieces have no words
+// of their own, so the name is read once, found once and copied once.
 export function FootName({ className, children: name }: { className: string; children: string }) {
-  const el = useRef<HTMLParagraphElement>(null);
+  const el = useRef<HTMLParagraphElement>(null), thrown = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const p = el.current;
@@ -44,9 +50,10 @@ export function FootName({ className, children: name }: { className: string; chi
   }, [name]);
 
   useEffect(() => {
-    const p = el.current;
-    if (!p || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let off: (() => void) | null = null, x = NaN, y = NaN;
+    const p = el.current, shade = thrown.current;
+    if (!p || !shade || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    let off: (() => void) | null = null, x = NaN, y = NaN, fx = NaN, fy = NaN, w = NaN, h = NaN, em = 0, lit = false;
     const seen = new IntersectionObserver((es) => {
       const on = es[es.length - 1].isIntersecting;
       if (on === !!off) return;
@@ -55,7 +62,33 @@ export function FootName({ className, children: name }: { className: string; chi
       if (off) { off(); off = null; return; }
       off = lamp.subscribe((s) => {
         const r = p.getBoundingClientRect(), nx = Math.round(s.px - r.left), ny = Math.round(s.py - r.top);
+        // The name's type size, read again only when its box has changed.
+        if (r.width !== w || r.height !== h) {
+          w = r.width;
+          h = r.height;
+          em = parseFloat(getComputedStyle(p).fontSize) || h;
+        }
+        const tx = Math.round(Math.min(Math.max(nx, THROW.left * em), THROW.right * em));
+        const ty = Math.round(Math.min(Math.max(ny, THROW.up * em), THROW.down * em));
+        if (tx !== fx || ty !== fy) {
+          fx = tx;
+          fy = ty;
+          shade.style.setProperty('--from-x', `${fx}px`);
+          shade.style.setProperty('--from-y', `${fy}px`);
+        }
+        // How far the light is from the patch, as a share of its pool's reach: at 1 and over it cannot be seen there.
+        const dx = Math.max(-POOL.side * em - nx, 0, nx - w - POOL.side * em) / (POOL.x * rem);
+        const dy = Math.max(-POOL.over * em - ny, 0, ny - h - POOL.over * em) / (POOL.y * rem);
+        if (dx * dx + dy * dy >= 1) {
+          if (!lit) return;
+          lit = false;
+          x = y = NaN;
+          p.style.removeProperty('--at-x');
+          p.style.removeProperty('--at-y');
+          return;
+        }
         if (nx === x && ny === y) return;
+        lit = true;
         x = nx;
         y = ny;
         p.style.setProperty('--at-x', `${x}px`);
@@ -68,7 +101,10 @@ export function FootName({ className, children: name }: { className: string; chi
 
   return (
     <p ref={el} className={className}>
-      <span className={styles.shade} aria-hidden="true" data-name={name} />
+      <span ref={thrown} className={styles.shade} aria-hidden="true">
+        <span data-name={name} />
+        <span data-name={name} />
+      </span>
       <span className={styles.face}>{name}</span>
     </p>
   );
