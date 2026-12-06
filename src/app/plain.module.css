@@ -18,6 +18,20 @@
   background: radial-gradient(ellipse 60% 55% at 50% 46%, color-mix(in srgb, var(--ember-deep) 85%, transparent), transparent 72%);
 }
 
+/* On a wider screen the foot is a signature's height (Dec 5, src/components/SiteFoot.module.css), less than the
+   room left for it here, and it stood short of the screen's foot with bare ground under it. There the page is a
+   column and the words' part takes the room that is left, so the foot ends where the screen does and the words
+   stand in the middle of the room over it, as they did. A browser that cannot read :has() drops the first rule,
+   and the second then does nothing: the foot stays where the words' part ends. */
+body:has(> .inside) {
+  display: flex;
+  flex-direction: column;
+}
+
+.inside {
+  flex: 1 0 auto;
+}
+
 .label {
   font-family: var(--font-mono);
   font-size: var(--step--1);

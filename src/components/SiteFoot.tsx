@@ -33,11 +33,13 @@ function land(place: HTMLElement | null) {
   leave();
 }
 
-// The foot of every page (BRIEF.md, Open 35): his name as wide as the foot, with the cursor's light on its letters
-// (./FootName.tsx). Under it what he does and where he is at the left, and the ways out of the site at the right.
-// Under a hairline the site's own links, the line that says who made it and a way back to the top. The same words
-// in the same order on every page. On the home page it is sized on the page's own board, so it grows with the
-// screen as everything over it does, and on a screen wide enough for the board it is one row under the pad.
+// The foot of every page (BRIEF.md, Open 35): his name, with the cursor's light on its letters (./FootName.tsx),
+// what he does and where he is, and the ways out of the site. Under a hairline the site's own links, the line that
+// says who made it and a way back to the top. The same words in the same order on every page. His name is as wide
+// as the foot on a phone, and on the home page where the screen is too narrow for its board. On every other page a
+// wider screen has it as a signature, smaller than the title of the page it closes (Dec 5, SiteFoot.module.css).
+// On the home page the foot is sized on the page's own board, so it grows with the screen as everything over it
+// does, and on a screen wide enough for the board it is one row under the pad.
 // board: another page drawn on that board (Contact's own) keeps the foot to the board's width, and has that row.
 // A group's name is kept for a screen reader and is not drawn.
 export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'page' | 'contact'; board?: boolean }) {
