@@ -32,13 +32,16 @@ body:has(> .inside) {
   flex: 1 0 auto;
 }
 
-/* From 480 px wide, where the foot is a signature, the words' part of that column keeps no least height of its
-   own (Dec 6): its words and the room round them are its least, and over that it takes what the window leaves
-   over the foot. With 72 parts in a hundred of the window kept for it, a window less tall than about 3.6 times
-   the foot (1728 px by 993, 1280 px by 700) had the foot end 2 to 59 px under the window's foot, and the page
-   scrolled by that much. A phone keeps the 72 parts, and the foot's top on its first screen. */
+/* From 480 px wide, where the foot is a signature, the words' part of the Photography page keeps no least
+   height of its own (Dec 6): its words and the room round them are its least, and over that it takes what the
+   window leaves over the foot. With 72 parts in a hundred of the window kept for it, a window less tall than
+   about 3.6 times the foot (1728 px by 993, 1280 px by 700) had the foot end 2 to 59 px under the window's foot,
+   and the page scrolled by that much. A phone keeps the 72 parts, and the foot's top on its first screen.
+   The page for an address that does not exist keeps the 72 parts at every width: its drifting pieces are placed
+   as shares of that room, and in a shorter room they stand up into the bar at the top and nearer its words
+   (1280 px by 700, 600 px by 800). So in a short window its foot still ends under the window's, as it did. */
 @media (min-width: 480px) {
-  body:has(> .inside) > .inside {
+  body:has(> .inside) > .inside:not(.lost) {
     min-height: 0;
   }
 }
