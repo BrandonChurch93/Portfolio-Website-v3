@@ -8,6 +8,7 @@ import { CONTACT_PAGE, foot, nav as words } from '../content/site-pages';
 import { ALL_WORK } from '../content/work';
 import { lamp } from '../lamp/lamp';
 import { useCarry } from './ending';
+import { land } from './SiteFoot';
 import styles from './SiteNav.module.css';
 
 // The navigation (BRIEF.md, Open 34 and 36): the head of the page, flush with the top of the screen, with his name
@@ -70,9 +71,55 @@ export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | '
     if (location.hash) history.pushState(null, '', location.pathname + location.search);
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
+  // "Skip to content". Left to the browser, a press made an entry in its history that the router had not marked as
+  // its own. The router does not answer Back or Forward to such an entry that holds nothing: after the press and a
+  // link to another page, Back showed that other page under this page's address. And it loads the whole page again
+  // for one that holds anything, so neither bar could keep its category there (./chosen.ts, ./lab/kept.ts).
+  // So the entry is made here, as the name's is above: the router marks an entry made by history.pushState as it
+  // is made. It is handed what the entry before it held, so a category picked before the press goes with it, and
+  // all of that but the mark: given the mark, the router takes the entry for a write of its own and is not told the
+  // address. Then the page does what the browser did. It goes to the block, in one jump for everyone, and the
+  // block takes the keyboard as it does for the foot's way up (./SiteFoot.tsx): nothing is ringed, the next Tab is
+  // the first control of the content, and Shift and Tab the last of the navigation.
+  // An address that already names the block gets no second entry. Where the browser refuses the entry the page
+  // goes all the same. A press that asks for a new tab or window stays the browser's, and with no script the link
+  // is the plain link it was.
+  const skip = (e: MouseEvent) => {
+    const main = document.getElementById(MAIN);
+    if (!main || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (location.hash !== `#${MAIN}`) {
+      const own = { ...history.state };
+      delete own.__NA;
+      try {
+        history.pushState(own, '', `#${MAIN}`);
+      } catch { /* no entry is made */ }
+    }
+    main.scrollIntoView({ behavior: 'instant' });
+    land(main);
+  };
+  // The net under that. The router marks the entry it wakes on and each one it makes or is told of, and never one
+  // the browser left by itself: the entry a page was opened on, where "Skip to content" was pressed before the
+  // page's script was awake (that press is still the browser's), or one made for a name put onto the address by
+  // hand. The router does not answer Back or Forward to an entry that holds nothing, so whatever page it showed
+  // stayed under that entry's address. Here it is answered, and only there: an entry that holds anything is left to
+  // the router, which shows its own and loads the page again for any other. Under this page's own address, the one
+  // the bar woke under, the router is told the address, as it is for the name's entry above, and marks the entry:
+  // the page is not moved and the keyboard stays where it is. Under another page's address the page is loaded
+  // again, as the router itself does for an entry that holds something without its mark.
+  useEffect(() => {
+    const path = location.pathname;
+    const come = (e: PopStateEvent) => {
+      if (e.state || history.state) return;
+      if (location.pathname === path) history.replaceState(null, '', location.href);
+      else location.reload();
+    };
+    addEventListener('popstate', come);
+    return () => removeEventListener('popstate', come);
+  }, []);
   return (
     <nav ref={bar} className={styles.nav} aria-label={words.label} data-state={state} data-here={here} data-board={board ? '' : undefined}>
-      <a href={`#${MAIN}`} className={styles.skip}>{words.skip}</a>
+      <a href={`#${MAIN}`} className={styles.skip} onClick={skip}>{words.skip}</a>
       <span className={styles.ground} aria-hidden="true" />
       <span className={styles.rule} aria-hidden="true" />
       <div className={styles.bar}>
