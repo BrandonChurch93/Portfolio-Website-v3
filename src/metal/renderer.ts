@@ -65,6 +65,8 @@ interface Plate extends PlateEntry {
   area: HTMLElement | null;
   visible: boolean;
   bakeGen: number;
+  // The making that is under way, by its number (bakeGen), or 0 when none is (measure).
+  begun: number;
   sig: string;
   tilt: { x: number; y: number; gx: number; gy: number };
   stream: { x: number; y: number; z: number; k: number };
@@ -428,7 +430,7 @@ class PlateRenderer {
       ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null, loopRuns: false, loopShows: false,
       lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false, sought: -1, home: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
-      visible: false, bakeGen: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
+      visible: false, bakeGen: 0, begun: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
       seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, away: false, inFar: false, inClose: false,
       dark: false,
@@ -801,12 +803,17 @@ class PlateRenderer {
     const cssW = Math.round(bw * 100) / 100;
     const cssH = Math.round(bh * 100) / 100;
     if (cssW < 4 || cssH < 4) return;
-    if (cssW === p.cssW && cssH === p.cssH && dpr === p.dpr && p.mask) return;
+    // A plate that is being made at this very size is not begun again. A new plate is measured as it is added, and
+    // once more a frame later, when the browser first answers the watch on its size (init). It had no mask yet, so
+    // it was begun a second time, and the first making was thrown away with its cost paid: every plate on the site
+    // was made twice (found Dec 6). A making that ends with no mask, however it ends, may be begun again.
+    if (cssW === p.cssW && cssH === p.cssH && dpr === p.dpr && (p.mask || (p.begun !== 0 && p.begun === p.bakeGen))) return;
     p.cssW = cssW;
     p.cssH = cssH;
     p.dpr = dpr;
     const gen = ++p.bakeGen;
-    registry.track(this.rebake(p, gen));
+    p.begun = gen;
+    registry.track(this.rebake(p, gen).finally(() => { if (p.begun === gen) p.begun = 0; }));
   }
 
   // What is showing is made before what is put away. On a handheld the sixteen cards of Work come near together
