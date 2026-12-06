@@ -15,7 +15,8 @@ import styles from './SiteNav.module.css';
 // at its left, which goes home, and one link at its right, to the page of all his work, or home from that page.
 // Before that link stands Contact (the review of Nov 28, number 175 of its list): Contact starts almost eight
 // screens down the home page, and the only link to it was in the foot. It leads to a page of Contact's own and
-// never down the home page: he does not want a visitor moved about a page (his words of Nov 28).
+// never down the home page: he does not want a visitor moved about a page (his words of Nov 28). On that page
+// Contact turns to Home where it stands, as the one link does on the page of all his work (his words of Dec 6).
 // Nothing else, and no box: a rule of copper under it, as the foot has over it. It stands at the top of a page,
 // leaves as the page is scrolled down so nothing lies over the stream or the work, and comes back the moment the
 // page is scrolled up or something in it takes the keyboard's focus.
@@ -57,14 +58,22 @@ export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | '
     return () => removeEventListener('scroll', read);
   }, []);
 
-  // The arrow says which way the link goes: on to the page of all his work, or back to where a visitor came from.
-  const to = here === 'work' ? { href: HOME, label: words.home, way: 'back' } : { href: ALL_WORK, label: words.work, way: here === 'project' ? 'back' : 'on' };
-  const arrow = <span className={styles.arrow} aria-hidden="true">{to.way === 'back' ? '\u2190' : '\u2192'}</span>;
+  // The arrow says which way a link goes: on to the page of all his work, or back to where a visitor came from.
+  const arrow = (way: string) => <span className={styles.arrow} aria-hidden="true">{way === 'back' ? '\u2190' : '\u2192'}</span>;
+  // The two links at the bar's right, by the page it stands on: Contact, which has no arrow, and the way on to the
+  // page of all his work, or back to it from a project's page. The word that names the page a visitor is on turns
+  // to Home where it stands: Work on the page of all his work, and Contact on the page Contact has to itself (his
+  // words of Dec 6). Home is written once and drawn as every link is, so it is the same word, the same arrow and
+  // the same going on both. No link of the bar leads to the page it stands on, but his name on the home page.
+  const contact = { href: CONTACT_PAGE, label: foot.contact, way: '' };
+  const home = { href: HOME, label: words.home, way: 'back' };
+  const work = { href: ALL_WORK, label: words.work, way: here === 'project' ? 'back' : 'on' };
+  const links = here === 'work' ? [contact, home] : here === 'contact' ? [home, work] : [contact, work];
   // On the home page his name takes the page to its top, and the address goes up with it: a place it still names
   // (as /#contact) comes off it as a new entry, before the page moves, as in the foot (SiteFoot.tsx). A press that
-  // asks for a new tab or window stays the browser's. On the page Contact has to itself the bar's Contact does the
-  // same: the router does not take a link to the address the page is already at, so left to it the press did
-  // nothing, and the foot's link to the page it stands on goes up too.
+  // asks for a new tab or window stays the browser's. It is the bar's one link to the page it stands on: the router
+  // does not take a link to the address the page is already at, so left to it the press did nothing. On the page
+  // Contact has to itself the bar has no such link, and the foot's link to that page still goes up (SiteFoot.tsx).
   const up = (own: boolean) => (e: MouseEvent) => {
     if (!own || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -124,10 +133,9 @@ export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | '
       <span className={styles.rule} aria-hidden="true" />
       <div className={styles.bar}>
         <Link href={keep(HOME)} className={styles.name} aria-current={here === 'home' ? 'page' : undefined} onClick={up(here === 'home')}>{hero.name}</Link>
-        {/* It has no arrow: the arrow is the one link's way on or back. On its own page it is marked as the page a
-            visitor is on, as the foot marks its links. */}
-        <Link href={keep(CONTACT_PAGE)} className={`${styles.link} ${styles.contact}`} aria-current={here === 'contact' ? 'page' : undefined} onClick={up(here === 'contact')}>{foot.contact}</Link>
-        <Link href={keep(to.href)} className={styles.link} data-way={to.way}>{to.way === 'back' && arrow}{to.label}{to.way === 'on' && arrow}</Link>
+        {/* The first of the two is set as Contact is (the sheet's .contact), whichever it is: the same room before
+            the link after it, and on a screen that keeps the one link it is not drawn. */}
+        {links.map((l, i) => <Link key={l.href} href={keep(l.href)} className={i ? styles.link : `${styles.link} ${styles.contact}`} data-way={l.way || undefined}>{l.way === 'back' && arrow(l.way)}{l.label}{l.way === 'on' && arrow(l.way)}</Link>)}
       </div>
     </nav>
   );

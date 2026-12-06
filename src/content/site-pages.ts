@@ -6,7 +6,8 @@ export const pages = {
 } as const;
 
 // The navigation: his name, which is the hero's own, and one link. On the page of all his work the link goes home.
-// Its link to Contact says what the foot's does (foot.contact, below).
+// Its link to Contact says what the foot's does (foot.contact, below), and on the page Contact has to itself that
+// link turns to the same Home.
 export const nav = { label: 'Site', work: 'Work', home: 'Home', skip: 'Skip to content' } as const;
 
 // The foot of every page: the names of its two groups of links and its way back up. Stand ins, his to rewrite.
