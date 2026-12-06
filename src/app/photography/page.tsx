@@ -32,7 +32,7 @@ export default function Page() {
         <h1 className={styles.title}>{photography.title}</h1>
         <p className={styles.note}>{photography.note}</p>
         <div className={styles.links}>
-          <Carried href={ALL_WORK} className={styles.link}><span aria-hidden="true">←</span> {photography.back}</Carried>
+          <Carried href={ALL_WORK} className={styles.link}><span><span aria-hidden="true">←</span> {photography.back}</span></Carried>
         </div>
       </main>
       <SiteFoot />
