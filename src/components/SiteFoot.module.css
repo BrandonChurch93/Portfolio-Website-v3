@@ -203,6 +203,18 @@
   }
 }
 
+/* What the letters throw, and the lighter patch, lie on the page and not on its words (Dec 6). On the home
+   page his name is at its largest over the lines under it, and the name's own layer was drawn over them: what
+   the name throws lay on the line that says what he does, whose letters were a tenth darker on a screen 1728 px
+   wide and a sixth on one 2560 px wide. There the two lines stand over that layer now, as bright as where
+   nothing is thrown. A signature is left as it was: on a wide screen its lines stand beside the name, and under
+   it on a narrow one they lose a hundredth or two at most. Raised over the name's layer there, a browser that
+   draws letters with colored edges would draw those two lines with gray ones; the home page's are gray already. */
+.foot:is([data-here='home'], [data-board]) :is(.role, .based) {
+  position: relative;
+  z-index: 1;
+}
+
 .role {
   grid-area: 2 / 1;
   margin-top: var(--space-4) !important;
