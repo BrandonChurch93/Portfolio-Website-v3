@@ -85,6 +85,41 @@
   pointer-events: none;
 }
 
+/* The sky goes by a touch slower than the land as the page is scrolled (LAG.sky in src/hero/board.ts): on a desktop,
+   where the browser can tie a movement to the scroll, what the sky's box holds and the block of stars beside it
+   each hang back by that share of the way the page has gone. One transform each, on what is already drawn: nothing
+   in the sky is drawn again for it. It is what the box holds that is moved (the sky's canvas, and over a sky kept
+   as a picture its meteors and twinkles) and not the box, since each is added to the page as light and a box that
+   is moved would keep that light to itself. At the top of the page nothing has moved. Where the browser cannot tie
+   a movement to the scroll the sky goes by with the page. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+    .board[data-lag] .sky > *,
+    .board[data-lag] .beside {
+      animation: lags linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    @keyframes lags {
+      from {
+        translate: 0 calc(var(--sky-lag) * -100vh);
+      }
+
+      to {
+        translate: 0 calc(var(--sky-lag) * 100%);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board[data-lag] .sky > *,
+  .board[data-lag] .beside {
+    animation: none;
+  }
+}
+
 /* On a screen wider than the board (2400 px) the sky's canvas ends at the board's sides, and the band of far stars
    was cut there by a straight line with flat black beside it. There its sides fade into the ground. The screen it
    begins at and the 9% are in src/hero/sky/sides.ts as well. */

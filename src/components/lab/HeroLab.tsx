@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
-import { BOARD, CITY, CX, FIT, SKY, WORDS, WORK, WORLD } from '../../hero/board';
+import { BOARD, CITY, CX, FIT, LAG, SKY, WORDS, WORK, WORLD } from '../../hero/board';
 import type { HeroStage } from '../../hero/stage';
 import { HOST, isDrawn, isNewLook } from '../../pieces/world/layout';
 import { LOADING } from '../../pieces/world/part';
@@ -12,6 +12,7 @@ import { MetalButton } from '../MetalButton';
 import { PieceView } from '../PieceView';
 import type { Adrift } from '../../config/debris';
 import { Drift } from '../Drift';
+import { follow } from '../passing';
 import { Still } from '../Still';
 import { STILLS } from '../../config/stills';
 import { LoaderLine, Preloader, opens } from '../Preloader';
@@ -35,14 +36,15 @@ const u = (n: number) => `calc(var(--u) * ${Number(n.toFixed(2))})`;
 // On a page with more sections than this one (hub), it hands the hub its plan, the hub mounts the one stream, and
 // the stream runs on from the core into Work.
 // What hangs round the stream's fall under the world's picture on a narrow screen (src/components/Drift.tsx): clear
-// of the fall itself, which is the middle of the box.
+// of the fall itself, which is the middle of the box. Each goes by at a pace of its own as the page scrolls, the
+// nearest a quarter faster than the page and the farthest a fifth slower, so the field has depth.
 const FALL: Adrift[] = [
-  { rock: 'slab', x: 0.2, y: 0.16, w: 0.19, turn: -12, far: 0.2 },
-  { rock: 'block', x: 0.81, y: 0.3, w: 0.14, turn: 18, far: 0.35 },
-  { rock: 'wedge', x: 0.31, y: 0.52, w: 0.085, turn: 26, far: 0.5 },
-  { rock: 'tooth', x: 0.68, y: 0.63, w: 0.06, turn: -8, far: 0.6 },
-  { rock: 'chip', x: 0.13, y: 0.78, w: 0.075, turn: 10, far: 0.55, flip: true },
-  { rock: 'flake', x: 0.87, y: 0.84, w: 0.065, turn: -30, far: 0.7 },
+  { rock: 'slab', x: 0.2, y: 0.16, w: 0.19, turn: -12, far: 0.2, pace: 1.25 },
+  { rock: 'block', x: 0.81, y: 0.3, w: 0.14, turn: 18, far: 0.35, pace: 1.12 },
+  { rock: 'wedge', x: 0.31, y: 0.52, w: 0.085, turn: 26, far: 0.5, pace: 0.98 },
+  { rock: 'tooth', x: 0.68, y: 0.63, w: 0.06, turn: -8, far: 0.6, pace: 0.89 },
+  { rock: 'chip', x: 0.13, y: 0.78, w: 0.075, turn: 10, far: 0.55, flip: true, pace: 0.94 },
+  { rock: 'flake', x: 0.87, y: 0.84, w: 0.065, turn: -30, far: 0.7, pace: 0.8 },
 ];
 
 // What the address asks for that lays his words out otherwise (?look=d on a short screen held sideways, and
@@ -57,6 +59,10 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   const sky = useRef<HTMLDivElement>(null), beside = useRef<HTMLDivElement>(null), words = useRef<HTMLElement>(null);
   const world = useRef<{ setStream(on: number, since: number, long: number): void; whole?(): boolean } | null>(null);
   const picture = useRef<HTMLDivElement>(null);
+  // The pieces under a phone's hero: where the browser cannot tie their pass to the scroll, one listener does it
+  // (../passing.ts). The field itself carries no script, so no other page that hangs one pays for this.
+  const fall = useRef<HTMLDivElement>(null);
+  useEffect(() => (fall.current ? follow(fall.current) : undefined), []);
   // Whether the world is its pictures here. Not known until the page is in a browser.
   const [flat, setFlat] = useState<boolean | null>(null);
   const [ui, setUi] = useState(!hub);
@@ -159,7 +165,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
   const vars = {
     '--words-tall': WORDS.tall, '--words-least': WORDS.least, '--words-third': WORDS.third, '--words-rise': WORDS.rise, '--words-gap': WORDS.gap, '--words-give': WORDS.give,
     '--city-tall': CITY.tall, '--city-over': CITY.over, '--city-pole': CITY.pole, '--city-show': CITY.show, '--city-edge': CITY.edge, '--city-low': CITY.low, '--work-under': WORK.under, '--work-tail': WORK.tail,
-    '--sky-tail': SKY.tail,
+    '--sky-tail': SKY.tail, '--sky-lag': LAG.sky,
   } as CSSProperties;
 
   return (
@@ -170,7 +176,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
           <p className={styles.label}>Study 30 · The hero</p>
         </div>
       )}
-      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit="" suppressHydrationWarning>
+      <div ref={board} className={styles.board} style={vars} data-words={third ? 'third' : undefined} data-fit="" data-lag={LAG.sky > 0 ? '' : undefined} suppressHydrationWarning>
         <span hidden dangerouslySetInnerHTML={{ __html: `<script>${early}</script>` }} />
         {/* The field's stars beside the board on a screen wider than it, under the sky (src/hero/sky/sides.ts). */}
         <div ref={beside} className={styles.beside} aria-hidden="true" />
@@ -196,7 +202,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
         <Still name="world" className={`${styles.still} ${opens.city}`} style={{ '--still-x': STILLS.world.keep.x, '--still-w': STILLS.world.keep.w } as CSSProperties} />
         {/* And under the picture, where its own stream falls on into Work, a few of the planet's pieces that move:
             the picture cannot. */}
-        <Drift field={FALL} className={styles.fall} />
+        <Drift ref={fall} field={FALL} className={styles.fall} />
         <div ref={bar} id={hub ? undefined : 'work'} className={styles.bar} style={{ width: u(WORK.bar) }} aria-hidden="true">
           <span>Work begins here</span>
         </div>
