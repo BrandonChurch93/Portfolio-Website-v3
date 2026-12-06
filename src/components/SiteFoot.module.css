@@ -737,3 +737,25 @@
     --k: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
   }
 }
+
+/* On the home page the rule passes behind the stone. The rule lies on the stone's ground line, and the stone is
+   seen from a little above, so its near edge hangs under that line: 7 to 8 units at its middle, and it meets the
+   line 157 units to each side of that (reckoned from the stone and the view in src/pieces/pad/layout.ts, and
+   measured). The foot is painted after the pad, so the rule ran across that edge and showed through it. Where the
+   stone is drawn, the rule and the cursor's light on it are cut for that span, 143 to 457 units from the foot's
+   left edge, and nothing moves. The span is written as shares of the rule's length, which is the foot's 1160
+   units (143 and 457 of 1160): written in units, a browser reckoned the cut again each time the lamp moved. The
+   stone is drawn where the pad is live, and where the pad's picture stands for it, in a browser with no WebGL
+   (data-plain on <html>). The live pad is told on the foot itself: ContactLab.tsx marks it data-stone while the
+   pad stands (scripts/check-stone.mjs holds the two to one name). Read from the pad's board with :has(), the
+   same mark cost the page more style work at every move of the lamp. With neither, as before the pad is made or
+   with no scripts, the rule is whole. The cut reaches a pixel over and under the rule: the rule's top may lie on
+   a part of a pixel, and a cut only as tall as the rule dimmed all of it. */
+@media (min-width: 1100px) {
+  html[data-plain] main + .foot[data-here='home']::before,
+  html[data-plain] main + .foot[data-here='home'] .light,
+  .foot[data-here='home'][data-stone]::before,
+  .foot[data-here='home'][data-stone] .light {
+    clip-path: polygon(0 -1px, 12.3276% -1px, 12.3276% 2px, 39.3966% 2px, 39.3966% -1px, 100% -1px, 100% 2px, 0 2px);
+  }
+}
