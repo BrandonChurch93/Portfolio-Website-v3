@@ -40,6 +40,20 @@
   --at: var(--at-contact, 0px);
 }
 
+/* A near piece beside a section needs a margin wide enough to stand clear of it (`side` in src/config/hung.ts). */
+@media (max-width: 1279.98px) {
+  .piece[data-side] {
+    display: none;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no stream, and the page closes the room the stream runs in:
+   the pieces lower down would stand on the sections there. Only the fall under the first screen, which lies above
+   Work's title on every page, is hung on a plain page. */
+:global(html[data-plain]) .piece:not([data-at='work']) {
+  display: none;
+}
+
 /* A far piece is fainter. A near one keeps its picture's own light, which is dark with a warm rim: nothing is laid
    over it and nothing is worked out for it again as it moves. */
 .piece img {
