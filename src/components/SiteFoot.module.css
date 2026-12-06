@@ -177,10 +177,9 @@
 
 /* A shadow is not seen on a page as dark as this one. Behind the name the page is a shade lighter, bronze at
    less than a fifth, dying away before the patch's edge, so what the letters throw can be told from the page.
-   The cursor's light falls on it as on the letters, a sixth as strong, and is written only while its pool can
-   reach the patch (POOL, src/config/foot.ts), so a light elsewhere draws nothing here again. To each side the
-   patch reaches no further than the room the page keeps at its edges (--out, on the name), so no screen is laid
-   out wider for it. */
+   The cursor's light does not fall on it (Dec 6): the patch is the same at rest and under the light, so a light
+   on the name draws the letters again and nothing behind them. To each side the patch reaches no further than
+   the room the page keeps at its edges (--out, on the name), so no screen is laid out wider for it. */
 .name::before {
   content: '';
   position: absolute;
@@ -189,7 +188,7 @@
   pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
   mask-image: radial-gradient(closest-side, #000 35%, transparent);
-  background: radial-gradient(34rem 22rem at calc(var(--at-x, -100vw) + var(--out)) calc(var(--at-y, -100vh) + 0.85em), color-mix(in srgb, var(--copper-light) 16%, transparent), transparent 70%), radial-gradient(closest-side, color-mix(in srgb, var(--bronze) 19%, transparent), color-mix(in srgb, var(--bronze) 9%, transparent) 55%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bronze) 19%, transparent), color-mix(in srgb, var(--bronze) 9%, transparent) 55%, transparent);
 }
 
 /* From 480 px to under 1100 px wide the name is a signature at the left end of a row as wide as the foot. Its
