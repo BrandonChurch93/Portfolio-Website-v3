@@ -172,7 +172,9 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null) 
     const items = itemsOn(shown), fresh: [HTMLElement, string | undefined][] = [];
     cardsOf(w).forEach((el, i) => {
       const r = el.getBoundingClientRect(), old = stood.cards.get(el);
-      if (!old) { if (near(r)) fresh.push([el, items[i]?.picture.src]); return; }
+      // A card that stays but stood too far from the window to take part does not cross the page to its place:
+      // it comes as a new one does, in its turn.
+      if (!old || (!old.near && !moving.has(el))) { if (near(r)) fresh.push([el, items[i]?.picture.src]); return; }
       if (held.has(el)) return;
       const dx = old.x - (r.left + r.width / 2), dy = old.y - (r.top + r.height / 2), moved = Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5;
       if (moving.has(el) || (moved && (old.near || near(r)))) go(el, 'rest', frameOf(1), SWITCH.glide, moved ? `translate(${dx}px, ${dy}px)` : '');
