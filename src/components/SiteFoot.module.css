@@ -83,7 +83,10 @@
    the wear lies the cursor's light, the same pool the rule over the foot has (.light, above), counted from the
    name's own left end and top (FootName.tsx). Most of it brightens the metal under it, as light does a worn
    face, and a third of it lies on top as the pale light itself, so the wear is still seen where the light is
-   strongest; an engine that cannot mix the layers so lays the whole pool on top, as it was. Under a finger
+   strongest; an engine that cannot mix the layers so lays the whole pool on top, as it was. The light on top is
+   written as lighten: where it is the lighter of the two, which is where it shows, that is the same as laying
+   it on top, and Safari's engine, which with the fill kept to the letters mixes a plain top layer as it mixes
+   the layer under it, keeps to a mode that is named. Under a finger
    nothing points and the letters keep the metal alone. An engine that cannot fill letters with a picture, or
    cannot mix two colors, draws them in the palette's bronze. The fill is on the letters' own box (.face), which
    ends where the name ends: the name's own box is as wide as the room the foot gives it. */
@@ -94,7 +97,7 @@
 @supports ((-webkit-background-clip: text) or (background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
   .face {
     background: radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), color-mix(in srgb, var(--pale) 34%, transparent), color-mix(in srgb, var(--copper-light) 20%, transparent) 30%, transparent 70%), radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), var(--pale), color-mix(in srgb, var(--copper-light) 78%, transparent) 30%, transparent 70%), var(--wear, none) 0 0 / 100% 100% no-repeat, linear-gradient(180deg, var(--copper) -20%, var(--bronze) 46%, color-mix(in srgb, var(--bronze) 70%, var(--bronze-deep)) 100%);
-    background-blend-mode: normal, overlay, normal, normal;
+    background-blend-mode: lighten, overlay, normal, normal;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
