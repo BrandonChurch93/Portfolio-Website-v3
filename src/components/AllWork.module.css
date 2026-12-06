@@ -440,6 +440,12 @@
   transition: none !important;
 }
 
+/* A card that is new to the wall is not there until its turn to come (useSwitch.ts): not drawn, so each is drawn
+   for the first time in a frame of its own. */
+.grid > [data-waits] {
+  visibility: hidden;
+}
+
 /* A phone held sideways, and any small window that lies on its side. Two across, a card stood 454 px tall on a
    screen 390 tall and none was ever whole. One column there, of the card that lies on its side (`beside` in
    WorkCard.tsx), as wide as the home page's is on that screen, so a whole card is on the screen.
