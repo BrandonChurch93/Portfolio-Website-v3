@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { PAGE_TOP } from '../config/site';
 import { hooksWanted, registry } from '../hooks/registry';
 import { clock } from '../world/clock';
+import { webgl } from '../world/device';
 import { loading } from '../world/loading';
 import styles from './Preloader.module.css';
 
@@ -30,6 +31,11 @@ import styles from './Preloader.module.css';
 // (Preloader.module.css, its foot). His name does not move. A visitor who scrolls, presses a key or presses on the
 // page ends it at once, with everything arrived, and so does a window that is hidden. It plays once in a page's
 // load: a lift after it (the home page come back to from another page of the site) is the short order.
+// A browser with no WebGL2 (src/world/device.ts, webgl) has the short order at its first lift too. It draws every
+// frame with the processor, and there the opening kept a visitor's first scroll waiting. Measured Dec 6 on a
+// machine that draws in software, at 1728 by 1117 at 2, twelve openings each way: a turn of the wheel in the first
+// second after the lift was heard at 297 to 547 ms with the opening and at 162 to 252 with the short order, and
+// the longest frame was 212 to 396 ms against 135 to 196.
 // A visitor who asks for reduced motion gets the preloader standing still and then the page, at once.
 // The moment it begins to lift is the page's one moment (src/world/loading.ts, show), which whatever plays as the
 // page opens counts from.
@@ -265,8 +271,9 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // the same instant. null lets the page and the clock go. It answers with what the page then reads as its
     // opening (src/world/loading.ts, opening): the seconds, or null where none plays.
     // Where his name is on the screen the lift it holds is the opening, however many have played: `short` asks
-    // for the short order, as a lift after the opening has it. A press, a key or a scroll ends a held opening as it
-    // ends a visitor's, and the page is then at rest with the clock still held.
+    // for the short order, as a lift after the opening has it, and a browser with no WebGL2 is held in it too.
+    // A press, a key or a scroll ends a held opening as it ends a visitor's, and the page is then at rest with the
+    // clock still held.
     const hold = (k: number | null, from: number = HELD_FROM, short = false): number | null => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -293,7 +300,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       void root.current?.offsetWidth;
       doc.style.setProperty('--open-at', `${k}s`);
       doc.style.setProperty('--open-run', 'paused');
-      playing = on && !short && centre();
+      playing = on && !short && webgl() && centre();
       flushSync(() => { setPlays(playing); setState('lift'); });
       show(1);
       loading.cover(on);
@@ -356,9 +363,9 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       if (lifted) return;
       lifted = true;
       lifts.current = true;
-      // The opening plays at the first lift of the page's load, where his name is on the screen. Where his name
-      // is, is read while the page is still held: it is where it is after (lock, above).
-      playing = !still && !opened && !root.current?.hasAttribute('data-away') && centre();
+      // The opening plays at the first lift of the page's load, where his name is on the screen and the browser
+      // has WebGL2. Where his name is, is read while the page is still held: it is where it is after (lock, above).
+      playing = !still && !opened && webgl() && !root.current?.hasAttribute('data-away') && centre();
       unlock();
       loading.show();
       if (still) { done(); return; }
