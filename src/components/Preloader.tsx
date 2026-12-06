@@ -22,6 +22,14 @@ import styles from './Preloader.module.css';
 // line. Part way down is from PAGE_TOP on (src/config/site.ts): there the navigation stands on its band, and his
 // name lifted over the preloader's ground stood over the navigation until the lift was over. So does any page
 // where his name is not whole on the screen.
+// The first lift of a page's load, where his name is the preloader's name, is the opening: the ground does not fade
+// as a whole, it opens round his name. A round of clear begins at his name's own width and grows until it has
+// passed the far corner of the screen, with a low band of copper light where the clear meets the dark, and the
+// world is uncovered from his name outward: the sky, then the city, which comes to rest a little from below, then
+// his line, his paragraph and the buttons by his name, and the bar at the top of the screen last
+// (Preloader.module.css, its foot). His name does not move. A visitor who scrolls, presses a key or presses on the
+// page ends it at once, with everything arrived, and so does a window that is hidden. It plays once in a page's
+// load: a lift after it (the home page come back to from another page of the site) is the short order.
 // A visitor who asks for reduced motion gets the preloader standing still and then the page, at once.
 // The moment it begins to lift is the page's one moment (src/world/loading.ts, show), which whatever plays as the
 // page opens counts from.
@@ -33,14 +41,36 @@ import styles from './Preloader.module.css';
 // is given to say what it is waiting for before nothing awaited counts as ready. How long it takes to lift: the
 // ground gives way over 700, and his words, which begin 120 after it, have arrived by 820 (Preloader.module.css).
 // How long where the first screen arrives in its order: the buttons, which come last, have arrived by 1200.
-// The preloader goes when the buttons say they have arrived: those two, and `late` more, are the longest it stays
-// where they do not say.
+// How long the opening is, where it plays: the bar at the top of the screen, which comes last, has arrived by 2400.
+// The preloader goes when the last to arrive says it has: the buttons in the order, the opening's own picture in
+// the opening. Those lengths, and `late` more, are the longest it stays where nothing says.
 // The longest his name waits for its own letters before it is shown in whatever letters the browser has.
-const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, late: 1500, name: 3000 } as const;
+const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, opens: 2400, late: 1500, name: 3000 } as const;
 // How far the line may creep past what is really done, and how fast, as shares of the whole a second.
 const CREEP = { most: 0.07, pace: 0.02 } as const;
 // The site's clock at the moment the lift began, on a page held for a still (seconds).
 const HELD_FROM = 2;
+// The opening's picture: a square of the ground with a round of clear in its middle, drawn once by the browser from
+// a gradient (Preloader.module.css) and only ever grown. As shares of half its side: it is clear out to `clear` and
+// half way to the ground at `half`, which are its stylesheet's own stops. It begins with `half` at the ends of his
+// name, never smaller than covers the screen with its ground and never more than `most` of the way to the far
+// corner, and it ends with `clear` at `past` times the way to that corner, so nothing of it is left on the screen.
+// `side` is its own side in CSS pixels, at most, and `of` the share of the screen's shorter side it is on a phone.
+const OPEN = { clear: 0.18, half: 0.25, most: 0.7, past: 1.03, side: 480, of: 0.6 } as const;
+// The bar at the top of the screen comes last in the opening: its row, his name and the links in it, from `at`
+// over `over` (milliseconds), and its end is the opening's. The bar is not in the preloader's page, and the one
+// rule of the preloader's sheet that could reach it would have every block of the page styled again whenever the
+// bar changed its state, for as long as the page is open. So its step is written on the row itself for the
+// length of the opening, by the sheet's own name for it and the page's own curve and variables, and the browser
+// plays it as it plays the sheet's. The row is in the page and takes a press and the keyboard all the while.
+const BAR = { row: 'nav[data-state] > div', at: 1800, over: 600 } as const;
+// What a visitor does that ends the opening, and the keys that are no press of their own.
+const HAND = ['wheel', 'keydown', 'pointerdown', 'scroll'] as const;
+const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
+// The steps of the opening, by the names the stylesheet plays them under.
+const STEPS: string[] = [styles.open, styles.leave, styles.over, styles.rest, styles.come, styles.arrive, styles.ink];
+// Whether the opening has played in this page's load.
+let opened = false;
 
 // What the page gives its own words so that they open with the preloader: his words as a whole, his name, and
 // everything of them that arrives after it. And what it gives the rest of its first screen for the order it
@@ -103,6 +133,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
   const [named, setNamed] = useState(false);
   // The page was opened where his name is not on the screen.
   const [away, setAway] = useState(false);
+  // This lift is the opening.
+  const [plays, setPlays] = useState(false);
   const root = useRef<HTMLDivElement>(null), fill = useRef<HTMLSpanElement>(null), count = useRef<HTMLSpanElement>(null);
   // It was up and it lifted, which a page whose script asked for no preloader never does. The opening tool below
   // never sets it: a page it holds is a script's page.
@@ -112,7 +144,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     const q = new URLSearchParams(location.search), asked = q.get('loader');
     const doc = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0, timer = 0, late = 0, alive = true, lifted = false, locked = false;
+    let frame = 0, timer = 0, late = 0, alive = true, lifted = false, locked = false, playing = false, top = 0;
+    let row: HTMLElement | null = null;
     const was = { overflow: doc.style.overflow, pad: doc.style.paddingRight };
     // The page does not scroll under it. Where the scrollbar has room of its own beside the page (a mouse, a PC),
     // that room is kept as padding while the page is held: taken away and given back at the lift, it moved his
@@ -157,20 +190,88 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // set at the lift could not know: what plays in the lift counts from the first frame drawn after it began,
     // and on a machine late with that frame the timer came first and cut the last of the order short. A timer
     // still stands behind the buttons, for a page that draws nothing while it lifts: it calls this with no event.
+    // In the opening the last to say so is the opening's own picture, which plays for the whole of its length.
     const arrived = (e?: AnimationEvent): void => {
-      if (e && !(e.animationName === styles.arrive && e.target instanceof Element && e.target.classList.contains(styles.last))) return;
+      if (e && !(playing ? e.animationName === styles.open : e.animationName === styles.arrive && e.target instanceof Element && e.target.classList.contains(styles.last))) return;
       removeEventListener('animationend', arrived);
       clearTimeout(timer);
+      unwatch();
       done();
+    };
+    // Where the opening's picture stands and how far it grows: read where his name's own letters are, so the round
+    // is about his name whatever the screen has made of the layout, and told to the preloader as its own
+    // variables. It answers whether the opening can play: his name is there to open round.
+    const centre = (): boolean => {
+      const el = root.current, text = line.root?.parentElement?.firstChild;
+      if (!el || !text) return false;
+      const letters = document.createRange();
+      letters.selectNodeContents(text);
+      const its = letters.getBoundingClientRect(), box = el.getBoundingClientRect();
+      if (!(its.width > 0 && box.width > 0 && box.height > 0)) return false;
+      const x = its.left + its.width / 2 - box.left, y = its.top + its.height / 2 - box.top;
+      const across = Math.max(x, box.width - x), down = Math.max(y, box.height - y), far = Math.hypot(across, down);
+      const side = Math.round(Math.min(OPEN.side, OPEN.of * Math.min(box.width, box.height))), half = side / 2;
+      const from = Math.max(Math.max(across, down) * OPEN.half * 1.02, Math.min(its.width / 2, far * OPEN.most));
+      for (const [k, v] of [['size', `${side}px`], ['x', `${(x - half).toFixed(1)}px`], ['y', `${(y - half).toFixed(1)}px`], ['from', (from / (OPEN.half * half)).toFixed(4)], ['to', ((far * OPEN.past) / (OPEN.clear * half)).toFixed(4)]]) el.style.setProperty(`--open-${k}`, v);
+      return true;
+    };
+    // A visitor's own hand ends the opening at once, in its final state: a scroll, a turn of the wheel, a key, a
+    // press. Nothing is taken from the visitor: the scroll scrolls and the key does what it does. They are heard
+    // before anything else on the page hears them, so whatever reads a place at a scroll reads it at rest. A window
+    // that is hidden ends it too: come back to, the page is at rest. One that changes size has the picture put
+    // about his name again, where he now is.
+    const end = (e?: Event): void => {
+      if (e?.type === 'resize') { centre(); return; }
+      if (e?.type === 'scroll' && Math.abs(scrollY - top) < 1) return;
+      if (e?.type === 'keydown' && HELD_KEYS.includes((e as KeyboardEvent).key)) return;
+      if (e?.type === 'visibilitychange' && !document.hidden) return;
+      removeEventListener('animationend', arrived);
+      clearTimeout(timer);
+      unwatch();
+      loading.opened();
+      flushSync(done);
+    };
+    const watch = (): void => {
+      top = scrollY;
+      for (const n of HAND) addEventListener(n, end, { capture: true, passive: true });
+      addEventListener('resize', end);
+      document.addEventListener('visibilitychange', end);
+    };
+    const unwatch = (): void => {
+      for (const n of HAND) removeEventListener(n, end, { capture: true });
+      removeEventListener('resize', end);
+      document.removeEventListener('visibilitychange', end);
+      if (row) row.style.animation = '';
+      row = null;
+      playing = false;
+    };
+    // The bar's step (BAR). Taken away again with the listeners above, whenever the opening is over: the bar is
+    // then as its own sheet has it.
+    const bar = (): void => {
+      row = document.querySelector<HTMLElement>(BAR.row);
+      if (row) row.style.animation = `${styles.arrive} ${BAR.over}ms var(--ease-settle) calc(${BAR.at}ms - var(--open-at, 0s)) both var(--open-run, running)`;
+    };
+    // The opening is paced by the clock from the lift itself, the page's one moment. Left to themselves its steps
+    // count from the first frame drawn after the lift, and a machine late with that frame played all of them from
+    // there, behind the city's lights and the meteors, which count from the lift. Each step is told it began in
+    // this frame: a slow machine sees fewer frames of the opening and never a longer one.
+    const pace = (): void => {
+      const at = document.timeline?.currentTime;
+      if (typeof at !== 'number' || !document.getAnimations) return;
+      for (const a of document.getAnimations()) if (STEPS.includes((a as CSSAnimation).animationName)) a.startTime = at;
     };
 
     // For a still (?hook=1): the page k seconds after its lift began, held there, with the site's clock held at
     // the same instant. null lets the page and the clock go. It answers with what the page then reads as its
     // opening (src/world/loading.ts, opening): the seconds, or null where none plays.
-    registry.tool('opening', (k: number | null, from: number = HELD_FROM): number | null => {
+    // Where his name is on the screen the lift it holds is the opening, however many have played: `short` asks
+    // for the short order, as a lift after the opening has it. A press, a key or a scroll ends a held opening as it
+    // ends a visitor's, and the page is then at rest with the clock still held.
+    const hold = (k: number | null, from: number = HELD_FROM, short = false): number | null => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       removeEventListener('animationend', arrived);
+      unwatch();
       lifted = true;
       unlock();
       if (k === null || still) {
@@ -185,27 +286,31 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       }
       // Begun again from its wait, so that everything that plays in the lift is at its own start when it is held,
       // and as a visitor has it where the page is: with his name, or part way down with the small block.
-      flushSync(() => { setLine(true); setGone(false); setState('wait'); setNamed(true); });
+      flushSync(() => { setLine(true); setGone(false); setState('wait'); setNamed(true); setPlays(false); });
       const on = here();
       root.current?.toggleAttribute('data-away', !on);
       flushSync(() => setAway(!on));
       void root.current?.offsetWidth;
       doc.style.setProperty('--open-at', `${k}s`);
       doc.style.setProperty('--open-run', 'paused');
-      flushSync(() => setState('lift'));
+      playing = on && !short && centre();
+      flushSync(() => { setPlays(playing); setState('lift'); });
       show(1);
       loading.cover(on);
       loading.show(from);
       clock.freeze(from + k);
       registry.freezeAll(from + k);
+      if (playing) { bar(); watch(); }
       return loading.opening();
-    });
+    };
+    registry.tool('opening', hold);
     const leave = (): void => {
       alive = false;
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       clearTimeout(late);
       removeEventListener('animationend', arrived);
+      unwatch();
       unlock();
       doc.style.removeProperty('--open-at');
       doc.style.removeProperty('--open-run');
@@ -251,16 +356,21 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       if (lifted) return;
       lifted = true;
       lifts.current = true;
+      // The opening plays at the first lift of the page's load, where his name is on the screen. Where his name
+      // is, is read while the page is still held: it is where it is after (lock, above).
+      playing = !still && !opened && !root.current?.hasAttribute('data-away') && centre();
       unlock();
       loading.show();
       if (still) { done(); return; }
       // At once, in this frame. Left to React's own turn, the lift waited for a message that a browser drawing
       // slow frames back to back did not deliver for twelve frames or more: the count stood at 100 and the page
       // stayed covered. Measured on a machine that draws in software, where a frame takes five seconds.
-      flushSync(() => setState('lift'));
-      // The order plays where his name is on the screen. The preloader stays until the last step is in.
+      flushSync(() => { setPlays(playing); setState('lift'); });
+      // The opening or the order plays where his name is on the screen. The preloader stays until the last step is
+      // in.
       addEventListener('animationend', arrived);
-      timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : WAIT.order) + WAIT.late);
+      timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : playing ? WAIT.opens : WAIT.order) + WAIT.late);
+      if (playing) { opened = true; bar(); pace(); watch(); }
     };
     const tick = (): void => {
       const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), age = now - from, s = loading.state();
@@ -296,7 +406,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     {/* data-name and data-away may already be on it when the component wakes: the words under it put them there.
         data-nosnippet: in the page's HTML its small block comes before his name's heading, and a search engine
         that writes a result's summary from a page's own words is told to leave it out. */}
-    <div ref={root} className={styles.loader} data-state={state} data-name={named ? '' : undefined} data-away={away ? '' : undefined} data-nosnippet="" role="progressbar" aria-label={word} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} suppressHydrationWarning>
+    <div ref={root} className={styles.loader} data-state={state} data-name={named ? '' : undefined} data-away={away ? '' : undefined} data-opens={plays ? '' : undefined} data-nosnippet="" role="progressbar" aria-label={word} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} suppressHydrationWarning>
       {/* Shown only where his name is not on the screen (data-away). In the page's HTML, so that it can be shown before the component wakes. */}
       <div className={styles.block}>
         <p className={styles.name}>{name}</p>
