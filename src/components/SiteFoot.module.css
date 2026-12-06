@@ -1,9 +1,10 @@
-/* The foot of a page. His name stands in the site's bronze, and the cursor's light falls on its letters as it
-   does on the rule over them. With the name, at the left, what he does and where he is, and at the right the
-   ways out of the site. Under a hairline the site's own links, the maker's line and the way back up. No box and
-   no band: a rule of copper that dies away to each side opens it, as the page's own rules do. On a phone, and on
-   the home page where the screen is too narrow for its board, the name is as wide as the foot. On every other
-   page a wider screen has it as a signature under the page, smaller than the page's own title (Dec 5, below). */
+/* The foot of a page. His name stands in worn metal, a little off the page, and the cursor's light falls on
+   its letters as it does on the rule over them. With the name, at the left, what he does and where he is, and
+   at the right the ways out of the site. Under a hairline the site's own links, the maker's line and the way
+   back up. No box and no band: a rule of copper that dies away to each side opens it, as the page's own rules
+   do. On a phone, and on the home page where the screen is too narrow for its board, the name is as wide as the
+   foot. On every other page a wider window has it as a signature under the page, smaller than the page's own
+   title, and from 1100 px wide half as wide as the foot (Dec 5, below). */
 .foot {
   --k: 0px;
   --w: min(78rem, 100% - 2 * var(--gut));
@@ -77,13 +78,23 @@
 
 /* The letters are filled as a metal takes light from above: near the palette's copper at their heads, its bronze
    through their middle, and at their feet a deeper bronze, seven parts of its bronze to three of its deep bronze
-   (src/config/palette.ts). Over that lies the cursor's light, the same pool the rule over the foot has (.light,
-   above), counted from the name's own left end and top (FootName.tsx). Under a finger nothing points and the
-   letters keep the bronze alone. An engine that cannot fill letters with a picture, or cannot mix two colors,
-   draws them in the palette's bronze. */
+   (src/config/palette.ts). Over that lies the wear (Dec 5): one picture as wide as the name and as tall as its
+   type, made from these very letters (scripts/foot-name.mjs), which FootName.tsx lays once it has come. Over
+   the wear lies the cursor's light, the same pool the rule over the foot has (.light, above), counted from the
+   name's own left end and top (FootName.tsx). Most of it brightens the metal under it, as light does a worn
+   face, and a third of it lies on top as the pale light itself, so the wear is still seen where the light is
+   strongest; an engine that cannot mix the layers so lays the whole pool on top, as it was. Under a finger
+   nothing points and the letters keep the metal alone. An engine that cannot fill letters with a picture, or
+   cannot mix two colors, draws them in the palette's bronze. The fill is on the letters' own box (.face), which
+   ends where the name ends: the name's own box is as wide as the room the foot gives it. */
+.face {
+  display: inline-block;
+}
+
 @supports ((-webkit-background-clip: text) or (background-clip: text)) and (color: color-mix(in srgb, red, blue)) {
-  .name {
-    background: radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), var(--pale), color-mix(in srgb, var(--copper-light) 78%, transparent) 30%, transparent 70%), linear-gradient(180deg, var(--copper) -20%, var(--bronze) 46%, color-mix(in srgb, var(--bronze) 70%, var(--bronze-deep)) 100%);
+  .face {
+    background: radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), color-mix(in srgb, var(--pale) 34%, transparent), color-mix(in srgb, var(--copper-light) 20%, transparent) 30%, transparent 70%), radial-gradient(34rem 22rem at var(--at-x, -100vw) var(--at-y, -100vh), var(--pale), color-mix(in srgb, var(--copper-light) 78%, transparent) 30%, transparent 70%), var(--wear, none) 0 0 / 100% 100% no-repeat, linear-gradient(180deg, var(--copper) -20%, var(--bronze) 46%, color-mix(in srgb, var(--bronze) 70%, var(--bronze-deep)) 100%);
+    background-blend-mode: normal, overlay, normal, normal;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -91,12 +102,101 @@
   }
 }
 
-/* Where a visitor's own colors are forced on the page the name is plain letters in the color they ask for. */
+/* The name stands off the page (Dec 5). What its letters throw on the page is the name drawn twice more under
+   them, in the tone the plates' shadows have (Plate.module.css): once close and nearly sharp, once further and
+   soft, each a little larger than the letters. They are made larger from where the light is, so each letter
+   throws away from the light, further the further it stands from it, and one that is under the light throws
+   straight down. The light is the cursor's, where FootName.tsx has written it, held to a box round the name so
+   that a light across the screen throws no further than one at the box's edge; with none written it stands
+   over the name's middle, three of the type's sizes up. A little of the throw is always downward, from the
+   room's own light. With reduced motion the light for this stands still over the name's middle.
+   The two are words the sheet writes from the name (data-name, FootName.tsx), in a part with no words of its
+   own, so nothing is read, found or copied twice. */
+.name {
+  --out: min(0.7em, var(--gut) - 1px);
+  position: relative;
+  isolation: isolate;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.shade::before,
+.shade::after {
+  content: attr(data-name);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: rgb(4, 3, 2);
+  transform-origin: clamp(-1em, var(--at-x, 3.9em), 8.85em) clamp(-5em, var(--at-y, -3em), 2em);
+}
+
+.shade::before {
+  opacity: 0.8;
+  filter: blur(0.15em);
+  transform: translateY(0.11em) scale(1.04);
+}
+
+.shade::after {
+  opacity: 0.78;
+  filter: blur(0.03em);
+  transform: translateY(0.05em) scale(1.013);
+}
+
+/* While the cursor's light can move them (FootName.tsx) each is kept as a picture and moved, not drawn again. */
+.name[data-lit] .shade::before,
+.name[data-lit] .shade::after {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shade::before,
+  .shade::after {
+    transform-origin: 3.9em -3em;
+  }
+}
+
+/* A shadow is not seen on a page as dark as this one. Behind the name the page is a shade lighter, bronze at
+   less than a fifth, dying away before the patch's edge, so what the letters throw can be told from the page.
+   The cursor's light falls on it as on the letters, a sixth as strong. To each side it reaches no further than
+   the room the page keeps at its edges (--out, on the name), so no screen is laid out wider for it. */
+.name::before {
+  content: '';
+  position: absolute;
+  inset: -0.85em calc(-1 * var(--out)) -0.75em;
+  z-index: -2;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  background: radial-gradient(34rem 22rem at calc(var(--at-x, -100vw) + var(--out)) calc(var(--at-y, -100vh) + 0.85em), color-mix(in srgb, var(--copper-light) 16%, transparent), transparent 70%), radial-gradient(closest-side, color-mix(in srgb, var(--bronze) 19%, transparent), color-mix(in srgb, var(--bronze) 9%, transparent) 55%, transparent);
+}
+
+/* From 480 px to under 1100 px wide the name is a signature at the left end of a row as wide as the foot. Its
+   box is drawn in to its letters there, so the lighter patch lies behind the letters and not beside them. */
+@media (min-width: 480px) and (max-width: 1099.98px) {
+  .foot:not([data-here='home'], [data-board]) .name {
+    justify-self: start;
+  }
+}
+
+/* Where a visitor's own colors are forced on the page the name is plain letters in the color they ask for, and
+   throws nothing. */
 @media (forced-colors: active) {
-  .name {
+  .face {
     background: none;
     -webkit-text-fill-color: currentColor;
     color: CanvasText;
+  }
+
+  .shade,
+  .name::before {
+    display: none;
   }
 }
 
@@ -334,13 +434,14 @@
 
 /* His name as a signature (Dec 5). As wide as the foot its type was 175 px on a screen 1728 px wide, three times
    a project's name at the head of its page, in a foot 436 px tall. On every page but the home page, whose foot
-   is the board's and is not changed here, a screen wider than a phone now has it at nine tenths of a project's
-   name (ProjectView.module.css). That is the smallest title the site has, under the one on the page of all his
-   work and under Contact's own, so the name is smaller than the title of the page it closes: 27.5 px at 480 px
-   wide, 31.5 at 700, 49.7 at 1728, where the home page's own is 49.7, and 61.6 at 2560. It grows and stops
-   growing as that title does, so from 480 px up a window made narrower never makes it larger. A phone, under
-   480 px, keeps the name as wide as its one column, as it was. A plain page has one line in place of a title
-   (src/app/plain.module.css), smaller than a project's name, and there the name is the larger of the two. */
+   is the board's and is not changed here, a window from 480 px to under 1100 px wide has it at nine tenths of a
+   project's name (ProjectView.module.css). That is the smallest title the site has, under the one on the page
+   of all his work and under Contact's own, so the name is smaller than the title of the page it closes: 27.5 px
+   at 480 px wide and 31.5 at 700. It grows and stops growing as that title does, so in those widths a window
+   made narrower never makes it larger. A phone, under 480 px, keeps the name as wide as its one column, as it
+   was. A plain page has one line in place of a title (src/app/plain.module.css), smaller than a project's
+   name, and there the name is the larger of the two. From 1100 px wide the name is half as wide as the foot
+   (below). */
 @media (min-width: 480px) {
   .foot:not([data-here='home'], [data-board]) .name {
     font-size: calc(0.905 * min(var(--step-4), 3.15rem));
@@ -372,11 +473,11 @@
   }
 }
 
-/* From 700 px wide, where the foot is no longer one column, it is drawn close round the smaller name, so that it
-   is one closing line and not a band with a line in it: the room over the name, between the name's row and the
-   hairline, and under the last line is a little under a third of its height (44 px of 137 on a screen 1728 px
-   wide). Under the last line it is never less than the room a screen keeps for itself at its lower edge. */
-@media (min-width: 700px) {
+/* From 700 px to under 1100 px wide, where the foot is no longer one column, it is drawn close round the smaller
+   name, so that it is one closing line and not a band with a line in it: the room over the name, between the
+   name's row and the hairline, and under the last line is a little under a third of its height. Under the last
+   line it is never less than the room a screen keeps for itself at its lower edge. */
+@media (min-width: 700px) and (max-width: 1099.98px) {
   .foot:not([data-here='home'], [data-board]) {
     --last: var(--space-3);
     padding: var(--space-4) 0 max(var(--space-2), env(safe-area-inset-bottom, 0px));
@@ -391,46 +492,42 @@
   }
 }
 
-/* From 1100 px wide the three stand in one row: his name, beside it what he does and where he is as two lines,
-   and at the right end the ways out of the site. The upper line starts at the row's top, which puts the heads of
-   its capitals level with the heads of the name's, and the lower line stands on the name's own line. The ways
-   out are level with the name's middle. On the page Contact has to itself the lower line is not said (above),
-   and the one line left stands level with the name's middle too. The hairline and the last line stay in the
-   row they have, and the two rows between are empty. */
+/* From 1100 px wide his name is half as wide as the foot (Dec 5, the size he chose of three): 87.4 px on a
+   screen 1728 px wide, in a foot 280 px tall. It stands at the left, level with the middle of what stands at
+   the right, one under the other and each to the right end: what he does, where he is, and at the lower end
+   the ways out of the site. The foot keeps the room it had round a name as wide as itself. On the page
+   Contact has to itself where he is is not said (above), and the other two stand where they do on any page.
+   The hairline and the last line stay in the row they have. */
 @media (min-width: 1100px) {
   .foot:not([data-here='home'], [data-board]) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: clamp(1.5rem, 2.4vw, 2.75rem);
   }
 
   .foot:not([data-here='home'], [data-board]) .name {
-    grid-area: 1 / 1;
-    align-self: baseline;
+    grid-area: 1 / 1 / span 3 / auto;
+    align-self: center;
+    font-size: calc(50cqw / 7.78);
   }
 
   .foot:not([data-here='home'], [data-board]) .role {
     grid-area: 1 / 2;
+    justify-self: end;
     align-self: start;
     margin-top: 0 !important;
   }
 
   .foot:not([data-here='home'], [data-board]) .based {
-    grid-area: 1 / 2;
-    align-self: baseline;
-    margin-top: 0 !important;
-  }
-
-  .foot[data-here='contact']:not([data-board]) .role {
-    align-self: center;
+    grid-area: 2 / 2;
+    justify-self: end;
+    align-self: start;
+    margin-top: var(--space-1) !important;
   }
 
   .foot:not([data-here='home'], [data-board]) .out {
-    grid-area: 1 / 3;
-    align-self: center;
-  }
-
-  .foot:not([data-here='home'], [data-board]) .base {
-    grid-column: 2 / -1;
+    grid-area: 3 / 2;
+    justify-self: end;
+    align-self: end;
   }
 }
 
