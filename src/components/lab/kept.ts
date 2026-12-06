@@ -24,9 +24,10 @@ export function keptIn(state: unknown, list: readonly { name: string }[]): numbe
 // else in the state is the router's and is handed back as it was. Null where the entry is right as it stands and
 // is not to be written: one that never held a category is never touched for the first.
 // Null too where the router has not marked the entry as its own (__NA). The browser makes such an entry for a link
-// within the page (the page's own "Skip to content"), and the router loads the whole page again when Back or
-// Forward comes to one that holds anything. So nothing is kept in it: a category picked there is not put back, as
-// before, and the page does not load again.
+// within the page that it follows itself, and the router loads the whole page again when Back or Forward comes to
+// one that holds anything. So nothing is kept in it: a category picked there is not put back, as before, and the
+// page does not load again. The page's own "Skip to content" was such a link. The page takes that press now and
+// makes the entry as the router marks one (../SiteNav.tsx), so a category picked after it is kept.
 export function keptOut(state: unknown, name: string | null): Record<string, unknown> | null {
   const { [KEPT]: was, ...rest } = (state && typeof state === 'object' ? state : {}) as Record<string, unknown>;
   if (!rest.__NA) return null;

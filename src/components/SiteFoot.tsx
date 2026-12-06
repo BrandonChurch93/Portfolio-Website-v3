@@ -16,7 +16,7 @@ import styles from './SiteFoot.module.css';
 // Hands the keyboard to a place in the page, as a browser does when it follows a link to that place: nothing there
 // is ringed, and the next Tab starts from it. The place can take the keyboard only for as long as it has it, so a
 // press of the pointer on it still gives it nothing and Tab does not stop on it.
-function land(place: HTMLElement | null) {
+export function land(place: HTMLElement | null) {
   if (!place || document.activeElement === place) return;
   const own = place.hasAttribute('tabindex'), ring = place.style.outline;
   const leave = () => {
