@@ -31,7 +31,9 @@ import styles from './Preloader.module.css';
 // (Preloader.module.css, its foot). It is one motion: nothing else has an entrance of its own or a time of its own.
 // His name does not move. A visitor who scrolls, presses a key or presses on the page ends it at once, with
 // everything in place, and so does a window that is hidden. It plays once in a page's load: a lift after it (the
-// home page come back to from another page of the site) is the short order.
+// home page come back to from another page of the site) is the short order. There the whole ground gives way at
+// once, and uncovers the rest of his words where they stand: they have no entrance of their own in either. Only
+// the city arrives by a step of its own, as the ground goes. It is ended as the opening is.
 // A browser with no WebGL2 (src/world/device.ts, webgl) has the short order at its first lift too. It draws every
 // frame with the processor, and there the opening kept a visitor's first scroll waiting. Measured Dec 6 on a
 // machine that draws in software, at 1728 by 1117 at 2, twelve openings each way: a turn of the wheel in the first
@@ -47,13 +49,13 @@ import styles from './Preloader.module.css';
 // In milliseconds: the least it is shown, so it never flickers on and off. The longest it waits. How long the page
 // is given to say what it is waiting for before nothing awaited counts as ready. How long it takes to lift: the
 // ground gives way over 700, and his words, which begin 120 after it, have arrived by 820 (Preloader.module.css).
-// How long where the first screen arrives in its order: the buttons, which come last, have arrived by 1200.
+// How long the short order is: the ground has gone by 450, and the city, which comes last, has arrived by 750.
 // How long the opening is, where it plays: its round has passed the far corner of the screen by 1650, and nothing
 // comes after it.
-// The preloader goes when the last to arrive says it has: the buttons in the order, the opening's own picture in
-// the opening. Those lengths, and `late` more, are the longest it stays where nothing says.
+// The preloader goes when the last to arrive says it has: the city in the short order, the opening's own picture
+// in the opening. Those lengths, and `late` more, are the longest it stays where nothing says.
 // The longest his name waits for its own letters before it is shown in whatever letters the browser has.
-const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 1250, opens: 1650, late: 1500, name: 3000 } as const;
+const WAIT = { least: 900, most: 15000, settle: 500, lift: 850, order: 800, opens: 1650, late: 1500, name: 3000 } as const;
 // How far the line may creep past what is really done, and how fast, as shares of the whole a second.
 const CREEP = { most: 0.07, pace: 0.02 } as const;
 // The site's clock at the moment the lift began, on a page held for a still (seconds).
@@ -66,10 +68,11 @@ const HELD_FROM = 2;
 // corner, and it ends with `clear` at `past` times the way to that corner, so nothing of it is left on the screen.
 // `side` is its own side in CSS pixels, at most, and `of` the share of the screen's shorter side it is on a phone.
 const OPEN = { clear: 0.18, half: 0.25, most: 0.7, past: 1.03, side: 480, of: 0.6 } as const;
-// What the opening tells his heading: where the picture stands in it, how large it is and how far it grows, and
-// where the screen is from it and how large, for the whole ground. Taken off again when the opening is over.
+// What a lift tells his heading where his name is on the screen: where the opening's picture stands in it, how
+// large it is and how far it grows, and where the screen is from it and how large, for the whole ground, which the
+// short order has too. Taken off again when the lift is over.
 const TOLD = ['size', 'x', 'y', 'from', 'to', 'left', 'top', 'wide', 'tall'] as const;
-// What a visitor does that ends the opening, and the keys that are no press of their own.
+// What a visitor does that ends the opening or the short order, and the keys that are no press of their own.
 const HAND = ['wheel', 'keydown', 'pointerdown', 'scroll'] as const;
 const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock'];
 // The steps of the opening, by the names the stylesheet plays them under.
@@ -78,10 +81,9 @@ const STEPS: string[] = [styles.open, styles.leave, styles.over, styles.rest, st
 let opened = false;
 
 // What the page gives its own words so that they open with the preloader: his words as a whole, his name, and
-// everything of them that arrives after it. And what it gives the rest of its first screen for the order it
-// arrives in at the lift (Preloader.module.css, its foot): the city, which is second after the sky, and of his
-// words the buttons, which are last.
-export const opens = { words: styles.words, name: styles.named, late: styles.late, city: styles.second, last: styles.last } as const;
+// everything of them that is not seen until the lift. And what it gives the city, which is second after the sky
+// and has an arrival of its own in the short order (Preloader.module.css, its foot).
+export const opens = { words: styles.words, name: styles.named, late: styles.late, city: styles.second } as const;
 
 // The line under his name is in the page only while a preloader is up: it is in the page's own HTML, inside his
 // heading, and goes with the preloader. Its word and its count are not text in the page, so his heading reads as
@@ -149,7 +151,7 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     const q = new URLSearchParams(location.search), asked = q.get('loader');
     const doc = document.documentElement;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0, timer = 0, late = 0, alive = true, lifted = false, locked = false, playing = false, top = 0;
+    let frame = 0, timer = 0, late = 0, alive = true, lifted = false, locked = false, playing = false, centred = false, top = 0;
     const was = { overflow: doc.style.overflow, pad: doc.style.paddingRight };
     // The page does not scroll under it. Where the scrollbar has room of its own beside the page (a mouse, a PC),
     // that room is kept as padding while the page is held: taken away and given back at the lift, it moved his
@@ -189,14 +191,15 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       const el = line.root, its = el?.parentElement?.getBoundingClientRect(), under = el?.getBoundingClientRect();
       return scrollY < PAGE_TOP && !!its && !!under && its.top >= 0 && under.bottom <= innerHeight && its.width > 0;
     };
-    // The preloader goes when the last of the lift has arrived, and the last is the buttons, with the order and
-    // without it (Preloader.module.css). The buttons say so themselves, as the fade they arrive by ends. A timer
-    // set at the lift could not know: what plays in the lift counts from the first frame drawn after it began,
-    // and on a machine late with that frame the timer came first and cut the last of the order short. A timer
-    // still stands behind the buttons, for a page that draws nothing while it lifts: it calls this with no event.
-    // In the opening the last to say so is the opening's own picture, which plays for the whole of its length.
+    // The preloader goes when the last of the lift has arrived, and the last says so itself, as the step it arrives
+    // by ends. In the opening it is the opening's own picture, which plays for the whole of its length. In the short
+    // order it is the city, and on a page opened part way down the rest of his words, which arrive together: in each
+    // nothing else arrives by that step (Preloader.module.css), so its first end is the last. A timer set at the
+    // lift could not know: what plays in the lift counts from the first frame drawn after it began, and on a
+    // machine late with that frame the timer came first and cut the last of the order short. A timer still stands
+    // behind them, for a page that draws nothing while it lifts: it calls this with no event.
     const arrived = (e?: AnimationEvent): void => {
-      if (e && !(playing ? e.animationName === styles.open : e.animationName === styles.arrive && e.target instanceof Element && e.target.classList.contains(styles.last))) return;
+      if (e && e.animationName !== (playing ? styles.open : styles.arrive)) return;
       removeEventListener('animationend', arrived);
       clearTimeout(timer);
       unwatch();
@@ -205,8 +208,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // Where the opening's picture stands and how far it grows: read where his name's own letters are, so the round
     // is about his name whatever the screen has made of the layout, and told to his heading, whose picture it is,
     // as its variables (TOLD). The screen is the preloader's own box, and the whole ground is told where that is
-    // from his heading, a pixel past it on every side. It answers whether the opening can play: his name is there
-    // to open round.
+    // from his heading, a pixel past it on every side: the short order has that ground and no picture. It answers
+    // whether his name is there to open round.
     const centre = (): boolean => {
       const el = root.current, host = line.root?.parentElement, text = host?.firstChild;
       if (!el || !host || !text) return false;
@@ -230,7 +233,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // press. Nothing is taken from the visitor: the scroll scrolls and the key does what it does. They are heard
     // before anything else on the page hears them, so whatever reads a place at a scroll reads it at rest. A window
     // that is hidden ends it too: come back to, the page is at rest. One that changes size has the picture put
-    // about his name again, where he now is.
+    // about his name again, where he now is. The short order is ended the same way, and for one reason more: its
+    // ground is his heading's own, and would go up the screen with a page that scrolled under it.
     const end = (e?: Event): void => {
       if (e?.type === 'resize') { centre(); return; }
       if (e?.type === 'scroll' && Math.abs(scrollY - top) < 1) return;
@@ -248,14 +252,15 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       addEventListener('resize', end);
       document.addEventListener('visibilitychange', end);
     };
-    // What his heading was told (TOLD) is taken off it with the listeners, whenever the opening is over: it is then
+    // What his heading was told (TOLD) is taken off it with the listeners, whenever the lift is over: it is then
     // as the page wrote it.
     const unwatch = (): void => {
       for (const n of HAND) removeEventListener(n, end, { capture: true });
       removeEventListener('resize', end);
       document.removeEventListener('visibilitychange', end);
       const host = line.root?.parentElement;
-      if (host && playing) {
+      if (host && centred) {
+        centred = false;
         for (const k of TOLD) host.style.removeProperty(`--open-${k}`);
         if (!host.getAttribute('style')) host.removeAttribute('style');
       }
@@ -283,8 +288,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
     // opening (src/world/loading.ts, opening): the seconds, or null where none plays.
     // Where his name is on the screen the lift it holds is the opening, however many have played: `short` asks
     // for the short order, as a lift after the opening has it, and a browser with no WebGL2 is held in it too.
-    // A press, a key or a scroll ends a held opening as it ends a visitor's, and the page is then at rest with the
-    // clock still held.
+    // A press, a key or a scroll ends a held opening or short order as it ends a visitor's, and the page is then at
+    // rest with the clock still held.
     const hold = (k: number | null, from: number = HELD_FROM, short = false): number | null => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -311,14 +316,15 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       void root.current?.offsetWidth;
       doc.style.setProperty('--open-at', `${k}s`);
       doc.style.setProperty('--open-run', 'paused');
-      playing = on && !short && webgl() && centre();
+      centred = on && centre();
+      playing = centred && !short && webgl();
       flushSync(() => { setPlays(playing); setState('lift'); });
       show(1);
       loading.cover(on);
       loading.show(from);
       clock.freeze(from + k);
       registry.freezeAll(from + k);
-      if (playing) watch();
+      if (centred) watch();
       return loading.opening();
     };
     registry.tool('opening', hold);
@@ -374,9 +380,11 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       if (lifted) return;
       lifted = true;
       lifts.current = true;
-      // The opening plays at the first lift of the page's load, where his name is on the screen and the browser
-      // has WebGL2. Where his name is, is read while the page is still held: it is where it is after (lock, above).
-      playing = !still && !opened && webgl() && !root.current?.hasAttribute('data-away') && centre();
+      // Where his name is on the screen the ground that gives way is his heading's own, and his heading is told
+      // where the screen is. The opening plays at the first such lift of the page's load, where the browser has
+      // WebGL2. Where his name is, is read while the page is still held: it is where it is after (lock, above).
+      centred = !still && !root.current?.hasAttribute('data-away') && centre();
+      playing = centred && !opened && webgl();
       unlock();
       loading.show();
       if (still) { done(); return; }
@@ -388,7 +396,8 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       // in.
       addEventListener('animationend', arrived);
       timer = window.setTimeout(arrived, (root.current?.hasAttribute('data-away') ? WAIT.lift : playing ? WAIT.opens : WAIT.order) + WAIT.late);
-      if (playing) { opened = true; pace(); watch(); }
+      if (playing) { opened = true; pace(); }
+      if (centred) watch();
     };
     const tick = (): void => {
       const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), age = now - from, s = loading.state();
