@@ -302,43 +302,98 @@
   font-size: 0.78em;
 }
 
-/* Under the pointer or the keyboard an arrow goes a little the way it points (Dec 7): a way out up and to the
-   right, the résumé's down, as its file comes, and the way back up, up. Each goes three tenths of its own size,
-   as the arrow at a card's foot does (WorkCard.module.css), in the time its link changes tone. --go is that
-   step. Under a finger nothing points, so there no arrow moves, and none moves for a visitor who has asked for
-   less motion (the block after these). The way back up's arrow is a box of its own so that it can be moved:
-   a way out's already is one, as a part of its link's row. */
+/* Under the pointer or the keyboard a thin copper line runs under a link's words, from their left end to their
+   right, where the arrow stands, and the arrow takes the light: it turns from copper to the palette's pale gold
+   and leans one pixel the way it points (Dec 7, a second time: the first motion sent each arrow 3 to 5 px its
+   way, which was too far). When the pointer leaves, the line goes on to the right and is gone, and the arrow is
+   as it was. The site's own links have no arrow and get the line alone.
+   The line is the mark Work draws under its lit word (.word in WorkLab.module.css): a border and not a ground,
+   which CSS snaps to whole screen pixels. It stands a third of a letter's height under the letters' feet,
+   counted from the middle of the words' box, so it stands there whatever the height of the row.
+   --go is the arrow's step. It is counted in pixels and not in the arrow's own size, so that at rest and under
+   the pointer the arrow stands on whole pixels of a screen that has one or two to a CSS pixel.
+   Under a finger nothing points, so there no line is drawn and no arrow leans. A visitor who has asked for less
+   motion gets the line whole and the lit arrow at once, and no lean (the block after these). The way back up's
+   arrow is a box of its own so that it can lean, and has its tone at rest written out so that it changes on its
+   own clock: a way out's already is such a box, as a part of its link's row. */
+.word {
+  position: relative;
+}
+
+.word::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + 0.66em);
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--copper-light);
+  scale: 0 1;
+  transform-origin: 100% 50%;
+  transition: scale 0.3s var(--ease-settle);
+  pointer-events: none;
+}
+
+/* As wide as the letters: the spacing after the last one is left out. */
+:is(.site a, .top) .word::after {
+  right: var(--track-label);
+}
+
 .arrow {
-  --go: 0.21em -0.21em;
+  --go: 1px -1px;
 }
 
 .arrow[data-way='down'] {
-  --go: 0 0.3em;
+  --go: 0 1px;
 }
 
 .up {
-  --go: 0 -0.3em;
+  --go: 0 -1px;
   display: inline-block;
+  color: var(--text-2);
 }
 
 .arrow,
 .up {
-  transition: translate var(--dur-1) var(--ease-settle);
+  transition: translate 0.3s var(--ease-settle), color 0.3s var(--ease-settle);
 }
 
 @media (hover: hover) {
+  .group a:hover .word::after,
+  .top:hover .word::after {
+    scale: 1 1;
+    transform-origin: 0 50%;
+    transition-duration: 0.36s;
+  }
+
   .out a:hover .arrow,
   .top:hover .up {
     translate: var(--go);
+    color: var(--pale);
+    transition-delay: 0.14s;
   }
+}
+
+.group a:focus-visible .word::after,
+.top:focus-visible .word::after {
+  scale: 1 1;
+  transform-origin: 0 50%;
+  transition-duration: 0.36s;
 }
 
 .out a:focus-visible .arrow,
 .top:focus-visible .up {
   translate: var(--go);
+  color: var(--pale);
+  transition-delay: 0.14s;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .word::after,
+  .arrow,
+  .up {
+    transition: none;
+  }
+
   .out a:hover .arrow,
   .out a:focus-visible .arrow,
   .top:hover .up,
