@@ -10,7 +10,7 @@
   background: var(--bg);
 }
 
-/* On a screen wide enough for the board, under a mouse, the stretch is longer than that (Dec 6). The home page's
+/* On a screen wide enough for the board, mouse or finger, the stretch is longer than that (Dec 6). The home page's
    foot is there the one every page has (SiteFoot.module.css), 234 px tall and more, and the light the landing
    throws reaches further under the foot's rule than 9 rem. A stretch that ends inside that light leaves a level
    step across the foot, through the letters of his name: up to 7 steps of 255 with the stretch as it was. At
@@ -22,9 +22,10 @@
    canvas is held to the foot of this block, and a whole 4 px keeps it on the same pixels of the screen as
    before at every scale a screen is set to (1, 1.25, 1.5, 2). The stream lands on the same spot, and only its
    dither, which rides with the canvas, and a few pixels on shards' edges differ. A browser too old to round a
-   length (before 2024) takes the 14 rem as they are. Until Dec 6 the foot was one row there, shorter than
-   9 rem, and the stretch was cut down to that row's height (Nov 28). Under a finger, and in a window narrower
-   than the board is laid out for, the stretch stays 9 rem.
+   length (before 2024) takes the 14 rem as they are. Until Dec 6 the foot was one row there under a mouse,
+   shorter than 9 rem, and the stretch was cut down to that row's height (Nov 28). Under a finger the foot was
+   taller than 9 rem, and the stretch ended inside the light, with the same step. In a window narrower than
+   the board is laid out for, the stretch stays 9 rem.
    A reader who has set the browser's own type larger than 16 px makes a rem larger, and the foot does not grow
    as fast: his name's size follows the window. 14 rem would then pass the foot's end (by 29 px at 20 px type
    in a window 1100 px wide, by 44 px at 24 px), and the page would run on under the foot's last line. So the
@@ -32,7 +33,7 @@
    apart at 16 px, so the stretch there is what the 14 rem alone would make it, to the last part of a pixel.
    --at-16 is the root's size as tokens.css makes it (--root), with 16 px written for each rem: a change to
    that sum is a change to this one. */
-@media (min-width: 1100px) and (pointer: fine) {
+@media (min-width: 1100px) {
   .page {
     --at-16: clamp(16px, calc(0.5vw + 8.8px), 28px);
     --spill: min(14rem, calc(14 * var(--at-16) + 4px));
@@ -43,7 +44,7 @@
    fails only where the sum is used: the page would then have no stretch at all. So the rounded sum is asked
    for only where rounding is known. */
 @supports (width: round(down, 1px, 4px)) {
-  @media (min-width: 1100px) and (pointer: fine) {
+  @media (min-width: 1100px) {
     .page {
       --spill: calc(9rem + round(down, min(5rem, calc(14 * var(--at-16) + 4px - 9rem)), 4px));
     }
