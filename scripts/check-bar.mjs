@@ -16,7 +16,12 @@
 //   page a visitor is on or takes a press of its own;
 //   when a link other than his name on the home page is marked as that page or carries a page up;
 //   when the bar's sheet (SiteNav.module.css) has a rule for a thing marked as the page a visitor is on that
-//   nothing in the bar wears.
+//   nothing in the bar wears;
+//   when the sheet calls the bar back, while it is away, for anything but the keyboard's focus in it, or no longer
+//   holds it there while one of its links is pressed, or holds it for anything else;
+//   when the band the bar stands on part way down a page (the sheet's .ground) is not solid, or does not take the
+//   pointer, in state shown or where the bar is called back or held, or is there anywhere else, or state shown has
+//   no rule for it that a browser without :has() can read.
 //
 // It opens no browser: what a page draws, and where a press leads, are measured on a built site.
 //
@@ -113,6 +118,44 @@ const sheet = read(SHEET).replace(/\/\*[\s\S]*?\*\//g, '');
 const marked = [...sheet.matchAll(/([^\s,{}>+~]*)\[aria-current\b[^\]]*\][^\s,{>+~]*/g)].map(([all, before]) => ({ all, classes: [...before.matchAll(/\.([\w-]+)/g)].map(([, cls]) => cls) }));
 const bare = marked.filter(({ classes }) => !lines.some((l) => /\baria-current=/.test(l) && classes.every((cls) => new RegExp(`\\bstyles\\.${cls}\\b`).test(l)))).map(({ all }) => all);
 check('the bar\'s sheet has no rule for a thing marked as the page a visitor is on that nothing in the bar wears', bare.length === 0, `${few(bare)} in ${SHEET}`);
+
+// The band (.ground). Part way down a page the bar is seen in two cases: in state shown, once the page is scrolled
+// up, and in state away while the keyboard's focus is in it, where the sheet calls it back. In both it has to stand
+// on its band, solid and taking the pointer. Until Dec 6 the band was there in state shown alone: called back by
+// the keyboard the bar had no ground, the page's own words read through it, and a press between its links reached
+// what lay under it. By itself the band is clear, so at the top of a page there is none: none on the night sky.
+// Until Dec 6 any focus in the bar called it back (:focus-within), and the focus a press of the pointer leaves on
+// his name, on the home page, kept it lying over the page all the way down. Now it is the keyboard's focus alone,
+// read with :has(). A browser that cannot read :has() drops, whole, a rule that names it: so state shown keeps a
+// rule for the band that names none, or such a browser would lose the band there too.
+// Called back by the keyboard's focus alone, the bar would let go the moment one of its links is pressed with
+// the pointer: the press takes the focus from the keyboard, and the link would be gone from under the pointer
+// before the button came up, so the press would lead nowhere. So the bar is held, on its band, while a link of
+// it is pressed, and for nothing else: once the button is up nothing is pressed, and nothing holds the bar.
+const AWAY = '.nav[data-state=\'away\']', SHOWN = '.nav[data-state=\'shown\']', KEYS = `${AWAY}:has(:focus-visible)`, HELD = `${AWAY}:has(a:active)`;
+const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, names, body]) => ({ names: names.split(/,(?![^([]*[)\]])/).map((n) => n.replace(/\s+/g, ' ').trim()), body }));
+const sets = (body, what, to) => new RegExp(`(^|[;\\s])${what}\\s*:\\s*${to}\\s*(;|$)`).test(body);
+const solid = (body) => sets(body, 'opacity', '1') && sets(body, 'pointer-events', 'auto');
+// Where the sheet calls the bar back while it is away, or holds it: a rule that draws it again (opacity: 1) for the
+// bar itself in that state and something more, as :has(:focus-visible).
+const called = [...new Set(rules.filter(({ body }) => sets(body, 'opacity', '1')).flatMap(({ names }) => names).filter((n) => n.startsWith(AWAY) && n.length > AWAY.length && !/\s/.test(n)))];
+const band = rules.filter(({ names }) => names.some((n) => /(^|\s)\.ground$/.test(n)));
+const there = band.filter(({ body }) => solid(body)).flatMap(({ names }) => names);
+const want = [`${SHOWN} .ground`, ...called.map((n) => `${n} .ground`)];
+// The band by itself: clear, and it takes no pointer.
+const clear = ({ names, body }) => same(names, ['.ground']) && sets(body, 'opacity', '0') && (!/(^|[;\s])pointer-events\s*:/.test(body) || sets(body, 'pointer-events', 'none'));
+const other = band.filter((rule) => !solid(rule.body) && /(^|[;\s])(opacity|pointer-events)\s*:/.test(rule.body) && !clear(rule));
+const lost = [
+  [called.includes(KEYS), `the sheet no longer calls the bar back, while it is away, for the keyboard's focus in it (${KEYS})`],
+  [called.includes(HELD), `the bar is no longer held while one of its links is pressed (${HELD})`],
+  [called.every((n) => n === KEYS || n === HELD), `the bar is called back for something other than the keyboard's focus in it (${KEYS}) or a press on one of its links (${HELD}): ${few(called.filter((n) => n !== KEYS && n !== HELD))}`],
+  [want.every((n) => there.includes(n)), `not solid, or not taking the pointer: ${few(want.filter((n) => !there.includes(n)))}`],
+  [there.every((n) => want.includes(n)), `the band is there elsewhere: ${few(there.filter((n) => !want.includes(n)))}`],
+  [band.some(({ names, body }) => solid(body) && names.includes(`${SHOWN} .ground`) && !names.some((n) => n.includes(':has('))), 'state shown has no rule for the band that a browser without :has() can read'],
+  [band.some(clear), 'the band is not clear by itself (.ground, opacity: 0)'],
+  [other.length === 0, `another rule sets the band's opacity or its pointer: ${few(other.map(({ names }) => names.join(', ')))}`],
+].filter(([ok]) => !ok).map(([, what]) => what);
+check('the bar is called back by the keyboard\'s focus, held while a link of it is pressed, and by nothing else, and the band it stands on part way down a page is solid and takes the pointer in state shown and where the bar is called back or held, and is there nowhere else', lost.length === 0, `${few(lost)} in ${SHEET}`);
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
