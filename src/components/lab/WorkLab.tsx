@@ -5,25 +5,37 @@ import { ALL_WORK, categories, standIns } from '../../content/work';
 import { mountStream } from '../../stream/stream';
 import { mountSwap, type Swap } from '../../stream/surge';
 import type { Hub } from '../../whole/hub';
+import { keptIn, keptOut } from './kept';
 import { Shell } from './Shell';
 import { MetalButton } from '../MetalButton';
 import { WorkCard } from '../WorkCard';
 import styles from './WorkLab.module.css';
 
 const ROWS = [0, 1];
+// The category this page's entry in the browser's history holds (./kept.ts), by its place on the bar, and the first
+// where it holds none. And the entry written when another is picked: one that already says so is left as it is. A
+// browser that refuses either keeps nothing, and Back shows the first category as it did.
+const left = (): number => { try { return keptIn(history.state, categories); } catch { return 0; } };
+const keep = (index: number): void => {
+  try {
+    if (left() === index) return;
+    const state = keptOut(history.state, index ? categories[index].name : null);
+    if (state) history.replaceState(state, '');
+  } catch { /* nothing is kept */ }
+};
 
 // The stream through the Work section, on a page of its own: the title, the category bar, four project cards in two
 // rows, a sun stone beside each side, a rail under the grid with a finial on each outer end, and the button. The
 // stream plans its route from where these are on the page, draws the stones and the rail itself, and lays its light
 // on the cards.
 // The category bar works. Every category's cards are on the page, one set over another in each row, and only one
-// set shows. Picking a category knocks the bar, and a surge runs down the stream from it: each card lets go as the
-// surge reaches it, the new one comes up, and the stream strikes it as it seats (src/stream/surge.ts).
+// set shows. Picking a category knocks the bar and changes every card at once, each in its place. A surge runs down
+// the stream from the bar, and the stream strikes each card it is on as the surge passes (src/stream/surge.ts).
 // A card the stream is not on is asleep: a blank, an engine turned dial with none of the card on it (src/metal/dial.ts).
 // A band of light crosses it to wake it when the stream strikes it, and runs back when the stream draws back above it
 // (src/metal/wake.ts). A row the stream is not on does nothing when a category is picked. All of that only with the
 // blanks on (BLANKS in src/config/site.ts, or ?blanks=1): off, every card shows from the start, and a card the stream
-// is not on changes by a plain fade in its row's turn.
+// is not on changes with the others and is not struck.
 // The bar shows each category that holds a project, and every card is a real project (BAR in
 // src/content/work.ts). A project may stand in more than one category, and so be on the page more than once, in
 // one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
@@ -31,6 +43,16 @@ const ROWS = [0, 1];
 // The category bar's look and the button are stand ins. ?ui=0 hides the label.
 // On a page with more sections than this one (hub), it lays itself out and hands the hub its things, and the hub
 // mounts the one stream for all of them.
+// The browser's Back, Forward and a reload show the category a visitor left, which is kept as it is picked. It is
+// put back by the same pick a press on the bar makes, as the page wakes and before the stream is handed its
+// things: the preloader is still over the page, no stream is there for a surge to run down, and the cards change
+// as they do at any press that finds none. Where the page stands is the browser's to put back, as it was.
+// A category with fewer cards than the four places is not put back, and Back shows the first as it did. The
+// stream plans its route round the cards that show, and round an empty place it goes a little wider. A press
+// leaves the route as it was planned before it, so a page that woke with such a category showing would have
+// another route than the press gave.
+// Only a page with the hub keeps a category: that is the page the preloader is over. This section on a page of
+// its own has none, and is as it was.
 // under says the hero stands over it there, so it keeps only the room the stream needs to fall from the city.
 export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
   const page = useRef<HTMLElement>(null);
@@ -52,6 +74,8 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
     const sets = categories.map((_, cat) => rows.flatMap((_row, r) => all('article', layers[r][cat])));
     const cards = mountSwap({ bar: bar.current, rows, layers, cards: sets });
     swap.current = cards;
+    const was = hub ? left() : 0;
+    if (was && categories[was].items.length >= ROWS.length * 2) pick(was);
     const parts = { title: title.current, work: { bar: bar.current, rows, sets, swap: cards, posts: all('[data-part="stone"]'), rail: rail.current, button: button.current } };
     const mounted = hub ? hub.work(parts) : mountStream(page.current, parts).dispose;
     return () => { swap.current = null; mounted(); cards.dispose(); };
@@ -60,6 +84,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
   const pick = (index: number) => {
     setCategory(index);
     swap.current?.press(index);
+    if (hub) keep(index);
   };
 
   return (

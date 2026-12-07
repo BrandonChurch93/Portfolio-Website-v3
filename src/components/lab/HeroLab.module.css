@@ -85,6 +85,41 @@
   pointer-events: none;
 }
 
+/* The sky goes by a touch slower than the land as the page is scrolled (LAG.sky in src/hero/board.ts): on a desktop,
+   where the browser can tie a movement to the scroll, what the sky's box holds and the block of stars beside it
+   each hang back by that share of the way the page has gone. One transform each, on what is already drawn: nothing
+   in the sky is drawn again for it. It is what the box holds that is moved (the sky's canvas, and over a sky kept
+   as a picture its meteors and twinkles) and not the box, since each is added to the page as light and a box that
+   is moved would keep that light to itself. At the top of the page nothing has moved. Where the browser cannot tie
+   a movement to the scroll the sky goes by with the page. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+    .board[data-lag] .sky > *,
+    .board[data-lag] .beside {
+      animation: lags linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+
+    @keyframes lags {
+      from {
+        translate: 0 calc(var(--sky-lag) * -100vh);
+      }
+
+      to {
+        translate: 0 calc(var(--sky-lag) * 100%);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board[data-lag] .sky > *,
+  .board[data-lag] .beside {
+    animation: none;
+  }
+}
+
 /* On a screen wider than the board (2400 px) the sky's canvas ends at the board's sides, and the band of far stars
    was cut there by a straight line with flat black beside it. There its sides fade into the ground. The screen it
    begins at and the 9% are in src/hero/sky/sides.ts as well. */
@@ -368,6 +403,31 @@
     height: auto;
     margin-left: auto;
     float: right;
+  }
+
+  /* The picture begins part way down the bar (the box's top, above) and its dust cloud runs off its own top, so
+     the cloud ended on a level line just under his name in the bar (a phone, with 3D and without). The page's own
+     ground is laid over the picture's top and thins to nothing over 0.052 of the picture's height (36 px on a
+     phone), as the top of the world's picture gives way below, and only where the cloud is: the cloud meets the
+     top from about 0.1 to 0.55 of the way across the picture, so the shape runs from 0.068 to 0.6 of the way
+     across (0.532 of 2200 px by 0.052 of 2800) and a mask of its own lets its two ends go, up to 0.1 and from
+     0.545. Left of 0.068 and right of 0.6 the picture is whole to its top, so the bright stars under the bar and
+     the moon are as they were: given way the whole way across, those stars were dimmed with the cloud.
+     It is the ground laid over the picture and not a mask on the picture: masked, the whole picture went
+     through a layer of its own every time it was drawn, and here only this strip does. It is one part and not
+     three laid side by side: parts that meet part way through a pixel left a thin upright line at some widths.
+     A browser with no aspect-ratio gives it no height and shows the picture as it was. The numbers are this
+     picture's own, and a new picture needs them read again. */
+  .night::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: calc(max(100%, 34rem) * 0.4);
+    width: calc(max(100%, 34rem) * 0.532);
+    aspect-ratio: 1170.4 / 145.6;
+    background: linear-gradient(var(--bg), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6.015%, #000 89.662%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6.015%, #000 89.662%, transparent);
   }
 
   /* The first screen holds the whole city and ends at the land's front edge, on every narrow screen, and the tear

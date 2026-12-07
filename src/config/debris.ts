@@ -15,5 +15,7 @@ export type RockName = keyof typeof ROCKS;
 
 // One piece in a field: which, where its middle is as shares of the field's width and height, how wide it is as a
 // share of the field's width, how far it is turned, in degrees, and how far off it hangs, 0 to 1: a far piece is
-// dimmer, sways less and is passed more slowly as the page scrolls.
-export interface Adrift { rock: RockName; x: number; y: number; w: number; turn?: number; far?: number; flip?: boolean }
+// dimmer, sways less and is passed more slowly as the page scrolls. `pace` is how fast it goes by against the page
+// (1 is the page's own pace, more is nearer): without one it follows from how far off the piece hangs, a little
+// either side of the page's.
+export interface Adrift { rock: RockName; x: number; y: number; w: number; turn?: number; far?: number; flip?: boolean; pace?: number }

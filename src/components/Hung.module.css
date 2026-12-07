@@ -1,0 +1,128 @@
+/* The planet's pieces down the home page (Hung.tsx, src/config/hung.ts). Nothing here takes the pointer. */
+.hung {
+  --u: calc(min(100vw, 2400px) / 1460);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  display: none;
+  pointer-events: none;
+  /* When the page's layout changes a browser may hold the page to a box that is on the screen. Never to a piece:
+     its pass moves it as the page scrolls, and Firefox then scrolls the page by as far as the piece has moved. */
+  overflow-anchor: none;
+}
+
+/* A screen wide enough for the board. */
+@media (min-width: 1100px) {
+  .hung {
+    display: block;
+  }
+}
+
+/* Both halves lie over the page and under the stream's drawing (3), so no piece can stand between the stream and
+   the eye. A piece that moves is a picture the browser keeps by itself, and whatever of the page is drawn over
+   such a picture has to be kept by itself too: were the far half under the page, as it was, that would be the
+   whole page, in one picture as tall as the page. So nothing of the page is drawn over a piece, and every piece
+   hangs where the page is empty at every step of its pass. And neither half has a height of its own: its pieces
+   hang from its top edge, down the page. A half as tall as the page was itself kept as a picture as tall as the
+   page, over whatever moved beneath it. */
+.hung {
+  z-index: 2;
+}
+
+/* A piece's box is where it rests, and has nothing of its own to show: only its picture is ever seen. A box that
+   is shown is a thing the browser keeps to be pressed, apart from the page, for every piece near the window. */
+.piece {
+  position: absolute;
+  left: calc(50% + var(--u) * var(--x));
+  top: calc(var(--at) + var(--u) * var(--y));
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  visibility: hidden;
+}
+
+.piece[data-at='work'] {
+  --at: var(--at-work, 0px);
+}
+
+.piece[data-at='skills'] {
+  --at: var(--at-skills, 0px);
+}
+
+.piece[data-at='contact'] {
+  --at: var(--at-contact, 0px);
+}
+
+/* A near piece beside a section needs a margin wide enough to stand clear of it (`side` in src/config/hung.ts). */
+@media (max-width: 1279.98px) {
+  .piece[data-side] {
+    display: none;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) is given no pieces: Hung.tsx hangs none there and asks for none
+   of their pictures, and the page is as it was before them. This keeps the two halves out of such a page should
+   the mark ever come after they were hung. */
+:global(html[data-plain]) .hung {
+  display: none;
+}
+
+/* The deeper a piece hangs the fainter it is. A near one keeps its picture's own light, which is dark with a warm
+   rim: nothing is laid over it and nothing is worked out for it again as it moves. A piece is not shown, and is no
+   picture the browser keeps, until it is within reach of the window (data-near, passing.ts: from a third to six
+   tenths of a screen off, by its pace): it is out of sight for all of that way. */
+.piece img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  scale: var(--flip) 1;
+  rotate: var(--turn);
+  opacity: var(--dim);
+  visibility: hidden;
+}
+
+.piece[data-near] img {
+  visibility: visible;
+}
+
+/* Passed at the depth's own pace. The piece is where it rests when it is in the middle of the screen, and from one
+   edge of the screen to the other it gains or loses `--lag` of the way the page has gone. Its pass runs from three
+   tenths of a screen before its box comes in to three tenths after it has gone, so the slowest piece is already at
+   its pace when it comes into sight and still at it when it leaves: 80vh is half of that way. The picture is what
+   moves, and its box stays where it rests for the observer to go by. Where the browser cannot tie a movement to
+   the scroll a listener writes `--pass` (passing.ts), the same sum, and the half carries its mark. */
+@supports (animation-timeline: view(block -20%)) {
+  .piece[data-near] img {
+    animation: pass linear both;
+    animation-timeline: view(block -30%);
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes pass {
+    from {
+      translate: 0 calc(var(--lag) * 80vh);
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * -80vh);
+    }
+  }
+}
+
+.hung[data-passing] .piece img {
+  animation: none;
+}
+
+.hung[data-passing] .piece[data-near] img {
+  translate: 0 var(--pass, 0px);
+  will-change: translate;
+}
+
+/* With reduced motion nothing slides and nothing is watched for: every piece is there, where it rests. */
+@media (prefers-reduced-motion: reduce) {
+  .piece img {
+    animation: none;
+    visibility: visible;
+  }
+}

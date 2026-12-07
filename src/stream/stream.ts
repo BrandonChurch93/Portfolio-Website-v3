@@ -159,6 +159,8 @@ interface Card {
   watch: number;
   // The landings that are on its place.
   landings: number[];
+  // How the surge's knock stands written on it.
+  knock: string;
 }
 // One side's stops, as distances along it: where it rests on the bar, where it lands on the first row's card and
 // where it leaves that card's top, the stone, the point on the second row's card, the rail, and where the two sides
@@ -353,6 +355,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   let table: (Card | null)[][] = [];
   let rows: { top: number; tall: number }[] = [];
   let sides: (Side | null)[] = [null, null];
+  // Work's own section, and where its corner stands from the stream's: a strike is told from it (tell).
+  let section: HTMLElement | null = null;
+  const sectionAt = [0, 0];
+  // A card that stood knocked when the page is laid out again, or when the stream goes, is put back where it stands.
+  const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.turned.style.translate = ''; } };
   // What the stream draws that can move when a row changes height or the bar is knocked, as it was planned.
   let base: { reliefs: CardShape[]; posts: PostShape[]; rails: RailShape[]; bars: Bar[] } | null = null;
   // How much taller each row is this frame than it was planned, what the swap says is happening, and the last of
@@ -434,7 +441,10 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     const cardBox: Box = opts.card ? boxOf(opts.card) : ink;
     const bottom = hostH + 260 * unit;
     const W = opts.work;
+    unknock();
     cards = []; table = []; rows = []; sides = [null, null]; base = null; handed = -1;
+    section = W ? W.bar.closest('section') : null;
+    if (section) { const b = boxOf(section); sectionAt[0] = b.l; sectionAt[1] = b.t; }
     if (W) {
       const posts = W.posts.filter(shown).map((el) => { const b = boxOf(el); return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2, r: (b.r - b.l) / 2 }; });
       rows = W.rows.map((el) => { const b = boxOf(el); return { top: b.t, tall: b.b - b.t }; });
@@ -447,7 +457,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         const k = el.offsetWidth / CARD.width;
         const c: Card = {
           host: plate, turned: plate.parentElement, wipe: new Float32Array(3), veil: '', sound: false, cat, slot, row, l: rowLeft[row] + layer.offsetLeft + el.offsetLeft, off: layer.offsetTop + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: CARD.radius * k,
-          shape: { x: 0, y: 0, hw: 0, hh: 0, r: 0 }, inset: 1.5 * k, deep: parseFloat(getComputedStyle(el).perspective) || 1e6, baked: -1, bake: '', win: [0, 0, 1, 1], frame: 0, rim: 0, scale: 1, watch: 0, landings: [],
+          shape: { x: 0, y: 0, hw: 0, hh: 0, r: 0 }, inset: 1.5 * k, deep: parseFloat(getComputedStyle(el).perspective) || 1e6, baked: -1, bake: '', win: [0, 0, 1, 1], frame: 0, rim: 0, scale: 1, watch: 0, landings: [], knock: '',
         };
         cards.push(c);
         return c;
@@ -539,7 +549,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     populate();
     const points = route.branches[0].n + route.branches[1].n + 8 + (planned?.falls?.length ?? 0) * (FALL.steps + 1);
     core = new Float32Array(points * 2 * CORE_FLOATS);
-    streaks = new Float32Array((budget.sparks * 12 + (sim?.maxForks ?? 40) * 60 * 6 + 220 * 12 + 120 + route.landings.length * 18) * STREAK_FLOATS);
+    streaks = new Float32Array((budget.sparks * 12 + (sim?.maxForks ?? 40) * 60 * 6 + 220 * 12 + 120 + route.landings.length * 18 + route.landings.filter((L) => L.bolt).length * (12 + S.work.strike.rays[0] * 6)) * STREAK_FLOATS);
     host.dataset.stream = made || opts.plan ? 'on' : 'off';
     settled = '';
     if (opts.hold && !W) {
@@ -630,6 +640,62 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     if (sound !== c.sound) { c.sound = sound; card.toggleAttribute('data-asleep', sound); }
   };
 
+  // A strike on the bolt is told to the page: one event from Work's own section for each, which says which stop was
+  // struck (a card's top, a stone, a card's side), on which side, where from the section's corner, and how hard
+  // against a leading end at full pace. What stands behind the cards may take its light from it. A frame's strikes
+  // are gathered as the stream steps and sent when its picture has been drawn, so nothing that listens stands
+  // inside the stream's own frame. A side sends no more than one in a while (every), however fast the scroll, and
+  // the strike itself is never thinned for it. The stream writes nothing to the page for it. A frame held still
+  // tells nothing, and nor does a page with less motion, where nothing strikes.
+  const fresh: number[] = [];
+  const toldAt = [-100, -100];
+  const gather = (since: number): void => {
+    if (!sim || !route || !section) return;
+    for (let i = 0; i < route.landings.length; i++) if (route.landings[i].bolt && sim.hitAt[i] > since) fresh.push(i);
+  };
+  const tell = (): void => {
+    if (!fresh.length) return;
+    if (sim && route && section) for (const i of fresh) {
+      const L = route.landings[i], gap = sim.hitAt[i] - toldAt[L.side];
+      if (gap >= 0 && gap < S.work.strike.every) continue;
+      toldAt[L.side] = sim.hitAt[i];
+      const hard = Math.round(Math.max(0, Math.min(1, (sim.hit[i] / L.force - 0.4) / 0.6)) * 1000) / 1000;
+      section.dispatchEvent(new CustomEvent('streamstrike', { detail: { stop: L.kind === 'land' ? 'top' : L.kind === 'post' ? 'stone' : 'side', side: L.side, x: L.x - sectionAt[0], y: L.y - sectionAt[1], hard } }));
+    }
+    fresh.length = 0;
+  };
+
+  // A card the surge has just struck is knocked a little away from where the stream landed on it, and is back in a
+  // moment. Only a surge does it, which strikes a card that stands whole, and only on the bolt; a strike by the
+  // scroll moves nothing, and nor does anything for a visitor who asked for less motion. It is written on the
+  // element the pointer turns, which is a layer already and which the change of category never moves, and it is
+  // written when the frame's picture has been drawn (writeKnocks): the cards' styles are read as the cards are stepped,
+  // and a style written among those readings would be worked out again inside the stream's frame.
+  const knocked = [0, 0];
+  const unwritten: Card[] = [];
+  const writeKnocks = (): void => { for (const c of unwritten) c.turned.style.translate = c.knock; unwritten.length = 0; };
+  const knockOf = (c: Card, there: boolean): void => {
+    let far = 0, face = 0;
+    if (there && sim && route && !still && opts.work) {
+      const K = S.work.strike.knock;
+      // The strikes stand in the order of their times: only the last few can still be moving a card.
+      for (let E = opts.work.swap.strikes(), n = E.length - 1; n >= 0; n--) {
+        const e = E[n], v = sim.time - e.t, i = e.loose === 1 ? sides[e.side]?.hit[e.stop] : undefined;
+        if (v >= K[2]) break;
+        if (i === undefined || v <= 0 || !route.landings[i].bolt || !c.landings.includes(i) || sim.hitAt[i] < e.t - 0.02) continue;
+        // Out fast and back slowly, never past where it stands, and whole again by the end.
+        const d = K[0] * unit * e.hard * (v / K[1]) * Math.exp(1 - v / K[1]) * Math.min(1, (K[2] - v) / (0.2 * K[2]));
+        if (d > far) { far = d; face = route.landings[i].face; }
+      }
+    }
+    // It moves by whole pixels of the screen, so its words are as sharp in every frame as they are at rest.
+    const g = devicePixelRatio || 1;
+    knocked[0] = Math.round(-Math.cos(face) * far * g) / g + 0;
+    knocked[1] = Math.round(-Math.sin(face) * far * g) / g + 0;
+    const put = knocked[0] || knocked[1] ? `${knocked[0]}px ${knocked[1]}px` : '';
+    if (put !== c.knock) { c.knock = put; unwritten.push(c); }
+  };
+
   // ---- the project cards as they stand this frame
   const platesNow = (): PlateCard[] => {
     bent.length = 0;
@@ -644,10 +710,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const c = table[show.cat]?.[show.slot];
       if (!c) continue;
       seen.add(c);
-      const top = rows[c.row].top + c.off + show.dy;
-      c.shape = { x: c.l + c.w / 2, y: top + c.h / 2, hw: c.w / 2, hh: c.h / 2, r: c.r };
+      knockOf(c, !show.leaving);
+      const top = rows[c.row].top + c.off + show.dy + knocked[1];
+      c.shape = { x: c.l + c.w / 2 + knocked[0], y: top + c.h / 2, hw: c.w / 2, hh: c.h / 2, r: c.r };
       const st = plates.cardOf(c.host);
-      let turn = FLAT, tiltX = 0, tiltY = 0, flare = 0, fx = 0, fy = 0;
+      let turn = FLAT, tiltX = 0, tiltY = 0, flare = 0, fx = 0, fy = 0, ring = 0, run = 0;
       if (st) {
         if (st.baked !== c.baked) {
           const bake = plates.bakeOf(c.host, (key) => renderer!.hasBake(key));
@@ -676,7 +743,13 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         const since = sim.time - sim.hitAt[i], hard = sim.hit[i];
         if (since < 0 || since > 1.2) continue;
         const f = hard * Math.exp(-since / S.struck.flare);
-        if (f > flare) { flare = f; fx = route!.landings[i].x - c.shape.x; fy = route!.landings[i].y - c.shape.y; }
+        if (f > flare) {
+          flare = f; fx = route!.landings[i].x - c.shape.x; fy = route!.landings[i].y - c.shape.y;
+          // On the bolt the strike sends a ring of light out along the rim from there.
+          const R = S.work.strike.ring;
+          ring = route!.landings[i].bolt ? R[2] * hard * Math.exp(-since / R[3]) : 0;
+          run = R[0] * unit * since;
+        }
       }
       const { wipe, burn, b } = bandOf(c, c.shape.hw, c.shape.hh);
       if (wipe && sim) {
@@ -693,12 +766,13 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       if (c.bake) keep.add(c.bake);
       // Not until it can be seen: a card on its way in that still shows nothing would shade the ground it is not on.
       if (!show.leaving && show.alpha > 0.5) stood.push({ ...c.shape, hw: c.shape.hw - c.inset, hh: c.shape.hh - c.inset });
-      out.push({ ...c.shape, inset: c.inset, turn, tiltX, tiltY, bake: c.bake, win: c.win, frame: c.frame, rim: c.rim, unit: (2 * c.shape.hw) / CARD.width, flare, struck: [fx, fy], there: show.alpha, wipe });
+      out.push({ ...c.shape, inset: c.inset, turn, tiltX, tiltY, bake: c.bake, win: c.win, frame: c.frame, rim: c.rim, unit: (2 * c.shape.hw) / CARD.width, flare, struck: [fx, fy], ring: [run, S.work.strike.ring[1] * unit, ring > 0.02 ? ring : 0], there: show.alpha, wipe });
     }
     // A card that is put away is kept as its place is, asleep or awake, so the frame it comes back in shows it
     // that way. Left as it was when it went, a card that came back to a sleeping place was seen awake first.
     for (const c of cards) {
       if (seen.has(c)) continue;
+      if (c.knock) { c.knock = ''; unwritten.push(c); }
       const { wipe, burn, b } = bandOf(c, c.w / 2, c.h / 2);
       plates.setBanded(c.host, false);
       plates.setBand(c.host, wipe, burn);
@@ -934,6 +1008,22 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const flash = 3.2 * struck * (hard ? S.work.bolt.flash : 1), wide = (4 + 9 * struck) * u * (hard ? 1.25 : 1);
       if (L.face === UP) round(L.x, L.y - S.route.above * u, wide, flash);
       else round(L.x + Math.cos(L.face) * S.route.above * u, L.y + Math.sin(L.face) * S.route.above * u, wide, flash);
+      // And under the hot point it throws a wider light, gone sooner, and a low one wider still that reaches what
+      // stands near. Both are the stream's own light, so the cards, the stones and the ground take them as they take it.
+      if (hard) {
+        const K = S.work.strike, since = sim.time - sim.hitAt[i], x = L.x + Math.cos(L.face) * S.route.above * u, y = L.y + Math.sin(L.face) * S.route.above * u;
+        const more = 3.2 * S.work.bolt.flash * K.flash[1] * sim.hit[i] * Math.exp(-since / K.flash[2]), low = K.reach[1] * sim.hit[i] * Math.exp(-since / K.reach[2]);
+        if (more > 0.02) round(x, y, K.flash[0] * u, more);
+        if (low > 0.02) round(x, y, K.reach[0] * u, low);
+        // And rays: thin lines of light shot out from the point over the open side of what was struck, uneven in
+        // their angles and their reaches, each strike with its own. They are out at once and thin away as they die.
+        const lit = K.rays[3] * sim.hit[i] * Math.exp(-since / K.rays[2]);
+        if (lit > 0.05) for (let k = 0, own = Math.round(sim.hitAt[i] / STREAM_STEP) % 997; k < K.rays[0]; k++) {
+          const a = L.face + (((k + hash(k, own, 61)) / K.rays[0]) * 2 - 1) * 1.45;
+          const len = K.rays[1] * u * (0.4 + 0.6 * hash(k, own, 67)) * Math.min(1, 0.4 + since / 0.03);
+          streak(x, y, lit, K.rays[4] * u, x + Math.cos(a) * len, y + Math.sin(a) * len, 0, 0.2 * u);
+        }
+      }
     }
     // Each front has the head a leading end has: a fierce point, and its light spreading round it.
     for (const f of running) {
@@ -1239,6 +1329,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // How many steps of the scroll make a pixel of the page (0: the page stands on no step), and a place put on one.
       const per = grid === 2 ? 0 : grid === 1 ? Math.max(1, ratio) : Math.min(1, ratio);
       const onStep = (v: number) => (per ? line + Math.round((v - line) * per) / per : v);
+      const before = sim.time;
       for (let k = 0; k < 12 && sim.time + STREAM_STEP <= t + 1e-9; k++) {
         const end = sim.time + STREAM_STEP;
         if (bySteps) {
@@ -1264,6 +1355,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         }
         sim.step(line, pace);
       }
+      gather(before);
     }
     if (still || frozen) { reading = false; readPace = 0; }
     lastLine = line;
@@ -1370,6 +1462,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     stats.streamShards = drawn;
     stats.streamSparks = sim.sparkCount;
     stats.streamLoose = sim.looseCount;
+    writeKnocks();
+    tell();
   };
 
   // A finger or a pen puts the light where it touches and leaves it there. A mouse hands it back to the lamp.
@@ -1505,6 +1599,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     runs: () => !!sim && !still && !!renderer?.ok,
     dispose() {
       disposed = true;
+      unknock();
       offFrame();
       offTier();
       resized.disconnect();

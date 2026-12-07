@@ -4,6 +4,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* When the page's layout changes a browser may hold the page to a box that is on the screen. Never to a piece of
+     this field: where it is passed at a pace of its own the page would be scrolled by as far as the piece has moved
+     (Hung.module.css has the same line). */
+  overflow-anchor: none;
 }
 
 .piece {
@@ -43,23 +47,33 @@
 }
 
 /* As the page scrolls, a near piece passes faster than the page and a far one more slowly, which is what gives the
-   field its depth. Where the browser cannot tie a movement to the scroll the pieces only sway. */
-@supports (animation-timeline: view()) {
+   field its depth. A piece is where it rests when it is in the middle of the screen, and from one edge of the screen
+   to the other it gains or loses `--lag` of the way the page has gone. Its pass runs from a fifth of a screen before
+   its box comes in to a fifth after it has gone, so a slow piece is already at its pace when it comes into sight
+   and still at it when it leaves: 70vh is half of that way. Where the browser cannot tie a movement to the scroll
+   a listener writes `--pass` (passing.ts), the same sum, and the field carries its mark. */
+@supports (animation-timeline: view(block -20%)) {
   .piece {
     animation: pass linear both;
-    animation-timeline: view();
-    animation-range: entry 0% exit 100%;
+    animation-timeline: view(block -20%);
+    animation-range: cover 0% cover 100%;
   }
 
   @keyframes pass {
     from {
-      translate: -50% calc(-50% + (0.55 - var(--far)) * 5rem);
+      translate: -50% calc(-50% + var(--lag) * 70vh);
     }
 
     to {
-      translate: -50% calc(-50% - (0.55 - var(--far)) * 5rem);
+      translate: -50% calc(-50% - var(--lag) * 70vh);
     }
   }
+}
+
+.field[data-passing] .piece {
+  animation: none;
+  translate: -50% calc(-50% + var(--pass, 0px));
+  will-change: translate;
 }
 
 @media (prefers-reduced-motion: reduce) {

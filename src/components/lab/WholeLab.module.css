@@ -10,55 +10,43 @@
   background: var(--bg);
 }
 
-/* On a screen wide enough for the board, under a mouse, the foot is one row (SiteFoot.module.css), shorter than
-   that stretch, so there the page runs on only as far as the foot is tall and ends where the foot ends (Nov 28).
-   The three heights and the room over the foot's lines are the foot's own, at the same widths and worked out the
-   same way. The stretch is cut down by whole steps of 4 px and never by a part of one. At the end of the page the
-   stream's canvas is held to the foot of this block, and a whole 4 px keeps it on the same pixels of the screen
-   as before at every scale a screen is set to (1, 1.25, 1.5, 2). The stream lands on the same spot, and only
-   its dither, which rides with the canvas, and a few pixels on shards' edges differ. Under a finger the foot is
-   taller than the stretch, which stays 9 rem. So it does in a browser too old to round a length (before 2024). */
-@supports (width: round(up, 1px, 4px)) {
-  @media (min-width: 1100px) and (pointer: fine) {
-    .page {
-      --unit: calc(min(100vw, 2400px) / 1460);
-      --tall: 7.25rem;
-      --more: clamp(0px, calc(100vh - var(--unit) * 705 - var(--tall) - 9px), calc(var(--unit) * 13.5));
-      --foot: calc(var(--tall) + var(--more));
-      --spill: calc(9rem - round(up, 9rem - var(--foot), 4px));
-    }
-  }
-
-  @media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
-    .page {
-      --tall: max(var(--unit) * 100, 6.25rem);
-    }
-  }
-
-  @media (min-width: 3600px) and (pointer: fine) {
-    .page {
-      --tall: 7.5rem;
-    }
+/* On a screen wide enough for the board, mouse or finger, the stretch is longer than that (Dec 6). The home page's
+   foot is there the one every page has (SiteFoot.module.css), 234 px tall and more, and the light the landing
+   throws reaches further under the foot's rule than 9 rem. A stretch that ends inside that light leaves a level
+   step across the foot, through the letters of his name: up to 7 steps of 255 with the stretch as it was. At
+   14 rem what is left of the light is under one step. At rest it is a thin grain of single steps, densest in a
+   window 1100 px wide, where the stone stands nearest the rule (four pixels in five, mid width), thinner as the
+   window grows and gone at 2560 px. The stretch is still shorter than the foot at every width, so the page ends
+   where the foot ends.
+   The stretch grows by whole steps of 4 px and never by a part of one. At the end of the page the stream's
+   canvas is held to the foot of this block, and a whole 4 px keeps it on the same pixels of the screen as
+   before at every scale a screen is set to (1, 1.25, 1.5, 2). The stream lands on the same spot, and only its
+   dither, which rides with the canvas, and a few pixels on shards' edges differ. A browser too old to round a
+   length (before 2024) takes the 14 rem as they are. Until Dec 6 the foot was one row there under a mouse,
+   shorter than 9 rem, and the stretch was cut down to that row's height (Nov 28). Under a finger the foot was
+   taller than 9 rem, and the stretch ended inside the light, with the same step. In a window narrower than
+   the board is laid out for, the stretch stays 9 rem.
+   A reader who has set the browser's own type larger than 16 px makes a rem larger, and the foot does not grow
+   as fast: his name's size follows the window. 14 rem would then pass the foot's end (by 29 px at 20 px type
+   in a window 1100 px wide, by 44 px at 24 px), and the page would run on under the foot's last line. So the
+   stretch is never longer than 14 rem are at 16 px type, and one step of 4 px. The step keeps the two lengths
+   apart at 16 px, so the stretch there is what the 14 rem alone would make it, to the last part of a pixel.
+   --at-16 is the root's size as tokens.css makes it (--root), with 16 px written for each rem: a change to
+   that sum is a change to this one. */
+@media (min-width: 1100px) {
+  .page {
+    --at-16: clamp(16px, calc(0.5vw + 8.8px), 28px);
+    --spill: min(14rem, calc(14 * var(--at-16) + 4px));
   }
 }
 
-/* In a window too short for the last screen the unit is taken from the window's height, as the board's and the
-   foot's are there (ContactLab.module.css, where the sum is told), so the page still ends where the foot ends. */
-@media (min-width: 1100px) and (pointer: fine) {
-  .page {
-    --unit-least: calc(1rem * 1100 / 23360);
-    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
-  }
-}
-
-@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
-  .page {
-    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
-  }
-}
-
-@media (min-width: 3600px) and (pointer: fine) {
-  .page {
-    --unit: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
+/* The length is kept in a property of the page's own, and a browser keeps there a sum it cannot work out and
+   fails only where the sum is used: the page would then have no stretch at all. So the rounded sum is asked
+   for only where rounding is known. */
+@supports (width: round(down, 1px, 4px)) {
+  @media (min-width: 1100px) {
+    .page {
+      --spill: calc(9rem + round(down, min(5rem, calc(14 * var(--at-16) + 4px - 9rem)), 4px));
+    }
   }
 }

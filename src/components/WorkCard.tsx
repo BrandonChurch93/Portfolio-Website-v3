@@ -66,6 +66,12 @@ let shownWatch: MutationObserver | null = null;
 // On a phone: asks, on the next frame, which cards are nearest the middle of the screen (made in watchTouch). On
 // anything larger no card wakes by itself and this stays empty.
 let askNearest: (() => void) | null = null;
+// Asked once more when a change of category on the page of all his work has come to rest (./useSwitch.ts). The
+// cards ask as they come and as they go (number 299, below), and the change is still moving them then: a new
+// card waits its turn out of sight or is on its way up, and one that stays is on its way to its new place. So
+// the card in the middle of a phone's screen was passed over, or counted where it no longer stood, and nobody
+// asked again until the page was next scrolled.
+export const askWhichIsNearest = (): void => askNearest?.();
 function watchTouch(): void {
   if (watching || typeof window === 'undefined') return;
   watching = true;

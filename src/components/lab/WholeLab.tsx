@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BOARD } from '../../hero/board';
 import { createHub, type Hub } from '../../whole/hub';
+import { Hung } from '../Hung';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
 import { ContactLab } from './ContactLab';
@@ -23,6 +24,7 @@ export function WholeLab() {
   // was sent with no words in it at all.
   const [hub] = useState<Hub>(() => createHub(() => page.current, () => ({ hero: matchMedia(`(min-width: ${BOARD.least}px)`).matches })));
   const [ui, setUi] = useState(true);
+  const at = useCallback(() => page.current, []);
 
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0');
@@ -48,10 +50,13 @@ export function WholeLab() {
     <>
     {ui && <SiteNav here="home" />}
     <main ref={page} id={MAIN} className={styles.page}>
+      {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
+      <Hung page={at} part="back" />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />
       <ContactLab hub={hub} />
+      <Hung page={at} part="front" />
     </main>
     <SiteFoot here="home" />
     </>

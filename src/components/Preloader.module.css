@@ -21,8 +21,8 @@
   background: var(--bg);
 }
 
-/* It lifts: the ground gives way to the page. Where his name is on the screen the page arrives in an order (the
-   foot of this file), and the ground goes first and faster. */
+/* It lifts: the ground gives way to the page. Where his name is on the screen the ground that gives way is his
+   heading's own, and this one is taken off as it begins (the foot of this file). */
 .loader[data-state='lift'] {
   pointer-events: none;
   animation: leave 0.7s var(--ease-settle) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
@@ -106,7 +106,8 @@
 }
 
 /* At the lift the rest of his words arrive with the page, as the ground gives way: a moment after it begins to,
-   when the preloader's line has gone from where his paragraph stands. */
+   when the preloader's line has gone from where his paragraph stands. So it is on a page opened part way down.
+   Where his name is on the screen they have no arrival of their own (the foot of this file). */
 .loader[data-state='lift'] ~ * .late {
   animation: arrive 0.7s var(--ease-settle) calc(0.12s - var(--open-at, 0s)) both var(--open-run, running);
 }
@@ -139,7 +140,8 @@
   pointer-events: none;
 }
 
-/* It has done its work at the lift, and goes before the paragraph that arrives where it stood. */
+/* It has done its work at the lift, and has gone before the paragraph that stands where it stood is half
+   uncovered (the foot of this file). */
 .loader[data-state='lift'] ~ * .under {
   animation: leave 0.14s linear calc(0s - var(--open-at, 0s)) both var(--open-run, running);
 }
@@ -219,19 +221,51 @@
   content: attr(data-count) '%';
 }
 
-/* The order the first screen arrives in, over a little more than a second, where his name is on the screen at the
-   lift: the sky, then the city, then his line and his paragraph by his name, then the buttons. His name is there
-   from the first. The ground gives way to the sky. The city is held back and arrives over the sky, live or as its
-   picture (src/components/lab/HeroLab.tsx gives it the class). His line and his paragraph come third and the
-   buttons last. Each is seen to begin after the one before it: they lap, and none waits for the one before to end.
-   A page opened part way down has no order: it is shown as the ground goes, as above.
-   The preloader stays in the page until the last of them has arrived: the buttons say when (Preloader.tsx).
+/* Every lift where his name is on the screen, the first of a page's load and every one after it. It has one
+   cause: the ground gives way, and what it covered is there. At the lift the ground is his heading's own, as large
+   as the screen and where the screen is (--open-left, -top, -wide and -tall, Preloader.tsx), and the preloader's
+   own is taken off in the same frame. It lies under his name's letters and over everything else on the screen:
+   the sky, the bar at the top of the screen and the rest of his words. So his line, his paragraph and the buttons
+   have no entrance of their own and no time of their own. They stand where the page has them from the first
+   frame of the lift, whole, under the ground, and its giving way uncovers them as it uncovers the sky. His name
+   is there from the first and does not move.
+   The first lift of a page's load is the opening, under this: there the ground opens round his name. Every lift
+   after it is the short order, which is these rules as they stand. The whole ground gives way, in under half a
+   second and as fast as the preloader's own did. The city, live or as its picture (src/components/lab/HeroLab.tsx
+   gives it the class), is held back and arrives over the sky as the ground goes: it alone has an arrival of its
+   own, and it is the last. The preloader stays in the page until it has arrived, and the city says when
+   (Preloader.tsx).
+   A visitor who scrolls, presses a key or presses on the page takes the preloader out of the page in that frame
+   (Preloader.tsx), and with it every rule here: the page is at rest.
+   A page opened part way down has none of it: it is shown as the ground goes, as above.
    A visitor who asks for reduced motion has none of it. */
 @media (prefers-reduced-motion: no-preference) {
   .loader[data-state='lift']:not([data-away]) {
-    animation-duration: 0.45s;
+    background: none;
+    animation: none;
   }
 
+  /* His heading stacks what is in it for as long as the preloader is in the page, so that what lies under its
+     letters still lies over the rest of his words. */
+  .loader[data-state='lift']:not([data-away]) ~ * .named {
+    z-index: 1;
+  }
+
+  /* The whole ground, as the preloader had it. */
+  .loader[data-state='lift']:not([data-away]) ~ * .named::after {
+    content: '';
+    position: absolute;
+    left: var(--open-left);
+    top: var(--open-top);
+    z-index: -1;
+    width: var(--open-wide);
+    height: var(--open-tall);
+    pointer-events: none;
+    background: var(--bg);
+    animation: leave 0.45s var(--ease-settle) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+  }
+
+  /* His words stand over the page until the ground has gone, and 0.15 second more. */
   .loader[data-state='lift']:not([data-away]) ~ * .words {
     animation-duration: 0.6s;
   }
@@ -240,14 +274,140 @@
     animation: arrive 0.5s var(--ease-settle) calc(0.25s - var(--open-at, 0s)) both var(--open-run, running);
   }
 
-  .loader[data-state='lift']:not([data-away]) ~ * .late,
-  .loader[data-state='lift']:not([data-away]):not([data-name]) ~ * .named {
-    animation-duration: 0.4s;
-    animation-delay: calc(0.55s - var(--open-at, 0s));
+  /* The rest of his words: nothing of theirs plays. */
+  .loader[data-state='lift']:not([data-away]) ~ * .late {
+    animation: none;
   }
 
-  .loader[data-state='lift']:not([data-away]) ~ * .last {
-    animation-delay: calc(0.8s - var(--open-at, 0s));
+  /* The preloader's line goes sooner here than in the opening, as the whole ground does: his paragraph stands
+     where the line stood, and is not yet half uncovered when the line has gone. */
+  .loader[data-state='lift']:not([data-away]):not([data-opens]) ~ * .under {
+    animation-duration: 0.06s;
+  }
+
+  /* A name that was not shown before the lift comes up at once, as the ground gives way. */
+  .loader[data-state='lift']:not([data-away]):not([data-name]) ~ * .named {
+    animation-duration: 0.4s;
+    animation-delay: calc(0s - var(--open-at, 0s));
+  }
+}
+
+/* The opening: the first lift of a page's load, where his name is on the screen (data-opens, Preloader.tsx). It
+   is one motion with one cause: the ground opens round his name, and everything else on the first screen is
+   uncovered by it, from his name outward. About 1.65 seconds, and his name does not move.
+   The ground does not fade as a whole. In its place is one small picture of it, a square of the ground with a
+   round of clear in its middle, which stands with its middle on his name and is grown until the clear has passed
+   the far corner of the screen (--open-x, -y, -size, -from and -to are read from where his name is,
+   Preloader.tsx). It is drawn once and moved by transform alone. Where the clear meets the dark the picture has
+   a low band of copper light, a few levels over the ground (--rim: none of it at 0%): light gathers round his
+   name as the opening begins and then crosses the world as a front, and nothing of it is left when the opening
+   is over. For its first 0.3 second the whole ground is still over it and gives way, so the opening begins from
+   the preloader as it stood. The preloader's line goes in the first 0.14 second: his paragraph stands where it
+   stood, and is not yet half uncovered when the line has gone.
+   The picture and the whole ground are his heading's own: they lie under its letters and over everything else on
+   the screen, the sky, the moon, the city, the bar at the top of the screen and the rest of his words. So his
+   line, his paragraph and the buttons have no entrance of their own, and neither has the bar. They stand where
+   the page has them from the first frame of the lift, whole, under the dark, and the round uncovers them as it
+   uncovers the sky; its light crosses them where its edge does, and it is the picture's own. On a wide screen
+   they stand inside the round as it begins and are there with it. On a narrow one its edge crosses the
+   paragraph and the buttons.
+   The city, live or as its picture, comes to rest from a little below over the round's own length and on the
+   round's own curve: it begins when the round does and is at rest when the round is. The sky does not move.
+   All of them take a press and the keyboard from the start.
+   A visitor who scrolls, presses a key or presses on the page takes the preloader out of the page in that frame
+   (Preloader.tsx), and with it every rule here: the page is at rest.
+   A visitor who asks for reduced motion has none of it. */
+@media (prefers-reduced-motion: no-preference) {
+  .loader[data-state='lift'][data-opens] {
+    background: none;
+    animation: none;
+  }
+
+  /* His heading stacks what is in it for as long as the opening plays, so that what lies under its letters still
+     lies over the rest of his words. */
+  .loader[data-state='lift'][data-opens] ~ * .named {
+    --rim: 9%;
+    --lit: color-mix(in srgb, var(--copper) var(--rim), transparent);
+    z-index: 1;
+  }
+
+  /* The picture: the band of light over the ground. Each is a round of stops out from the picture's middle, as
+     shares of half its side: clear to 18%, the ground whole from 32.5%, the light at its most there and gone by
+     47% (Preloader.tsx, OPEN, has the same two shares). */
+  .loader[data-state='lift'][data-opens] ~ * .named::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    width: var(--open-size);
+    height: var(--open-size);
+    pointer-events: none;
+    background:
+      radial-gradient(circle closest-side, transparent 18%, color-mix(in srgb, var(--lit) 7%, transparent) 20.4%, color-mix(in srgb, var(--lit) 26%, transparent) 22.8%, color-mix(in srgb, var(--lit) 50%, transparent) 25.2%, color-mix(in srgb, var(--lit) 74%, transparent) 27.7%, color-mix(in srgb, var(--lit) 93%, transparent) 30.1%, var(--lit) 32.5%, color-mix(in srgb, var(--lit) 93%, transparent) 34.9%, color-mix(in srgb, var(--lit) 74%, transparent) 37.3%, color-mix(in srgb, var(--lit) 50%, transparent) 39.75%, color-mix(in srgb, var(--lit) 26%, transparent) 42.2%, color-mix(in srgb, var(--lit) 7%, transparent) 44.6%, transparent 47%),
+      radial-gradient(circle closest-side, transparent 18%, color-mix(in srgb, var(--bg) 7%, transparent) 20.4%, color-mix(in srgb, var(--bg) 26%, transparent) 22.8%, color-mix(in srgb, var(--bg) 50%, transparent) 25.2%, color-mix(in srgb, var(--bg) 74%, transparent) 27.7%, color-mix(in srgb, var(--bg) 93%, transparent) 30.1%, var(--bg) 32.5%);
+    animation: open 1.65s cubic-bezier(0.4, 0, 0.6, 1) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+  }
+
+  /* The whole ground, as the preloader had it, over the picture for its first moment: as large as the screen and
+     where the screen is (--open-left, -top, -wide and -tall, Preloader.tsx). */
+  .loader[data-state='lift'][data-opens] ~ * .named::after {
+    content: '';
+    position: absolute;
+    left: var(--open-left);
+    top: var(--open-top);
+    z-index: -1;
+    width: var(--open-wide);
+    height: var(--open-tall);
+    pointer-events: none;
+    background: var(--bg);
+    animation: leave 0.3s linear calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+  }
+
+  /* His words stand over the page for as long as the picture is there: his name is its middle. */
+  .loader[data-state='lift'][data-opens] ~ * .words {
+    animation-duration: 1.65s;
+  }
+
+  /* The city is not faded in: the round uncovers it. What it is drawn on (the live world's own host, or its
+     picture) comes to rest from below, with the round. The box it is laid out in is not moved. */
+  .loader[data-state='lift'][data-opens] ~ * .second {
+    animation: none;
+  }
+
+  .loader[data-state='lift'][data-opens] ~ * .second > [data-piece],
+  .loader[data-state='lift'][data-opens] ~ * .second > [data-part],
+  .loader[data-state='lift'][data-opens] ~ * .second[data-part='still'] {
+    animation: rest 1.65s cubic-bezier(0.4, 0, 0.6, 1) calc(0s - var(--open-at, 0s)) both var(--open-run, running);
+  }
+
+  /* The rest of his words: nothing of theirs plays. */
+  .loader[data-state='lift'][data-opens] ~ * .late {
+    animation: none;
+  }
+
+  /* A name that was not shown before the lift comes up at once: it is what the opening is about. */
+  .loader[data-state='lift'][data-opens]:not([data-name]) ~ * .named {
+    animation-duration: 0.4s;
+    animation-delay: calc(0s - var(--open-at, 0s));
+  }
+}
+
+/* The picture grows from about his name's width until its clear has passed the far corner of the screen, and its
+   end is the opening's (Preloader.tsx). Grown, all of it that is on the screen is clear. */
+@keyframes open {
+  from {
+    transform: translate(var(--open-x), var(--open-y)) scale(var(--open-from));
+  }
+
+  to {
+    transform: translate(var(--open-x), var(--open-y)) scale(var(--open-to));
+  }
+}
+
+@keyframes rest {
+  from {
+    transform: translateY(calc(var(--u, 1px) * 14));
   }
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { BOARD, CONTACT, PAD } from '../../contact/board';
 import type { ContactStage } from '../../contact/stage';
 import { contact } from '../../content/contact';
@@ -115,6 +115,20 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
     });
     return () => { gone = true; made?.dispose(); };
   }, [wide, hub, alone, armed]);
+
+  // On the home page the site's foot stands under the pad, and the stone's near edge hangs over the foot's top
+  // rule. While the live pad stands, that foot carries a mark, and its stylesheet cuts the rule and the cursor's
+  // light on it where the stone is (SiteFoot.module.css, data-stone). The mark is on the foot itself: read from
+  // this board with :has(), it cost the page more style work at every move of the lamp. It is written here and
+  // nowhere else, in the frame the board's own mark (data-live) changes, and it goes with the pad and with the
+  // page. Not alone: the foot of Contact's own page is a signature, and its rule is not this board's.
+  useLayoutEffect(() => {
+    if (!live || alone) return;
+    const foot = document.querySelector<HTMLElement>('footer[data-here="home"]');
+    if (!foot) return;
+    foot.dataset.stone = '';
+    return () => { delete foot.dataset.stone; };
+  }, [live, alone]);
 
   // Alone, the pad stands as its picture has it from its first frame: the stone lit, the rocket on its table, what
   // broke away where the picture has it, and lit from where the picture is lit from. It is lit so until the

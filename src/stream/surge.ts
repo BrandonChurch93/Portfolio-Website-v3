@@ -4,15 +4,16 @@ import { blanksOn } from '../metal/wake';
 import { clock } from '../world/clock';
 import { STREAM } from './config';
 
-// What happens when the category changes. Picking a category knocks the bar. From where the stream rests on each
-// end of the bar a surge runs down that side at a steady speed, and each thing it passes answers as it passes: the
-// first row's card lets go, the stone flares, the second row's card lets go, the rail and the meeting take a light
-// strike. A card that lets go drops away, the new one comes up from below, and the stream strikes it as it seats.
+// What happens when the category changes. Picking a category knocks the bar, and every card changes at once, each
+// in its place: the old one goes as the new one comes on over it. From where the stream rests on each end of the
+// bar a surge runs down that side at a steady speed, and each thing it passes answers as it passes: the first row's
+// card is struck, the stone flares, the second row's card is struck, the rail and the meeting take a light strike.
+// Every card is whole before the surge strikes the first of them.
 //
 // This module is the order and the timing of that, and the part of it that is the page's: which cards show and
 // where. Everything is worked out from the presses so far and a time, so a frozen frame shows
 // the same thing every time. The stream reads the same state (at) and does its own part: the surge in the line,
-// the sag where a card is away, the strikes.
+// the spring off a card that is struck, the strikes.
 
 const C = STREAM.change;
 // How long after it lets go a place's new card can first be seen.
@@ -25,8 +26,8 @@ export interface Stops {
   // Whether the stream has reached the bar, which is where a surge starts. If it has not, nothing plays.
   reached: () => boolean;
   // Whether the stream is on the card in a place. Where it is not, the card is asleep, a blank like every other,
-  // and a press changes what it will be with nothing to see. With the blanks off it is showing, and changes in
-  // place by a plain fade in its row's turn (C.fade).
+  // and a press changes what it will be with nothing to see. With the blanks off it is showing, and changes with
+  // the others at the press (C.fade). Nothing strikes it.
   on: (place: number) => boolean;
 }
 
@@ -35,21 +36,22 @@ export type Stop = 'bar' | 'top' | 'stone' | 'side' | 'rail' | 'meet';
 // loose is the share of its shards a strike throws: a card's throws them all, a light contact fewer.
 export interface Strike { t: number; stop: Stop; side: number; hard: number; loose: number }
 
-// A card that is showing: which, how much of it, and how far below its seat it is.
+// A card that is showing: which, how much of it, and how far below its seat it is. Of two that cross in one place
+// the one that is less there is marked as leaving, so the stream always has one card on the place to stand on.
 export interface Showing { cat: number; slot: number; alpha: number; dy: number; leaving: boolean }
 
 export interface State {
   // Something is still moving.
   busy: boolean;
   cards: Showing[];
-  // For each of the four places a card stands: how far the stream has sagged toward where the card was, 0 to 1,
-  // and once the new card is struck, below nothing as it springs off it. How far below its seat the card coming in
-  // still is, and how much of it shows.
+  // For each of the four places a card stands: nothing while the card rests or changes, since under the stream
+  // none is ever away, and once it is struck, below nothing as the stream springs off it. How far below its seat
+  // the card coming in still is, and how much of it shows.
   give: number[];
   below: number[];
   shown: number[];
   // For each place: how far the card that is leaving has dropped while it is still there to be lain on, and how
-  // clear the place is of both cards, 0 to 1.
+  // clear the place is of both cards, 0 to 1: under the stream it never is.
   gone: number[];
   clear: number[];
   // Each surge that is running: its side, how far it has come from the bar, where 1 is the meeting and past 1 it
@@ -61,8 +63,8 @@ export interface State {
   met: number;
 }
 
-interface Press { t: number; cat: number; surge: boolean; asleep: boolean[] }
-interface Change { at: number; from: number; to: number; quiet: boolean; unseen: boolean; fade: boolean; via: { until: number; to: number }[] }
+interface Press { t: number; cat: number; stream: boolean; surge: boolean; asleep: boolean[] }
+interface Change { at: number; from: number; to: number; unseen: boolean; fade: boolean; via: { until: number; to: number }[] }
 
 export interface SwapParts {
   bar: HTMLElement;
@@ -99,6 +101,8 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
   let stones: number[][] = [[], []];
   let mets: number[] = [];
   let knocks: number[] = [];
+  // For each place, when the surge strikes the card on it.
+  let blows: number[][] = [];
   let quietAt = -1;
   let count = 0;
   let disposed = false;
@@ -109,40 +113,42 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     const T = C.length;
     changes = Array.from({ length: places }, () => []);
     fronts = []; struck = []; stones = [[], []]; mets = []; knocks = [];
-    const arrive: { t: number; slot: number; quiet: boolean; only?: boolean; unseen?: boolean; fade?: boolean }[] = [];
+    blows = Array.from({ length: places }, () => []);
+    const arrive: { t: number; slot: number; unseen?: boolean; fade?: boolean }[] = [];
+    // The strikes on the cards, as the surge comes to them: they are laid when the cards' changes are.
+    const due: { t: number; slot: number; side: number; cut: number }[] = [];
     presses.forEach((p, n) => {
       // A later press cuts in: what an earlier surge had not reached yet is left to the new one, which takes every
       // card from the top again and in order, and the earlier front dies where it is.
       const cut = n + 1 < presses.length ? presses[n + 1].t : Infinity;
-      // When the surge reaches a place's row, timed by the two sides' mean: the two sides are not the same length,
-      // and a row's two cards still go together.
-      const turn = (slot: number) => p.t + T * (stops ? (stops.at[0][slot < 2 ? 0 : 2] + stops.at[1][slot < 2 ? 0 : 2]) / 2 : 0);
-      // With the blanks off, a card the stream is not on is showing: it fades in place in its row's turn, with no
-      // drop, no rise and no strike, whether a surge runs or not.
-      const fades = (slot: number) => !blanks && !!stops && !still && p.asleep[slot];
-      if (!p.surge || !stops || still) {
-        for (let slot = 0; slot < places; slot++) {
-          if (!fades(slot)) arrive.push({ t: p.t, slot, quiet: true, unseen: p.asleep[slot] });
-          else if (turn(slot) < cut) arrive.push({ t: turn(slot), slot, quiet: true, fade: true });
-        }
+      // No stream to run down, or none yet when the category was picked, or a visitor who asked for less motion:
+      // every card changes at the press, the old one dropping away and the new one coming up from below, and
+      // nothing strikes. A change that began so ends so, whenever the stream comes.
+      if (!stops || !p.stream || still) {
+        for (let slot = 0; slot < places; slot++) arrive.push({ t: p.t, slot, unseen: p.asleep[slot] });
         return;
       }
+      // Where the stream runs every card changes at the press as well, together and in place (C.fade), whether the
+      // stream is on it or not: none is away, so the stream keeps its seat on each. With the blanks on, a card the
+      // stream is not on is a blank and stays one: what it will be changes with nothing to see.
+      for (let slot = 0; slot < places; slot++) arrive.push(p.asleep[slot] && blanks ? { t: p.t, slot, unseen: true } : { t: p.t, slot, fade: true });
+      // A stream that has not come down to the bar sends no surge.
+      if (!p.surge) return;
       knocks.push(p.t);
-      // The press itself lets nothing go. But a card on its way in that cannot be seen yet becomes the newest at once.
-      for (let slot = 0; slot < places; slot++) arrive.push(p.asleep[slot] && blanks ? { t: p.t, slot, quiet: true, unseen: true } : { t: p.t, slot, quiet: false, only: true });
-      // Both sides start at the press, each from where it rests on the bar, so the two cards of a row let go
-      // together and the two fronts reach the meeting together.
+      // When the surge reaches a place's row, timed by the two sides' mean: the two sides are not the same length,
+      // and a row's two cards are still struck together.
+      const ways = stops.at;
+      const turn = (slot: number) => p.t + T * (ways[0][slot < 2 ? 0 : 2] + ways[1][slot < 2 ? 0 : 2]) / 2;
+      // Both sides start at the press, each from where it rests on the bar, so the two fronts reach a row
+      // together and the meeting together.
       for (let side = 0; side < 2; side++) {
-        const t0 = p.t, at = stops.at[side];
+        const t0 = p.t, at = ways[side];
         fronts.push({ side, t0, cut });
         const strike = (t: number, stop: Stop, hard: number, loose: number): void => { if (t < cut) struck.push({ t, stop, side, hard, loose }); };
         strike(t0, 'bar', C.knock, C.loose);
-        // A card the stream is not on is a blank, and stays one: it does not drop, nothing rises and nothing strikes.
-        for (const slot of [side, 2 + side]) {
-          const t = turn(slot);
-          if (t < cut && !p.asleep[slot]) arrive.push({ t, slot, quiet: false });
-          else if (t < cut && fades(slot)) arrive.push({ t, slot, quiet: true, fade: true });
-        }
+        // A card the stream is on is struck seat after the surge reaches its row. A card the stream is not on is
+        // not struck, and neither is a place the category has no card for.
+        for (const slot of [side, 2 + side]) if (!p.asleep[slot] && parts.cards[p.cat][slot]) due.push({ t: turn(slot) + C.seat, slot, side, cut });
         if (t0 + T * at[1] < cut) stones[side].push(t0 + T * at[1]);
         strike(t0 + T * at[1], 'stone', C.hard[2], 1);
         strike(t0 + T * at[3], 'rail', C.light, C.loose);
@@ -153,8 +159,8 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     arrive.sort((a, b) => a.t - b.t);
     const newest = (t: number) => { let cat = base; for (const p of presses) if (p.t <= t) cat = p.cat; return cat; };
     const seat = still ? 0 : C.seat;
-    // How long a change takes, and how far into it the new card can first be seen.
-    const span = (c: Change) => (c.fade ? C.fade[2] : seat), solid = (c: Change) => (c.fade ? C.fade[1] : solidAt);
+    // How long a change takes, and how far into it the new card can first be seen: in a cross, from the first.
+    const span = (c: Change) => (c.fade ? C.fade : seat), solid = (c: Change) => (c.fade ? 0 : solidAt);
     for (let slot = 0; slot < places; slot++) {
       let shown = base, open: Change | null = null;
       for (const e of arrive) {
@@ -163,17 +169,24 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
         const want = newest(e.t);
         if (want === (open ? open.to : shown)) continue;
         // A press that comes while a card is on its way in does not queue a second change: the card coming in becomes
-        // the newest one, and there is still one strike. Once that card can be seen it is not swapped in the air: it
-        // seats, and goes again at once.
+        // the newest one. Once that card can be seen it is not swapped as it comes: it comes whole, and goes again
+        // at once.
         if (open && e.t <= open.at + solid(open)) { open.via.push({ until: e.t, to: open.to }); open.to = want; continue; }
-        if (e.only) continue;
         const from: number = open ? open.to : shown, when: number = open ? open.at + span(open) : e.t;
         if (open) shown = open.to;
-        open = { at: when, from, to: want, quiet: e.quiet, unseen: !!e.unseen, fade: !!e.fade, via: [] };
+        open = { at: when, from, to: want, unseen: !!e.unseen, fade: !!e.fade, via: [] };
         changes[slot].push(open);
         continue;
       }
-      for (const c of changes[slot]) if (!c.quiet) struck.push({ t: c.at + C.seat, stop: slot < 2 ? 'top' : 'side', side: slot % 2, hard: C.hard[slot < 2 ? 0 : 1], loose: 1 });
+    }
+    // A card is whole by the time it is struck (C.fade). Only one that had to wait for the card before it to come
+    // whole is later than that, and its strike waits for it.
+    for (const d of due) {
+      let t = d.t;
+      for (const c of changes[d.slot]) if (c.at <= t && t < c.at + span(c)) t = c.at + span(c);
+      if (t >= d.cut) continue;
+      struck.push({ t, stop: d.slot < 2 ? 'top' : 'side', side: d.side, hard: C.hard[d.slot < 2 ? 0 : 1], loose: 1 });
+      blows[d.slot].push(t);
     }
     struck.sort((a, b) => a.t - b.t);
     const last = presses.length ? presses[presses.length - 1].t : -1;
@@ -182,6 +195,13 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     count++;
   };
 
+  // Struck, the stream springs off the card and bounces to rest on it: below nothing here means away from the
+  // card, and it never goes the other way, into it.
+  const spring = (slot: number, t: number): number => {
+    let v = Infinity;
+    for (const k of blows[slot]) if (k <= t) v = Math.min(v, t - k);
+    return v < C.spring[3] ? -Math.exp(-C.spring[1] * v) * Math.abs(Math.sin(C.spring[2] * v)) : 0;
+  };
   const cache: { t: number; n: number; z: State | null } = { t: NaN, n: -1, z: null };
   const at = (t: number): State => {
     if (cache.z && cache.t === t && cache.n === count) return cache.z;
@@ -190,25 +210,26 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
       let c: Change | null = null;
       for (const k of changes[slot]) if (k.at <= t) c = k;
       const u = c ? t - c.at : Infinity;
-      if (!c || u >= (c.fade ? C.fade[2] : C.seat) || still || c.unseen) {
+      // A cross that later presses have turned back to the card it set out from is no change.
+      if (!c || u >= (c.fade ? C.fade : C.seat) || still || c.unseen || (c.fade && c.from === c.to)) {
         z.cards.push({ cat: c ? c.to : base, slot, alpha: 1, dy: 0, leaving: false });
-        const v = u - C.seat;
-        // Struck, the stream springs off the card and bounces to rest on it: below nothing here means away from the
-        // card, and it never goes the other way, into it.
-        z.give.push(c && !c.quiet && !still && v < C.spring[3] ? -Math.exp(-C.spring[1] * v) * Math.abs(Math.sin(C.spring[2] * v)) : 0);
-        z.below.push(0); z.shown.push(1); z.gone.push(Infinity); z.clear.push(0);
+        z.give.push(spring(slot, t)); z.below.push(0); z.shown.push(1); z.gone.push(Infinity); z.clear.push(0);
         continue;
       }
       let to = c.to;
       for (const v of c.via) if (t < v.until) { to = v.to; break; }
       if (c.fade) {
-        const [out, from, whole] = C.fade, shown = u >= from ? smooth((u - from) / (whole - from)) : 0;
-        if (u < out) z.cards.push({ cat: c.from, slot, alpha: 1 - smooth(u / out), dy: 0, leaving: true });
-        if (u >= from) z.cards.push({ cat: to, slot, alpha: shown, dy: 0, leaving: false });
-        z.give.push(0); z.below.push(0); z.shown.push(shown); z.gone.push(Infinity); z.clear.push(0);
+        // The cross: as much as the new card has come, the old one has gone, so the two are one whole card between
+        // them from first to last and the stream's light on the place holds. The card on the place is whichever is
+        // more there.
+        const shown = smooth(u / C.fade);
+        z.cards.push({ cat: c.from, slot, alpha: 1 - shown, dy: 0, leaving: shown >= 0.5 });
+        z.cards.push({ cat: to, slot, alpha: shown, dy: 0, leaving: shown < 0.5 });
+        z.give.push(spring(slot, t)); z.below.push(0); z.shown.push(shown); z.gone.push(Infinity); z.clear.push(0);
         continue;
       }
-      // The old card drops first and is gone at the end of its fall: faded from the start, it would be a fade in place.
+      // Where no stream runs. The old card drops first and is gone at the end of its fall: faded from the start,
+      // it would be a fade in place.
       let below = Infinity, shown = 0, gone = Infinity, faded = 1;
       if (u < C.out) {
         const q = u / C.out;
@@ -217,14 +238,12 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
       }
       if (u >= C.in) {
         const q = (u - C.in) / (C.seat - C.in);
-        // The new card comes up gathering speed and is stopped by its seat, so it meets the stream moving. It is
-        // solid before it gets there.
+        // The new card comes up gathering speed and is stopped by its seat. It is solid before it gets there.
         below = C.rise * (1 - q ** C.arrive);
         shown = smooth((q - C.ghost) / 0.18);
         z.cards.push({ cat: to, slot, alpha: shown, dy: below, leaving: false });
       }
-      z.give.push(c.quiet ? 0 : smooth(u / C.sagIn));
-      z.below.push(below); z.shown.push(shown); z.gone.push(gone); z.clear.push(c.quiet ? 0 : faded * faded * (1 - shown) ** 1.5);
+      z.give.push(0); z.below.push(below); z.shown.push(shown); z.gone.push(gone); z.clear.push(0);
     }
     for (const f of fronts) {
       const e = t - f.t0;
@@ -244,6 +263,9 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
   const was = parts.cards.map((set) => set.map(() => ''));
   const flow = parts.rows.map(() => first);
   let wrote = '', knocked = '';
+  // How many plates have been lit since the last frame: a card that comes into view has its plate lit there and
+  // then (src/metal/renderer.ts), and that is what a change costs the frame it comes in.
+  let lit = 0;
   const apply = (t: number) => {
     if (disposed) return;
     const z = at(t);
@@ -251,8 +273,29 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     if (key === wrote) return;
     wrote = key;
     const want = parts.cards.map((set) => set.map(() => 'hidden'));
-    for (const c of z.cards) want[c.cat][c.slot] = c.alpha >= 1 && c.dy === 0 ? 'shown' : `${c.alpha.toFixed(3)}:${c.dy.toFixed(2)}`;
+    // Of two cards that cross in one place the page keeps whole the one that lies beneath, and gives the one over
+    // it its amount: together they are a whole card from first to last, and the place never dims. The sets lie
+    // in the categories' order, a later one over an earlier (src/components/lab/WorkLab.module.css). A card that
+    // has no other to cross with, where a category has none for the place, comes or goes by its own amount.
+    const crossing: number[][] = parts.cards[0].map(() => []);
+    for (const c of z.cards) if (parts.cards[c.cat][c.slot] && c.dy === 0 && c.alpha < 1) crossing[c.slot].push(c.cat);
+    const beneath = (c: Showing) => crossing[c.slot].length === 2 && c.cat === Math.min(...crossing[c.slot]);
+    for (const c of z.cards) want[c.cat][c.slot] = c.dy === 0 && (c.alpha >= 1 || beneath(c)) ? 'shown' : `${c.alpha.toFixed(3)}:${c.dy.toFixed(2)}`;
+    // Where the stream runs the new cards of every place come into view at the press, and lit in one frame they
+    // would be four plates where a change lit two, as each row's turn came. So no more than C.plates are lit
+    // between one frame and the next, and what a press lights counts toward the frame that follows it. A place
+    // over that is left as it stands for a frame: its new card then comes in at the amount the others have, which
+    // in a cross's first frames is next to nothing. A held clock shows its frame whole, and so does a change where
+    // no stream runs or less motion was asked for.
+    const held = parts.cards[0].map(() => false);
+    if (!still && !clock.isFrozen()) for (const c of z.cards) {
+      if (c.dy !== 0 || !hosts[c.cat][c.slot] || was[c.cat][c.slot] !== 'hidden') continue;
+      if (lit < C.plates) lit++; else held[c.slot] = true;
+    }
+    // What waits is written by the next frame, whatever the clock says then.
+    if (held.some(Boolean)) wrote = '';
     parts.cards.forEach((set, cat) => set.forEach((card, slot) => {
+      if (held[slot]) return;
       const now = want[cat][slot];
       if (now === was[cat][slot]) return;
       was[cat][slot] = now;
@@ -287,12 +330,12 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     if (!clock.isFrozen() && presses.length && t > quietAt + 1) { base = presses[presses.length - 1].cat; presses = []; plan(); }
     // Picking the category that is already showing, or already on its way, does nothing.
     if (cat === (presses.length ? presses[presses.length - 1].cat : base)) return;
-    presses.push({ t, cat, surge: !!stops && stops.reached(), asleep: Array.from({ length: places }, (_, slot) => !!stops && !still && !stops.on(slot)) });
+    presses.push({ t, cat, stream: !!stops, surge: !!stops && stops.reached(), asleep: Array.from({ length: places }, (_, slot) => !!stops && !still && !stops.on(slot)) });
     presses.sort((a, b) => a.t - b.t);
     plan();
   };
   plan();
-  const off = clock.onFrame((t) => apply(t));
+  const off = clock.onFrame((t) => { apply(t); lit = 0; });
   // streamPress(category, at) scripts a press for a filmstrip: at is the clock's time.
   registry.tool('streamPress', (cat: number, when: number) => press(cat, when));
 

@@ -92,6 +92,14 @@ export const loading = {
     if (page.covered) return 0;
     return page.at === null ? null : Math.max(0, t - page.at);
   },
+  // The opening is over before its length is up: a visitor scrolled, pressed a key or pressed on the page as it
+  // opened, and the page is at rest at once. Nothing reads as opening from here. The moment stays: what goes on
+  // counting from it after an opening (the meteors) counts as before.
+  opened(): void {
+    if (!page.opens) return;
+    page.opens = false;
+    tell();
+  },
   // A page that is left takes what it was waiting for with it, and its moment.
   clear(): void {
     items.clear();

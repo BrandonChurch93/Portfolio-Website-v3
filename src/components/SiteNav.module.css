@@ -61,9 +61,22 @@
   opacity: 0;
 }
 
-.nav[data-state='away']:focus-within {
+/* Called back while the keyboard's focus is in it, and by nothing else: the focus a press of the pointer leaves
+   on his name, on the home page, kept the head lying over the page all the way down it. Called back it stands on
+   its band (below), or the page read through it. And it is held while one of its links is pressed: the press
+   takes the focus from the keyboard, and the head would leave from under the pointer before the button came
+   up, so the press would lead nowhere. A browser that cannot read :has() drops both rules, and the head stays
+   away there. */
+.nav[data-state='away']:has(:focus-visible),
+.nav[data-state='away']:has(a:active) {
   translate: none;
   opacity: 1;
+}
+
+.nav[data-state='away']:has(:focus-visible) .ground,
+.nav[data-state='away']:has(a:active) .ground {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* The band it stands on once the page has been scrolled: the page's own ground, solid, so nothing reads through
@@ -203,24 +216,21 @@
   color: var(--text-2);
 }
 
-/* Contact stands just before the page's own link and is set as that link is. The room between the two is in the
-   link's own size, so it grows with the board as the words do and closes up on a narrow screen. */
+/* The first of the bar's two links stands just before the other and is set as it is: Contact, or Home on the page
+   Contact has to itself. The room between the two is in the link's own size, so it grows with the board as the
+   words do and closes up on a narrow screen. */
 .contact {
   margin-right: clamp(1.5em, 3.6vw, 2.4em);
   margin-left: auto;
 }
 
 /* A screen narrower than 360 px keeps the one link: there his name stood nearer to Contact than Contact to that
-   link. Contact is still in the foot of every page. */
+   link. Contact is still in the foot of every page. On the page Contact has to itself the one kept is Work: his
+   name leads home there, and so does the foot. */
 @media (max-width: 359.98px) {
   .contact {
     display: none;
   }
-}
-
-/* The page a visitor is on, as the foot marks it. */
-.link[aria-current='page'] {
-  color: var(--text);
 }
 
 .arrow {
@@ -292,7 +302,8 @@
     scale: 1;
   }
 
-  .link:hover .arrow {
+  .link:hover .arrow,
+  .link[data-way='back']:hover .arrow {
     translate: none;
   }
 }
