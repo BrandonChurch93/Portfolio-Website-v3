@@ -261,14 +261,21 @@ export function Preloader({ name, word }: { name: string; word: string }) {
       }
       playing = false;
     };
-    // The opening is paced by the clock from the lift itself, the page's one moment. Left to themselves its steps
-    // count from the first frame drawn after the lift, and a machine late with that frame played all of them from
-    // there, behind the city's lights and the meteors, which count from the lift. Each step is told it began in
-    // this frame: a slow machine sees fewer frames of the opening and never a longer one.
+    // The opening begins at the first frame drawn after the lift: its steps are left to the browser, which starts
+    // them there, and are kept to one start, the picture's. Told that they began in the lift's own frame, they were
+    // part way along or over before a machine late with that frame had drawn one. The timer behind the picture
+    // (arrived, above) is set again when that frame is done and when the picture has begun, and counts from there.
     const pace = (): void => {
-      const at = document.timeline?.currentTime;
-      if (typeof at !== 'number' || !document.getAnimations) return;
-      for (const a of document.getAnimations()) if (STEPS.includes((a as CSSAnimation).animationName)) a.startTime = at;
+      const steps = (document.getAnimations?.() ?? []).filter((a) => STEPS.includes((a as CSSAnimation).animationName));
+      const open = steps.find((a) => (a as CSSAnimation).animationName === styles.open);
+      const behind = (): void => { clearTimeout(timer); timer = window.setTimeout(arrived, WAIT.opens + WAIT.late); };
+      clearTimeout(timer);
+      timer = window.setTimeout(behind);
+      void open?.ready.then(() => {
+        if (!playing) return;
+        for (const a of steps) if (a.startTime !== open.startTime) a.startTime = open.startTime;
+        behind();
+      }, () => undefined);
     };
 
     // For a still (?hook=1): the page k seconds after its lift began, held there, with the site's clock held at
