@@ -302,6 +302,51 @@
   font-size: 0.78em;
 }
 
+/* Under the pointer or the keyboard an arrow goes a little the way it points (Dec 7): a way out up and to the
+   right, the résumé's down, as its file comes, and the way back up, up. Each goes three tenths of its own size,
+   as the arrow at a card's foot does (WorkCard.module.css), in the time its link changes tone. --go is that
+   step. Under a finger nothing points, so there no arrow moves, and none moves for a visitor who has asked for
+   less motion (the block after these). The way back up's arrow is a box of its own so that it can be moved:
+   a way out's already is one, as a part of its link's row. */
+.arrow {
+  --go: 0.21em -0.21em;
+}
+
+.arrow[data-way='down'] {
+  --go: 0 0.3em;
+}
+
+.up {
+  --go: 0 -0.3em;
+  display: inline-block;
+}
+
+.arrow,
+.up {
+  transition: translate var(--dur-1) var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .out a:hover .arrow,
+  .top:hover .up {
+    translate: var(--go);
+  }
+}
+
+.out a:focus-visible .arrow,
+.top:focus-visible .up {
+  translate: var(--go);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .out a:hover .arrow,
+  .out a:focus-visible .arrow,
+  .top:hover .up,
+  .top:focus-visible .up {
+    translate: none;
+  }
+}
+
 /* What he does, the site's own links and the way back up are set in the same face, spacing and capitals. */
 .role,
 .site a,
