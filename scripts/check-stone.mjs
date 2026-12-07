@@ -35,6 +35,13 @@
 // the name's own type size is, which is when the name's box has changed: once for the page's whole life again, or
 // at every move of the lamp.
 //
+// The stretch the page runs on under the foot is held here too, in one thing
+// (src/components/lab/WholeLab.module.css). Under a mouse it is counted in the root's type size, and a reader's own
+// type size makes that larger. The foot grows less, and a stretch longer than the foot makes the page run on
+// under the foot's last line. This turns red when a stretch under a mouse is not held to its length at 16 px
+// type, or when the root's size written there for that (--at-16) and the root's own sum
+// (src/styles/tokens.css) come apart.
+//
 //   node scripts/check-stone.mjs
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
@@ -184,6 +191,23 @@ const onLight = rulesOf(sheet).filter((r) => /(^|;)\s*clip-path:/.test(r.body) &
 check('the light\'s cut is on the part the light stands in, which the foot lays on the home page alone, and no rule cuts the light itself',
   laid && part.length === 1 && part[0].within === '' && /(^|;)\s*position:\s*absolute;/.test(part[0].body) && onLight.length === 0,
   !laid ? `${FOOT} does not lay the part round the light on the home page alone` : onLight.length ? `a rule cuts the light itself: ${few(onLight.flatMap((r) => r.names))}` : `${SHEET} does not lay .cut out once, for every width, off the page's own layout`);
+
+// The stretch under the foot, under a mouse on a screen wide enough for the board. --at-16 is the root's size
+// with 16 px written for each rem of tokens.css's sum, and every stretch laid under a mouse is held to it by a
+// min(). The rules are read at any depth: the rounded stretch stands inside @supports and inside @media.
+const PAGE = 'src/components/lab/WholeLab.module.css', TOKENS = 'src/styles/tokens.css';
+const rootSum = flat(bare(TOKENS).match(/(?:^|[;{])\s*--root:\s*([^;]+);/)?.[1] ?? '');
+const at16 = rootSum.replace(/(\d*\.?\d+)rem\b/g, (all, n) => `${Number((Number(n) * 16).toFixed(4))}px`);
+const deep = (text, within = []) => blocks(text).flatMap((b) => (b.head.startsWith('@') ? deep(b.body, [...within, b.head]) : [{ ...b, within }]));
+const pageRules = deep(bare(PAGE)).filter((r) => r.head === '.page');
+const twins = pageRules.map((r) => value(r, '--at-16')).filter(Boolean).map(flat);
+const mouse = pageRules.filter((r) => r.within.some((w) => w.includes('(pointer: fine)')) && value(r, '--spill'));
+const loose = mouse.filter((r) => !/\bmin\([^;]*var\(--at-16\)/.test(value(r, '--spill')));
+check('under a mouse the stretch under the foot is held to its length at 16 px type, by the root\'s size written with 16 px for each rem of its own sum',
+  /rem\b/.test(rootSum) && twins.length === 1 && twins[0] === at16 && mouse.length > 0 && loose.length === 0,
+  !/rem\b/.test(rootSum) ? `the root's sum was not found in ${TOKENS}` : twins.length !== 1 ? `${twins.length} writings of --at-16 in ${PAGE}`
+    : twins[0] !== at16 ? `--at-16 is ${twins[0]}, and the root's sum at 16 px is ${at16}` : !mouse.length ? `no stretch under a mouse was found in ${PAGE}`
+      : `${loose.length} of ${mouse.length} stretches under a mouse are not held by a min() with --at-16`);
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
