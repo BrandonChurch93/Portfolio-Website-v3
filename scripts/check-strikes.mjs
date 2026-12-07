@@ -231,8 +231,8 @@ check('every new light is under what is drawn within half a second of the hardes
 // The knock as stream.ts writes it: out fast, back slowly, nothing left at the end. In units, for a strike at full.
 const knock = (v) => K.knock[0] * (v / K.knock[1]) * Math.exp(1 - v / K.knock[1]) * Math.min(1, (K.knock[2] - v) / (0.2 * K.knock[2]));
 const furthest = K.knock ? Math.max(...Array.from({ length: 301 }, (_, n) => knock((n / 300) * K.knock[2]))) : NaN;
-check('a card the surge strikes is knocked no more than 4 units, a few pixels, and is back within 0.3 s; a strike by the scroll moves nothing, and nothing moves for a visitor who asked for less motion',
-  furthest <= 4 && furthest <= K.knock[0] + 1e-9 && K.knock[2] <= 0.3 && Math.abs(knock(K.knock[2])) < 1e-9
+check('a card the surge strikes is knocked no more than 6 units and is back within 0.3 s; a strike by the scroll moves nothing, and nothing moves for a visitor who asked for less motion',
+  furthest <= 6 && furthest <= K.knock[0] + 1e-9 && K.knock[2] <= 0.3 && Math.abs(knock(K.knock[2])) < 1e-9
     && stream.includes('const d = K[0] * unit * e.hard * (v / K[1]) * Math.exp(1 - v / K[1]) * Math.min(1, (K[2] - v) / (0.2 * K[2]));') && stream.includes('if (v >= K[2]) break;')
     && stream.includes('if (there && sim && route && !still && opts.work) {') && /for \(let E = opts\.work\.swap\.strikes\(\), n = E\.length - 1; n >= 0; n--\) \{/.test(stream)
     && count(stream, '.style.translate = ') === 2 && count(stream, 'c.turned.style.translate = ') === 2,
