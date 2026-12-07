@@ -471,6 +471,28 @@ export const made: WorkItem[] = [
     links: [],
     subs: ['Game asset'],
   },
+  // From the project's own portfolio entry (Fantasy RPG Weapon Pack 2 - Portfolio Entry.md in the portfolio folder
+  // of its repository, as it came to this site on Dec 7), each figure with its source there. A draft of his to
+  // rewrite. The entry's words are kept, in the spelling the rest of this site uses, and its kind is said as Pack
+  // 1's card says it, so both cards say it one way. The line ends "4,096 px textures", as the pack's own page
+  // heads itself, where the entry has "texture files": with the longer, a card three to a row cut the line's last
+  // word off (measured at every width from 1024 to 2560, where a card keeps four lines). Its repository is
+  // private, so it has no Code link. It has no download and no buy link: he has not picked a licence or a store
+  // for it (the word of its own chat, Dec 7). Its link opens the page that shows how the pack and its film were
+  // made.
+  {
+    slug: 'fantasy-rpg-weapon-pack-2',
+    name: 'Fantasy RPG Weapon Pack 2',
+    kind: 'Game Asset Pack',
+    year: '2026',
+    line: '18 fantasy weapons in 3 sets, Sweetheart, Bardic and Trickster. Each one is modeled from a single approved picture and judged against that picture, round after round. Real meshes with 3 levels of detail and 4,096 px textures.',
+    tags: ['3D weapons', 'Game assets', 'Fantasy'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/fantasy-rpg-weapon-pack-2-card.webp', alt: 'The three main weapons side by side above a mirroring floor: the Archangel scythe in pink light, the Eclipse staff in green light and the Harvest moon sabre in violet light.', focus: [0.5, 0.5], loop: '/media/work/fantasy-rpg-weapon-pack-2-loop.mp4' },
+    page: `${ALL_WORK}/fantasy-rpg-weapon-pack-2`,
+    links: [howMade('fantasy-rpg-weapon-pack-2')],
+    subs: ['Game asset'],
+  },
 ];
 
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -499,7 +521,8 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // every card. The two that came after stand where this file has them among the others, which is where the page of
 // all his work has shown them: the globe first in 3D, the film after The Carcass. Kestrel is last in 3D so that
 // Fantasy Weapon Pack 1 is among the four: the pack is in no other category, and Kestrel is among Software's four
-// (Fable's word, Dec 4).
+// (Fable's word, Dec 4). Fantasy RPG Weapon Pack 2 came on Dec 7 and stands after Pack 1 and before Kestrel, so
+// the four the home page shows under 3D are as they were: which of the two packs it shows is his to say.
 // AI is first, with the four cards the home page opened on before this, in their order: the stream plans its
 // route through Work round the first category's cards (src/stream/stream.ts), so that route is as it was.
 // VR has no project yet. A category with no real project is not shown, on the home page or on the page of all his
@@ -524,10 +547,10 @@ const BAR: { name: string; slugs: string[]; subs?: [name: string, slugs: string[
   { name: 'Films in Code', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
   {
     name: '3D',
-    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'kestrel'],
+    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'kestrel'],
     subs: [
       ['Interactive', ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'kestrel']],
-      ['Game asset', ['fantasy-weapon-pack-1']],
+      ['Game asset', ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2']],
       ['3D print', []],
     ],
   },
