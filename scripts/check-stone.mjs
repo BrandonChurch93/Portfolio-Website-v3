@@ -21,6 +21,13 @@
 // It opens no browser: that the rule ends at the stone's rim where the stone is drawn, and is whole where it is
 // not, is measured on a built site.
 //
+// His name in the foot is held here too, in one thing (src/components/FootName.tsx). How far the cursor's light
+// reaches the letters is counted in the root's type size, and that grows with the window. Read once, when the page
+// was opened, it was the size of a window that had since been made wider: the light was first written with its
+// pool already on the letters, and they lit all at once. This turns red when that size is read anywhere but where
+// the name's own type size is, which is when the name's box has changed: once for the page's whole life again, or
+// at every move of the lamp.
+//
 //   node scripts/check-stone.mjs
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
@@ -39,6 +46,25 @@ const check = (name, ok, found) => {
   if (!ok) failed += 1;
 };
 const few = (list, n = 4) => `${list.slice(0, n).join('; ')}${list.length > n ? `; and ${list.length - n} more` : ''}`;
+
+// His name's script as its lines, without its comments. The lamp calls it at every move, and it measures the
+// name's box there: the one block that opens when that box has changed is where a type size may be read.
+const NAME = 'src/components/FootName.tsx';
+const lines = read(NAME).split('\n').map((line) => line.replace(/(^|\s)\/\/.*$/, '').trim());
+const called = lines.findIndex((line) => /\blamp\.subscribe\(/.test(line));
+const opens = lines.findIndex((line, at) => at > called && /^if \(r\.width !== w \|\| r\.height !== h\) \{$/.test(line));
+const closes = lines.findIndex((line, at) => at > opens && line === '}');
+const asked = lines.flatMap((line, at) => (/\bgetComputedStyle\(/.test(line) ? [at] : []));
+const outside = asked.filter((at) => at < opens || at > closes);
+const [size] = lines.flatMap((line) => line.match(/^(\w+) = parseFloat\(getComputedStyle\(document\.documentElement\)\.fontSize\)/)?.[1] ?? []);
+const reach = size ? ['x', 'y'].every((way) => lines.some((line) => line.includes(`(POOL.${way} * ${size})`))) : false;
+check('his name\'s light reaches as far as the root\'s type size of the moment: it is read where the name\'s own is, when the name\'s box has changed, and nowhere else',
+  called >= 0 && opens > called && closes > opens && outside.length === 0 && asked.length === 2 && !!size && reach,
+  called < 0 || opens < 0 ? `${NAME} has no block that opens when the name's box has changed, inside what the lamp calls`
+    : outside.length ? `a type size is read outside that block, at line ${few(outside.map((at) => at + 1))}: once for the page's whole life, or at every move of the lamp`
+      : !size ? 'the root\'s type size is not read in that block, into a number of its own'
+        : !reach ? `the pool's reach (POOL.x, POOL.y) is not counted in ${size}`
+          : `${asked.length} type sizes are read in that block, where the name's and the root's are two`);
 
 // The effects of ContactLab.tsx as they are written: which kind, their lines, and what each is run again on. The
 // one that marks the foot is the one that asks the page for the home page's foot.

@@ -53,8 +53,7 @@ export function FootName({ className, children: name }: { className: string; chi
   useEffect(() => {
     const p = el.current, shade = thrown.current;
     if (!p || !shade || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    let off: (() => void) | null = null, x = NaN, y = NaN, fx = NaN, fy = NaN, w = NaN, h = NaN, em = 0, lit = false;
+    let off: (() => void) | null = null, x = NaN, y = NaN, fx = NaN, fy = NaN, w = NaN, h = NaN, em = 0, rem = 16, lit = false;
     const seen = new IntersectionObserver((es) => {
       const on = es[es.length - 1].isIntersecting;
       if (on === !!off) return;
@@ -63,11 +62,14 @@ export function FootName({ className, children: name }: { className: string; chi
       if (off) { off(); off = null; return; }
       off = lamp.subscribe((s) => {
         const r = p.getBoundingClientRect(), nx = Math.round(s.px - r.left), ny = Math.round(s.py - r.top);
-        // The name's type size, read again only when its box has changed.
+        // The name's type size and the root's, read again only when the name's box has changed. The pool's reach is
+        // counted in the root's, which grows with the window: read once, as the page opened, it was too short in a
+        // window made wider since, and the light was first written with the pool already on the letters.
         if (r.width !== w || r.height !== h) {
           w = r.width;
           h = r.height;
           em = parseFloat(getComputedStyle(p).fontSize) || h;
+          rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
         }
         const tx = Math.round(Math.min(Math.max(nx, THROW.left * em), THROW.right * em));
         const ty = Math.round(Math.min(Math.max(ny, THROW.up * em), THROW.down * em));

@@ -185,9 +185,10 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
   // none waits for its picture: a plate whose picture is still on its way is the waiting bronze, and the picture
   // comes into its window the way it does (src/metal/renderer.ts). Each is begun in a frame of its own, so no
   // frame draws more than one card for the first time. Its own slow fade (Plate.module.css, WorkCard.module.css)
-  // is ended first: its metal and its words are whole when it is shown. One that is not made SWITCH.late after
-  // the change is let go, and comes as it is made, the way it did. One a new pick is taking away stays out of
-  // sight.
+  // does not run while it waits (AllWork.module.css), and the page is read while it still waits, so a plate made
+  // in that very frame begins none either. What else is part way in it, a shade, is ended at that reading: its
+  // metal and its words are whole when it is shown. One that is not made SWITCH.late after the change is let go,
+  // and comes as it is made, the way it did. One a new pick is taking away stays out of sight.
   const release = (now: number): void => {
     for (const [el, wait] of held) {
       if (!el.isConnected) { drop(el); continue; }
@@ -196,8 +197,8 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
       if (!made && now - at >= SWITCH.late) { drop(el); continue; }
       if (!made || now < turn - frame / 2) continue;
       held.delete(el);
-      el.removeAttribute('data-waits');
       try { for (const own of el.getAnimations({ subtree: true })) own.finish(); } catch { /* it fades as it did */ }
+      el.removeAttribute('data-waits');
       moving.set(el, { anim: begun(el.animate(between(frameOf(0, SWITCH.rise), frameOf(1)), { duration: SWITCH.in, delay: Math.max(0, turn - now), easing: ease(), fill: 'both' }), now), role: 'rest', from: 0, to: 1 });
       last = Math.max(turn, now);
     }
