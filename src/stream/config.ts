@@ -106,7 +106,7 @@ export const STREAM = {
     // lands on it: how far, in units, how soon it is furthest, and after how long it is back, in seconds. Every
     // light here is gone within half a second. every: the page is told of each strike (tell, in stream.ts), and a
     // side tells it no more often than this, in seconds.
-    strike: { flash: [58, 0.24, 0.07], rays: [6, 125, 0.065, 9, 3.5], fling: 1.3, floor: 0.7, ring: [1050, 30, 1.6, 0.095], reach: [150, 0.3, 0.09], knock: [3, 0.045, 0.3], every: 0.12 },
+    strike: { flash: [58, 0.24, 0.07], rays: [6, 125, 0.065, 9, 3.5], fling: 1.3, floor: 0.7, ring: [1050, 30, 1.6, 0.095], reach: [150, 0.3, 0.09], knock: [6, 0.045, 0.3], every: 0.12 },
     // A shard thrown by a strike is let fall this far below where it was thrown, and then goes. The section is tall,
     // and without this what a strike high up throws rains down the whole of both margins.
     fall: 430,
