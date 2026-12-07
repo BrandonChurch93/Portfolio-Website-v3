@@ -49,12 +49,13 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] On Contact's page the top bar's Contact turns to Home (his word, Dec 6: "Let's do the same thing with the contact page!"). Dec 7.
 - [x] The home page's Back: a return from a project keeps Work's category there too, and after Skip to content Back shows the page the address names. Dec 7.
 - [x] Mends of old faults: the foot's rule at the launch stone, Photography's arrow, the sky's dust cloud under the top bar on a narrow screen, the metal of a card made once, the top bar's light, the browser's tap mark, and the top bar on its band when the keyboard calls it back. Dec 7.
+- [x] Fantasy RPG Weapon Pack 2: its card on Work under 3D, its page, its film and its How it's made page (his word, Dec 7, 12:12 PM: "I approved the fantasy RPG weapon pack two"). Dec 7. `LOG.md`, top entry.
 
 ### To the preview, `look/next` (waits for his yes)
 
 On the preview:
 
-- Nothing that is not on `main`.
+- The first motion for the arrows of the foot's links and the first choice between his two résumés. Neither has his yes, and both are being made again (below).
 
 Built and tested on a branch, next for the preview:
 
@@ -62,7 +63,9 @@ Built and tested on a branch, next for the preview:
 
 Being made:
 
-- [~] A motion for the arrows of the foot's links under the pointer (his word, Dec 7: "I kind of wish those arrows did something").
+- [~] A motion for the arrows of the foot's links under the pointer (his word, Dec 7: "I kind of wish those arrows did something"). The first one moved each arrow 3 to 5 px; his word of 12:12 PM: "I feel like they move a bit too far". A quieter one is being made.
+- [~] A choice between his two résumés on every résumé link (his word, Dec 7: "a nice model basically explaining I have two resumes"). Of the first one, 12:12 PM: "It doesn't match like the care and consideration for the experience. The rest of the site does." Its layout and its opening are being made again. The two files and the wording are his.
+- [~] Work on the home page, looked at again as a whole (his word, Dec 7, 12:12 PM: "I would love for you to reevaluate the work section and it's entirety"): a better motion for a change of category, and whether the stream should still surge at a change there and in About.
 - [~] A place behind Work on the home page (his word, Dec 6: "It doesn't feel like it's a 3-D environment"). Six directions are drawn, and his pick is awaited.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
