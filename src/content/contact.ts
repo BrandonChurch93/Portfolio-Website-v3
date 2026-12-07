@@ -1,5 +1,7 @@
 // What Contact says and where its buttons go. The words are stand ins and his to write. The Calendly page and the
 // address are his live site's own, on his word (BRIEF.md, Settled, "Contact, the first build").
+import { RESUME } from './resume-link';
+
 const ADDRESS = 'brandonleochurch@gmail.com';
 
 export const contact = {
@@ -31,7 +33,7 @@ export const contact = {
     links: [
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/brandon-church-ms' },
       { label: 'GitHub', href: 'https://github.com/BrandonChurch93' },
-      { label: 'Résumé', href: '/downloads/BrandonChurch-Resume.pdf' },
+      { label: 'Résumé', href: RESUME },
     ],
   },
 } as const;
