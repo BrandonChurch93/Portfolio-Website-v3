@@ -2,6 +2,15 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-07 · Fantasy RPG Weapon Pack 2 goes live (Fable, web chat)
+
+- **What it is.** One line of the preview's list, taken alone. Fantasy RPG Weapon Pack 2 has a card on Work under 3D, right after Fantasy Weapon Pack 1, a page of its own with the film, five stills and four figures, and a How it's made page, which is the pack's own review page with the film playing in place. Of that page's 58 files 56 are the pack's to the byte: `index.html` carries the site's head and a link back to the portfolio, and `js/film.js` streams the film, shows a note while it waits and offers Play after a failed load. The film is fetched only at a press. The words are the pack's draft in American spelling, and the card's line ends "4,096 px textures". The home page's four 3D cards are as they were.
+- **What Brandon said.** Dec 7, 12:12 PM: "I approved the fantasy RPG weapon pack two". In the pack's own chat, Dec 7, 9:48 AM: "Yes, you may add everything to the repository and do a handoff to portfolio so he can update my portfolio site".
+- **Proved before the merge.** `npm test` (567 pass, 0 fail) and a build on this very tree. Looks on a test machine that draws in software, at his MacBook's size, at 2560 by 1440 and at a phone: the card, the project's page and How it's made with its film at rest and playing. Against the tree before it no page's HTML or style sheet grows, and each page's first scripts are 1,690 B larger before compression (845 B on Photography), which is the new project's words.
+- **Open, and told to him.** It offers no download and names no license until he picks a license and a store. Still 04 keeps the faint lighter boxes round five falling feathers, as in the film he approved. A graphics card, Safari, Firefox and a real phone were not run.
+- **Not in this merge.** The first motion for the arrows of the foot's links and the first choice between his two résumés, which stay on the preview: of both he asks, in the same message, for something better, and both are being made again. The pack's smaller page film and its zip.
+- **Undo.** Revert this merge.
+
 ## 2026-12-07 · What stood on the preview goes live, a third time (Fable, web chat)
 
 - **What it is.** Everything that stood on the preview when he answered, in one merge: the fourteen lines of its list. Each piece's own proof is in its merge commit on the preview's line.
