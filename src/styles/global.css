@@ -59,6 +59,11 @@ html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Under a finger a browser lays a mark of its own over what is pressed, in a colour of its own (a pale blue in
+     Chrome's engine, which this palette does not have), as a square box that does not keep to a rounded corner.
+     The page answers a press itself: a button goes in, a category changes, a card wakes. The colour is handed
+     down, so this one line holds for every link, button and field. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* A scroll bar that takes room beside the page is part of the picture (BarMark.tsx marks html where one does). Its

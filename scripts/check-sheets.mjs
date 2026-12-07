@@ -158,5 +158,23 @@ check(`${PASSING} marks the box it moves the pieces of, and a sheet has rules un
 const held = boxes.filter((b) => !let_go(b)).map(({ sheet, box }) => `${name(sheet)}: .${box} has pieces the scroll moves, and its own rule lacks  overflow-anchor: none;`);
 check('a box whose pieces the scroll moves is never what a browser holds the page to', held.length === 0, held.join('  '));
 
+// Under a finger a browser lays a mark of its own over what is pressed, in a colour of its own: a pale blue in
+// Chrome's engine, which the palette does not have, in a square box that passes a rounded corner (seen on Dec 6 on
+// the names in the Work page's bar, for about a tenth of a second after the finger left). The colour is handed
+// down, so the rule for html in the shared sheet takes it off every link, button and field, and no other sheet may
+// give one back. The page answers a press itself: a button goes in, a category changes, a card wakes.
+const SHARED = 'src/styles/global.css', TAP = /-webkit-tap-highlight-color\s*:\s*([^;}]+)/g;
+const sheetsUnder = (dir) => readdirSync(dir).flatMap((f) => {
+  const p = path.join(dir, f);
+  return statSync(p).isDirectory() ? sheetsUnder(p) : p.endsWith('.css') ? [p] : [];
+});
+const forHtml = /(?:^|\})\s*html\s*\{([^}]*)\}/.exec(rules(SHARED));
+check(`${SHARED}: the rule for html takes a browser's own tap mark off`,
+  Boolean(forHtml && /-webkit-tap-highlight-color:\s*transparent\s*;/.test(forHtml[1])),
+  'it lacks  -webkit-tap-highlight-color: transparent;  so a finger leaves the browser\'s own colour on what it pressed');
+const marks = sheetsUnder(at('src')).flatMap((f) => [...readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(TAP)]
+  .filter((m) => m[1].trim() !== 'transparent').map((m) => `${short(f)} names ${m[1].trim()}`));
+check('no sheet gives a tap mark of another colour back', marks.length === 0, marks.join('; '));
+
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
