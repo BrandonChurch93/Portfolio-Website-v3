@@ -78,7 +78,9 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 
     { label: words.contact, href: CONTACT_PAGE, now: here === 'contact' },
   ];
   // The ways out of the site stand before the site's own links in the page, as they do on the screen: a keyboard
-  // and a screen reader take them in the order they are seen.
+  // and a screen reader take them in the order they are seen. Each arrow says which way it points (a way out up
+  // and to the right, the file down, the way back up, up), and goes a little that way under the pointer or the
+  // keyboard (Dec 7, SiteFoot.module.css).
   // On the home page the rule's light stands in a part of its own: the launch stone stands on the rule there, and
   // that part carries the cut the stone makes in the light (SiteFoot.module.css, its last blocks, says why the
   // light does not carry it itself).
@@ -91,7 +93,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 
       <div className={`${styles.group} ${styles.out}`}>
         <p className="visually-hidden" id="foot-elsewhere">{words.elsewhere}</p>
         <ul aria-labelledby="foot-elsewhere">
-          {contact.foot.links.filter((l) => !('held' in l)).map((l) => <li key={l.label}><a href={l.href} {...out(l.href)} download={l.href.endsWith('.pdf') || undefined}>{l.label}<span className={styles.arrow} aria-hidden="true">{l.href.endsWith('.pdf') ? '↓' : '↗'}</span></a></li>)}
+          {contact.foot.links.filter((l) => !('held' in l)).map((l) => <li key={l.label}><a href={l.href} {...out(l.href)} download={l.href.endsWith('.pdf') || undefined}>{l.label}<span className={styles.arrow} data-way={l.href.endsWith('.pdf') ? 'down' : 'out'} aria-hidden="true">{l.href.endsWith('.pdf') ? '↓' : '↗'}</span></a></li>)}
         </ul>
       </div>
       <div className={`${styles.group} ${styles.site}`}>
@@ -102,7 +104,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 
       </div>
       <div className={styles.base}>
         <p suppressHydrationWarning>{contact.foot.line} · © {new Date().getFullYear()}</p>
-        <button type="button" className={styles.top} onClick={up}>{words.top} <span aria-hidden="true">↑</span></button>
+        <button type="button" className={styles.top} onClick={up}>{words.top} <span className={styles.up} aria-hidden="true">↑</span></button>
       </div>
     </footer>
   );
