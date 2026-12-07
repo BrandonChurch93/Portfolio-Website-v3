@@ -109,6 +109,22 @@ export function follow(el: HTMLElement, way: Way = {}): () => void {
   // The page above a piece may grow or shrink (Work's rows), which moves it: the ones near are measured again.
   if (moved && !sized) { sized = new ResizeObserver(again); sized.observe(document.body); }
   for (const p of mine) { pieces.set(p.el, p); watch(p).observe(p.el); }
+  // An observer's first answer may be some frames in coming on a page that has just been built again (a Back to
+  // part way down it, a reload there), and a marked piece is not shown until it is marked: each is marked once
+  // here, by its own box and the same reach, and the observer keeps the mark from then on. A piece the width of
+  // the screen has taken out of the page has no box, and is left.
+  if (mark) {
+    const tall = innerHeight;
+    for (const p of mine) {
+      const box = p.el.getBoundingClientRect(), far = (within(p.lag) / 100) * tall;
+      if (!(box.width || box.height) || box.bottom <= -far || box.top >= tall + far) continue;
+      p.near = true;
+      p.el.setAttribute('data-near', '');
+      if (moved) measure(p);
+    }
+    listen();
+    if (listening) ask();
+  }
   return () => {
     for (const p of mine) { pieces.delete(p.el); watch(p).unobserve(p.el); p.el.style.removeProperty('--pass'); p.el.removeAttribute('data-near'); }
     if (!pieces.size) { sized?.disconnect(); sized = null; seen?.disconnect(); seen = null; for (const o of marked.values()) o.disconnect(); marked.clear(); cancelAnimationFrame(frame); frame = 0; }
