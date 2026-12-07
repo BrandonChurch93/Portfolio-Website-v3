@@ -116,7 +116,7 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
     return () => { gone = true; made?.dispose(); };
   }, [wide, hub, alone, armed]);
 
-  // On the home page the site's foot is one row under the pad, and the stone's near edge hangs over the foot's top
+  // On the home page the site's foot stands under the pad, and the stone's near edge hangs over the foot's top
   // rule. While the live pad stands, that foot carries a mark, and its stylesheet cuts the rule and the cursor's
   // light on it where the stone is (SiteFoot.module.css, data-stone). The mark is on the foot itself: read from
   // this board with :has(), it cost the page more style work at every move of the lamp. It is written here and

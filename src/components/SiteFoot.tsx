@@ -36,14 +36,13 @@ export function land(place: HTMLElement | null) {
 // The foot of every page (BRIEF.md, Open 35): his name, in worn metal that stands off the page, with the cursor's
 // light on its letters (./FootName.tsx), what he does and where he is, and the ways out of the site. Under a
 // hairline the site's own links, the line that says who made it and a way back to the top. The same words in the
-// same order on every page. His name is as wide as the foot on a phone, and on the home page where the screen is
-// too narrow for its board. On every other page a wider window has it as a signature, smaller than the title of
-// the page it closes, and from 1100 px wide half as wide as the foot (Dec 5, SiteFoot.module.css).
-// On the home page the foot is sized on the page's own board, so it grows with the screen as everything over it
-// does, and on a screen wide enough for the board it is one row under the pad.
-// board: another page drawn on that board (Contact's own) keeps the foot to the board's width, and has that row.
+// same order on every page. His name is as wide as the foot on a phone. A wider window has it as a signature,
+// smaller than the title of the page it closes, and from 1100 px wide half as wide as the foot (Dec 5,
+// SiteFoot.module.css). It is laid out the same on every page (Dec 6): the home page, whose foot was a row of its
+// own under the pad until then, keeps only its one column's width on a screen too narrow for its board, and the
+// cut in the foot's rule where the launch stone stands on it.
 // A group's name is kept for a screen reader and is not drawn.
-export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'page' | 'contact'; board?: boolean }) {
+export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 'contact' }) {
   const away = useAway();
   // A page opened with the address's ending keeps it on the links to this site's pages, and on the going that is
   // done for them here (./ending.tsx). The links that leave the site and the file handed for download are as they
@@ -80,9 +79,12 @@ export function SiteFoot({ here = 'page', board }: { here?: 'home' | 'work' | 'p
   ];
   // The ways out of the site stand before the site's own links in the page, as they do on the screen: a keyboard
   // and a screen reader take them in the order they are seen.
+  // On the home page the rule's light stands in a part of its own: the launch stone stands on the rule there, and
+  // that part carries the cut the stone makes in the light (SiteFoot.module.css, its last blocks, says why the
+  // light does not carry it itself).
   return (
-    <footer className={styles.foot} data-here={here} data-board={board ? '' : undefined}>
-      <FootLight />
+    <footer className={styles.foot} data-here={here}>
+      {here === 'home' ? <span className={styles.cut}><FootLight /></span> : <FootLight />}
       <FootName className={styles.name}>{hero.name}</FootName>
       <p className={styles.role}>{hero.role}</p>
       <p className={styles.based}>{contact.based}</p>
