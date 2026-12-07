@@ -42,6 +42,13 @@
 // type, or when the root's size written there for that (--at-16) and the root's own sum
 // (src/styles/tokens.css) come apart.
 //
+// The arrows of the foot's links are held here too, in one thing (src/components/SiteFoot.tsx and its stylesheet).
+// Since Dec 7 each goes a little the way it points while the pointer or the keyboard is on its link. This turns
+// red when an arrow is not told its way, when a step is not the way its arrow points, when the pointer's rule
+// stands outside the block for a device that can point (after a finger's press the arrow would stay moved), when
+// the keyboard gets no such rule, or when a visitor who has asked for less motion is not given every arrow at
+// its place.
+//
 //   node scripts/check-stone.mjs
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
@@ -208,6 +215,35 @@ check('on a wide screen the stretch under the foot is held to its length at 16 p
   !/rem\b/.test(rootSum) ? `the root's sum was not found in ${TOKENS}` : twins.length !== 1 ? `${twins.length} writings of --at-16 in ${PAGE}`
     : twins[0] !== at16 ? `--at-16 is ${twins[0]}, and the root's sum at 16 px is ${at16}` : !widths.length ? `no stretch laid for a width was found in ${PAGE}`
       : `${loose.length} of ${widths.length} stretches laid for a width are not held by a min() with --at-16`);
+
+// The arrows of the foot's links (Dec 7). Each goes a little the way it points while the pointer or the keyboard
+// is on its link, and nothing in the page says so when one stops: the link only stands still again. Each arrow
+// carries its step (--go), counted in its own size.
+const footScript = read(FOOT), rules = rulesOf(sheet);
+const ways = /<span className=\{styles\.arrow\} data-way=\{l\.href\.endsWith\('\.pdf'\) \? 'down' : 'out'\} aria-hidden="true">\{l\.href\.endsWith\('\.pdf'\) \? '↓' : '↗'\}<\/span>/.test(footScript)
+  && /<span className=\{styles\.up\} aria-hidden="true">↑<\/span>/.test(footScript);
+const step = (name) => (rules.filter((r) => r.within === '' && r.names.length === 1 && r.names[0] === name).map((r) => value(r, '--go')).find(Boolean) ?? '').trim().split(/\s+/).map(parseFloat);
+const [outward, downward, upward] = ['.arrow', '.arrow[data-way=\'down\']', '.up'].map(step);
+const points = outward.length === 2 && outward[0] > 0 && outward[1] < 0 && downward.length === 2 && downward[0] === 0 && downward[1] > 0
+  && upward.length === 2 && upward[0] === 0 && upward[1] < 0;
+const POINTER = ['.out a:hover .arrow', '.top:hover .up'], KEYS = ['.out a:focus-visible .arrow', '.top:focus-visible .up'];
+const alike = (a, b) => a.length === b.length && a.every((n) => b.includes(n));
+const going = rules.filter((r) => /(^|;)\s*translate:(?!\s*none\b)[^;]+;/.test(r.body) && r.names.some((n) => /\.(arrow|up)\b/.test(n)));
+const byPointer = going.filter((r) => r.names.some((n) => n.includes(':hover'))), byKeys = going.filter((r) => !r.names.some((n) => n.includes(':hover')));
+const eased = rules.some((r) => r.within === '' && alike(r.names, ['.arrow', '.up']) && /(^|;)\s*transition:\s*translate\b/.test(r.body));
+const held = rules.filter((r) => r.within === '@media (prefers-reduced-motion: reduce)' && /(^|;)\s*translate:\s*none;/.test(r.body));
+const later = held.some((r) => [...POINTER, ...KEYS].every((n) => r.names.includes(n)) && going.every((moves) => rules.indexOf(r) > rules.indexOf(moves)));
+check('an arrow of the foot goes the way it points under the pointer and under the keyboard, not after a finger\'s press, and not at all with reduced motion',
+  ways && points && eased && going.every((r) => /(^|;)\s*translate:\s*var\(--go\);/.test(r.body))
+    && byPointer.length === 1 && byPointer[0].within === '@media (hover: hover)' && alike(byPointer[0].names, POINTER)
+    && byKeys.length === 1 && byKeys[0].within === '' && alike(byKeys[0].names, KEYS) && later,
+  !ways ? `${FOOT} does not give each way out's arrow its way (down for the file, out for the rest) and the way back up's arrow its own class`
+    : !points ? `the steps (--go) are ${[outward, downward, upward].map((s) => s.join(' ')).join('; ')}: a way out is to go right and up, the file down, the way back up, up`
+      : !eased ? 'no rule moves the two kinds of arrow over a time (transition: translate)'
+        : byPointer.length !== 1 || byPointer[0].within !== '@media (hover: hover)' || !alike(byPointer[0].names, POINTER) ? `under the pointer: ${few(byPointer.map((r) => `${r.names.join(', ')} within ${r.within || 'no block'}`)) || 'no rule'}, where one rule within @media (hover: hover) is to name ${POINTER.join(' and ')}`
+          : byKeys.length !== 1 || byKeys[0].within !== '' || !alike(byKeys[0].names, KEYS) ? `under the keyboard: ${few(byKeys.map((r) => `${r.names.join(', ')} within ${r.within || 'no block'}`)) || 'no rule'}, where one rule outside every block is to name ${KEYS.join(' and ')}`
+            : !later ? 'with reduced motion not every arrow is held at its place by a rule that stands after the ones that move it'
+              : 'a rule moves an arrow by something other than its own step (--go)');
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
