@@ -1,6 +1,6 @@
 // The mark the home page's foot carries while the live pad stands (data-stone), held to its one name. The stone's
 // near edge hangs over the foot's top rule, and the rule and the cursor's light on it pass behind the stone only
-// while the foot carries that mark (src/components/SiteFoot.module.css, its last block). The mark is not drawn by
+// while the foot carries that mark (src/components/SiteFoot.module.css, its last blocks). The mark is not drawn by
 // the foot: the pad's own page part writes it on the foot by hand and takes it off again
 // (src/components/lab/ContactLab.tsx). So nothing in the page turns red when the script and the stylesheet come
 // to name two marks, when the mark is set and never taken off, or when the foot starts to draw one of its own:
@@ -12,11 +12,18 @@
 //   it is a layout effect, so the foot's mark and the board's own (data-live) change in one frame;
 //   nothing else under src writes that mark, and the foot does not draw it itself;
 //   the stylesheet cuts the rule and the light by that name, on the home page's foot and on no other;
+//   the light's cut is on the part the light stands in, which the foot lays on the home page alone, and no rule
+//   cuts the light itself: the lamp's place is written on the light at every move of the lamp, and a cut on the
+//   light was worked out again at each write;
 //   the cut holds from the width the board is laid out at and no narrower: under it the pad is live too, and
 //   stands nowhere near the rule;
 //   the same cut stands for the pad's picture in a browser with no WebGL, by the mark such a page carries;
 //   the foot's stylesheet asks nothing of the page with :has(): read that way from the pad's board, the mark
-//   cost the page more style work at every move of the lamp.
+//   cost the page more style work at every move of the lamp;
+//   the cut is as long as the stone is wide on the rule, in the board's own unit: since Dec 6 the foot is the one
+//   every page has and is no longer sized on the board, so the board's sum for its unit is written out in the
+//   cut, once for each screen the board is sized for (src/components/lab/ContactLab.module.css). A sum changed
+//   there and not here would leave the cut beside the stone.
 //
 // It opens no browser: that the rule ends at the stone's rim where the stone is drawn, and is whole where it is
 // not, is measured on a built site.
@@ -37,7 +44,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LAB = 'src/components/lab/ContactLab.tsx', FOOT = 'src/components/SiteFoot.tsx', SHEET = 'src/components/SiteFoot.module.css';
-const BOARD = 'src/contact/board.ts', DEVICE = 'src/world/device.ts';
+const BOARD = 'src/contact/board.ts', DEVICE = 'src/world/device.ts', BOARD_SHEET = 'src/components/lab/ContactLab.module.css';
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 
 let failed = 0;
@@ -108,9 +115,10 @@ const others = written ? scripts('src').filter((file) => written.test(file === L
 check('nothing else under src writes that mark, and the foot does not draw it itself',
   !!written && others.length === 0, written ? `also written in: ${few(others)}` : 'no mark was found');
 
-// The stylesheet without its comments, as its blocks: a block for a width holds rules, and a rule holds what it
-// names and what it sets. The cut is the one rule that names the mark.
-const sheet = read(SHEET).replace(/\/\*[\s\S]*?\*\//g, '');
+// A stylesheet without its comments, as its blocks: a block for a width holds rules, and a rule holds what it
+// names and what it sets. The cuts are the rules that name the mark, one for each screen the board is sized for.
+// The light is cut by the part it stands in (.cut), which SiteFoot.tsx lays round it on the home page.
+const bare = (file) => read(file).replace(/\/\*[\s\S]*?\*\//g, '');
 const blocks = (text) => {
   const found = [];
   for (let at = 0, open = text.indexOf('{'); open >= 0; open = text.indexOf('{', at)) {
@@ -121,23 +129,61 @@ const blocks = (text) => {
   }
   return found;
 };
-const rules = blocks(sheet).flatMap((b) => (b.head.startsWith('@') ? blocks(b.body).map((r) => ({ ...r, within: b.head })) : [{ ...b, within: '' }]))
+const rulesOf = (text) => blocks(text).flatMap((b) => (b.head.startsWith('@') ? blocks(b.body).map((r) => ({ ...r, within: b.head })) : [{ ...b, within: '' }]))
   .map((r) => ({ ...r, names: r.head.split(',').map((n) => n.trim()) }));
-const cuts = mark ? rules.filter((r) => r.head.includes(`[${mark}]`)) : [];
-const [cut] = cuts, names = cut?.names ?? [];
+const sheet = bare(SHEET);
+const cuts = mark ? rulesOf(sheet).filter((r) => r.head.includes(`[${mark}]`)) : [];
 const HERE = '.foot[data-here=\'home\']';
-const byMark = [`${HERE}[${mark}]::before`, `${HERE}[${mark}] .light`], byPicture = [`html[data-plain] main + ${HERE}::before`, `html[data-plain] main + ${HERE} .light`];
+const byMark = [`${HERE}[${mark}]::before`, `${HERE}[${mark}] .cut`], byPicture = [`html[data-plain] main + ${HERE}::before`, `html[data-plain] main + ${HERE} .cut`];
+const some = (list) => list.length > 0 && list.every(Boolean);
 check('the stylesheet cuts the rule and the cursor\'s light on it by the same mark, on the home page\'s foot and on no other',
-  cuts.length === 1 && /(^|;)\s*clip-path:/.test(cut.body) && byMark.every((n) => names.includes(n)) && names.every((n) => n.includes(HERE)),
-  !mark ? 'no mark was found' : cuts.length !== 1 ? `${cuts.length} rules of ${SHEET} name [${mark}]` : `the rule names: ${few(names)}`);
+  some(cuts.map((r) => /(^|;)\s*clip-path:/.test(r.body) && byMark.every((n) => r.names.includes(n)) && r.names.every((n) => n.includes(HERE)))),
+  !mark ? 'no mark was found' : !cuts.length ? `no rule of ${SHEET} names [${mark}]` : `the rules name: ${few(cuts.flatMap((r) => r.names))}`);
 const least = read(BOARD).match(/\bexport const BOARD = \{[^}]*\bleast: (\d+)\b/)?.[1];
-check('the cut holds from the width the board is laid out at and no narrower, where the foot is one row under the pad',
-  !!cut && !!least && cut.within === `@media (min-width: ${least}px)`,
-  !cut ? 'no such rule' : `the rule stands ${cut.within ? `within ${cut.within}` : 'in no block for a width'}, and the board is laid out from ${least ?? 'a width not found'} px`);
+const from = (within) => Number(within.match(/^@media \(min-width: (\d+(?:\.\d+)?)px\)/)?.[1] ?? 0);
+check('the cut holds from the width the board is laid out at and no narrower',
+  !!least && cuts[0]?.within === `@media (min-width: ${least}px)` && cuts.every((r) => from(r.within) >= Number(least)),
+  !cuts.length ? 'no such rule' : `the cuts stand within: ${few(cuts.map((r) => r.within || 'no block for a width'))}, and the board is laid out from ${least ?? 'a width not found'} px`);
 check('the same cut stands for the pad\'s picture in a browser with no WebGL, by the mark such a page carries',
-  !!cut && byPicture.every((n) => names.includes(n)) && names.length === byMark.length + byPicture.length && /\btoggleAttribute\('data-plain', /.test(read(DEVICE)),
-  !cut ? 'no such rule' : `the rule names: ${few(names, 6)}`);
+  some(cuts.map((r) => byPicture.every((n) => r.names.includes(n)) && r.names.length === byMark.length + byPicture.length)) && /\btoggleAttribute\('data-plain', /.test(read(DEVICE)),
+  !cuts.length ? 'no such rule' : `the rules name: ${few(cuts.flatMap((r) => r.names), 6)}`);
 check('the foot\'s stylesheet asks nothing of the page with :has()', !sheet.includes(':has('), `:has( stands in ${SHEET}, outside its comments`);
+
+// The board's unit, as ContactLab.module.css sets it on the home page's board: one sum for each screen it is sized
+// for, with the two lengths it reads written into it. The stone's middle stands at pad.x of the board's w units
+// (src/contact/board.ts), and its near edge meets the ground line REACH units to each side of that (the foot's
+// stylesheet says where that is from). The board and the foot stand on one middle, so the cut runs between two
+// places counted from the middle of the rule. One line of spaces is as good as another.
+const REACH = 157;
+const flat = (text) => text.replace(/\s+/g, ' ').trim();
+const board = read(BOARD), wide = Number(board.match(/\bexport const BOARD = \{[^}]*\bw: (\d+)\b/)?.[1]), across = Number(board.match(/\bpad: \{ x: (\d+)\b/)?.[1]);
+const sized = rulesOf(bare(BOARD_SHEET)).filter((r) => r.names.includes('.page[data-embed] .board'));
+const value = (r, what) => r.body.match(new RegExp(`(?:^|;)\\s*${what}:\\s*([^;]+);`))?.[1];
+const given = Object.fromEntries(['--uw', '--unit-least'].map((what) => [what, sized.map((r) => value(r, what)).find(Boolean)]));
+const units = sized.filter((r) => value(r, '--u')).map((r) => ({ within: r.within, unit: flat(value(r, '--u').replace(/var\((--[\w-]+)\)/g, (all, what) => given[what] ?? all)) }));
+const span = (unit) => {
+  const [a, b] = [wide / 2 - across + REACH, wide / 2 - across - REACH].map((n) => `calc(50% - ${n} * ${unit})`);
+  return `polygon(0 -1px, ${a} -1px, ${a} 2px, ${b} 2px, ${b} -1px, 100% -1px, 100% 2px, 0 2px)`;
+};
+const wrong = [
+  ...units.filter((u) => u.unit.includes('var(')).map((u) => `the board's unit within ${u.within} reads ${u.unit.match(/var\([^)]*\)/)[0]}, which is not known here`),
+  ...units.filter((u) => cuts.filter((r) => r.within === u.within).length !== 1).map((u) => `${cuts.filter((r) => r.within === u.within).length} cuts within ${u.within}, where the board has a unit of its own`),
+  ...cuts.filter((r) => !units.some((u) => u.within === r.within)).map((r) => `a cut within ${r.within}, where the board has no unit of its own`),
+  ...cuts.filter((r) => /var\(/.test(r.body)).map((r) => `the cut within ${r.within} reads a property`),
+  ...cuts.flatMap((r) => units.filter((u) => u.within === r.within && flat(value(r, 'clip-path') ?? '') !== span(u.unit)).map((u) => `the cut within ${r.within} is not ${wide / 2 - across + REACH} to ${wide / 2 - across - REACH} of the board's units there (${u.unit}) left of the rule's middle`)),
+];
+check('the cut is as long as the stone is wide on the rule, in the board\'s own unit, written out for each screen the board is sized for',
+  wide > 0 && across > 0 && units.length > 0 && cuts.length === units.length && wrong.length === 0,
+  !(wide > 0 && across > 0) ? `the board's width or the pad's place was not found in ${BOARD}` : !units.length ? `no unit of the home page's board was found in ${BOARD_SHEET}` : few(wrong, 3));
+
+// The part round the light: laid by the foot on the home page alone, as long as the rule and off the page's own
+// layout, and the only thing of the light's that a rule cuts.
+const laid = /\{here === 'home' \? <span className=\{styles\.cut\}><FootLight \/><\/span> : <FootLight \/>\}/.test(read(FOOT));
+const part = rulesOf(sheet).filter((r) => r.names.includes('.cut'));
+const onLight = rulesOf(sheet).filter((r) => /(^|;)\s*clip-path:/.test(r.body) && r.names.some((n) => /\.light\b/.test(n)));
+check('the light\'s cut is on the part the light stands in, which the foot lays on the home page alone, and no rule cuts the light itself',
+  laid && part.length === 1 && part[0].within === '' && /(^|;)\s*position:\s*absolute;/.test(part[0].body) && onLight.length === 0,
+  !laid ? `${FOOT} does not lay the part round the light on the home page alone` : onLight.length ? `a rule cuts the light itself: ${few(onLight.flatMap((r) => r.names))}` : `${SHEET} does not lay .cut out once, for every width, off the page's own layout`);
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);

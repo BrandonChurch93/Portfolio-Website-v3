@@ -2,11 +2,11 @@
    its letters as it does on the rule over them. With the name, at the left, what he does and where he is, and
    at the right the ways out of the site. Under a hairline the site's own links, the maker's line and the way
    back up. No box and no band: a rule of copper that dies away to each side opens it, as the page's own rules
-   do. On a phone, and on the home page where the screen is too narrow for its board, the name is as wide as the
-   foot. On every other page a wider window has it as a signature under the page, smaller than the page's own
-   title, and from 1100 px wide half as wide as the foot (Dec 5, below). */
+   do. On a phone the name is as wide as the foot. A wider window has it as a signature under the page, smaller
+   than the page's own title, and from 1100 px wide half as wide as the foot (Dec 5, below). It is one foot on
+   every page (Dec 6): until then the home page had a row of its own under its pad, about half as tall on a
+   wide screen. */
 .foot {
-  --k: 0px;
   --w: min(78rem, 100% - 2 * var(--gut));
   --last: clamp(1.5rem, 3vw, 2.25rem);
   position: relative;
@@ -17,7 +17,7 @@
   width: var(--w);
   margin: 0 auto;
   padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 var(--space-6);
-  font-size: max(var(--step--1), calc(var(--k) * 13));
+  font-size: var(--step--1);
   line-height: 1.5;
   color: var(--text-3);
 }
@@ -53,6 +53,17 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   }
+}
+
+/* On the home page the light stands in a part of its own (SiteFoot.tsx), as long and as tall as the rule. It
+   draws nothing: it carries the cut the launch stone makes in the light (this sheet's last blocks). */
+.cut {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  pointer-events: none;
 }
 
 .foot p {
@@ -194,7 +205,7 @@
 /* From 480 px to under 1100 px wide the name is a signature at the left end of a row as wide as the foot. Its
    box is drawn in to its letters there, so the lighter patch lies behind the letters and not beside them. */
 @media (min-width: 480px) and (max-width: 1099.98px) {
-  .foot:not([data-here='home'], [data-board]) .name {
+  .name {
     justify-self: start;
   }
 }
@@ -214,14 +225,16 @@
   }
 }
 
-/* What the letters throw, and the lighter patch, lie on the page and not on its words (Dec 6). On the home
-   page his name is at its largest over the lines under it, and the name's own layer was drawn over them: what
-   the name throws lay on the line that says what he does, whose letters were a tenth darker on a screen 1728 px
-   wide and a sixth on one 2560 px wide. There the two lines stand over that layer now, as bright as where
-   nothing is thrown. A signature is left as it was: on a wide screen its lines stand beside the name, and under
-   it on a narrow one they lose a hundredth or two at most. Raised over the name's layer there, a browser that
-   draws letters with colored edges would draw those two lines with gray ones; the home page's are gray already. */
-.foot:is([data-here='home'], [data-board]) :is(.role, .based) {
+/* What the letters throw, and the lighter patch, lie on the page and not on its words (Dec 6). The name's own
+   layer is drawn over the lines under it. On the home page, whose foot was then a row with those lines close
+   under the name, what the name throws lay on the line that says what he does, whose letters were a tenth
+   darker on a screen 1728 px wide and a sixth on one 2560 px wide. There the two lines stand over that layer
+   since, as bright as where nothing is thrown, and they are left so now that the home page's foot is the
+   site's own: on a phone that is 2 of 255 at the head of the first line, and from 1100 px wide, where the lines
+   stand beside the name, nothing. The other pages are left as they were: under the name the lines lose a
+   hundredth or two at most, and raised over the name's layer there, a browser that draws letters with colored
+   edges would draw those two lines with gray ones; the home page's are gray already. */
+.foot[data-here='home'] :is(.role, .based) {
   position: relative;
   z-index: 1;
 }
@@ -237,11 +250,11 @@
   margin-top: var(--space-2) !important;
 }
 
-/* On the page Contact has to itself the plate over the foot says where he is (ContactForm.tsx). On a screen wide
-   enough for the home page's board the two stood one over the other, so there it is not said again here, as it
-   is not on that board (below). A narrower screen keeps the line, as the board's foot does. */
+/* On the home page and on the page Contact has to itself the plate over the foot says where he is
+   (ContactForm.tsx). On a screen wide enough for the home page's board the two stand one over the other, so
+   there it is not said again here. A narrower screen keeps the line. */
 @media (min-width: 1100px) {
-  .foot[data-here='contact'] .based {
+  .foot:is([data-here='home'], [data-here='contact']) .based {
     display: none;
   }
 }
@@ -301,7 +314,7 @@
 /* The site's own links and the way back up are the same size and tone. */
 .site a,
 .top {
-  font-size: max(var(--step--2), calc(var(--k) * 11.5));
+  font-size: var(--step--2);
   color: var(--text-2);
 }
 
@@ -365,8 +378,7 @@
 /* On the home page a screen too narrow for the board keeps every section to one column (--narrow in tokens.css),
    and the foot keeps to it too: on an iPad held upright its edges stood well outside the sections' own. */
 @media (max-width: 1099.98px) {
-  .foot[data-here='home'],
-  .foot[data-board] {
+  .foot[data-here='home'] {
     --w: var(--narrow);
   }
 }
@@ -374,11 +386,10 @@
 /* In a window 700 px to under 1100 px wide the foot is two columns, and the left one is the narrower (Dec 2).
    The line under his name runs across the foot there, as his name over it does, and its box ends where its
    words end, clear of the ways out beside it: kept to the left column its thirty letters took two rows.
-   On the home page and on the page Contact has to itself, where the foot keeps to the page's one column, the
-   room between two of the site's own links, and between the maker's line and the way back up, is 1.25rem at
-   every width, which is the least that room has anywhere. With the room that grows with the window the three
-   links did not fit their column from about 926 px wide, and Contact stood alone on a second row. The ways out
-   of the site keep their own room. */
+   On the home page, where the foot keeps to the page's one column, the room between two of the site's own
+   links, and between the maker's line and the way back up, is 1.25rem at every width, which is the least that
+   room has anywhere. With the room that grows with the window the three links did not fit their column from
+   about 926 px wide, and Contact stood alone on a second row. The ways out of the site keep their own room. */
 @media (min-width: 700px) and (max-width: 1099.98px) {
   .role {
     grid-column: 1 / -1;
@@ -386,9 +397,7 @@
   }
 
   .foot[data-here='home'] .site ul,
-  .foot[data-board] .site ul,
-  .foot[data-here='home'] .base,
-  .foot[data-board] .base {
+  .foot[data-here='home'] .base {
     column-gap: 1.25rem;
   }
 }
@@ -458,18 +467,17 @@
   }
 }
 
-/* His name as a signature (Dec 5). As wide as the foot its type was 175 px on a screen 1728 px wide, three times
-   a project's name at the head of its page, in a foot 436 px tall. On every page but the home page, whose foot
-   is the board's and is not changed here, a window from 480 px to under 1100 px wide has it at nine tenths of a
-   project's name (ProjectView.module.css). That is the smallest title the site has, under the one on the page
-   of all his work and under Contact's own, so the name is smaller than the title of the page it closes: 27.5 px
-   at 480 px wide and 31.5 at 700. It grows and stops growing as that title does, so in those widths a window
-   made narrower never makes it larger. A phone, under 480 px, keeps the name as wide as its one column, as it
-   was. A plain page has one line in place of a title (src/app/plain.module.css), smaller than a project's
-   name, and there the name is the larger of the two. From 1100 px wide the name is half as wide as the foot
-   (below). */
+/* His name as a signature (Dec 5; on the home page too since Dec 6). As wide as the foot its type was 175 px on
+   a screen 1728 px wide, three times a project's name at the head of its page, in a foot 436 px tall. A window
+   from 480 px to under 1100 px wide has it at nine tenths of a project's name (ProjectView.module.css). That is
+   the smallest title the site has, under the one on the page of all his work and under Contact's own, so the
+   name is smaller than the title of the page it closes: 27.5 px at 480 px wide and 31.5 at 700. It grows and
+   stops growing as that title does, so in those widths a window made narrower never makes it larger. A phone,
+   under 480 px, keeps the name as wide as its one column, as it was. A plain page has one line in place of a
+   title (src/app/plain.module.css), smaller than a project's name, and there the name is the larger of the
+   two. From 1100 px wide the name is half as wide as the foot (below). */
 @media (min-width: 480px) {
-  .foot:not([data-here='home'], [data-board]) .name {
+  .name {
     font-size: calc(0.905 * min(var(--step-4), 3.15rem));
   }
 }
@@ -481,20 +489,20 @@
    the last line the room is what a short window already had (above), and never less than the room a screen
    keeps for itself at its lower edge. */
 @media (min-width: 480px) and (max-width: 699.98px) {
-  .foot:not([data-here='home'], [data-board]) {
+  .foot {
     --last: var(--space-3);
     padding: var(--space-4) 0 max(var(--space-4), env(safe-area-inset-bottom, 0px));
   }
 
-  .foot:not([data-here='home'], [data-board]) .role {
+  .role {
     margin-top: var(--space-2) !important;
   }
 
-  .foot:not([data-here='home'], [data-board]) .out {
+  .out {
     margin-top: var(--space-3);
   }
 
-  .foot:not([data-here='home'], [data-board]) .site {
+  .site {
     margin-top: calc(var(--last) + var(--space-1));
   }
 }
@@ -504,16 +512,17 @@
    name's row and the hairline, and under the last line is a little under a third of its height. Under the last
    line it is never less than the room a screen keeps for itself at its lower edge. */
 @media (min-width: 700px) and (max-width: 1099.98px) {
-  .foot:not([data-here='home'], [data-board]) {
+  .foot {
     --last: var(--space-3);
     padding: var(--space-4) 0 max(var(--space-2), env(safe-area-inset-bottom, 0px));
   }
 
-  .foot:not([data-here='home'], [data-board]) .role {
+  .role {
     margin-top: var(--space-2) !important;
   }
 
-  .foot:not([data-here='home'], [data-board]) :is(.site, .base) {
+  .site,
+  .base {
     margin-top: calc(var(--last) + var(--space-1));
   }
 }
@@ -521,252 +530,95 @@
 /* From 1100 px wide his name is half as wide as the foot (Dec 5, the size he chose of three): 87.4 px on a
    screen 1728 px wide, in a foot 280 px tall. It stands at the left, level with the middle of what stands at
    the right, one under the other and each to the right end: what he does, where he is, and at the lower end
-   the ways out of the site. The foot keeps the room it had round a name as wide as itself. On the page
-   Contact has to itself where he is is not said (above), and the other two stand where they do on any page.
-   The hairline and the last line stay in the row they have. */
+   the ways out of the site. The foot keeps the room it had round a name as wide as itself. On the home page
+   and on the page Contact has to itself where he is is not said (above), and the other two stand where they do
+   on any page. The hairline and the last line stay in the row they have. */
 @media (min-width: 1100px) {
-  .foot:not([data-here='home'], [data-board]) {
+  .foot {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: clamp(1.5rem, 2.4vw, 2.75rem);
   }
 
-  .foot:not([data-here='home'], [data-board]) .name {
+  .name {
     grid-area: 1 / 1 / span 3 / auto;
     align-self: center;
     font-size: calc(50cqw / 7.78);
   }
 
-  .foot:not([data-here='home'], [data-board]) .role {
+  .role {
     grid-area: 1 / 2;
     justify-self: end;
     align-self: start;
     margin-top: 0 !important;
   }
 
-  .foot:not([data-here='home'], [data-board]) .based {
+  .based {
     grid-area: 2 / 2;
     justify-self: end;
     align-self: start;
     margin-top: var(--space-1) !important;
   }
 
-  .foot:not([data-here='home'], [data-board]) .out {
+  .out {
     grid-area: 3 / 2;
     justify-self: end;
     align-self: end;
   }
 }
 
-/* Under the pad, on a screen wide enough for the board, the foot is one row 100 units tall (Nov 28), and 13.5
-   units more where the window has the room (below): on the home page, and on the page Contact has to itself,
-   which is drawn on the same board and ends on the same pad. As blocks over a hairline the foot stood 280 to 430
-   units tall on the home page, and the end of the page pushed Contact's title off the top of the screen, against
-   what was agreed on Nov 14: the title, the plate, the rocket and the stone are still on the screen at the end
-   of the page. At 100 units the home page ends 22 units after the stream lands, and at 113.5 it ends 35.5
-   after, so the last screen is the landing screen.
-
-   The row has three lines. At the left his name, as tall as the first two, and under it what he does. At the
-   right the ways out of the site, under them the site's own links, and under those the maker's line and the way
-   back up. Where he is stands on the plate over the foot, and is not said again here. Between the two sides
-   nothing stands. The stream lands on the stone 536 units from the foot's left edge (236 units right of the
-   stone's middle, src/pieces/pad/layout.ts), and 190 units to each side of that are kept empty of words: that
-   far the landing's light lies on the ground under the stone, and what it throws falls. It is measured on the
-   board, so it holds at every width. His name is 42 units tall: 327 wide, in the 346 that lie left of that span.
-
-   The three lines begin 26.5 units under the stone's ground line, and not 13. The rock at the stone's left end
-   hangs 9 units under that line, and the landing's light lies on the ground in a band 30 units deep under it:
-   13 units down, the first line stood in that band, close under the rock. The 13.5 units are added to the
-   foot's height (--tall is its height without them). The highest thing on the last screen is the tower's lamp:
-   its top stands 705 units over the ground line as the page sees it, 33 over the top of Contact's title. So
-   where the window is short the room is given only as far as 8 px are left over the lamp at the end of the page
-   (9 in the sum, for the page's height is rounded to a whole pixel), and none where the lamp has less already.
-   The lines stand at the top of the row, and what the foot's height leaves over lies under the last of them.
-
-   But for the line that says where he is, the words, and their order in the page for a keyboard and a screen
-   reader, are the same on every screen: only where they stand changes. The rule over the foot lies where the
-   stone's foot is. */
-@media (min-width: 1100px) {
-  .foot[data-here='home'],
-  .foot[data-board] {
-    --k: calc(min(100vw, 2400px) / 1460);
-    --w: calc(var(--k) * 1160);
-  }
-
-  .foot:is([data-here='home'], [data-board]) {
-    --land: calc(var(--k) * 536);
-    --clear: calc(var(--k) * 190);
-    --tall: 11rem;
-    --more: clamp(0px, calc(100vh - var(--k) * 705 - var(--tall) - 9px), calc(var(--k) * 13.5));
-    container-type: normal;
-    grid-template-columns: calc(var(--land) - var(--clear)) calc(2 * var(--clear)) minmax(0, 1fr);
-    align-content: start;
-    align-items: baseline;
-    min-height: 9rem;
-    padding: calc(max(var(--space-2), calc(var(--k) * 13)) + var(--more)) 0 max(var(--space-2), calc(var(--k) * 11), env(safe-area-inset-bottom, 0px));
-  }
-
-  /* No hairline here: the site's own links are the second line and the maker's line the right end of the third. */
-  .foot:is([data-here='home'], [data-board])::after {
-    content: none;
-  }
-
-  /* Each group's links stand in the row themselves. */
-  .foot:is([data-here='home'], [data-board]) .group {
-    display: contents;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .name {
-    grid-area: 1 / 1 / span 2 / auto;
-    align-self: center;
-    font-size: calc(var(--k) * 42);
-  }
-
-  .foot:is([data-here='home'], [data-board]) .role {
-    grid-area: 3 / 1;
-    margin-top: 0 !important;
-    font-size: max(var(--step--2), calc(var(--k) * 11.5));
-  }
-
-  .foot:is([data-here='home'], [data-board]) .based {
-    display: none;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .group ul {
-    grid-column: 3;
-    justify-content: flex-end;
-    gap: 0 calc(var(--k) * 24);
-  }
-
-  .foot:is([data-here='home'], [data-board]) .out ul {
-    grid-row: 1;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .site ul {
-    grid-row: 2;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .out a {
-    font-size: max(var(--step-0), calc(var(--k) * 15));
-  }
-
-  /* The maker's line is the right end of the third line, and the way back up stands under it. */
-  .foot:is([data-here='home'], [data-board]) .base {
-    display: grid;
-    grid-area: 3 / 3;
-    grid-template-columns: auto;
-    justify-content: end;
-    justify-items: end;
-    align-self: baseline;
-    align-items: baseline;
-    gap: 0;
-    margin-top: 0;
-  }
-
-  /* On the home page, in a window too short for the last screen, the board over the foot takes its unit from the
-     window's height (ContactLab.module.css, where the sum is told), and the foot takes the same one: it is laid out
-     on that board, so the span kept empty stays under the landing and the three lines under the stone. Each sum has
-     the foot's own height at that width (--tall above). Where the window is tall enough the unit is the width's, as
-     before. The page Contact has to itself keeps the width's unit in every window, and so does its foot. The sums
-     for the other three widths stand in the three blocks under this one that set --tall, each beside its own. */
-  .foot[data-here='home'] {
-    --unit-least: calc(1rem * 1100 / 23360);
-    --k: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 11rem - 9px) / 705)));
-  }
-}
-
-/* Under a mouse each line of links in the row is 1.5 rem tall, and so is the way back up. A link is pressed
-   anywhere on its own line and nowhere on the line over or under it, so no two of them take the same press. The
-   foot is then 7.25 rem tall, and the room over its lines is added to that. Under a finger they keep their
-   44 px, and the foot is as tall as that makes it (11 rem at the most, which is what the room over its lines is
-   reckoned from there). */
-@media (min-width: 1100px) and (pointer: fine) {
-  .foot:is([data-here='home'], [data-board]) {
-    --tall: 7.25rem;
-    min-height: calc(var(--tall) + var(--more));
-  }
-
-  .foot:is([data-here='home'], [data-board]) .group a {
-    min-height: 1.5rem;
-    line-height: 1.25;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .top {
-    min-height: 1.5rem;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .base p {
-    line-height: 1.3;
-  }
-
-  /* The home page's unit in a short window, with this block's own --tall (told in the first block of the board). */
-  .foot[data-here='home'] {
-    --k: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
-  }
-}
-
-/* Under a finger (an iPad held sideways) the row is as tall as its three lines make it. Its first line is never
-   lower than his name was when it stood on that line alone, and its third never lower than the maker's line over
-   the way back up, so the foot is as tall as it was before his name was set large and the page ends where it
-   ended. */
-@media (min-width: 1100px) and (pointer: coarse) {
-  .foot:is([data-here='home'], [data-board]) {
-    grid-template-rows: minmax(calc(1.15 * max(var(--step-2), calc(var(--k) * 24))), auto) auto minmax(calc(1.5em + var(--touch)), auto);
-  }
-}
-
-/* From 1420 px wide the maker's line and the way back up stand side by side on the third line, as far apart as
-   two links are where there is room and never closer than 0.75 rem, and the foot is the 100 units (and never
-   under 6.25 rem, which its three lines take where the type is at its smallest). */
-@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
-  .foot:is([data-here='home'], [data-board]) {
-    --tall: max(calc(var(--k) * 100), 6.25rem);
-  }
-
-  .foot:is([data-here='home'], [data-board]) .base {
-    grid-template-columns: max-content minmax(var(--space-3), calc(var(--k) * 22)) max-content;
-  }
-
-  .foot:is([data-here='home'], [data-board]) .top {
-    grid-column: 3;
-  }
-
-  /* The home page's unit in a short window, with this block's own --tall (told in the first block of the board). */
-  .foot[data-here='home'] {
-    --k: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
-  }
-}
-
-/* From 3600 px wide they are one under the other again. The board stops growing at 2400 px and the type does
-   not, so there the two no longer fit side by side to the right of the span kept empty. The foot is 7.5 rem. */
-@media (min-width: 3600px) and (pointer: fine) {
-  .foot:is([data-here='home'], [data-board]) {
-    --tall: 7.5rem;
-  }
-
-  /* The home page's unit in a short window, with this block's own --tall (told in the first block of the board). */
-  .foot[data-here='home'] {
-    --k: min(calc(min(100vw, 2400px) / 1460), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
-  }
-}
-
 /* On the home page the rule passes behind the stone. The rule lies on the stone's ground line, and the stone is
    seen from a little above, so its near edge hangs under that line: 7 to 8 units at its middle, and it meets the
    line 157 units to each side of that (reckoned from the stone and the view in src/pieces/pad/layout.ts, and
-   measured). The foot is painted after the pad, so the rule ran across that edge and showed through it. Where the
-   stone is drawn, the rule and the cursor's light on it are cut for that span, 143 to 457 units from the foot's
-   left edge, and nothing moves. The span is written as shares of the rule's length, which is the foot's 1160
-   units (143 and 457 of 1160): written in units, a browser reckoned the cut again each time the lamp moved. The
-   stone is drawn where the pad is live, and where the pad's picture stands for it, in a browser with no WebGL
-   (data-plain on <html>). The live pad is told on the foot itself: ContactLab.tsx marks it data-stone while the
-   pad stands (scripts/check-stone.mjs holds the two to one name). Read from the pad's board with :has(), the
-   same mark cost the page more style work at every move of the lamp. With neither, as before the pad is made or
-   with no scripts, the rule is whole. The cut reaches a pixel over and under the rule: the rule's top may lie on
-   a part of a pixel, and a cut only as tall as the rule dimmed all of it. */
+   measured). The foot is painted after the pad, so the rule ran across that edge and showed through it. Where
+   the stone is drawn, the rule and the cursor's light on it are cut for that span, and nothing moves. The
+   stone's middle stands 280 units left of the board's (450 of its 1460 units, src/contact/board.ts), and the
+   board and the foot stand on one middle, so the span runs from 437 to 123 units left of the middle of the rule.
+   A unit is the board's. The foot stands outside the board and cannot read the property the board keeps its unit
+   in, so the board's own sum for it is written out in each cut, one cut for each of the screens
+   ContactLab.module.css sizes that board for (scripts/check-stone.mjs holds the two sheets to one sum). Until
+   Dec 6 the foot there was a row 1160 units long, and the span was two shares of its length. The light's cut is
+   on the part the light stands in (.cut, above) and not on the light. The lamp's place is written on the light
+   at every move of the lamp, and each write has a browser work the light's own style out again: with the sum in
+   that style a write cost about a third more (measured, 18 millionths of a second against 14). Nothing is
+   written on the part round the light, so there the sum is not worked out again as the lamp moves. The stone is
+   drawn where the pad is live, and where the pad's picture stands for it, in a browser with no WebGL (data-plain
+   on <html>). The live pad is told on the foot itself: ContactLab.tsx marks it data-stone while the pad stands
+   (the same check holds the two to one name). Read from the pad's board with :has(), the same mark cost the page
+   more style work at every move of the lamp. With neither, as before the pad is made or with no scripts, the
+   rule is whole. The cut reaches a pixel over and under the rule: the rule's top may lie on a part of a pixel,
+   and a cut only as tall as the rule dimmed all of it. */
 @media (min-width: 1100px) {
   html[data-plain] main + .foot[data-here='home']::before,
-  html[data-plain] main + .foot[data-here='home'] .light,
+  html[data-plain] main + .foot[data-here='home'] .cut,
   .foot[data-here='home'][data-stone]::before,
-  .foot[data-here='home'][data-stone] .light {
-    clip-path: polygon(0 -1px, 12.3276% -1px, 12.3276% 2px, 39.3966% 2px, 39.3966% -1px, 100% -1px, 100% 2px, 0 2px);
+  .foot[data-here='home'][data-stone] .cut {
+    clip-path: polygon(0 -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 11rem - 9px) / 705)))) -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 11rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 11rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 11rem - 9px) / 705)))) -1px, 100% -1px, 100% 2px, 0 2px);
+  }
+}
+
+@media (min-width: 1100px) and (pointer: fine) {
+  html[data-plain] main + .foot[data-here='home']::before,
+  html[data-plain] main + .foot[data-here='home'] .cut,
+  .foot[data-here='home'][data-stone]::before,
+  .foot[data-here='home'][data-stone] .cut {
+    clip-path: polygon(0 -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.25rem - 9px) / 705)))) -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.25rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.25rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.25rem - 9px) / 705)))) -1px, 100% -1px, 100% 2px, 0 2px);
+  }
+}
+
+@media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
+  html[data-plain] main + .foot[data-here='home']::before,
+  html[data-plain] main + .foot[data-here='home'] .cut,
+  .foot[data-here='home'][data-stone]::before,
+  .foot[data-here='home'][data-stone] .cut {
+    clip-path: polygon(0 -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))))) -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))))) -1px, 100% -1px, 100% 2px, 0 2px);
+  }
+}
+
+@media (min-width: 3600px) and (pointer: fine) {
+  html[data-plain] main + .foot[data-here='home']::before,
+  html[data-plain] main + .foot[data-here='home'] .cut,
+  .foot[data-here='home'][data-stone]::before,
+  .foot[data-here='home'][data-stone] .cut {
+    clip-path: polygon(0 -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) -1px, 100% -1px, 100% 2px, 0 2px);
   }
 }
