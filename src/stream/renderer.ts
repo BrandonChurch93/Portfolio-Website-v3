@@ -49,12 +49,14 @@ export interface Bar { ax: number; ay: number; bx: number; by: number; half: num
 // the pointer has turned and grown it to, as a 3 by 3 matrix by columns. tiltX and tiltY are the same turn as
 // angles, for its light. bake names its relief (setBake). win is its picture's window, from its center, frame the
 // width of the frame round that, rim the width of its edge, and unit one of the card's own design units. flare is
-// how hard it has just been struck, and struck where, from its center. there is how much of it is there, 0 to 1:
-// a card on its way in or out is only partly there, and cuts the stream off only as much.
+// how hard it has just been struck, and struck where, from its center. ring is the light that strike sends out
+// along its rim: how far it has run from there, how far behind its front the rim is lit, and how strong it is, which
+// is nothing but for a moment after a strike on the bolt. there is how much of it is there, 0 to 1: a card on its
+// way in or out is only partly there, and cuts the stream off only as much.
 export interface PlateCard {
   x: number; y: number; hw: number; hh: number; inset: number; r: number;
   turn: Float32Array; tiltX: number; tiltY: number;
-  bake: string; win: [number, number, number, number]; frame: number; rim: number; unit: number; flare: number; struck: [number, number];
+  bake: string; win: [number, number, number, number]; frame: number; rim: number; unit: number; flare: number; struck: [number, number]; ring: [number, number, number];
   there: number;
   // The band that wakes it, or nothing for a card that is wholly awake (src/metal/wake.ts).
   wipe: Float32Array | null;
@@ -678,6 +680,7 @@ export class StreamRenderer {
         gl.uniform3f(P.plate.u('uFrame'), c.frame, c.rim, c.unit);
         gl.uniform2f(P.plate.u('uTilt'), c.tiltX, c.tiltY);
         gl.uniform3f(P.plate.u('uFlare'), c.flare, c.struck[0], c.struck[1]);
+        gl.uniform3f(P.plate.u('uRing'), c.ring[0], c.ring[1], c.ring[2]);
         gl.uniform1f(P.plate.u('uBlank'), c.wipe ? 1 : 0);
         if (c.wipe) gl.uniform3fv(P.plate.u('uWipe'), c.wipe);
         plate(P.plate, c);

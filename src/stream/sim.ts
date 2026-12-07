@@ -227,7 +227,8 @@ export class StreamSim {
       for (let n = this.due(sparks, rates[sparks]); n > 0; n--) this.landSpark(i, this.count[sparks]++, 1);
       if (this.head[b] >= L.s) this.now(i);
       for (let n = this.due(forks, rates[forks]); n > 0; n--) this.landFork(i, forks, this.count[forks]++);
-      if (was[b] < L.s && this.head[b] >= L.s) this.burst(i, Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6);
+      // On the bolt a strike is never less than its floor, however slowly the visitor came to it.
+      if (was[b] < L.s && this.head[b] >= L.s) this.burst(i, Math.max(L.bolt ? S.work.strike.floor : 0, Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6));
     });
     // Strikes that were set for a time: the stream is already lying on the thing, and something has struck it again.
     for (; this.next < this.events.length && this.events[this.next].t <= this.time; this.next++) {
@@ -286,7 +287,7 @@ export class StreamSim {
     // A contact is as strong as the arrival, and a lighter one throws its share of a full strike.
     // A stone throws a share of what a card does.
     const share = L.kind === 'post' ? S.work.post.throws : 1;
-    for (let k = Math.round((S.loose.burst[0] + S.loose.burst[1] * hard) * L.force * own * loose * share); k > 0; k--) this.throwShard(i, this.count[shards]++, (0.35 + hard) * L.force);
+    for (let k = Math.round((S.loose.burst[0] + S.loose.burst[1] * hard) * L.force * own * loose * share); k > 0; k--) this.throwShard(i, this.count[shards]++, (0.35 + hard) * L.force, 0, L.bolt ? S.work.strike.fling : 1);
     for (let k = Math.round((20 + 90 * hard) * L.force); k > 0; k--) this.landSpark(i, this.count[sparks]++, 1 + hard);
     for (let k = Math.round(4 * L.force); k > 0; k--) this.landFork(i, forks, this.count[forks]++);
     this.hitAt[i] = this.time;
@@ -379,7 +380,7 @@ export class StreamSim {
     this.spark(tmp[0], tmp[1], Math.cos(a) * v, Math.sin(a) * v, K.life[0] + (K.life[1] - K.life[0]) * r(5) * r(6), 0.5 + 0.5 * r(7), 0);
   }
 
-  private throwShard(i: number, k: number, hard: number, carried = 0): void {
+  private throwShard(i: number, k: number, hard: number, carried = 0, fling = 1): void {
     if (this.looseCount >= this.budget.loose) return;
     const u = this.route.unit, L = this.route.landings[i], r = (j: number) => this.rnd(emitter(i, SHARDS), k, j);
     const way = L.out === 0 ? (r(0) < 0.5 ? -1 : 1) : (r(0) < 0.8 ? 1 : -1) * L.out;
@@ -387,7 +388,7 @@ export class StreamSim {
     const size = (this.sizes[0] * S.loose.least + (this.sizes[1] - this.sizes[0]) * r(2) ** 1.8) * u;
     // Thrown out from the surface in a fan: nearly straight out at its middle, flatter toward the way things leave.
     const lean = L.face + way * (0.12 + 1.0 * r(3));
-    const v = (170 + 450 * r(4) * (0.4 + 0.6 * r(5))) * u * (0.45 + 0.5 * Math.min(1, hard));
+    const v = (170 + 450 * r(4) * (0.4 + 0.6 * r(5))) * u * (0.45 + 0.5 * Math.min(1, hard)) * fling;
     const vx = Math.cos(lean) * v, vy = Math.sin(lean) * v;
     const o = this.looseCount * LOOSE;
     const q = [r(6) - 0.5, r(7) - 0.5, r(8) - 0.5, r(9) - 0.5], ql = Math.hypot(q[0], q[1], q[2], q[3]) || 1;

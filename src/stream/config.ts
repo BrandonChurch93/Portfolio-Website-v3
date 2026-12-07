@@ -92,6 +92,21 @@ export const STREAM = {
     // take a turn over, so none is thrown round a hard one. force: how much harder it strikes than a stream that
     // has spent itself on a bow, having come straight in. flash: and how much brighter the flash of that strike is.
     bolt: { corner: 7, past: 5, lead: [44, 84] as [number, number], knot: [44, 150] as [number, number], reach: 34, clear: 30, flip: 0.62, carry: 44, force: 1.2, flash: 1.7 },
+    // What a strike on the bolt is, past its brighter flash: on a card's top, on a stone and on a card's side in
+    // Work's two columns, and nowhere else. flash: a wider light under the hot point: how far it reaches in units,
+    // how strong it is against the hot point, and the seconds it dies away over, which are fewer than the hot
+    // point's. rays: the thin lines of light it shoots out from the point: how many, how far the longest reaches
+    // in units, the seconds they die away over, how strong they are at the root, and how wide there in units.
+    // fling: how much faster what it throws leaves. floor: the least a strike by the scroll counts as there,
+    // against a leading end at full pace, so one the visitor came to slowly is still a strike. ring: the light a
+    // strike sends out along the struck card's rim, both ways from where it landed: how fast it runs, in units a
+    // second, how far behind its front the rim is still lit, how strong it is, and the seconds it dies away over.
+    // reach: a wide low light for what stands near to take: how far it reaches, how strong it is at its middle,
+    // and the seconds it dies away over. knock: a card the surge strikes is knocked away from where the stream
+    // lands on it: how far, in units, how soon it is furthest, and after how long it is back, in seconds. Every
+    // light here is gone within half a second. every: the page is told of each strike (tell, in stream.ts), and a
+    // side tells it no more often than this, in seconds.
+    strike: { flash: [58, 0.24, 0.07], rays: [6, 125, 0.065, 9, 3.5], fling: 1.3, floor: 0.7, ring: [1050, 30, 1.6, 0.095], reach: [150, 0.3, 0.09], knock: [3, 0.045, 0.3], every: 0.12 },
     // A shard thrown by a strike is let fall this far below where it was thrown, and then goes. The section is tall,
     // and without this what a strike high up throws rains down the whole of both margins.
     fall: 430,
@@ -221,21 +236,24 @@ export const STREAM = {
   change: {
     // The surge takes this long from the bar to the meeting under the button.
     length: 1.1,
-    // A card's change does not stretch with the surge. The old card is gone by out, dropping this far as it goes.
-    // The new one starts up at in, from this far below, and the stream strikes it as it seats.
+    // A card's change does not stretch with the surge. Where no stream runs the old card is gone by out, dropping
+    // this far as it goes, and the new one starts up at in, from this far below, and is seated at seat. Where the
+    // stream runs, seat is how long after the surge reaches a card's row the stream strikes the card.
     out: 0.09,
     in: 0.08,
     seat: 0.18,
-    // With the blanks off, a card the stream is not on changes by a plain fade in place, from its row's turn: the
-    // old card is gone by the first, and the new one comes on from the second and is whole by the third. The two
-    // overlap: one after the other left the place empty for a moment.
-    fade: [0.26, 0.04, 0.3] as [number, number, number],
+    // Where the stream runs every card changes at the press, in place, over this long: as much as the new card
+    // has come the old one has gone, so the place is never empty or dim and the stream's light on it holds. It
+    // is no longer than seat, so the surge finds no card that is not whole.
+    fade: 0.15,
+    // How many plates a change may light between one frame and the next: a card that comes into view has its
+    // plate lit there and then. Two is what a change lit when each row's two cards came in the row's turn. A
+    // card over that comes a frame later, while the cross has next to nothing of it to show (surge.ts).
+    plates: 2,
     drop: 34,
     rise: 40,
-    // How the new card gathers speed on its way up (1 is a steady rise), and how long the stream takes to sag once
-    // a card has let go.
+    // How the new card gathers speed on its way up (1 is a steady rise).
     arrive: 1.7,
-    sagIn: 0.07,
     // The share of its way up for which the new card is not yet seen. It is solid a third of its way later.
     ghost: 0.45,
     // How hard the surge strikes a card, on its top in the first row and on its side in the second, as a share of
@@ -259,11 +277,13 @@ export const STREAM = {
     // that reaches, and how far behind.
     swell: [2.2, 10, 260] as [number, number, number],
     // Where a card is away the stream sags toward where it was: this far on a top, this far at a side, tapering off
-    // over reach to each side. Struck, it springs off the new card: how far, how fast that dies, how fast it rings,
-    // and how long it is followed.
+    // over reach to each side. A change of category takes no card from under the stream (surge.ts), so it asks for
+    // no sag. Struck, the stream springs off the card: how far, how fast that dies, how fast it rings, and how long
+    // it is followed.
     sag: [21, 30] as [number, number],
-    // How far each way along the stream the second row's turn is rounded off while its card is away. How much
-    // brighter a stone's face flares as the front passes it, and how much of the meeting's strike the button takes.
+    // How far each way along the stream the second row's turn is rounded off while its card is away, which a
+    // change of category does not ask for either. How much brighter a stone's face flares as the front passes it,
+    // and how much of the meeting's strike the button takes.
     round: [26, 60] as [number, number],
     flare: 4,
     button: 1.5,
@@ -285,7 +305,7 @@ export const STREAM = {
     flash: [1.15, 0.07, 1.6, 0.12] as [number, number, number, number],
     reach: [34, 90] as [number, number],
     spring: [11, 9, 32, 1] as [number, number, number, number],
-    // The second row's card lets go this far before the surge reaches the point the stream strikes it at.
+    // The surge has reached the second row this far before the point the stream strikes that row's card at.
     ahead: 24,
   },
 
