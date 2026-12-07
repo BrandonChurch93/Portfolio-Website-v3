@@ -1,0 +1,230 @@
+/* The choice a résumé link opens (./ResumeChoice.tsx): a panel over the page, in the page's own dark and copper.
+   These rules come with the choice, when a visitor reaches for a résumé link, so no page carries them until then.
+   Nothing in it glows. What moves in it (its arrival, the arrow of a kind) moves only for a visitor who has not
+   asked for less motion. Its colours are the site's own (src/styles/tokens.css): none is written here by hand. */
+
+.choice {
+  width: min(44rem, 100vw - 2 * var(--gut));
+  max-width: none;
+  /* In a window too short for it, it scrolls by itself and hands none of that scroll on to the page. */
+  max-height: calc(100vh - 2 * var(--space-5));
+  max-height: calc(100dvh - 2 * var(--space-5));
+  margin: auto;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-3);
+  background: linear-gradient(var(--bg-3), var(--bg-2));
+  color: var(--text-2);
+  /* A lit upper edge, the panel's own shadow, and the page behind it dimmed. The dimming is the panel's, spread
+     past every edge of the window, and not the browser's sheet behind a dialog: that sheet reads none of the
+     site's colours in a browser of before 2024, and there the page stood behind the panel undimmed. It also
+     comes and goes with the panel as one thing. */
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--copper-light) 14%, transparent),
+    0 1.5rem 4rem color-mix(in srgb, var(--bg) 70%, transparent),
+    0 0 0 100vmax color-mix(in srgb, var(--bg) 80%, transparent);
+}
+
+.choice::backdrop {
+  background: transparent;
+}
+
+/* A contrast theme (a forced palette) draws no shadow, so there the browser's sheet does the dimming. */
+@media (forced-colors: active) {
+  .choice::backdrop {
+    background: color-mix(in srgb, Canvas 80%, transparent);
+  }
+}
+
+/* The title and Close share the first row. Close is the last thing in the page's order, after the two kinds, so
+   the keyboard's first stop is a résumé. */
+.choice[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title close'
+    'lead lead'
+    'kinds kinds';
+  align-items: start;
+}
+
+/* Opened, the choice itself takes the focus and not its first link, which wore a focus ring after a tap. */
+.choice:focus {
+  outline: none;
+}
+
+.title {
+  grid-area: title;
+  font-size: var(--step-3);
+}
+
+.lead {
+  grid-area: lead;
+  max-width: 34rem;
+  margin-top: var(--space-3);
+}
+
+.close {
+  grid-area: close;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  margin-left: var(--space-4);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-settle), border-color var(--dur-1) var(--ease-settle);
+}
+
+/* The two kinds, side by side, each as tall as the taller. Under 560 px one stands over the other. */
+.kinds {
+  grid-area: kinds;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 35rem) {
+  .kinds {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kinds li {
+  display: flex;
+  min-width: 0;
+}
+
+/* A kind: its name, what it is for, and under a thin line what a press does, as the foot of a project's card
+   has it (WorkCard.module.css). The whole of it is the link. */
+.kinds a {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-5) var(--space-5) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  text-decoration: none;
+  transition: border-color var(--dur-1) var(--ease-settle), background-color var(--dur-1) var(--ease-settle);
+}
+
+.kind {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.2;
+  letter-spacing: var(--track-tight);
+  color: var(--text);
+}
+
+.about {
+  margin: var(--space-2) 0 var(--space-5);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.get {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--touch) + var(--space-2));
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--copper-light);
+  transition: border-color var(--dur-1) var(--ease-settle);
+}
+
+/* The arrow is drawn here and not written as a letter: the site's typefaces have no arrow that points down, and
+   every device drew its own. */
+.down {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+/* Under the pointer, where a device has one, and under the keyboard a kind's edge and line turn to copper. Under
+   a finger nothing points, so nothing there stays lit after a press. And nothing answers a pointer that has not
+   moved since the choice opened (data-stirred, ./ResumeChoice.tsx): the kind that happened to open under it
+   looked picked already. */
+@media (hover: hover) {
+  .choice[data-stirred] .kinds a:hover {
+    border-color: var(--copper-light);
+    background: color-mix(in srgb, var(--bronze-deep) 34%, var(--bg));
+  }
+
+  .choice[data-stirred] .kinds a:hover .get {
+    border-color: var(--line-strong);
+  }
+
+  .choice[data-stirred] .close:hover {
+    color: var(--copper-light);
+    border-color: var(--copper-light);
+  }
+}
+
+.kinds a:focus-visible {
+  border-color: var(--copper-light);
+  background: color-mix(in srgb, var(--bronze-deep) 34%, var(--bg));
+}
+
+.kinds a:focus-visible .get {
+  border-color: var(--line-strong);
+}
+
+.kinds a:focus-visible,
+.close:focus-visible {
+  outline: var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* What moves, and it moves only for a visitor who has not asked for less motion. The choice arrives in the time
+   a link changes tone: it rises half a step as it clears, and the page dims with it. A browser that does not know
+   a starting style shows it at once, which is how it leaves in every browser. And the arrow of a kind under the
+   pointer or the keyboard goes down three tenths of its size, as its file comes: the step the arrow of the
+   résumé link in the foot takes (SiteFoot.module.css). */
+@media (prefers-reduced-motion: no-preference) {
+  .choice {
+    transition: opacity var(--dur-1) var(--ease-settle), translate var(--dur-1) var(--ease-settle);
+  }
+
+  @starting-style {
+    .choice[open] {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  .down {
+    transition: translate var(--dur-1) var(--ease-settle);
+  }
+
+  .kinds a:focus-visible .down {
+    translate: 0 0.3em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .choice[data-stirred] .kinds a:hover .down {
+    translate: 0 0.3em;
+  }
+}
