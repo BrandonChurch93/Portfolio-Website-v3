@@ -29,15 +29,16 @@ export const MAIN = 'main';
 // grows with it.
 export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | 'contact'; board?: boolean }) {
   const [state, setState] = useState<'top' | 'shown' | 'away'>('top');
-  const bar = useRef<HTMLElement>(null);
+  const rule = useRef<HTMLSpanElement>(null);
   // A page opened with the address's ending keeps it on its links (./ending.tsx).
   const keep = useCarry();
 
-  // The cursor's light as CSS variables, for the rule to catch. On the navigation itself, which is all that reads
-  // them: written on the page's root, every element of the page was styled again in every frame the light moved,
-  // about 7 ms a frame in Safari on a page with the hero's world as pictures.
+  // The cursor's light as CSS variables, for the rule to catch. On the rule itself, which is all that reads them:
+  // written on the page's root, every element of the page was styled again in every frame the light moved, about
+  // 7 ms a frame in Safari on a page with the hero's world as pictures. Written on the navigation, it and all in it
+  // were: with the pointer at rest the light drifts by itself, so that was every frame of a scroll.
   useEffect(() => lamp.subscribe((s) => {
-    const style = bar.current?.style;
+    const style = rule.current?.style;
     if (!style) return;
     style.setProperty('--lamp-x', `${s.px.toFixed(0)}px`);
     style.setProperty('--lamp-y', `${s.py.toFixed(0)}px`);
@@ -127,10 +128,10 @@ export function SiteNav({ here, board }: { here: 'home' | 'work' | 'project' | '
     return () => removeEventListener('popstate', come);
   }, []);
   return (
-    <nav ref={bar} className={styles.nav} aria-label={words.label} data-state={state} data-here={here} data-board={board ? '' : undefined}>
+    <nav className={styles.nav} aria-label={words.label} data-state={state} data-here={here} data-board={board ? '' : undefined}>
       <a href={`#${MAIN}`} className={styles.skip} onClick={skip}>{words.skip}</a>
       <span className={styles.ground} aria-hidden="true" />
-      <span className={styles.rule} aria-hidden="true" />
+      <span ref={rule} className={styles.rule} aria-hidden="true" />
       <div className={styles.bar}>
         <Link href={keep(HOME)} className={styles.name} aria-current={here === 'home' ? 'page' : undefined} onClick={up(here === 'home')}>{hero.name}</Link>
         {/* The first of the two is set as Contact is (the sheet's .contact), whichever it is: the same room before
