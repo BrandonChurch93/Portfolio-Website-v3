@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start -p 5331 -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && node scripts/check-three.mjs && node scripts/world/lib/check-bake.mjs --quick && node scripts/world/lib/check-surface.mjs --quick && node scripts/world/shade.mjs --check && node scripts/world/maps.mjs --check && node scripts/cards.mjs --check && node scripts/world/lib/check-ahead.mjs && node scripts/check-way-on.mjs && node scripts/check-made.mjs && node scripts/check-form.mjs && node scripts/check-sides.mjs && node scripts/check-sheets.mjs && node scripts/world/lib/check-asked.mjs && node scripts/check-back.mjs && node scripts/check-switch.mjs && node scripts/check-stone.mjs && node scripts/check-bar.mjs && node scripts/check-change.mjs && node scripts/check-strikes.mjs",
+    "test": "npm run typecheck && node scripts/check-three.mjs && node scripts/world/lib/check-bake.mjs --quick && node scripts/world/lib/check-surface.mjs --quick && node scripts/world/shade.mjs --check && node scripts/world/maps.mjs --check && node scripts/cards.mjs --check && node scripts/world/lib/check-ahead.mjs && node scripts/check-way-on.mjs && node scripts/check-made.mjs && node scripts/check-form.mjs && node scripts/check-sides.mjs && node scripts/check-sheets.mjs && node scripts/world/lib/check-asked.mjs && node scripts/check-back.mjs && node scripts/check-switch.mjs && node scripts/check-waits.mjs && node scripts/check-stone.mjs && node scripts/check-bar.mjs && node scripts/check-change.mjs && node scripts/check-strikes.mjs",
     "shot": "node scripts/shot.mjs",
     "strip": "node scripts/strip.mjs",
     "live": "node scripts/live.mjs",
