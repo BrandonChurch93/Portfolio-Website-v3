@@ -26,11 +26,15 @@
 //   nothing in hand;
 //   the curve is the site's own, the change writes no style, nothing waits for a picture or stops part way, and
 //   the page sends its presses through the rule;
+//   on a phone the cards are asked which is nearest the middle of the screen once more when the change is over,
+//   through what a scroll asks through: asked only as they came, a card that waited its turn out of sight was
+//   passed over, and one on its way was counted where it did not stand;
 //   the other categories' pictures are fetched ahead only under a mouse on a wide window, one at a time and
 //   behind the rest, and none before the pictures of the wall that shows have come.
 //
 // It opens no browser: that the cards on a built page go and come so, that a visitor who asked for less motion
-// gets the change at once and that Back shows the kept category with nothing moved is measured on a built site.
+// gets the change at once, that Back shows the kept category with nothing moved and that the card in the middle
+// of a phone's screen is awake when the new cards stand is measured on a built site.
 //
 //   node scripts/check-switch.mjs
 //
@@ -175,6 +179,16 @@ check('a card that stays but stood too far from the window to take part comes as
 check('the change writes no style and no class: the browser moves opacity and transform, and what ends at rest is taken off', !/\.style\b|setProperty|classList|className/.test(mover) && mover.includes('.animate(between(') && mover.includes('anim.cancel()'), 'something is written');
 check('a motion begins at the moment the page names, not a frame or two after it is made: the next frame shows it on its way', (mover.match(/\.animate\(/g) ?? []).length === 3 && (mover.match(/begun\(el\.animate\(between\(/g) ?? []).length === 3 && /try \{ anim\.startTime = at; \}/.test(mover) && /POSE\.out\.ms, '', Math\.max\(0, turn - now\), now\);/.test(mover), 'one is left to the browser');
 check('nothing waits for a picture and no motion is stopped part way: a card comes when its plate is made, in its turn', !/new Image|\.decode\(|\.pause\(|playbackRate/.test(mover) && /if \(!made \|\| now < turn - frame \/ 2\) continue;/.test(mover) && /if \(commit && gone\(now\) <= SWITCH\.spare \+ frame \/ 2\) turn\(true\);/.test(mover), 'the mover waits');
+// The card that is awake on a phone, which nothing hovers (WorkCard.tsx): the one nearest the middle of the screen.
+const cards = read('src/components/WorkCard.tsx');
+const asks = [
+  ['a card that is out of sight is passed over', /if \(getComputedStyle\(el\)\.visibility === 'hidden'\) continue;/],
+  ['which is nearest is read on the next frame, once however often it is asked', /const ask = \(\) => \{ if \(!queued\) \{ queued = true; requestAnimationFrame\(pick\); \} \};/],
+  ['the mover asks through what a scroll asks through', /askNearest = ask;\s+addEventListener\('scroll', ask, \{ passive: true \}\);/],
+  ['it is handed to the mover, and asks nothing where no card wakes by itself', /export const askWhichIsNearest = \(\): void => askNearest\?\.\(\);/],
+].filter(([, line]) => !line.test(cards)).map(([name]) => name);
+const over = /\n    release\(now\);\n(?:    \/\/[^\n]*\n)*    if \(!moving\.size && !commit && !due\.size && !held\.size\) \{ stop\(\); askWhichIsNearest\(\); \}\n  \}\n/.test(mover) && /import \{ askWhichIsNearest \} from '\.\/WorkCard';/.test(mover) && (mover.match(/askWhichIsNearest\(\)/g) ?? []).length === 1;
+check('on a phone the cards are asked which is nearest the middle of the screen once more when the change is over and every card stands in its place: asked only as they came, a card that waited its turn out of sight was passed over and none was awake (useSwitch.ts, WorkCard.tsx)', asks.length === 0 && over, asks.length ? few(asks) : 'the mover does not ask where the change is over, once, after the last card is let go');
 const doors = [/const change = useSwitch\(page, category, sub\);/, /change\.after\(index, null, \(\) => \{ setCategory\(index\); setSub\(null\); \}\);/, /change\.after\(category, name, \(\) => setSub\(name\)\)/].filter((line) => !line.test(page)).map(String);
 check('the page sends every press through the rule, a phone\'s and a desktop\'s alike, and makes no change of its own (AllWork.tsx)', doors.length === 0 && (page.match(/change\.after\(/g) ?? []).length === 2 && !/flushSync|setCategory\((?!index\)|was\.category\))/.test(page), few(doors));
 // The pictures fetched ahead: who gets them, and that the wall that shows is waited for first.

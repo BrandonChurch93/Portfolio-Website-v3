@@ -4,6 +4,7 @@ import { standing } from '../atmosphere/standing';
 import { catalog } from '../content/work';
 import { clock } from '../world/clock';
 import { between, frameOf, gapsOf, picking, plays, POSE, REST, roleOf, slotsOf, SWITCH, turnedOn, type Hand, type Role, type Wall } from './switch';
+import { askWhichIsNearest } from './WorkCard';
 
 type Frame = ReturnType<typeof frameOf>;
 // A thing the change is moving: the browser's own animation of it, what it is on its way to, and how much of it
@@ -292,7 +293,11 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     // the wall by then.
     if (commit && gone(now) <= SWITCH.spare + frame / 2) turn(true);
     release(now);
-    if (!moving.size && !commit && !due.size && !held.size) stop();
+    // The change is over: every card stands in its place, in sight, with nothing of the change left on it. On a
+    // phone the cards are asked now which is nearest the middle of the screen (./WorkCard.tsx). They asked as
+    // they came, and a card that waited its turn was out of sight then, one on its way up or to a new place was
+    // not where it stands: after a tap on a category no card was awake, or one that had left the window was.
+    if (!moving.size && !commit && !due.size && !held.size) { stop(); askWhichIsNearest(); }
   }
 
   return {
