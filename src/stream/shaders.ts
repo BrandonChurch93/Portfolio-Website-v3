@@ -427,6 +427,7 @@ uniform vec2 uTilt;           // how the card is turned: about x, about y
 uniform vec3 uMetalA, uMetalB, uFaceLit, uFlame, uHot, uPale;
 uniform vec3 uRough;          // of the metal, of the band, and how brushed the metal is
 uniform vec3 uFlare;          // how hard a leading end has just struck the card, 0 to 1, and where, from its center
+uniform vec3 uRing;           // the ring that strike sends along the rim: how far it has run, how long it is, how strong
 uniform float uThere;         // how much of the card is there, 0 to 1
 uniform float uBlank;         // 1 while any of the card is asleep: there it is a blank, lit by its own plate (src/metal/dial.ts)
 uniform vec3 uWipe;           // the band that wakes it: the middle of its circle, from the card's center, and its radius
@@ -442,7 +443,11 @@ void main(){
   vec3 L = streamLight(p, amount);
   float lit = amount.y * 6.0 + amount.x * 8.0;
   float ahead = length(vAt - uWipe.xy) - uWipe.z;
-  if (cov <= 0.0 || lit < 0.003){ frag = vec4(0.0); return; }
+  // The ring a strike sends out: on the card's rim alone, at its sharpest at its front and dying away behind it.
+  // It is the one light here that is not the stream's own, so it shows on a stretch of rim the stream is far from.
+  float back = (uRing.x - length(vAt - uFlare.yz)) / uRing.y;
+  float ring = uRing.z * exp(-max(back, 0.0)) * smoothstep(-0.35, 0.0, back) * clamp(1.0 + sdBox(vAt, uBox.zw - uRound.x - uFrame.y, max(uRound.y - uFrame.y, 0.0)) * uDpr, 0.0, 1.0);
+  if (cov <= 0.0 || (lit < 0.003 && ring < 0.003)){ frag = vec4(0.0); return; }
   vec2 uv = vec2(vAt.x / (2.0 * uBox.z) + 0.5, 0.5 - vAt.y / (2.0 * uBox.w));
   vec4 b0 = texture(uB0, uv), b1 = texture(uB1, uv);
   // The bake's normals have y up, as the metal's own light has. The card's turn is its page's, with y down.
@@ -473,6 +478,7 @@ void main(){
   // Where a leading end has just struck, the rim flares along a stretch of itself, and dies away.
   vec2 hit = (vAt - uFlare.yz) / (52.0 * uFrame.z);
   metal += mix(uHot, uPale, 0.7) * uFlare.x * exp(-dot(hit, hit)) * 1.5 * (1.0 - band);
+  metal += mix(uHot, uPale, 0.7) * ring * (1.0 - band);
   float mx = max(metal.r, max(metal.g, metal.b));
   if (mx > 1e-5) metal *= (1.0 - exp(-mx * 1.15)) / (mx * 0.955);
   metal = mix(metal, uPale, clamp((mx - 1.6) * 0.3, 0.0, 0.8));

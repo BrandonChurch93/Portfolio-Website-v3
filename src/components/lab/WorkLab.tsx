@@ -29,13 +29,13 @@ const keep = (index: number): void => {
 // stream plans its route from where these are on the page, draws the stones and the rail itself, and lays its light
 // on the cards.
 // The category bar works. Every category's cards are on the page, one set over another in each row, and only one
-// set shows. Picking a category knocks the bar, and a surge runs down the stream from it: each card lets go as the
-// surge reaches it, the new one comes up, and the stream strikes it as it seats (src/stream/surge.ts).
+// set shows. Picking a category knocks the bar and changes every card at once, each in its place. A surge runs down
+// the stream from the bar, and the stream strikes each card it is on as the surge passes (src/stream/surge.ts).
 // A card the stream is not on is asleep: a blank, an engine turned dial with none of the card on it (src/metal/dial.ts).
 // A band of light crosses it to wake it when the stream strikes it, and runs back when the stream draws back above it
 // (src/metal/wake.ts). A row the stream is not on does nothing when a category is picked. All of that only with the
 // blanks on (BLANKS in src/config/site.ts, or ?blanks=1): off, every card shows from the start, and a card the stream
-// is not on changes by a plain fade in its row's turn.
+// is not on changes with the others and is not struck.
 // The bar shows each category that holds a project, and every card is a real project (BAR in
 // src/content/work.ts). A project may stand in more than one category, and so be on the page more than once, in
 // one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
