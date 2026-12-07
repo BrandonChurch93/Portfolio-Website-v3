@@ -97,6 +97,53 @@ export const projects: ProjectPage[] = [
       ['Review page', ['Plain HTML, CSS and JavaScript.']],
     ],
   },
+  // From the project's own portfolio entry (Fantasy RPG Weapon Pack 2 - Portfolio Entry.md in the portfolio folder
+  // of its repository, as it came to this site on Dec 7), each figure with its source there. A draft of his to
+  // rewrite. The entry's words are kept, in the spelling the rest of this site uses; a weapon's name stays as the
+  // pack names it. The film's place carries the film's own alt text and caption, as on the other films' pages.
+  // What it is built with is given there as rows of words, not as names, so each group shows its row whole.
+  {
+    kind: 'study',
+    slug: 'fantasy-rpg-weapon-pack-2',
+    sub: '18 weapons in 3 sets, each built from one picture and judged against it.',
+    shots: [
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-poster.webp', alt: 'A film of the pack. The main weapon of each set is built step by step, each set is shown weapon by weapon and then together, and all 18 weapons stand together under the pack’s name at the end.', caption: 'The film of the pack, cut to its music.', slot: 'video', video: '/media/work/fantasy-rpg-weapon-pack-2-video.mp4' },
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-1.webp', alt: 'The 6 Sweetheart weapons in a row above a mirroring floor, in pink and rose gold, with pink shooting stars across a dark sky behind them and the word SWEETHEART below.', caption: 'The Sweetheart set.' },
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-2.webp', alt: 'The 6 Bardic weapons in a row above a mirroring floor, in brass and dark wood, under a green and violet aurora crossed by lines of glowing notes, with the word BARDIC below.', caption: 'The Bardic set.' },
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-3.webp', alt: 'The 6 Trickster weapons in black, gold and harlequin checks above purple cloud, under spotlights and hanging gold stars and moons, with the word TRICKSTER below.', caption: 'The Trickster set.' },
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-4.webp', alt: 'The Archangel scythe under a glowing ring and a soft column of light, with white feathers falling around it.', caption: 'The Sweetheart set’s main weapon.' },
+      { src: '/media/work/fantasy-rpg-weapon-pack-2-5.webp', alt: 'The Eclipse staff in front of a black disc ringed by a bright corona with long gold rays, mirrored in the floor.', caption: 'The Bardic set’s main weapon.' },
+    ],
+    proved: [
+      { value: '18', label: 'weapons' },
+      { value: '3', label: 'sets' },
+      { value: '275', label: 'judged rounds' },
+      { value: '778', label: 'builds stored' },
+    ],
+    why: [
+      'A painted weapon promises more than a model usually keeps: sculpted faces, engraved metal, gems that glow. Each of the 18 weapons exists first as one approved picture, seen from the front only.',
+      'The pack had to turn every picture into a real mesh that still reads as that picture from the front, and that holds from the back, in a three-quarter view and through a full turn.',
+    ],
+    what: [
+      '18 weapons in 3 sets. Each is a real mesh with 3 levels of detail, in the formats FBX · GLB · BLEND, with its textures as PNG files at 4,096 px (the copies inside each GLB are 2,048 px). The pack holds 18 Blender scenes, 54 GLB files, 54 FBX files and 89 texture files.',
+      'Every weapon went through the same round: build, render on one judged stage, judge beside its approved picture, fix. The reviewers name each fault with its place in the frame, and a fault is closed only when a fresh reviewer has seen that one place before and after.',
+      'The review page shows each approved picture beside the built front, what changed across the rounds, and the film.',
+    ],
+    how: [
+      { title: 'Build the form, do not read it from reflections', text: 'On polished metal the picture’s light and dark are reflections, not shape. So every broad form there is built from outlines traced in the approved picture, and only fine engraved lines are read from the picture.' },
+      { title: 'One stage and one rule for every weapon', text: 'The lights, the exposure and the tone of the judged stage are the same for every weapon. The one thing that differs, the level of the room a mirror sees, is read from each weapon’s own approved picture by a rule, not set by hand.' },
+      { title: 'Judge early', text: 'A first round runs as soon as a full-size build shows nothing broken at a glance. The first weapon’s reviewers named far more faults than its builder had, and one of them touched every weapon.' },
+      { title: 'Show the build in the film, on the beat', text: 'Each main weapon is built in front of the camera: its outline, its solid shape, its sculpted detail, then its materials. Each step lands on a beat of the music and the camera keeps traveling, so the build is part of the film and not a pause in it.' },
+      { title: 'Cut the film to the music as measured', text: 'The track’s tempo and bar lines were measured on the file itself. The film’s parts were then laid on the music’s own phrases: each set’s full line-up arrives on a low hit, and a cut falls on the hit or just before it, never after.' },
+    ],
+    built: [
+      ['Modeling and rendering', ['Blender 5.3.0']],
+      ['Formats', ['FBX · GLB · BLEND']],
+      ['Textures', ['BaseColor, Normal, ORM, Emissive (Emissive for 17 of the 18 weapons), as PNG files at 4,096 px; the copies inside each GLB are 2,048 px']],
+      ['Build and checks', ['Python scripts in the pack’s own repository']],
+      ['Review page', ['Plain HTML, one style sheet, one small script; type set in Cinzel and Alegreya Sans']],
+    ],
+  },
   // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
   // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
   // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
