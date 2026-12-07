@@ -21,7 +21,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] The rules are one page. Dec 4.
 - [x] The new look is what every visitor sees (his word, Dec 4). Dec 4. `?look=was` draws the site as it stood.
 - [x] What stood on the preview when he answered its list, in one merge (his word, Dec 4, 4:59 PM: "I approve everything here all that can go on the live site"). Dec 4. Numbers 238 with 373, 23 and 70, Still 178 with the top bar's row at an iPad's width, pick 10, Galactic War, Snow Globe Seasons, no link to a page that is not on one of his own sites, the stripe behind the title WORK (361, the way called own), the mends 399, 400, 401, 409, 410, 418, 419, 357 and 235, the rocket's fire, the desk in Skills, and the page of all his work named Work. `LOG.md`, the entry of Dec 4.
-- [x] What stood on the preview when he answered a second time, in one merge (his word, Dec 5, 12:08 PM: "Anything that I didn't mention here is approved and looks great."). Dec 5. `LOG.md`, top entry. Its pieces are the lines that follow.
+- [x] What stood on the preview when he answered a second time, in one merge (his word, Dec 5, 12:08 PM: "Anything that I didn't mention here is approved and looks great."). Dec 5. `LOG.md`, the entry of Dec 5. Its pieces are the lines that follow.
 - [x] Work's category bar drawn again: AI, Software, Films in Code, 3D and Games, so that Galactic War and Snow Globe Seasons show on the home page too. Photography has a page of its own behind a small link, which says the photographs are coming. Dec 5.
 - [x] Desktop PC Builder's film ends on its name alone. Dec 5.
 - [x] The three card loops he ordered on Dec 4. Solar System Fly-Through's opens on the whole Sun, then Mercury comes up, and it starts over there, as he ordered. The Carcass's shows the whole body from orbit. Halation v2's shows the game in full play from above, nine seconds that loop, made again on his word of Dec 4, 5:09 PM. Its How it's made page shows the same pair. Dec 5.
@@ -40,6 +40,15 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] On Work, Back, Forward and a reload keep the category, the sub category and the place. Dec 5.
 - [x] The trees' atlas in a file about a quarter smaller, with every number kept. Dec 5.
 - [x] Three mends from a walk of the preview: a frame's size holds to one line on a phone on six How it's made pages, and Contact's page names his place and time once on a wide screen. Dec 5.
+- [x] What stood on the preview when he answered a third time, in one merge (his word, Dec 7, 9:40 AM: "Everything looks good. I'll approve everything. That's currently outstanding and waiting for approval."). Dec 7. `LOG.md`, top entry. Its pieces are the lines that follow.
+- [x] On Work a change of category is moved and holds nothing dimmed (his words, Dec 5: "it just happens instantly"; Dec 6: "the cards freeze and become transparent for a second"). Dec 7.
+- [x] His name in the foot is option A, in worn brass that stands off the page (his word, Dec 5: "my favorite is option A"), and the home page's foot is the one every page has (his word, Dec 6: "it should be consistent throughout the whole site"). Dec 7.
+- [x] The opening is one motion round his name, which holds its place (his words, Dec 5: "a missed opportunity"; Dec 6: "one cohesive animation"). Dec 7.
+- [x] More parallax with the scroll: the planet's broken pieces hang down the home page at four depths (his words, Dec 5: "I would like to see more of that throughout my site"; Dec 6: "I kinda wish we had more of that throughout the site"). Dec 7.
+- [x] Work on the home page: the four cards change together and a strike has more to it (his word, Dec 6: "the stream strikes don't feel as powerful as I'd want them to be"). Dec 7.
+- [x] On Contact's page the top bar's Contact turns to Home (his word, Dec 6: "Let's do the same thing with the contact page!"). Dec 7.
+- [x] The home page's Back: a return from a project keeps Work's category there too, and after Skip to content Back shows the page the address names. Dec 7.
+- [x] Mends of old faults: the foot's rule at the launch stone, Photography's arrow, the sky's dust cloud under the top bar on a narrow screen, the metal of a card made once, the top bar's light, the browser's tap mark, and the top bar on its band when the keyboard calls it back. Dec 7.
 
 ### To the preview, `look/next` (waits for his yes)
 
@@ -53,11 +62,8 @@ Built and tested on a branch, next for the preview:
 
 Being made:
 
-- [~] An animation for a change of category on Work (his word, Dec 5: "it just happens instantly").
-- [~] His name's size in the foot (his word, Dec 5: "probably a bit too big").
-- [~] An opening as the loader ends, his name holding its place (his word, Dec 5: "a missed opportunity").
-- [~] More parallax with the scroll, with the planet's broken pieces (his word, Dec 5: "I would like to see more of that throughout my site").
-- [~] The home page's Back: a return from a project keeps Work's category there too.
+- [~] A motion for the arrows of the foot's links under the pointer (his word, Dec 7: "I kind of wish those arrows did something").
+- [~] A place behind Work on the home page (his word, Dec 6: "It doesn't feel like it's a 3-D environment"). Six directions are drawn, and his pick is awaited.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
 

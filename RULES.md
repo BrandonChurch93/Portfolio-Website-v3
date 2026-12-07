@@ -49,7 +49,7 @@ History, to look a thing up in and never to reread: `records/rules-until-dec-4.m
 ## Settled, not to be undone
 
 - The first screen is the new look (the world of picture D with the deep sky) for every visitor: his word, Dec 4.
-- The footer is option B. The buttons are metal and their hover is Catch. Type is Sora, Inter and JetBrains Mono.
+- The footer is option A on every page: his name in worn brass that stands off the page (his words, Dec 5 and Dec 6). The buttons are metal and their hover is Catch. Type is Sora, Inter and JetBrains Mono.
 - The page of all his work is called Work and shows three cards across on a wide screen. Fantasy Weapon Pack 1 stands in 3D art.
 - Contact on the home page keeps the rocket. Contact's own page is designed again, on his word of Dec 4: the form centered on the screen, a 3D place of its own behind it.
 - The desk in Skills does not turn with the scroll: his no.
