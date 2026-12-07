@@ -50,7 +50,7 @@ export function WholeLab() {
     <>
     {ui && <SiteNav here="home" />}
     <main ref={page} id={MAIN} className={styles.page}>
-      {/* The planet's pieces down the page, at two depths (src/components/Hung.tsx): the far ones under all of it. */}
+      {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
       <Hung page={at} part="back" />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
