@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ABOUT_TABS, COMPETENCIES } from '../../skills-about/content';
 import { ABOUT, BOARD, REFLECTOR_HOST, SKILLS, throwLine } from '../../skills/plan';
 import type { DeskPiece } from '../../pieces/desk/index';
@@ -236,7 +236,12 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
               ))}
             </div>
             <div className={styles.panel} role="tabpanel" tabIndex={0} id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} data-part="panel" data-swapping={showing !== tab} style={{ top: u(T.text) }}>
-              {ABOUT_TABS[showing].text.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
+              {ABOUT_TABS[showing].text.map((part) => (
+                <Fragment key={part.kicker}>
+                  <h3 className={styles.kicker}>{part.kicker}</h3>
+                  <p>{part.words}</p>
+                </Fragment>
+              ))}
             </div>
           </div>
           {/* Which file of his portrait a screen is sent. In the wide layout a screen that asks for more than 1600

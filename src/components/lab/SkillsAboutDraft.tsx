@@ -291,7 +291,8 @@ export function SkillsAboutDraft() {
           </div>
           <div className={`${styles.panelText} ${styles.reveal}`} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} data-on={got('behind')} data-swapping={showing !== tab} style={{ ...place(T.l, top + T.text, T.w), '--d': 10 } as CSSProperties}>
             <p className={styles.note}>Placeholder text</p>
-            {ABOUT_TABS[showing].text.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
+            {/* The draft shows the paragraphs alone. Their kickers are on the page itself (SkillsLab.tsx). */}
+            {ABOUT_TABS[showing].text.map((part) => <p key={part.kicker}>{part.words}</p>)}
           </div>
         </section>
       </div>

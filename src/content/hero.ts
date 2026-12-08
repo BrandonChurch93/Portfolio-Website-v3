@@ -1,11 +1,11 @@
-// What the hero says. The line, his name and the paragraph are his own, as he sent them. The buttons' words and
-// the preloader's word are stand ins.
+// What the hero says. The line, his name and the paragraph are his own, as he sent them: the line and the paragraph
+// on Dec 8, to see in place before he locks them. The buttons' words and the preloader's word are stand ins.
 import { RESUME } from './resume-link';
 
 export const hero = {
-  role: 'Designer · AI Product Engineer',
+  role: 'Inventor · Designer · Engineer',
   name: 'Brandon Church',
-  lead: 'I take products from the first client conversation all the way to production. I’m the person clients trust to own the outcome, not just hand over the artifacts.',
+  lead: 'I conceive an idea, design the experience and engineer the product. It might be software, AI, a game, 3D art, virtual reality, or a physical product. I build each one to look and feel a generation ahead.',
   // No button here moves a visitor down this page (his ruling, Nov 16). One goes to the page of all his work, the
   // other is his résumé: pressed, it opens the choice between his two (./resume-link.ts, Dec 7).
   work: { label: 'View all work', href: '/work' },

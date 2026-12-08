@@ -33,21 +33,22 @@ export const COMPETENCIES: Competency[] = [
   },
 ];
 
-// The live site's About is one block of four paragraphs under "How I got here". He wants two tabs, so the paragraphs
-// are dealt out between them as they stand, as a placeholder. Which paragraph sits under which tab is Fable's call.
-export const ABOUT_TABS: { name: string; text: string[] }[] = [
+// About's two tabs, in his words of Dec 8, which he has not locked: they are on the preview for him to see in
+// place. Each paragraph has a short kicker over it, which is his too. Until then the tabs held four paragraphs of
+// the live site's About as a placeholder.
+export const ABOUT_TABS: { name: string; text: { kicker: string; words: string }[] }[] = [
   {
-    name: 'Professional',
+    name: 'How I work',
     text: [
-      'What I do about it: design and build products end to end, held to a standard most software skips. The problem has to be real, the solution has to feel effortless for the person on the other side, and the whole thing has to be done with taste. Taste never shows up in a spec, but it’s the difference between software that works and software people actually want to use.',
-      'Twelve years of that standard looks like career portals for Fortune 500 companies, a federal system tracking $43 billion in goods, and a studio I founded that serves 40+ clients, every one of those products accessible to everyone.',
+      { kicker: 'My process', words: 'I’m the person you bring in when you want the best version of a product on the market. I get there through iteration: I build it, study it closely and rework whatever falls short, as many times as it takes. Nothing in the experience is left at good enough.' },
+      { kicker: 'Working with AI', words: 'I’ve worked with AI since ChatGPT launched in 2022. I red-teamed models for both Anthropic and OpenAI, so I know exactly where they break and where they excel. At Perplexity I push frontier models as far as they will go, building the most ambitious products I can. Every idea starts with me, and it’s not done until I’m proud of it.' },
     ],
   },
   {
-    name: 'Personal',
+    name: 'Background',
     text: [
-      'I’m driven by scientific discovery, human prosperity, and problems at every scale. Some span a federal supply chain. Some fit on a desk. If solving it leaves people better off, I’m interested.',
-      'Now the problems I can’t put down run through AI. I ship AI products end to end, and after hours I build machines: desk robots that talk back, a rover that roams my house. That’s what’s next, putting AI to work on real problems, in software and in the physical world.',
+      { kicker: 'My experience', words: 'I’ve been building software for 11 years, for Fortune 500 companies, frontier AI companies and the federal government. I’ve been a director of user experience and engineering, founded my own studio and helped startups take off. At one of them, a colleague and I built the supply chain platform for USAID, where $43 billion in humanitarian goods a year is purchased, approved, shipped and tracked all the way into a warehouse.' },
+      { kicker: 'What drives me', words: 'For as long as I can remember, I’ve wanted to improve the user experience of being human. I love science and technology equally. I’d be as happy building AI robots as I would building the software astronomers use to map the universe. I want to play a part in a better quality of life on Earth, whether that comes through healthcare, advanced transportation or an experience people remember. It’s the reason I put all the care I can into everything I build.' },
     ],
   },
 ];

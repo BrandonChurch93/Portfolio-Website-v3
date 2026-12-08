@@ -287,6 +287,21 @@
   color: var(--text-2);
 }
 
+/* His paragraph is three sentences (his words of Dec 8), each in a span of its own (HeroLab.tsx). On a desktop
+   each takes a line of its own, as he asked: "three lines, with one sentence on each". The longest, the second,
+   is 690 of the board's units wide where the screen is narrowest and the type at its least, and 671 on a wide
+   screen, so the paragraph may be 760 wide. His name is 730, and the three lines are as tall as the three the
+   paragraph before them had. Under 1100 px wide the spans run on as one paragraph, which wraps as any other. */
+@media (min-width: 1100px) {
+  .lead {
+    max-width: calc(var(--u) * 760);
+  }
+
+  .lead span {
+    display: block;
+  }
+}
+
 .buttons {
   display: flex;
   justify-content: center;
@@ -554,7 +569,7 @@
   }
 }
 
-/* The line above his name is thirty letters long (his words of Nov 28: "Designer · AI Product Engineer"), and each
+/* The line above his name is thirty letters long (his words of Dec 8: "Inventor · Designer · Engineer"), and each
    takes 0.74 of its size across, the letter and its spacing: 22.2 times its size in all. At its own 15 px that is
    333 px, wider than his name on any screen under 572 px wide and wider than the column of a phone under 390 px,
    where it broke in two. So under 572 px it is set as wide as his name (his name is 7.9 times its own size across,
@@ -628,18 +643,19 @@
      gets shorter, down to 54 px, which leaves his words 20 px under the bar's letters. And from that, what the
      screen has left under them, how wide the picture is, and how tall the room his words stand in.
      The air between the two is a share of the screen's width (48 px on a screen 844 wide): at 24 px they read as
-     one block and not as two. His paragraph keeps the 356 px it has (three lines need 346) and his name takes what
-     is left beside it, with 30 px kept clear at each side of the screen: a little smaller where that is less than
-     it needs (it is 7.92 times its size wide, and 8.1 is allowed for), which is under 733 px wide, and never under
-     30 px. A fourth line cost the city 21 px of the screen's height, 115 px of its width.
-     The line over his name is as wide as his name: its thirty letters ("Designer · AI Product Engineer") are
+     one block and not as two. His paragraph keeps the 356 px it has and his name takes what is left beside it,
+     with 30 px kept clear at each side of the screen: a little smaller where that is less than it needs (it is
+     7.92 times its size wide, and 8.1 is allowed for), which is under 733 px wide, and never under 30 px. His
+     words of Dec 8 are four lines in that column, where the paragraph before them was three. A column wide
+     enough for three would take its room from his name, so the fourth line is paid for in height: 21 px.
+     The line over his name is as wide as his name: its thirty letters ("Inventor · Designer · Engineer") are
      that wide at 0.392 of his name's size. It is the letters that are matched and not their boxes, the first on
      his name's first and the last on his name's last: the B of his name stands 1.9 px inside its own box at this
      size. Never under 12 px. */
   .page[data-short] .board {
     --lead-w: 22.25rem;
-    --lead-h: 3.9375rem;
-    --rag: 0.734rem;
+    --lead-h: 5.25rem;
+    --rag: 1.25rem;
     --gap: 5.7vw;
     --name: min(var(--step-4), (100vw - 3.75rem - var(--gap) - var(--lead-w) + var(--rag)) / 8.1);
     --role: max(0.75rem, var(--name) * 0.392);
@@ -654,30 +670,30 @@
     padding-top: var(--over);
   }
 
-  /* Under 700 px wide there is no room for that: his name is its own size and his paragraph four lines, which
-     need 280 px. Its longest line ends 4.6 px short of this column. */
+  /* Under 700 px wide there is no room for that: his name is its own size and his paragraph five lines, in a
+     column of 284 px. Its longest line ends 4 px short of this column. */
   @media (max-width: 699.98px) {
     .page[data-short] .board {
       --name: var(--step-4);
       --lead-w: 17.75rem;
-      --lead-h: 5.25rem;
-      --rag: 0.288rem;
+      --lead-h: 6.5625rem;
+      --rag: 0.25rem;
     }
   }
 
-  /* From 900 px wide his paragraph is a step larger, and needs 372 px to stay on three lines at that size. */
+  /* From 900 px wide his paragraph is a step larger, in a column of 384 px, and four lines there too. */
   @media (min-width: 900px) {
     .page[data-short] .board {
       --lead-w: 24rem;
-      --lead-h: 4.21875rem;
-      --rag: 0.95rem;
+      --lead-h: 5.625rem;
+      --rag: 1.3125rem;
     }
   }
 
   /* Two columns as wide as what is in them, together in the middle of the screen: his name's, and his
      paragraph's. So the words' ink is as far from one side of the screen as from the other, which two equal
      columns did not give (his name is shorter than its half). His paragraph's longest line ends short of its
-     column (by 11.75 px at this width of column, read in Chromium and in WebKit), and the words stand half of
+     column (by 20 px at this width of column, read in Chromium), and the words stand half of
      that to the right. The other two widths of column have their own figure.
      The buttons are laid out with the words, one under each column, and not as a row of their own. */
   .page[data-short] .words {
