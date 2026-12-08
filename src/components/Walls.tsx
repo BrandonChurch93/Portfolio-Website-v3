@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, BOARD, CUTS, DIR, HOLDS, PACE, REACH, STONE, STRIKE, WALL, WHOLE, type Part } from '../config/walls';
+import { AHEAD, ARRIVE, BOARD, CUTS, DIR, HOLDS, PACE, REACH, STONE, STRIKE, WALL, WHOLE, type Part } from '../config/walls';
 import { webgl } from '../world/device';
 import { loading } from '../world/loading';
 import { follow } from './passing';
@@ -17,7 +17,9 @@ import styles from './Walls.module.css';
 // at each strike, which reads nothing of the page's layout and is over in under half a second.
 // Their block is empty in the page's first HTML, and no picture of theirs is asked for with the first screen: the
 // walls are built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work
-// is near.
+// is near. Nothing of them is shown as they are built: the block is marked (data-arrived) when the deep and the
+// near picture are both read into memory, on both sides, and the stylesheet then brings all of it in as one,
+// once. The lit copy comes when it comes: until its picture is read a strike on its side lights nothing.
 // A window under 1100 px wide has none, and nor has a browser with no WebGL (src/world/device.ts), whose page has
 // no stream and no stones. With reduced motion the walls stand where they rest and nothing lights.
 // The block is marked data-hung, as the two halves of the hung pieces are: Hung.tsx counts the page's sections
@@ -40,11 +42,23 @@ const picture = (part: Part) => {
   return { __html: `<picture>${sources.join('')}<img src="${file(last.name, 'webp')}" alt="" width="${last.w}" height="${last.h}" decoding="async"></picture>` };
 };
 const PICTURES = { near: picture('near'), lit: picture('lit'), deep: picture('deep') };
+// The pictures a wall is not shown without: the deep and the near, on both sides. Not the lit copies.
+const FIRST = ':not([data-lit]) > picture > img';
+// A picture read into memory, ready to be drawn. The browser lets an asking go when the picture changes under it
+// (a window pulled across a cut's width as the picture comes takes another cut), so it is asked again: three
+// times in all and no more. A picture that cannot be read is never answered for, and what waits on it is not
+// shown.
+const read = (img: HTMLImageElement): Promise<void> => {
+  const ask = (more: number): Promise<void> => img.decode().catch((why: unknown) => { if (more < 1) throw why; return ask(more - 1); });
+  return ask(2);
+};
 
 export function Walls({ page }: { page: () => HTMLElement | null }) {
   const root = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(false), [calm, setCalm] = useState(true), [shown, setShown] = useState(false);
   const [near, setNear] = useState(false), [placed, setPlaced] = useState(false), [still, setStill] = useState(false);
+  // Whether the deep and the near picture are both read into memory, on both sides.
+  const [arrived, setArrived] = useState(false);
 
   // Whether the window is wide enough for them, and whether the visitor asked for less motion.
   useEffect(() => {
@@ -115,6 +129,24 @@ export function Walls({ page }: { page: () => HTMLElement | null }) {
   }, [page, wide, near]);
 
   const up = placed && shown && wide && near;
+  // The arrival. The walls are built clear (Walls.module.css) and are marked as arrived only when every picture
+  // of the deep and the near wall is read into memory: so no wall comes in before the other, none comes in part
+  // drawn, and both sides come in together. The stylesheet eases the change from clear, and a browser eases a
+  // change only from what it last knew of a box: so how clear each wall is is read before the mark, which lays
+  // nothing out, and a wall built and marked in one go is not there at once. Walls that are taken down and built
+  // again arrive again.
+  useEffect(() => {
+    const el = root.current;
+    if (!up || !el) return;
+    let live = true;
+    void Promise.all([...el.querySelectorAll<HTMLImageElement>(FIRST)].map(read)).then(() => {
+      if (!live) return;
+      for (const wall of el.children) void getComputedStyle(wall).opacity;
+      setArrived(true);
+    }, () => undefined);
+    return () => { live = false; setArrived(false); };
+  }, [up]);
+
   // The near wall's pass. Not with reduced motion, and not in a window too tall for the notch.
   useEffect(() => (up && !calm && !still && root.current ? follow(root.current, { reach: REACH, mark: true }) : undefined), [up, calm, still]);
 
@@ -126,14 +158,17 @@ export function Walls({ page }: { page: () => HTMLElement | null }) {
     if (!up || calm || !el || !work) return;
     const fades = SIDES.map((side) => {
       const lit = el.querySelector<HTMLElement>(`[data-wall="${side}"] [data-lit]`);
-      if (!lit) return null;
-      // The lit copy is read into memory before the first strike, so the first is lit as soon as the others.
-      void lit.querySelector('img')?.decode().catch(() => undefined);
-      return { fade: new Animation(new KeyframeEffect(lit, [{ opacity: 0 }, { opacity: 0 }], { duration: STRIKE.ms, easing: STRIKE.ease, fill: 'none', iterations: 1 }), document.timeline), at: -STRIKE.every };
+      const img = lit?.querySelector('img');
+      if (!lit || !img) return null;
+      const made = { fade: new Animation(new KeyframeEffect(lit, [{ opacity: 0 }, { opacity: 0 }], { duration: STRIKE.ms, easing: STRIKE.ease, fill: 'none', iterations: 1 }), document.timeline), at: -STRIKE.every, ready: false };
+      // The lit copy comes when it comes. Until its picture is read into memory a strike on its side lights
+      // nothing, so no light comes in part way through its fade.
+      void read(img).then(() => { made.ready = true; }, () => undefined);
+      return made;
     });
     const struck = (e: Event) => {
       const told = (e as CustomEvent<Strike>).detail, side = told ? fades[told.side === 1 ? 1 : 0] : null;
-      if (!told || !side || e.timeStamp - side.at < STRIKE.every) return;
+      if (!told || !side || !side.ready || e.timeStamp - side.at < STRIKE.every) return;
       side.at = e.timeStamp;
       const peak = STRIKE.peaks[told.hard >= STRIKE.hard[1] ? 2 : told.hard >= STRIKE.hard[0] ? 1 : 0];
       (side.fade.effect as KeyframeEffect).setKeyframes([{ opacity: peak }, { opacity: 0 }]);
@@ -144,9 +179,9 @@ export function Walls({ page }: { page: () => HTMLElement | null }) {
     return () => { work.removeEventListener('streamstrike', struck); for (const f of fades) f?.fade.cancel(); };
   }, [up, calm]);
 
-  const vars = { '--lag': Math.round((PACE - 1) * 1000) / 1000 } as CSSProperties;
+  const vars = { '--lag': Math.round((PACE - 1) * 1000) / 1000, '--arrive': `${ARRIVE}ms` } as CSSProperties;
   return (
-    <div ref={root} className={styles.walls} data-hung="walls" data-still={still ? '' : undefined} aria-hidden="true" style={vars}>
+    <div ref={root} className={styles.walls} data-hung="walls" data-still={still ? '' : undefined} data-arrived={arrived ? '' : undefined} aria-hidden="true" style={vars}>
       {up && SIDES.map((side) => <span key={`deep-${side}`} className={styles.deep} data-side={side} dangerouslySetInnerHTML={PICTURES.deep} />)}
       {up && SIDES.map((side) => (
         <div key={side} className={styles.side} data-side={side} data-wall={side}>

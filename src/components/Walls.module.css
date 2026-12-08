@@ -1,10 +1,10 @@
 /* The rock at Work's sides (Walls.tsx, src/config/walls.ts). Nothing here takes the pointer.
    The block has no level of its own and no height. So the deep wall is painted with the page's own ground, before
-   the page's sections, and is no picture the browser keeps by itself. The near wall's box alone has a level: it
-   lies where the hung pieces lie (Hung.module.css), over the page and under the stream's drawing (3), so no wall
-   can stand between the stream and the eye. A wall that moves is a picture the browser keeps by itself, and
-   whatever of the page is drawn over such a picture has to be kept by itself too: so nothing of the page is drawn
-   over a wall, and a wall stands only where the page is empty. */
+   the page's sections, and is no picture the browser keeps by itself: once it has arrived its level is the
+   ground's own (0). The near wall's box lies where the hung pieces lie (Hung.module.css), over the page and under
+   the stream's drawing (3), so no wall can stand between the stream and the eye. A wall that moves is a picture
+   the browser keeps by itself, and whatever of the page is drawn over such a picture has to be kept by itself
+   too: so nothing of the page is drawn over a wall, and a wall stands only where the page is empty. */
 .walls {
   position: absolute;
   inset: 0 0 auto;
@@ -49,9 +49,10 @@
   height: 100%;
 }
 
-/* The deep wall: part of the page's own ground, with no level of its own. It is never moved, so the browser keeps
-   no picture for it. */
+/* The deep wall: part of the page's own ground, at the ground's own level. It is never moved, so the browser keeps
+   no picture for it once it has arrived. */
 .deep {
+  z-index: 0;
   width: var(--wide);
 }
 
@@ -62,6 +63,41 @@
 .deep[data-side='right'] {
   right: calc(var(--in-right) - var(--wide));
   rotate: 180deg;
+}
+
+/* The arrival. As they are built the walls are clear and nothing of them is drawn: the block is marked
+   data-arrived (Walls.tsx) only when the deep and the near picture are both read into memory, on both sides. So
+   no wall comes in before the other and none comes in part drawn. Then all of it comes in as one, by how clear
+   it is and by nothing else, over --arrive (ARRIVE in src/config/walls.ts, which Walls.tsx writes on the block)
+   on the site's own curve. It is a change that is eased and not a fade that is played: it comes once, when the
+   mark comes, and cannot come again while the walls stand. When it is over a wall is as it is at rest. */
+.side {
+  transition: opacity var(--arrive) var(--ease-settle);
+}
+
+/* For as long as it comes in, the deep wall is a picture the browser keeps by itself, and whatever of the page is
+   drawn over such a picture is kept by itself too. Under the page's sections that was the sections, as one
+   picture as tall as the page (measured on Dec 7 in a window 1100 px wide: 1100 by 6145 px, for as long as the
+   walls came in). So until it has come in the deep wall lies over the sections, under the near wall and the hung
+   pieces: it stands only where the page is empty and its picture is clear where its stone stands, so it covers
+   nothing. It gives the level up when --arrive is over and no sooner, by a change that takes no time and waits
+   that long: then it is the page's ground again, and no picture of its own. */
+.deep {
+  transition: opacity var(--arrive) var(--ease-settle), z-index 0s linear var(--arrive);
+}
+
+.walls:not([data-arrived]) .deep {
+  z-index: 1;
+}
+
+.walls:not([data-arrived]) .deep,
+.walls:not([data-arrived]) .side {
+  opacity: 0;
+}
+
+.walls:not([data-arrived]) .deep,
+.walls:not([data-arrived]) .rest > .moved {
+  visibility: hidden;
 }
 
 /* The near wall. Its side's box is all the room it is ever in: its place at rest and, above and below, as far as
@@ -168,12 +204,18 @@
   visibility: visible;
 }
 
-/* With reduced motion nothing slides, nothing is watched for and nothing lights: both walls are there, where they
-   rest, and Walls.tsx builds no lit copy. */
+/* With reduced motion nothing slides, nothing is watched for, nothing lights and nothing fades in: both walls are
+   there at once when their pictures are read, where they rest, the deep wall at the ground's level at once, and
+   Walls.tsx builds no lit copy. */
 @media (prefers-reduced-motion: reduce) {
   .walls .rest > .moved {
     animation: none;
     visibility: visible;
+  }
+
+  .deep,
+  .side {
+    transition: none;
   }
 
   .lit {
