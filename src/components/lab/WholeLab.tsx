@@ -6,6 +6,7 @@ import { createHub, type Hub } from '../../whole/hub';
 import { Hung } from '../Hung';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
+import { Walls } from '../Walls';
 import { ContactLab } from './ContactLab';
 import { HeroLab } from './HeroLab';
 import { SkillsLab } from './SkillsLab';
@@ -52,6 +53,8 @@ export function WholeLab() {
     <main ref={page} id={MAIN} className={styles.page}>
       {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
       <Hung page={at} part="back" />
+      {/* The rock at Work's sides (src/components/Walls.tsx): before the sections, so its deep wall lies under them. */}
+      <Walls page={at} />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />
