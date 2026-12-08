@@ -39,5 +39,6 @@ import '../components/lab/HeroLab.module.css';
 import '../components/lab/SkillsLab.module.css';
 import '../components/lab/WorkLab.module.css';
 import '../components/Hung.module.css';
+import '../components/Walls.module.css';
 import '../components/lab/WholeLab.module.css';
 import '../contact-scene/scene.module.css';
