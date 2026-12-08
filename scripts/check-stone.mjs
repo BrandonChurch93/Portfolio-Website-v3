@@ -42,6 +42,14 @@
 // type, or when the root's size written there for that (--at-16) and the root's own sum
 // (src/styles/tokens.css) come apart.
 //
+// The links of the foot are held here too, in one thing (src/components/SiteFoot.tsx and its stylesheet).
+// Since Dec 7 a thin line runs under a link's words while the pointer or the keyboard is on it, and its arrow
+// takes the light and leans a pixel the way it points. This turns red when a link's words have no box of their
+// own, when an arrow is not told its way, when a step is not the way its arrow points or is longer than 2 px
+// (the first motion's 3 to 5 px was too far), when the pointer's rules stand outside the block for a device that
+// can point (after a finger's press the line and the arrow would stay), when the keyboard gets no such rules, or
+// when a visitor who has asked for less motion is not given the line at once and every arrow at its place.
+//
 //   node scripts/check-stone.mjs
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
@@ -208,6 +216,58 @@ check('on a wide screen the stretch under the foot is held to its length at 16 p
   !/rem\b/.test(rootSum) ? `the root's sum was not found in ${TOKENS}` : twins.length !== 1 ? `${twins.length} writings of --at-16 in ${PAGE}`
     : twins[0] !== at16 ? `--at-16 is ${twins[0]}, and the root's sum at 16 px is ${at16}` : !widths.length ? `no stretch laid for a width was found in ${PAGE}`
       : `${loose.length} of ${widths.length} stretches laid for a width are not held by a min() with --at-16`);
+
+// The links of the foot (Dec 7, a second time). While the pointer or the keyboard is on a link a line runs under
+// its words, and its arrow turns pale and leans the way it points. Nothing in the page says so when it stops: the
+// link only stands still again. Each arrow carries its step (--go), counted in pixels, and none is longer than
+// 2 px along either way: the first motion sent each arrow 3 to 5 px, and his word of it was "they move a bit
+// too far".
+const footScript = read(FOOT), rules = rulesOf(sheet);
+const ways = /<span className=\{styles\.arrow\} data-way=\{l\.href\.endsWith\('\.pdf'\) \? 'down' : 'out'\} aria-hidden="true">\{l\.href\.endsWith\('\.pdf'\) \? '↓' : '↗'\}<\/span>/.test(footScript)
+  && /<span className=\{styles\.up\} aria-hidden="true">↑<\/span>/.test(footScript);
+// Every link's words in a box of their own: the two lists' and the way back up's.
+const boxed = (footScript.match(/<span className=\{styles\.word\}>\{l\.label\}<\/span>/g) ?? []).length === 2
+  && /<span className=\{styles\.word\}>\{words\.top\}<\/span>/.test(footScript);
+const stepOf = (name) => (rules.filter((r) => r.within === '' && r.names.length === 1 && r.names[0] === name).map((r) => value(r, '--go')).find(Boolean) ?? '').trim().split(/\s+/);
+const steps3 = ['.arrow', '.arrow[data-way=\'down\']', '.up'].map(stepOf);
+const [outward, downward, upward] = steps3.map((st) => st.map(parseFloat));
+const points = outward.length === 2 && outward[0] > 0 && outward[1] < 0 && downward.length === 2 && downward[0] === 0 && downward[1] > 0
+  && upward.length === 2 && upward[0] === 0 && upward[1] < 0;
+// A step is 0 or so many pixels, and no more than 2 of them.
+const short = steps3.every((st) => st.every((part) => /^-?(0|\d+(\.\d+)?px)$/.test(part) && Math.abs(parseFloat(part)) <= 2));
+const POINTER = ['.out a:hover .arrow', '.top:hover .up'], KEYS = ['.out a:focus-visible .arrow', '.top:focus-visible .up'];
+const LINE_POINTER = ['.group a:hover .word::after', '.top:hover .word::after'], LINE_KEYS = ['.group a:focus-visible .word::after', '.top:focus-visible .word::after'];
+const alike = (a, b) => a.length === b.length && a.every((n) => b.includes(n));
+const going = rules.filter((r) => /(^|;)\s*translate:(?!\s*none\b)[^;]+;/.test(r.body) && r.names.some((n) => /\.(arrow|up)\b/.test(n)));
+const byPointer = going.filter((r) => r.names.some((n) => n.includes(':hover'))), byKeys = going.filter((r) => !r.names.some((n) => n.includes(':hover')));
+const eased = rules.some((r) => r.within === '' && alike(r.names, ['.arrow', '.up']) && /(^|;)\s*transition:\s*translate\b/.test(r.body));
+const held = rules.filter((r) => r.within === '@media (prefers-reduced-motion: reduce)' && /(^|;)\s*translate:\s*none;/.test(r.body));
+const later = held.some((r) => [...POINTER, ...KEYS].every((n) => r.names.includes(n)) && going.every((moves) => rules.indexOf(r) > rules.indexOf(moves)));
+// The line: nothing of it at rest, whole under the pointer and under the keyboard, and with reduced motion it
+// and the arrows change at once.
+const lineRest = rules.some((r) => r.within === '' && alike(r.names, ['.word::after']) && value(r, 'scale')?.trim() === '0 1' && /(^|;)\s*transition:\s*scale\b/.test(r.body));
+const drawn = rules.filter((r) => r.names.some((n) => n.includes('.word::after')) && value(r, 'scale')?.trim() === '1 1');
+const linePointer = drawn.filter((r) => r.names.some((n) => n.includes(':hover'))), lineKeys = drawn.filter((r) => !r.names.some((n) => n.includes(':hover')));
+const lined = lineRest && linePointer.length === 1 && linePointer[0].within === '@media (hover: hover)' && alike(linePointer[0].names, LINE_POINTER)
+  && lineKeys.length === 1 && lineKeys[0].within === '' && alike(lineKeys[0].names, LINE_KEYS);
+const still = rules.some((r) => r.within === '@media (prefers-reduced-motion: reduce)' && alike(r.names, ['.word::after', '.arrow', '.up']) && /(^|;)\s*transition:\s*none;/.test(r.body)
+  && rules.indexOf(r) > Math.max(...[...drawn, ...going].map((x) => rules.indexOf(x))));
+check('under the pointer and under the keyboard a line runs under a link of the foot and its arrow leans no more than 2 px the way it points; not after a finger\'s press, and with reduced motion at once and with no lean',
+  ways && boxed && points && short && eased && going.every((r) => /(^|;)\s*translate:\s*var\(--go\);/.test(r.body))
+    && byPointer.length === 1 && byPointer[0].within === '@media (hover: hover)' && alike(byPointer[0].names, POINTER)
+    && byKeys.length === 1 && byKeys[0].within === '' && alike(byKeys[0].names, KEYS) && later && lined && still,
+  !ways ? `${FOOT} does not give each way out's arrow its way (down for the file, out for the rest) and the way back up's arrow its own class`
+    : !boxed ? `${FOOT} does not set the words of every link (the ways out, the site's own, the way back up) in a box of their own (styles.word)`
+      : !points ? `the steps (--go) are ${steps3.map((st) => st.join(' ')).join('; ')}: a way out is to go right and up, the file down, the way back up, up`
+        : !short ? `the steps (--go) are ${steps3.map((st) => st.join(' ')).join('; ')}: each is to be counted in px and to be no longer than 2 px along either way`
+          : !eased ? 'no rule moves the two kinds of arrow over a time (transition: translate)'
+            : byPointer.length !== 1 || byPointer[0].within !== '@media (hover: hover)' || !alike(byPointer[0].names, POINTER) ? `under the pointer: ${few(byPointer.map((r) => `${r.names.join(', ')} within ${r.within || 'no block'}`)) || 'no rule'}, where one rule within @media (hover: hover) is to name ${POINTER.join(' and ')}`
+              : byKeys.length !== 1 || byKeys[0].within !== '' || !alike(byKeys[0].names, KEYS) ? `under the keyboard: ${few(byKeys.map((r) => `${r.names.join(', ')} within ${r.within || 'no block'}`)) || 'no rule'}, where one rule outside every block is to name ${KEYS.join(' and ')}`
+                : !later ? 'with reduced motion not every arrow is held at its place by a rule that stands after the ones that move it'
+                  : !lineRest ? 'the line under a link\'s words (.word::after) is not hidden at rest (scale: 0 1) with a time to be drawn in (transition: scale)'
+                    : !lined ? `the line is drawn whole (scale: 1 1) by: ${few(drawn.map((r) => `${r.names.join(', ')} within ${r.within || 'no block'}`)) || 'no rule'}, where one rule within @media (hover: hover) is to name ${LINE_POINTER.join(' and ')} and one outside every block ${LINE_KEYS.join(' and ')}`
+                      : !still ? 'with reduced motion the line and the arrows are not given at once (transition: none on .word::after, .arrow and .up, after every rule that draws or moves them)'
+                        : 'a rule moves an arrow by something other than its own step (--go)');
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);
