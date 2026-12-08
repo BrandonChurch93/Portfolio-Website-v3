@@ -5,7 +5,9 @@ import type { Tier } from '../../config/site';
 // A part builds its group in millimetres, in the desk's own frame (./layout.ts), and is told each frame what the
 // desk is doing. It never touches the stage, the camera or another part.
 
-export const PARTS = ['bench', 'mat', 'lamp', 'monitor', 'keyboard', 'mouse', 'tablet', 'camera', 'pc', 'headphones', 'word'] as const;
+// ledge is not a thing on the desk: it is the place the desk stands in, laid over the plain floor on a wide screen
+// (./index.ts).
+export const PARTS = ['bench', 'mat', 'lamp', 'monitor', 'keyboard', 'mouse', 'tablet', 'camera', 'pc', 'headphones', 'word', 'ledge'] as const;
 export type PartName = (typeof PARTS)[number];
 
 // How much each of the desk's lights is on, 0 to 1. room is the light the desk is seen by before any of its own is

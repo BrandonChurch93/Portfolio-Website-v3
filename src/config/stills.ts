@@ -17,11 +17,12 @@ export const STILLS = {
   // behind both switches (the list's 169: the plan's ruling of Nov 30, not a word of his). The page has this one
   // picture for ?look=d, with the deep sky asked for or without it.
   worldD: { file: '/media/world-d-still.webp', route: '/lab/hero?look=d&sky=deep&sharp=0&ui=0', screen: [1460, 1500], top: 'world', t: 9, keep: { x: 40, y: 0, w: 1380, h: 1000 }, scale: 2, quality: 0.8, least: 540 },
-  // The desk with its lights on and the section's title on its floor.
-  desk: { file: '/media/desk-still.webp', route: '/lab/piece/desk?label=0&ui=0&size=808&wide=1460', screen: [1440, 900], top: '', t: 6, keep: { x: 236, y: 96, w: 968, h: 744 }, scale: 2, quality: 0.82, least: 430 },
+  // The desk with its lights on and the section's title on its floor. Both of the desk's pictures are taken
+  // without the ledge it stands on (place=0): that is drawn on a wide screen only, and these stand in on a narrow one.
+  desk: { file: '/media/desk-still.webp', route: '/lab/piece/desk?label=0&ui=0&size=808&wide=1460&place=0', screen: [1440, 900], top: '', t: 6, keep: { x: 236, y: 96, w: 968, h: 744 }, scale: 2, quality: 0.82, least: 430 },
   // The same desk in the room's light alone, as the page shows it just before the stream lands: the one an iPad held
   // sideways fades into the lit one at the landing (HANDHELD.pictures). Take the two together, so they match.
-  deskDark: { file: '/media/desk-dark-still.webp', route: '/lab/piece/desk?label=0&ui=0&size=808&wide=1460&lights=0', screen: [1440, 900], top: '', t: 6, keep: { x: 236, y: 96, w: 968, h: 744 }, scale: 2, quality: 0.82, least: 430 },
+  deskDark: { file: '/media/desk-dark-still.webp', route: '/lab/piece/desk?label=0&ui=0&size=808&wide=1460&lights=0&place=0', screen: [1440, 900], top: '', t: 6, keep: { x: 236, y: 96, w: 968, h: 744 }, scale: 2, quality: 0.82, least: 430 },
   // The launch pad with its stone lit and the rocket on its table, for the foot of Contact.
   pad: { file: '/media/pad-still.webp', route: '/lab/piece/pad?size=860&wide=800&fill=1&label=0&ui=0', screen: [1440, 900], top: '', t: 6, keep: { x: 370, y: 70, w: 700, h: 820 }, scale: 2, quality: 0.82, least: 0 },
   // The night sky alone, for behind his words on a narrow screen's first screen: without it they stood on bare
