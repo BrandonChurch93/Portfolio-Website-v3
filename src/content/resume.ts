@@ -1,8 +1,8 @@
 import { RESUME } from './resume-link';
 
-// What the choice a résumé link opens says (src/components/ResumeChoice.tsx). He keeps two résumés, one for full
-// stack, back end and forward deployed positions and one for design, front end, VR and video games, and every
-// résumé link of the site offers both (his asks of Dec 7).
+// What the choice a résumé link opens says (src/components/ResumeChoice.tsx). He keeps two résumés, one for
+// design, front end, VR and video games and one for full stack, back end and forward deployed positions, and
+// every résumé link of the site offers both, the design one first (his asks of Dec 7 and Dec 8).
 //
 // The words are stand ins and his to write. The two files are his to send: until they arrive, both kinds hand the
 // one résumé the site has (./resume-link.ts). A kind's file is an address under public/downloads.
@@ -26,10 +26,10 @@ export const resume = {
   label: 'Résumé',
   type: 'PDF',
   kinds: [
-    // Its picture: a stack of servers, copper cables and a keyboard.
-    { name: 'Full stack and back end', about: 'Built for full stack development, back end and forward deployed positions.', file: RESUME, bytes: 252683, picture: 'engineering' },
     // Its picture: a headset, a controller, and a tablet with its stylus.
     { name: 'Design and front end', about: 'Focused on design, front end, VR and video games.', file: RESUME, bytes: 252683, picture: 'design' },
+    // Its picture: a stack of servers, copper cables and a keyboard.
+    { name: 'Full stack and back end', about: 'Built for full stack development, back end and forward deployed positions.', file: RESUME, bytes: 252683, picture: 'engineering' },
   ],
 } as const;
 
