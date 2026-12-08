@@ -73,3 +73,9 @@ export const STRIKE = { ms: 420, ease: 'cubic-bezier(0.2, 0.7, 0.3, 1)', peaks: 
 // How near Work has to be before anything of the walls is in the page or asked for: its section within this much
 // of the screen's height, above the screen or below it. And never before the visitor's first scroll.
 export const AHEAD = 0.5;
+
+// The arrival. Nothing of the walls is shown until the deep and the near picture are both read into memory, on
+// both sides: then all of it comes in as one, once, by how clear it is, over this many ms on the site's own curve
+// (--ease-settle in src/styles/tokens.css). With reduced motion it is not eased: the walls are there at once,
+// when both pictures are read. The lit copy comes when it comes, and until it is read a strike lights nothing.
+export const ARRIVE = 300;

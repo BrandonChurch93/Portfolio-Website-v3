@@ -11,12 +11,14 @@
 //   anything of it shows in a window under 1100 px wide, or on a page with no 3D;
 //   a picture of it is asked for before the visitor has scrolled an uncovered page and Work is near, or a window
 //   at 1728 px wide is sent more than 150,000 bytes for it;
-//   reduced motion leaves it moving, watched for or lighting;
+//   anything of it is shown before its deep and its near picture are both read into memory, it comes in other
+//   than as one, eased once over 240 to 400 ms, or a side is lit before its lit copy is read;
+//   reduced motion leaves it moving, watched for, lighting or fading in;
 //   the lit copy has no end: it lasts more than 450 ms, fills, runs more than once, ends other than clear, or is
 //   seen at rest;
 //   the listener for a strike reads the layout, or anything here writes to the stream or takes the pointer;
 //   more of it is kept by the browser as pictures of their own than the near wall alone, in a box that is cut to
-//   where the wall can be.
+//   where the wall can be, once it has arrived.
 //
 // It opens no browser: how the walls look, what they weigh on the wire and how many pictures the browser keeps
 // are measured on a built site.
@@ -50,7 +52,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { STONE, WALL, PACE, REACH, HOLDS, BOARD, WHOLE, DIR, CUTS, STRIKE, AHEAD } = W;
+const { STONE, WALL, PACE, REACH, HOLDS, BOARD, WHOLE, DIR, CUTS, STRIKE, AHEAD, ARRIVE } = W;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -209,15 +211,70 @@ check('on each of his screens a wall is drawn from a cut with the pixels for it,
   !soft.length && !fits.length && /CUTS\.flatMap\(\(c\) => \['avif', 'webp'\]\.map\(\(kind\) => `<source\$\{c\.when \? ` media="\$\{c\.when\}"` : ''\} type="image\/\$\{kind\}" srcset="\$\{file\(c\.name, kind\)\}">`\)\)/.test(part),
   `too few pixels: ${soft.map((s) => s.join(' at ')).join(', ') || 'none'}; another shape: ${fits.map((s) => s.join(' at ')).join(', ') || 'none'}`);
 
+// ---- how they arrive. Three pictures come for a wall, each when it comes. Measured on Dec 7 on a slowed line: the
+// deep wall was seen first, then the near, a second and more apart, each all at once. So nothing of them is shown
+// until the deep and the near are both read into memory, and then all of it comes in as one.
+check('nothing of a wall is shown until the deep and the near picture are both read into memory, on both sides: both walls are clear and not drawn until the block is marked, and it is marked by that alone',
+  /\n\.walls:not\(\[data-arrived\]\) \.deep,\s*\.walls:not\(\[data-arrived\]\) \.side \{\s*opacity: 0;\s*\}/.test(rules)
+    && /\n\.walls:not\(\[data-arrived\]\) \.deep,\s*\.walls:not\(\[data-arrived\]\) \.rest > \.moved \{\s*visibility: hidden;\s*\}/.test(rules) && count(rules, 'data-arrived') === 5
+    && /const FIRST = ':not\(\[data-lit\]\) > picture > img';/.test(part)
+    && /const read = \(img: HTMLImageElement\): Promise<void> => \{\s*const ask = \(more: number\): Promise<void> => img\.decode\(\)\.catch\(\(why: unknown\) => \{ if \(more < 1\) throw why; return ask\(more - 1\); \}\);\s*return ask\(2\);\s*\};/.test(part) && count(part, '.decode()') === 1
+    && /const \[arrived, setArrived\] = useState\(false\);/.test(part) && [...part.matchAll(/setArrived\(([^)]*)\)/g)].map((m) => m[1]).join() === 'true,false'
+    && /if \(!up \|\| !el\) return;\s*let live = true;\s*void Promise\.all\(\[\.\.\.el\.querySelectorAll<HTMLImageElement>\(FIRST\)\]\.map\(read\)\)\.then\(\(\) => \{\s*if \(!live\) return;\s*for \(const wall of el\.children\) void getComputedStyle\(wall\)\.opacity;\s*setArrived\(true\);\s*\}, \(\) => undefined\);\s*return \(\) => \{ live = false; setArrived\(false\); \};\s*\}, \[up\]\);/.test(part)
+    && count(part, 'data-arrived') === 1 && /data-arrived=\{arrived \? '' : undefined\}/.test(built) && count(built, 'data-lit') === 1,
+  'a wall is not clear before the mark, or the mark does not wait for both pictures');
+// A change of how clear a box is, eased: it comes when the mark comes and cannot come again while the walls
+// stand, whatever the visitor asks of motion meanwhile (a fade that the sheet plays is played again when its rule
+// is taken away and put back). A browser eases a change only from what it last knew of a box, so Walls.tsx reads
+// how clear each wall is before it marks the block: without that a wall built and marked in one go is there at
+// once (tried on Dec 7).
+check(`they come in as one, once: how clear they are is eased from clear over ${ARRIVE} ms on the site's own curve, and each wall is known as clear before the mark`,
+  ARRIVE >= 240 && ARRIVE <= 400 && /'--arrive': `\$\{ARRIVE\}ms`/.test(part) && /--ease-settle: cubic-bezier\(/.test(tokens)
+    && /\n\.side \{\s*transition: opacity var\(--arrive\) var\(--ease-settle\);\s*\}/.test(rules) && /\n\.deep \{\s*transition: opacity var\(--arrive\) var\(--ease-settle\), z-index 0s linear var\(--arrive\);\s*\}/.test(rules)
+    && count(rules, '--arrive') === 3
+    && [...rules.matchAll(/transition[^;]*;/g)].map((m) => m[0]).join(' | ') === 'transition: opacity var(--arrive) var(--ease-settle); | transition: opacity var(--arrive) var(--ease-settle), z-index 0s linear var(--arrive); | transition: none;'
+    && /for \(const wall of el\.children\) void getComputedStyle\(wall\)\.opacity;\s*setArrived\(true\);/.test(part) && count(part, 'getComputedStyle') === 1,
+  `it lasts ${ARRIVE} ms, or it is eased another way, or a wall is not known as clear before the mark`);
+check('the lit copy comes when it comes: until its picture is read into memory a strike on its side lights nothing',
+  /at: -STRIKE\.every, ready: false \};/.test(part) && /void read\(img\)\.then\(\(\) => \{ made\.ready = true; \}, \(\) => undefined\);/.test(part) && count(part, 'ready') === 3
+    && /if \(!told \|\| !side \|\| !side\.ready \|\| e\.timeStamp - side\.at < STRIKE\.every\) return;/.test(part),
+  'a side can be lit before its lit copy is read');
+
 // ---- what they cost. A wall that moves is a picture the browser keeps by itself.
-// The block has no level, so the deep wall is painted with the page's ground and is no picture of its own: with a
-// level it lies over the pictures the browser keeps for the page, and is kept as one itself. Measured on Dec 7, at
-// 1728 by 1117 at scale 2: two pictures more, of 340 and 344 by 2960, at every stop in Work.
+// The block has no level and the deep wall's is the ground's own (0), so it is painted with the page's ground and is
+// no picture of its own: with a higher one it lies over the pictures the browser keeps for the page, and is kept as
+// one itself. Measured on Dec 7, at 1728 by 1117 at scale 2: two pictures more, of 340 and 344 by 2960, at every
+// stop in Work.
 const level = /z-index|isolation|opacity|transform|translate|rotate|scale|filter|contain|will-change|perspective|clip-path|position: (fixed|sticky)/;
-check("the block has no level and no height of its own, so the deep wall is painted with the page's own ground; the near wall's box alone lies where the hung pieces lie, over the page and under the stream's drawing",
-  /\n\.walls \{[^}]*inset: 0 0 auto;\s*height: 0;/.test(rules) && !level.test(rule('.walls')) && !/z-index/.test(rule('.deep')) && /\n\.side \{\s*z-index: 2;/.test(rules) && count(rules, 'z-index') === 1,
-  'the block has a height or a level, or the near wall\'s box has another level than 2');
-check('the deep wall is never moved: it is part of the page, and no picture of its own', !/animation|translate|will-change|transform|opacity/.test(rule('.deep') + rule('.deep[data-side=\'left\']') + rule('.deep[data-side=\'right\']')) && rule('.deep').length > 0 && !/\.deep[^{]*\{[^}]*(animation|translate|will-change)/.test(rules), 'a rule moves the deep wall');
+const levels = [...rules.matchAll(/\n([^\n{}]+) \{[^}]*?z-index: ([^;]+);/g)].map((m) => `${m[1]} ${m[2]}`).join(' | ');
+check("the block has no level and no height of its own, and the deep wall's level at rest is the ground's own: so it is painted with the page's own ground; the near wall's box lies where the hung pieces lie, over the page and under the stream's drawing",
+  /\n\.walls \{[^}]*inset: 0 0 auto;\s*height: 0;/.test(rules) && !level.test(rule('.walls')) && /\n\.deep \{\s*z-index: 0;\s*width: var\(--wide\);\s*\}/.test(rules) && /\n\.side \{\s*z-index: 2;/.test(rules)
+    && levels === '.deep 0 | .walls:not([data-arrived]) .deep 1 | .side 2' && count(rules, 'z-index') === 4 && !/zIndex/.test(part),
+  `the block has a height or a level, or a wall has another level than 0 for the deep (1 until it has arrived) and 2 for the near: ${levels}`);
+// As it arrives the deep wall is a picture the browser keeps by itself, and whatever of the page is drawn over such
+// a picture is kept by itself too. Measured on Dec 7 in a window 1100 px wide, with the deep wall under the page's
+// sections as it came in: three pictures more than at rest, the two deep walls (125 by 1078 px each) and the
+// sections as one, 1100 by 6145 px. With the deep wall over the sections until it has come in: the two deep walls
+// and no other, and the same picture on the screen, to the pixel. So it has a level until it has arrived, and
+// gives it up then and no sooner: by a change that takes no time and waits out the arrival (a level that is eased
+// drops half way through).
+check('as it comes in the deep wall lies over the page\'s sections and under the near wall, so nothing of the page is kept as a picture for it; it gives that level up when it has come in, and no sooner',
+  /\n\.walls:not\(\[data-arrived\]\) \.deep \{\s*z-index: 1;\s*\}/.test(rules) && /\n\.deep \{\s*z-index: 0;/.test(rules)
+    && /\n\.deep \{\s*transition: opacity var\(--arrive\) var\(--ease-settle\), z-index 0s linear var\(--arrive\);\s*\}/.test(rules)
+    && [...rules.matchAll(/z-index ([^,;]*)[,;]/g)].map((m) => m[1]).join() === '0s linear var(--arrive)',
+  `the deep wall has no level as it comes in, or keeps it, or gives it up before the arrival is over: ${levels}`);
+// All of the deep wall that ever changes is how clear it is, as it arrives, and its level, once it has (above):
+// for that long the browser keeps it as a picture by itself, and no longer.
+check('the deep wall is never moved: it is part of the page, and no picture of its own once it has arrived',
+  !/animation|translate|will-change|transform|opacity/.test(rule('.deep') + rule('.deep[data-side=\'left\']') + rule('.deep[data-side=\'right\']')) && rule('.deep').length > 0 && !/\.deep[^{]*\{[^}]*(animation|translate|will-change|transform)/.test(rules),
+  'a rule moves the deep wall');
+// Nothing is left on a wall that has arrived: the sheet makes a thing clear in two places and no more (both
+// walls before the mark, the lit copy at rest), and asks the browser to keep a picture in one (the listener's way
+// of moving the near wall; the other will-change takes it off again).
+check('no wall is kept as a picture of its own for its arrival once it is over: nothing is left clear, or part clear, and nothing asks the browser to keep it',
+  [...rules.matchAll(/opacity: ([^;]+);/g)].map((m) => m[1]).join() === '0,0' && count(rules, 'opacity') === 4 && [...rules.matchAll(/will-change: ([^;]+);/g)].map((m) => m[1]).join() === 'translate,auto' && count(rules, 'will-change') === 2
+    && !/opacity|willChange|zIndex/.test(built),
+  'a wall is left clear or part clear, or will-change keeps it');
 const pct = Math.round(REACH * 100), half = Math.round((0.5 + REACH) * 100);
 check(`the near wall's pass has the hung pieces' pace and reach: ${PACE} of the page, view(block -${pct}%), and half its height and ${half}vh either way`,
   PACE === hung.LAYERS.near.pace && REACH === hung.REACH && /'--lag': Math\.round\(\(PACE - 1\) \* 1000\) \/ 1000/.test(part) && rules.includes(`animation-timeline: view(block -${pct}%)`)
@@ -249,7 +306,7 @@ check('a side is lit by the event Work\'s section sends for a strike, and by not
 check('the lit copy has an end: one fade a side, 450 ms or less, which fills nothing, runs once and ends clear, and the copy is clear at rest',
   STRIKE.ms > 0 && STRIKE.ms <= 450 && count(part, 'new Animation(') === 1 && /new Animation\(new KeyframeEffect\(lit, \[\{ opacity: 0 \}, \{ opacity: 0 \}\], \{ duration: STRIKE\.ms, easing: STRIKE\.ease, fill: 'none', iterations: 1 \}\), document\.timeline\)/.test(part)
     && count(part, 'setKeyframes(') === 1 && /setKeyframes\(\[\{ opacity: peak \}, \{ opacity: 0 \}\]\);\s*side\.fade\.currentTime = 0;\s*side\.fade\.play\(\);/.test(part) && count(part, '.play()') === 1 && !/\.animate\(|playbackRate|\.reverse\(\)|\.pause\(\)|\.persist\(\)/.test(part)
-    && /\n\.lit \{\s*opacity: 0;\s*\}/.test(rules) && count(rules, 'opacity') === 1 && !/\.lit[^{]*\{[^}]*animation/.test(rules) && !/infinite|forwards/.test(rules) && /f\?\.fade\.cancel\(\)/.test(part),
+    && /\n\.lit \{\s*opacity: 0;\s*\}/.test(rules) && [...rules.matchAll(/\.lit[^{]*\{[^}]*opacity/g)].length === 1 && !/\.lit[^{]*\{[^}]*animation/.test(rules) && !/infinite|forwards/.test(rules) && /f\?\.fade\.cancel\(\)/.test(part),
   `the fade lasts ${STRIKE.ms} ms, or it fills, repeats, or ends lit`);
 check('its strength follows how hard the strike is in three steps and no more, none stronger than the lit copy itself, and a side is lit no more than three times a second',
   STRIKE.peaks.length === 3 && STRIKE.hard.length === 2 && STRIKE.peaks.every((p, i) => p > 0 && p <= 1 && (i === 0 || p > STRIKE.peaks[i - 1])) && STRIKE.hard[0] < STRIKE.hard[1] && STRIKE.hard[1] <= 1
@@ -259,8 +316,8 @@ check('the listener reads nothing of the layout and looks for nothing in the pag
   'the listener measures or searches the page');
 
 // ---- reduced motion
-check('with reduced motion nothing slides, nothing is watched for and nothing lights: both walls are there, where they rest, and no lit copy is built',
-  /@media \(prefers-reduced-motion: reduce\) \{\s*\.walls \.rest > \.moved \{\s*animation: none;\s*visibility: visible;\s*\}\s*\.lit \{\s*display: none;\s*\}\s*\}/.test(rules)
+check('with reduced motion nothing slides, nothing is watched for, nothing lights and nothing fades in: both walls are there at once when their pictures are read, where they rest, and no lit copy is built',
+  /@media \(prefers-reduced-motion: reduce\) \{\s*\.walls \.rest > \.moved \{\s*animation: none;\s*visibility: visible;\s*\}\s*\.deep,\s*\.side \{\s*transition: none;\s*\}\s*\.lit \{\s*display: none;\s*\}\s*\}/.test(rules)
     && /const CALM = '\(prefers-reduced-motion: reduce\)';/.test(part) && /less = matchMedia\(CALM\)/.test(part) && /setCalm\(less\.matches\)/.test(part) && /less\.addEventListener\('change', is\)/.test(part)
     && /up && !calm && !still && root\.current \? follow\(/.test(part) && /if \(!up \|\| calm \|\| !el \|\| !work\) return;/.test(part) && /\{!calm && <span className=\{styles\.lit\} data-lit=""/.test(part) && count(part, 'follow(') === 1,
   'reduced motion is not held');
