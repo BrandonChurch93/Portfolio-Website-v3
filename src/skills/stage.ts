@@ -84,8 +84,12 @@ const WORD_HALF = [WORD.cap * 2.6, WORD.cap * 0.75];
 const LEAD = 0.2;
 // How hard the stream strikes the first row again when its thing is asked to come to life again.
 const AGAIN = 0.8;
-// A change of tab: how long its pulse takes to reach him, and how far along that the words change.
-const PULSE = { run: 0.46, swap: 0.62 };
+// A change of tab. Until Dec 7 a pulse ran down the stream from the pressed tab to him, and the words changed as
+// it reached him. pulse: true is that again, as it was: run is how long the pulse takes to reach him, swap how
+// far along that the words change. Since then a press leaves the stream alone and the words change by
+// themselves: the old ones go, which takes fade (the sheet's own time for it, .panel p in
+// SkillsLab.module.css), and the new ones come in.
+const TAB = { pulse: false as boolean, run: 0.46, swap: 0.62, fade: 0.16 };
 
 // His outline, for keeping the stream off him: how wide the picture of it is kept, how solid a place has to be to
 // count as him, and how far down his portrait his outline keeps the stream's shards and sparks off him.
@@ -376,10 +380,11 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   return {
     tab(pressed, done) {
       if (!stream || !stream.runs() || focused && stream.since('behind') <= 0 || stream.since('behind') < SHOW.glow[1]) { done(); return; }
+      if (!TAB.pulse) { waiting.push({ at: clock.now() + TAB.fade, done }); return; }
       const r = pressed.getBoundingClientRect(), h = parts.page.getBoundingClientRect(), x = r.left + r.width / 2 - h.left;
       const k = clamp((x - run.ax) / (run.bx - run.ax)), from = stream.nearest(run.ax + (run.bx - run.ax) * k, run.ay + (run.by - run.ay) * k, stream.reached('reflector'));
-      stream.pulse(from, stream.reached('behind'), PULSE.run);
-      waiting.push({ at: clock.now() + PULSE.run * PULSE.swap, done });
+      stream.pulse(from, stream.reached('behind'), TAB.run);
+      waiting.push({ at: clock.now() + TAB.run * TAB.swap, done });
     },
     again() {
       if (!stream?.runs() || stream.since('row0') < lives[0][parts.way()]) return;

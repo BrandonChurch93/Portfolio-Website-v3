@@ -50,14 +50,14 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] The home page's Back: a return from a project keeps Work's category there too, and after Skip to content Back shows the page the address names. Dec 7.
 - [x] Mends of old faults: the foot's rule at the launch stone, Photography's arrow, the sky's dust cloud under the top bar on a narrow screen, the metal of a card made once, the top bar's light, the browser's tap mark, and the top bar on its band when the keyboard calls it back. Dec 7.
 - [x] Fantasy RPG Weapon Pack 2: its card on Work under 3D, its page, its film and its How it's made page (his word, Dec 7, 12:12 PM: "I approved the fantasy RPG weapon pack two"). Dec 7. `LOG.md`, the entry "Fantasy RPG Weapon Pack 2 goes live".
-- [x] The foot's links: under the pointer or the keyboard a thin copper line runs under a link's words and its arrow takes the light, in place of arrows that moved (his words, Dec 7: "I kind of wish those arrows did something."; Dec 8, 11:03 AM, of the line on the preview: "The link looks good"). Dec 8. `LOG.md`, top entry.
+- [x] The foot's links: under the pointer or the keyboard a thin copper line runs under a link's words and its arrow takes the light, in place of arrows that moved (his words, Dec 7: "I kind of wish those arrows did something."; Dec 8, 11:03 AM, of the line on the preview: "The link looks good"). Dec 8. `LOG.md`, the entry "A line runs under a link of the foot".
+- [x] A choice between his two résumés on every résumé link, the design one first (his words, Dec 7: "a nice model basically explaining I have two resumes"; Dec 8, 11:03 AM: "the pop-up looks good, I wish that the resumes were swapped"; Dec 8, 1:10 PM: "I approved both the resumes pop-up with the design résumé first, and the about tabs change you may add those to the actual site"). Its words are stand ins, and both plates hand the one résumé the site has until his two files come. Dec 8. `LOG.md`, top entry.
+- [x] About's tabs change without the stream's surge (his word, Dec 8, 1:10 PM, the same sentence). Dec 8. `LOG.md`, top entry.
 
 ### To the preview, `look/next` (waits for his yes)
 
 On the preview:
 
-- A choice between his two résumés on every résumé link, made again twice (his words, Dec 7: "a nice model basically explaining I have two resumes"; Dec 8, 11:03 AM: "the pop-up looks good, I wish that the resumes were swapped"). It waits for his wording and his two files.
-- About's tabs change without the stream's surge, a trial.
 - The rock at Work's sides, a trial. It is not what he picked (his word, Dec 8: "I don't think we agreed on the walls?"), and G2 takes its place (below).
 - The ledge under the desk in Skills, a trial. His word, Dec 8: "The ledge section doesn't look right either." It is being built again (below).
 
@@ -67,13 +67,13 @@ Built and tested on a branch, next for the preview:
 
 Being made:
 
-- [~] The two résumés in his order, the design one first (his word, Dec 8: "I want my design résumé to be the first one").
 - [~] Work on the home page, a change of category: the burst stays and the surge goes (his words, Dec 8: "I like the particle explosion it feels impactful when you switch categories, what I don't like is the actual surge that comes out of the stream").
 - [~] A place behind Work on the home page (his word, Dec 6: "It doesn't feel like it's a 3-D environment"): G2, the quarry with a carved seat behind each Sun stone (his word, Dec 8: "let's go G2").
 - [~] The ledge in Skills, built again to the picture he picked, with its depth and the fall under it (his words, Dec 8: "the image I approved had 3-D depth to it. It looked like there was a fall underneath it that went down into an abyss or something.").
 - [~] A place behind Contact on the home page: Far side 2 (his word, Dec 8: "The contact let's go with far side 2").
 - [~] A new filter for Work's categories, one filter in three layouts, with his eight categories (his words, Dec 7: "I think we need a new filtering component"; Dec 8: "I approved the work, filtering your proposing that looks great.").
 - [~] On a project's page the two cards at the foot that lead to the project before and the one after play their card's loop under the pointer (his word, Dec 8: "the previous next projects at the bottom don't play their loop when you hover them they're just screenshots").
+- [~] Parallax on every screen: on a wide screen the pieces near a visitor and the ones behind them go by at clearly different paces, as on a narrow one (his words, Dec 8: "I want parallax throughout my side that way the whole site really feels like a 3-D environment that you're inside of."; of the rocks on his monitor: "They just don't have the parallax effect.").
 - [ ] A new design for a phone, on hold on his word (Dec 8: "I think I'm gonna hold off for a moment save those"). The proposals are kept.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
@@ -86,7 +86,7 @@ Being made:
 ### His alone
 
 - [ ] His words for About, each card and each page. Stand ins until then.
-- [ ] Where the contact form delivers, the résumé's file, his real pictures.
+- [ ] Where the contact form delivers, his two résumé files and the words of the choice between them, his real pictures.
 - [ ] The domain and the launch.
 
 ## History: "Now" as it stood until Dec 4, 2026
