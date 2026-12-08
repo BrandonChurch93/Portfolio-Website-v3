@@ -2,6 +2,14 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-08 · The robots file lets a reader in before the launch (Fable, web chat)
+
+- **What it is.** Until the launch the robots file told every reader to keep out of every page. A page reader that obeys that file could not open the live site at all, though its pages answer and carry their words. Now the file lets a reader open every page but the studies, before the launch as after it. No search engine lists a page still: each page says of itself that it is not to be listed (`src/app/layout.tsx`), and every address of the host's own carries the header that says so (`next.config.ts`). A search engine obeys those two only where the robots file lets it read the page, so they now do that job whole. The sitemap is named once the site is on his domain, as before. One file, `src/app/robots.ts`.
+- **What Brandon said.** Dec 8, 1:45 PM: "Can you maybe change the setting so that they can view it and give me the link so that they can view?"
+- **Proved before the merge.** The type check, `npm test` (687 pass, 0 fail) and a build on the tree of the commit before this entry; the commit that carries this entry changes two documents and no code. Against the build of the merge before it every page's HTML, first style sheets and first scripts are the same to the byte. The built robots file, for every reader, reads `Allow: /` and `Disallow: /lab/`. The launch's switch, checked against this tree, still applies as it is written.
+- **Open, and told to him.** Any reader may now read the pages, the ones that gather text for AI models among them. The preview asks every visitor to sign in to the host, and that switch is his.
+- **Undo.** The one rule back in `src/app/robots.ts`.
+
 ## 2026-12-08 · The choice between his two résumés and About's quiet tabs go live (Fable, web chat)
 
 - **What it is.** Two lines of the preview's list. First, every résumé link of the site, the first screen's button and the foot's link on every page, opens a choice between his two résumés: two plates, the design one first, each with a picture of its kind, a name and a sentence, and a press on a plate hands its PDF. With scripts off a link hands the file as before. Second, a press on Professional or Personal in About no longer sends a surge down the stream: the old words go in 0.16 s and the new ones come in over 0.24 s. Five commits of the preview picked onto `main` unchanged.
