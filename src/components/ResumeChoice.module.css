@@ -3,13 +3,14 @@
    link, so no page carries them until then.
    The metal is drawn here, in the site's own colours (src/styles/tokens.css): none is written by hand. A box of
    metal is two layers, a rim and over it a face a little smaller, so the rim is all that shows of the first; and
-   what lights a rim (the cursor, and once the line that runs round the panel as it opens) lies between the two,
-   in a strip along each side, and is seen along the rim alone, with a soft light beside it on the panel's face.
+   what lights a rim (the cursor) lies between the two, in a strip along each side, and is seen along the rim
+   alone, with a soft light beside it on the panel's face.
    Nothing here glows at rest. What moves (the opening, a plate's lean, its arrow) moves only for a visitor who
    has not asked for less motion: for one who has, it is simply there.
    And it is drawn to cost little. Nothing of it but Close, which is small, casts a shadow: a line is a border or
    a strip of colour, and a shade is a fade. A light is a small box of its own that is moved and never drawn
-   again, and the opening moves the panel's box and not the choice, which holds the dimming still. */
+   again, and so is every piece of the opening, which moves the panel's box and not the choice: the choice
+   holds the dimming still. */
 
 .choice {
   --pad: clamp(1.5rem, 4vw, 2.75rem);
@@ -23,10 +24,10 @@
   --bezel: 0.4375rem;
   --window: clamp(4.5rem, 100dvh - 32.75rem, 11.5rem);
   --strip: 2.25rem;
-  /* The light that runs round the panel's rim as it opens: how long its tail is, and how far in from the rim its
-     light falls on the panel's face. */
-  --tail: 11rem;
+  /* How far in from the panel's rim the pointer's light falls on the panel's face. */
   --reach: 0.875rem;
+  /* The opening: the dark a plate lies under until the light has reached it. */
+  --dark: color-mix(in srgb, var(--bg) 86%, transparent);
   /* A rim at rest, lit from above, and the face of a plate. */
   --rim: linear-gradient(180deg, color-mix(in srgb, var(--pale) 26%, var(--copper-light)), var(--copper) 1.75rem, color-mix(in srgb, var(--copper) 56%, var(--bronze)) 58%, var(--bronze));
   --face: linear-gradient(180deg, color-mix(in srgb, var(--bronze-deep) 44%, var(--bg-2)), color-mix(in srgb, var(--bronze-deep) 24%, var(--bg-2)) 62%, color-mix(in srgb, var(--bronze-deep) 14%, var(--bg)));
@@ -136,9 +137,7 @@
 }
 
 /* A strip. Where it lies in its rim, counted from the rim's own corner, is said on it (--dx, --dy), for the light
-   in it; and where the line that runs round the panel enters and leaves it (--from, --to) and which way that
-   line points (--toward): the line is as far round the rim in every strip at once, upper left to upper right,
-   down, back along the foot and up, and is seen only in the strip it is passing. */
+   in it. */
 .side {
   position: absolute;
   overflow: hidden;
@@ -152,17 +151,12 @@
 }
 
 .top {
-  --from: calc(-1 * var(--tail)) 0;
-  --to: calc(200cqw + 200cqh - var(--tail)) 0;
   top: 0;
   border-radius: var(--r) var(--r) 0 0;
 }
 
 .bottom {
   --dy: calc(100cqh - var(--deep));
-  --toward: 270deg;
-  --from: calc(200cqw + 100cqh) 0;
-  --to: calc(-100cqh) 0;
   bottom: 0;
   border-radius: 0 0 var(--r) var(--r);
 }
@@ -176,17 +170,11 @@
 }
 
 .left {
-  --toward: 0deg;
-  --from: 0 calc(200cqw + 200cqh - var(--deep));
-  --to: 0 calc(-1 * var(--deep));
   left: 0;
 }
 
 .right {
   --dx: calc(100cqw - var(--thick));
-  --toward: 180deg;
-  --from: 0 calc(-100cqw - var(--tail) - var(--deep));
-  --to: 0 calc(100cqw + 200cqh - var(--tail) - var(--deep));
   right: 0;
 }
 
@@ -221,33 +209,6 @@
   width: var(--w);
   height: var(--h);
   margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
-}
-
-/* The line that runs round the panel's rim once as the choice opens: in each strip a short bar of light, bright
-   at the end that leads, with a tail behind it. */
-.rim .side::before,
-.spill .side::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--tail);
-  height: 100%;
-  background: linear-gradient(var(--toward, 90deg), transparent, color-mix(in srgb, var(--copper) 46%, transparent) 46%, color-mix(in srgb, var(--copper-light) 88%, transparent) 80%, var(--pale) 93%, transparent);
-  opacity: 0;
-}
-
-.rim .left::before,
-.rim .right::before,
-.spill .left::before,
-.spill .right::before {
-  width: 100%;
-  height: var(--tail);
-}
-
-/* Beside the line the light is warmer and lower than on it. */
-.spill .side::before {
-  background: linear-gradient(var(--toward, 90deg), transparent, color-mix(in srgb, var(--copper) 40%, transparent) 46%, color-mix(in srgb, var(--copper-light) 84%, transparent) 80%, color-mix(in srgb, var(--pale) 38%, var(--copper-light)) 91%, transparent);
 }
 
 /* The face of the panel: darker and quieter than the plates on it, so the plates are what is lit. It is what
@@ -364,13 +325,20 @@
 }
 
 /* The two kinds, side by side, each as tall as the taller. Under 640 px one stands over the other. Each stands
-   in a little depth of its own, for the lean a plate takes under the pointer. */
-.kinds {
+   in a little depth of its own, for the lean a plate takes under the pointer. The box round the two (.stage) is
+   what the opening's strike is placed by: it lands at the middle of that box's upper edge, which is between the
+   two plates, or on the first where one stands over the other. */
+.stage {
   grid-area: kinds;
+  position: relative;
+  margin: var(--space-6) 0 0;
+}
+
+.kinds {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-5);
-  margin: var(--space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -437,11 +405,11 @@
   pointer-events: none;
 }
 
-/* The window: a recess at the plate's head, under glass, that shows the first page of the kind's file in
-   miniature, as a sheet lying there with its shadow under it. The page rests in the site's copper as a
-   project's picture rests, and dim: it is a sign of a document and not for reading (its picture is drawn soft,
-   scripts/resume-page.mjs). Its foot is cut by a soft fade. The page is centred by its margins and not by a
-   move, so that it lies still for a visitor who asked for less motion. */
+/* The window: a recess at the plate's head, under glass, that shows a picture of the kind, as the window of a
+   project's card shows the project's. The picture covers the window, held a little under its middle: a wide
+   window keeps nearly all of it and a low one a band across it. It rests dim, over the recess's own dark bronze,
+   as a card's picture rests in one tone, and comes up whole under the pointer and under the keyboard (the rules
+   near the end of this sheet). It is a sign of a kind and says nothing. */
 .window {
   order: -2;
   position: relative;
@@ -454,52 +422,28 @@
   background: linear-gradient(180deg, color-mix(in srgb, var(--bronze-deep) 26%, var(--bg)), color-mix(in srgb, var(--bronze-deep) 58%, var(--bg)));
 }
 
-.page {
+/* The picture is two pixels larger than its window on every side, the room it slides in as its plate leans.
+   Where a window is lower than the picture's shape it keeps the band three fifths of the way down what does
+   not fit: what tells a kind lies there in both pictures, on the table and not over it. */
+.window img {
   position: absolute;
-  top: 1rem;
-  right: 0;
-  left: 0;
-  display: block;
-  width: min(82%, 25rem);
-  margin: 0 auto;
-  border-radius: 3px 3px 0 0;
-  outline: 1px solid color-mix(in srgb, var(--bg) 72%, transparent);
-  opacity: 0.6;
+  top: -2px;
+  left: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  object-fit: cover;
+  object-position: 50% 60%;
+  opacity: 0.64;
   user-select: none;
 }
 
-/* The shadow under the sheet, drawn as two fades: dark beside the sheet's left and right edge and gone 2.5rem
-   out, and over them the recess's own colour, which takes the dark away again toward the window's top. */
-.page::before {
-  --dark: var(--bg);
-  --lift: color-mix(in srgb, var(--bronze-deep) 30%, var(--bg));
-  content: '';
-  position: absolute;
-  top: -1rem;
-  right: -2.5rem;
-  bottom: 0;
-  left: -2.5rem;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--lift) 96%, transparent), color-mix(in srgb, var(--lift) 87%, transparent) 0.5rem, color-mix(in srgb, var(--lift) 72%, transparent) 1rem, color-mix(in srgb, var(--lift) 50%, transparent) 1.5rem, color-mix(in srgb, var(--lift) 28%, transparent) 2rem, color-mix(in srgb, var(--lift) 13%, transparent) 2.5rem, transparent 3.5rem),
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--dark) 7%, transparent) 1rem, color-mix(in srgb, var(--dark) 18%, transparent) 1.5rem, color-mix(in srgb, var(--dark) 36%, transparent) 2rem, color-mix(in srgb, var(--dark) 47%, transparent) 2.25rem, color-mix(in srgb, var(--dark) 74%, transparent) 2.5rem, color-mix(in srgb, var(--dark) 74%, transparent) calc(100% - 2.5rem), color-mix(in srgb, var(--dark) 47%, transparent) calc(100% - 2.25rem), color-mix(in srgb, var(--dark) 36%, transparent) calc(100% - 2rem), color-mix(in srgb, var(--dark) 18%, transparent) calc(100% - 1.5rem), color-mix(in srgb, var(--dark) 7%, transparent) calc(100% - 1rem), transparent);
+/* Until its picture has been fetched a window is dark and empty (data-in, written by ./ResumeChoice.tsx when
+   the picture has arrived), and so is one whose picture never comes. */
+.window img:not([data-in]) {
+  opacity: 0;
 }
 
-/* Until its picture has been fetched a page is not there: its window is dark and empty, and not an empty sheet
-   (data-in, written by ./ResumeChoice.tsx when the picture has arrived). */
-.page:not([data-in]) {
-  visibility: hidden;
-}
-
-.page img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: inherit;
-}
-
-/* Over the sheet, the pointer's light on it (.sheen), cut to the sheet; and along the sheet's upper edge a line,
-   lit from above as a plate's is, which takes the pointer's light too (.lip). */
+/* Over the picture, the pointer's light on its glass, cut to the window. */
 .sheen {
   --w: 18.2rem;
   --h: 12.6rem;
@@ -509,20 +453,8 @@
   border-radius: inherit;
 }
 
-.lip {
-  --w: 16.8rem;
-  --h: 8.4rem;
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 1px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--pale) 46%, transparent);
-}
-
-/* Over the page: the shade the plate's edge throws into the recess (a fade down from its upper edge and a
-   fainter one in from each side), the fade at its foot, and the glass. */
+/* Over both: the shade the plate's edge throws into the recess (a fade down from its upper edge and a fainter
+   one in from each side), and the glass. */
 .window::after {
   content: '';
   position: absolute;
@@ -532,8 +464,7 @@
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--bg) 69%, transparent), color-mix(in srgb, var(--bg) 46%, transparent) 0.25rem, color-mix(in srgb, var(--bg) 23%, transparent) 0.5rem, color-mix(in srgb, var(--bg) 8%, transparent) 0.75rem, color-mix(in srgb, var(--bg) 2%, transparent) 1rem, transparent 1.3125rem),
     linear-gradient(90deg, color-mix(in srgb, var(--bg) 15%, transparent), color-mix(in srgb, var(--bg) 4%, transparent) 0.25rem, transparent 0.5625rem, transparent calc(100% - 0.5625rem), color-mix(in srgb, var(--bg) 4%, transparent) calc(100% - 0.25rem), color-mix(in srgb, var(--bg) 15%, transparent)),
-    linear-gradient(118deg, color-mix(in srgb, var(--pale) 9%, transparent), transparent 34%),
-    linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--bg) 94%, transparent));
+    linear-gradient(118deg, color-mix(in srgb, var(--pale) 9%, transparent), transparent 34%);
   background-origin: border-box;
 }
 
@@ -581,8 +512,7 @@
   line-height: 1.5;
 }
 
-/* The foot: under a thin line, what a press does, as the foot of a project's card has it (WorkCard.module.css).
-   The line is a box of its own, so the opening can draw it in from the left. */
+/* The foot: under a thin line, what a press does, as the foot of a project's card has it (WorkCard.module.css). */
 .get {
   position: relative;
   display: flex;
@@ -606,7 +536,6 @@
   left: 0;
   height: 1px;
   background: var(--line);
-  transform-origin: 0 50%;
 }
 
 /* The arrow is drawn here and not written as a letter: the site's typefaces have no arrow that points down, and
@@ -632,16 +561,18 @@
     --bezel: 0.375rem;
     --window: clamp(3.25rem, 50dvh - 18.75rem, 6rem);
     --strip: 2rem;
-    --tail: 7rem;
     --reach: 0.625rem;
     max-height: calc(100vh - 2 * var(--space-3));
     max-height: calc(100dvh - 2 * var(--space-3));
   }
 
+  .stage {
+    margin-top: var(--space-4);
+  }
+
   .kinds {
     grid-template-columns: 1fr;
     gap: var(--space-3);
-    margin-top: var(--space-4);
   }
 
   .kicker {
@@ -650,10 +581,6 @@
 
   .lead {
     margin-top: var(--space-2);
-  }
-
-  .page {
-    top: 0.75rem;
   }
 
   .kind {
@@ -678,9 +605,12 @@
     --strip: 1.75rem;
   }
 
+  .stage {
+    margin-top: var(--space-3);
+  }
+
   .kinds {
     gap: var(--space-2);
-    margin-top: var(--space-3);
   }
 
   .kind {
@@ -694,9 +624,9 @@
 
 /* The cursor is a light. Where a mouse leads the page, and once it has moved (data-stirred, ./ResumeChoice.tsx),
    a pool of light stands where the site's lamp is: in the rim of the panel and beside it, in the rim of each
-   plate and of Close, faintly on a plate's face, and on the page in its window and along the page's upper edge.
+   plate and of Close, faintly on a plate's face, and on the glass of its window.
    Each pool is drawn once, in a box of its own size, and that box is moved: where the lamp is, counted from the
-   own corner of the panel, of a plate, of a page or of Close, is written on it (--at-x, --at-y, as on the rule
+   own corner of the panel, of a plate, of a window or of Close, is written on it (--at-x, --at-y, as on the rule
    over the foot, SiteFoot.module.css), and a light takes its place from that and from where its strip lies. No
    pool is drawn again as the pointer moves. A box the lamp is out of reach of has its lights put away. Under a
    finger nothing points, so there is none. A browser that cannot measure a rim (1cqw) has none either. */
@@ -725,10 +655,6 @@
     .choice[data-stirred] .sheen > i {
       background: radial-gradient(closest-side, color-mix(in srgb, var(--pale) 20%, transparent), transparent);
     }
-
-    .choice[data-stirred] .lip > i {
-      background: radial-gradient(closest-side, color-mix(in srgb, var(--pale) 80%, transparent), transparent);
-    }
   }
 
   /* A light is moved to the lamp. For a visitor who asked for less motion it is stood there instead: it is where
@@ -747,13 +673,13 @@
   }
 }
 
-/* Under the pointer, where a device has one, and under the keyboard: a plate's page warms and the line of its
-   foot turns to copper, and Close's cross lightens. Under a finger nothing points, so nothing there stays lit
+/* Under the pointer, where a device has one, and under the keyboard: a plate's picture comes up whole and the
+   line of its foot turns to copper, and Close's cross lightens. Under a finger nothing points, so nothing there stays lit
    after a press. And nothing answers a pointer that has not moved since the choice opened: the kind that
    happened to open under it looked picked already. */
 @media (hover: hover) {
-  .choice[data-stirred] .kinds a:hover .page {
-    opacity: 0.96;
+  .choice[data-stirred] .kinds a:hover .window img[data-in] {
+    opacity: 1;
   }
 
   .choice[data-stirred] .kinds a:hover .get::before {
@@ -765,8 +691,8 @@
   }
 }
 
-.kinds a:focus-visible .page {
-  opacity: 0.96;
+.kinds a:focus-visible .window img[data-in] {
+  opacity: 1;
 }
 
 .kinds a:focus-visible .get::before {
@@ -806,27 +732,43 @@
   .close {
     border: 1px solid CanvasText;
   }
+
+  .choice .shade,
+  .choice .strike {
+    display: none;
+  }
+}
+
+/* The pieces of the opening: a shade over each plate, and the strike between the plates with its sparks. They
+   are in the page only while the opening plays (./ResumeChoice.tsx) and only for a visitor who has not asked
+   for less motion: for anyone else there is none of them, here or there. */
+.shade,
+.strike {
+  display: none;
 }
 
 /* What moves, and it moves only for a visitor who has not asked for less motion.
-   The opening is one motion of about two thirds of a second. The page dims and the panel clears over 0.2 s,
-   most of it in the first tenth of a second: on a dark page a bright word shows through a panel that is nearly
-   clear, and the page's words have to be gone from behind the panel before the panel's own come in. The panel's
-   box comes up from a little below and a little small, fast at first; the dimming behind it holds still. A line
-   of light runs once round its rim, from its upper left corner and back to it, and dies there. The head's words
-   come in, then the plates rise one after the other, and in each the page comes up out of the dark and the line
-   of its foot is drawn in from the left. Everything in it is a move, a size or a fade: nothing is laid out
-   again.
-   A browser that does not know a starting style shows the panel clear at once. One that cannot measure the rim
-   (1cqw) leaves the line of light out. */
+   The choice opens struck awake, in under nine tenths of a second. The page dims fast and the panel comes
+   forward out of the dark, a little small and growing, with its two plates in place and unlit: each lies under
+   a shade, dark metal with a black window. Then a strike lands on the upper edge of the plates, between the two
+   (on a phone, where one stands over the other, on the first plate's upper edge at its middle): a short hard
+   flash and a scatter of sparks that arc out and fall. From the strike the light runs out across both plates at
+   once, away from it (on a phone, down through one and then the other): the shade is drawn off each plate, the
+   edge of the light at its lip, bowed as a ring that widens from the strike, and behind that edge the plate's
+   rim stays lit a moment longer and then rests. A window's picture is there as the edge passes it. The head's
+   words settle last. At the end nothing glows, and the shades, the strike and the sparks are taken out of the
+   page.
+   Everything in it is a move, a size or a fade of a box that is drawn once: nothing is laid out or drawn again.
+   Nothing waits for it: no piece of it takes a press, and a plate, Close and Escape answer while it plays.
+   A browser that does not know a starting style shows the panel clear at once. */
 @media (prefers-reduced-motion: no-preference) {
-  .choice::before,
-  .box {
-    transition: opacity 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+  .choice::before {
+    transition: opacity 0.14s cubic-bezier(0.1, 0.9, 0.2, 1);
   }
 
   .box {
-    animation: arrive 0.56s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    transition: opacity 0.16s cubic-bezier(0.1, 0.9, 0.2, 1);
+    animation: arrive 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   @starting-style {
@@ -838,104 +780,270 @@
 
   @keyframes arrive {
     from {
-      translate: 0 16px;
-      scale: 0.965;
+      scale: 0.94;
     }
   }
 
+  /* The shade: a box as large as its plate, cut to the plate's corners, and in it one sheet that is moved off
+     the plate, away from the strike. The sheet is one picture, drawn once: the plate's dark; the edge of the
+     light, which is an arc of a wide circle, so the light reaches the plate's upper edge first and bows out
+     from the strike as a ring would; and inside the arc the light's wake, a wash that thins out, with a strip
+     as wide as the rim (--bead) along the plate's upper and its lower edge that is brightest at the arc and
+     thins out too. That strip is the rim's moment in the light.
+     The arc is measured in the plate's own height (1cqh): its radius (--r), how far inside it the wake is seen
+     (--wake) and how much wider than its plate the sheet has to be, so that the plate is all dark before the
+     sheet moves and nothing of the sheet is left on it after. --ahead is the dark warming up before the edge.
+     --mid is the circle's middle, counted from the sheet's own corner: it lies beyond the plate, on the
+     strike's side. The first plate's sheet goes left and the second's right. A browser that cannot measure a
+     plate (1cqw) has no shade: its plates are lit from the first frame, and the strike plays over them. */
   @supports (width: 1cqw) {
-    .rim .side::before,
-    .spill .side::before {
-      animation: lap 0.62s cubic-bezier(0.42, 0.1, 0.36, 1) 0.05s backwards;
+    .shade {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      border-radius: inherit;
+      container-type: size;
+      pointer-events: none;
     }
   }
 
-  @keyframes lap {
-    0% {
-      translate: var(--from);
+  .shade::before {
+    --r: 150cqh;
+    --wake: 30cqh;
+    --ahead: 4rem;
+    --mid: calc(100cqw + var(--ahead) + var(--r)) 0;
+    --foot: calc(100cqw + var(--ahead) + var(--r)) calc(var(--bead) - 100cqh);
+    --lies: 100% var(--bead);
+    --far: 0 100%;
+    --lit:
+      transparent calc(var(--r) - var(--wake)),
+      color-mix(in srgb, var(--flame) 36%, transparent) calc(var(--r) - var(--wake) * 0.6),
+      color-mix(in srgb, var(--hot) 82%, transparent) calc(var(--r) - var(--wake) * 0.2),
+      var(--pale) var(--r),
+      transparent calc(var(--r) + 0.75rem);
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100cqw + var(--ahead) + 84cqh);
+    translate: -100% 0;
+    background:
+      radial-gradient(circle at var(--mid), var(--lit)) 0 0 / var(--lies) no-repeat,
+      radial-gradient(circle at var(--foot), var(--lit)) var(--far) / var(--lies) no-repeat,
+      radial-gradient(
+        circle at var(--mid),
+        transparent calc(var(--r) - var(--wake)),
+        color-mix(in srgb, var(--flame) 6%, transparent) calc(var(--r) - var(--wake) * 0.62),
+        color-mix(in srgb, var(--flame) 17%, transparent) calc(var(--r) - var(--wake) * 0.28),
+        color-mix(in srgb, var(--hot) 42%, transparent) calc(var(--r) - 0.375rem),
+        var(--pale) var(--r),
+        color-mix(in srgb, var(--flame) 94%, transparent) calc(var(--r) + 0.25rem),
+        color-mix(in srgb, var(--ember) 84%, transparent) calc(var(--r) + 1.125rem),
+        var(--dark) calc(var(--r) + var(--ahead))
+      );
+    animation: run 0.56s cubic-bezier(0.25, 0.4, 0.4, 1) 0.22s backwards;
+  }
+
+  .kinds li:last-child .shade::before {
+    --mid: calc(100% - 100cqw - var(--ahead) - var(--r)) 0;
+    --foot: calc(100% - 100cqw - var(--ahead) - var(--r)) calc(var(--bead) - 100cqh);
+    right: 0;
+    left: auto;
+    translate: 100% 0;
+  }
+
+  @keyframes run {
+    from {
+      translate: 0 0;
+    }
+  }
+
+  /* Until the strike a window is black: its picture, if the browser holds it already, is clear until then. It
+     comes up in the strike's moment, still dim under the shade, and is whole behind the edge of the light. */
+  .window img {
+    animation: wake 0.1s linear 0.2s backwards;
+  }
+
+  @keyframes wake {
+    from {
       opacity: 0;
     }
+  }
 
-    14%,
-    72% {
+  /* The strike lands on the upper edge of the plates, at the middle of the box round them: a flash, a short
+     glint along that edge, and the sparks. Each shows nothing but in its own moment. Their box is the box round
+     the plates and the room over it (--over) up to the head, and it cuts what flies past it, so a spark is
+     never a thing the panel could be scrolled to. */
+  .strike {
+    --over: 12rem;
+    display: block;
+    position: absolute;
+    inset: calc(var(--over) * -1) 0 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .flash,
+  .glint,
+  .spark {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .flash {
+    top: calc(var(--over) - 11rem);
+    left: calc(50% - 11rem);
+    width: 22rem;
+    height: 22rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--pale) 5%, var(--hot) 12%, color-mix(in srgb, var(--flame) 70%, transparent) 26%, color-mix(in srgb, var(--flame) 24%, transparent) 54%, transparent);
+    animation: flash 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s;
+  }
+
+  @keyframes flash {
+    from {
       opacity: 1;
+      scale: 0.28;
+    }
+
+    22% {
+      opacity: 1;
+      scale: 0.8;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.12;
+    }
+  }
+
+  .glint {
+    top: calc(var(--over) - 1px);
+    left: calc(50% - 13rem);
+    width: 26rem;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hot) 72%, transparent) 28%, var(--pale) 50%, color-mix(in srgb, var(--hot) 72%, transparent) 72%, transparent);
+    animation: glint 0.26s ease-out 0.2s;
+  }
+
+  @keyframes glint {
+    from {
+      opacity: 1;
+      scale: 0.08 1;
+    }
+
+    32% {
+      opacity: 1;
+      scale: 1 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: 1.12 1;
+    }
+  }
+
+  /* A spark: a short streak, its bright end first, that leaves the strike fast, slows, and falls. How far it
+     flies and falls, which way it points, how long it lives and how long and thick it is are written on each
+     (./ResumeChoice.tsx). Its path is said in ten steps, each a place on its arc, and it shortens as it slows;
+     --k is how far a spark flies here for one that flies a pixel in a wide window. */
+  .spark {
+    --k: 1;
+    top: calc(var(--over) - var(--thick) / 2);
+    left: calc(50% - var(--long));
+    width: var(--long);
+    height: var(--thick);
+    border-radius: var(--thick);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--flame) 72%, transparent) 36%, var(--hot) 70%, var(--pale));
+    transform-origin: 100% 50%;
+    rotate: var(--way);
+    animation: spark var(--life) linear calc(0.2s + var(--wait));
+  }
+
+  @keyframes spark {
+    0% {
+      opacity: 1;
+      scale: 0.3 1;
+      translate: 0 0;
+    }
+
+    10% {
+      scale: 1 1;
+      translate: calc(var(--vx) * var(--k) * 0.19) calc((var(--vy) * 0.19 + var(--g) * 0.01) * var(--k));
+    }
+
+    20% {
+      translate: calc(var(--vx) * var(--k) * 0.36) calc((var(--vy) * 0.36 + var(--g) * 0.04) * var(--k));
+    }
+
+    30% {
+      translate: calc(var(--vx) * var(--k) * 0.51) calc((var(--vy) * 0.51 + var(--g) * 0.09) * var(--k));
+    }
+
+    40% {
+      translate: calc(var(--vx) * var(--k) * 0.64) calc((var(--vy) * 0.64 + var(--g) * 0.16) * var(--k));
+    }
+
+    50% {
+      translate: calc(var(--vx) * var(--k) * 0.75) calc((var(--vy) * 0.75 + var(--g) * 0.25) * var(--k));
+    }
+
+    60% {
+      opacity: 1;
+      scale: 0.5 1;
+      translate: calc(var(--vx) * var(--k) * 0.84) calc((var(--vy) * 0.84 + var(--g) * 0.36) * var(--k));
+    }
+
+    70% {
+      translate: calc(var(--vx) * var(--k) * 0.91) calc((var(--vy) * 0.91 + var(--g) * 0.49) * var(--k));
+    }
+
+    80% {
+      translate: calc(var(--vx) * var(--k) * 0.96) calc((var(--vy) * 0.96 + var(--g) * 0.64) * var(--k));
+    }
+
+    90% {
+      translate: calc(var(--vx) * var(--k) * 0.99) calc((var(--vy) * 0.99 + var(--g) * 0.81) * var(--k));
     }
 
     100% {
-      translate: var(--to);
       opacity: 0;
+      scale: 0.25 1;
+      translate: calc(var(--vx) * var(--k)) calc((var(--vy) + var(--g)) * var(--k));
     }
   }
 
+  /* The head's words settle last, and fast. Close has no part in the opening: it is there with the panel. */
   .kicker,
   .title,
   .lead {
-    animation: word 0.36s var(--ease-settle) 0.08s backwards;
+    animation: word 0.24s var(--ease-settle) 0.56s backwards;
   }
 
   .title {
-    animation-delay: 0.11s;
+    animation-delay: 0.59s;
   }
 
   .lead {
-    animation-delay: 0.14s;
-  }
-
-  .close {
-    animation: clear 0.3s linear 0.16s backwards;
-  }
-
-  .kinds li {
-    animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) calc(0.14s + var(--i) * 0.07s) backwards;
-  }
-
-  /* A page comes up when it has been fetched, and no sooner than its plate's turn (--wait, written by
-     ./ResumeChoice.tsx). */
-  .page[data-in] {
-    animation: up 0.32s ease-out var(--wait, 0s) backwards;
-  }
-
-  .get::before {
-    animation: draw 0.32s var(--ease-settle) calc(0.28s + var(--i) * 0.07s) backwards;
+    animation-delay: 0.62s;
   }
 
   @keyframes word {
-    from {
-      opacity: 0;
-      translate: 0 8px;
-    }
-  }
-
-  @keyframes clear {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      translate: 0 20px;
-    }
-  }
-
-  @keyframes up {
     from {
       opacity: 0;
       translate: 0 6px;
     }
   }
 
-  @keyframes draw {
-    from {
-      scale: 0 1;
-    }
-  }
-
   /* A plate under the pointer turns a little, the side under the pointer going away from it, as a project's card
      does (--turn-x, --turn-y, written by ./ResumeChoice.tsx), and grows a little, past its mark and back. Under
-     the keyboard it tips its head back and grows. Its page warms in the time a card's picture takes its colours,
-     and its arrow goes down two pixels, onto its line, as its file comes. */
+     the keyboard it tips its head back and grows. Its picture comes up in the time a card's picture takes its
+     colours, and slides behind its glass with the lean, up to 1.8 px toward the side that comes forward, as a
+     card's picture does (--lean-x, --lean-y, from -1 to 1, written with the turn). Its arrow goes down two
+     pixels, onto its line, as its file comes. */
   .kinds a {
     transform: rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg));
     transition: transform 0.22s var(--ease-settle), scale var(--dur-1) var(--ease-settle);
@@ -943,12 +1051,14 @@
 
   .kinds a:focus-visible {
     --turn-x: 1.2deg;
+    --lean-y: -0.4;
     scale: 1.015;
     transition: transform 0.22s var(--ease-settle), scale 0.32s cubic-bezier(0.3, 1.45, 0.5, 1);
   }
 
-  .page {
-    transition: opacity 0.3s linear;
+  .window img {
+    translate: calc(var(--lean-x, 0) * -1.8px) calc(var(--lean-y, 0) * -1.8px);
+    transition: opacity 0.3s linear, translate 0.22s var(--ease-settle);
   }
 
   .arrow {
@@ -988,12 +1098,69 @@
   }
 }
 
-/* In Firefox a plate answers in its light only: its light follows the pointer, its page warms and its arrow goes
-   down, and it neither turns nor grows. Firefox draws the words of a turned box soft, and draws a box that is
-   changing its size again, whole, at every frame of the change. A project's card does not turn there either
-   (WorkCard.module.css). And a plate that does not turn stands in no depth: with a depth round its plates,
-   Firefox took seconds to scroll the choice by the wheel in a window too short for it. Only Firefox knows
-   -moz-appearance. */
+/* Where one plate stands over the other the light runs down: through the first plate from the strike on its
+   upper edge, and then through the second. Each sheet goes down off its plate, and its arc is measured in the
+   plate's width: the light is furthest down at the plate's middle, under the strike. The rim's strips are its
+   left and its right. The flash is smaller there and the sparks fly less far. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 40rem) {
+  .shade::before,
+  .kinds li:last-child .shade::before {
+    --r: 80cqw;
+    --wake: 25cqw;
+    --ahead: 3rem;
+    --mid: 50cqw -22cqw;
+    --foot: calc(var(--bead) - 50cqw) -22cqw;
+    --lies: var(--bead) 100%;
+    --far: 100% 0;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: calc(100cqh + var(--ahead) + 58cqw);
+    translate: 0 100%;
+    animation-duration: 0.4s;
+  }
+
+  .kinds li:last-child .shade::before {
+    animation-delay: 0.38s;
+  }
+
+  .strike {
+    --over: 8rem;
+  }
+
+  .flash {
+    top: calc(var(--over) - 7rem);
+    left: calc(50% - 7rem);
+    width: 14rem;
+    height: 14rem;
+  }
+
+  .glint {
+    left: calc(50% - 8rem);
+    width: 16rem;
+  }
+
+  .spark {
+    --k: 0.52;
+  }
+
+  /* One word of the choice takes the two shades off a phone, should a phone draw them slowly (SHADES_ON_A_PHONE
+     in ResumeChoice.tsx). The choice then says so here, and where one plate stands over the other there is no
+     shade: the plates are lit from the first frame, as in a browser that cannot measure a plate, and the strike
+     lands on them and wakes their windows as it does. */
+  .choice[data-unshaded] .shade {
+    display: none;
+  }
+}
+
+/* In Firefox a plate answers in its light only: its light follows the pointer, its picture comes up and its arrow
+   goes down, and it neither turns nor grows, and its picture does not slide. Firefox draws the words of a turned
+   box soft, and draws a box that is changing its size again, whole, at every frame of the change. A project's
+   card does not turn there either (WorkCard.module.css). And a plate that does not turn stands in no depth: with
+   a depth round its plates, Firefox took seconds to scroll the choice by the wheel in a window too short for it.
+   Only Firefox knows -moz-appearance. */
 @supports (-moz-appearance: none) {
   .kinds li {
     perspective: none;
@@ -1009,6 +1176,10 @@
 
     .kinds a:focus-visible {
       scale: none;
+    }
+
+    .window img {
+      translate: none;
     }
   }
 
