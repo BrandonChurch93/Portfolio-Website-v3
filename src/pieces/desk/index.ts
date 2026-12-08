@@ -5,6 +5,7 @@ import { clock } from '../../world/clock';
 import type { Piece, PieceOptions } from '../../world/piece';
 import { studioScene } from '../../world/env';
 import { slice } from '../../world/build';
+import { handheld } from '../../world/device';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
 import { SIDE, myTurn } from '../../world/turn';
@@ -32,6 +33,8 @@ const LAMP = { back: 1.25, across: 2.8, up: 1.5, lift: 0.35, power: 16 };
 const FLOOR = { at: [0, 150] as [number, number], reach: [1500, 950] as [number, number], whole: 0.3, color: 0x060504 };
 // The canvas fades to nothing over this share of its rim, so nothing can end at its edge.
 const RIM = 0.05;
+// The ledge the desk stands on (./parts/ledge.ts) is drawn on a screen at least this wide, in CSS pixels.
+const PLACE = { wide: 1100 };
 // The two lights that throw shadows: the cursor's and the desk lamp's. A shadow map is the whole desk drawn again, so
 // each is drawn only when its light or something that throws a shadow has moved.
 const CAST = { cursor: 1, lamp: 2, both: 3 };
@@ -82,6 +85,7 @@ const loaders: Record<PartName, () => Promise<PartFactory>> = {
   pc: () => import('./parts/pc').then((m) => m.build),
   headphones: () => import('./parts/headphones').then((m) => m.build),
   word: () => import('./parts/word').then((m) => m.build),
+  ledge: () => import('./parts/ledge').then((m) => m.build),
 };
 
 export interface DeskExtras {
@@ -193,7 +197,11 @@ export function createDesk(): DeskPiece {
       }
       // One part after another, each handing the thread back as it goes (slice), so building the desk never holds a
       // page that is being scrolled. Their code is fetched all at once.
-      const names = only ? [only] : [...PARTS];
+      // The place the desk stands in is drawn on a wide screen and nowhere else: a handheld and a screen under
+      // PLACE.wide get the desk on its plain floor, as does ?place=0, which is how the desk's two kept pictures are
+      // taken.
+      const placed = q.get('place') !== '0' && !handheld() && innerWidth >= PLACE.wide;
+      const names = only ? [only] : PARTS.filter((name) => name !== 'ledge' || placed);
       const code = names.map((name) => loaders[name]());
       const mine = stage, made: { name: PartName; part: DeskPart }[] = [];
       for (const [i, name] of names.entries()) {
