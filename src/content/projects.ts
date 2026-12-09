@@ -973,12 +973,13 @@ export function projectOf(slug: string): { page: ProjectPage; item: WorkItem; pr
 }
 
 // What the way on at the foot of a project's page draws of the project before and of the project after: where its
-// link goes, its name, and its picture with the part of it that is kept (ProjectView.tsx). A project's page is
-// handed these and no more (number 416). Handed the two cards whole, the page's data carried each one's line, tags
-// and links, with their addresses, and the page draws none of those.
-export type WayOn = Pick<WorkItem, 'page' | 'name'> & { picture: Pick<WorkItem['picture'], 'src' | 'focus' | 'zoom' | 'flat'> };
+// link goes, its name, and its picture with the part of it that is kept and, where its card has one, the loop that
+// plays in the picture's place under the pointer (ProjectView.tsx). A project's page is handed these and no more
+// (number 416). Handed the two cards whole, the page's data carried each one's line, tags and links, with their
+// addresses, and the page draws none of those.
+export type WayOn = Pick<WorkItem, 'page' | 'name'> & { picture: Pick<WorkItem['picture'], 'src' | 'focus' | 'zoom' | 'flat' | 'loop'> };
 export const wayOn = (to: WorkItem | null): WayOn | null => {
   if (!to) return null;
-  const { src, focus, zoom, flat } = to.picture;
-  return { page: to.page, name: to.name, picture: { src, ...(focus ? { focus } : {}), ...(zoom === undefined ? {} : { zoom }), ...(flat ? { flat } : {}) } };
+  const { src, focus, zoom, flat, loop } = to.picture;
+  return { page: to.page, name: to.name, picture: { src, ...(focus ? { focus } : {}), ...(zoom === undefined ? {} : { zoom }), ...(flat ? { flat } : {}), ...(loop ? { loop } : {}) } };
 };

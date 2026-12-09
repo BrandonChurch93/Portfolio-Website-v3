@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Look, Quiet } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import type { GalleryPage, ProjectPage, StudyPage, WayOn } from '../content/projects';
@@ -115,14 +115,33 @@ const kept = (to: WayOn, shape: number): CSSProperties => {
   const at = `${x * 100}% ${y * 100}%`;
   return { objectPosition: at, transformOrigin: at, scale: zoom };
 };
+// A way on's loop is watched and waited for by a card's own figures (EARLY and SEEK_WAIT in src/metal/renderer.ts,
+// which says what each is for). scripts/check-way-on.mjs holds these to those.
+const EARLY = { fall: 0.5, margin: 0.25, tries: 2 };
+const SEEK_WAIT = 2000;
 
 // A way on's picture. Its shape is read from the picture itself once it is here, which its cut needs.
+// Where the project's card has a loop, the way on plays it while the pointer is on the way (his words of Dec 8) or
+// the keyboard's focus is: a plain film over the picture and under the rest picture, in the picture's own cut. It
+// is held to what a card's loop is held to (frame, in src/metal/renderer.ts). Nothing of it is asked for until its
+// way first wakes, so a page that is only read costs its visitor none of it. From then on it stays in the page,
+// drawn clear: Safari's engine for Linux fetched a film whole again that had been taken out of the drawing while
+// it rested. Its first frame is the picture, and it is shown once it runs and has moved, so the picture stands
+// until then and nothing is drawn between the two. It runs on through the fall and is put back to its first frame
+// once the way is at rest, where it is clipped to nothing as well, so that the rest picture is drawn as it was
+// before the way woke (ProjectView.module.css says why). It is put back to its start once before it first plays,
+// and watched for a turn before its end (EARLY). Where there is no pointer, and for a visitor who asks for less
+// motion, the way has no film in the page.
 function WayPicture({ to }: { to: WayOn }) {
   const img = useRef<HTMLImageElement>(null);
+  const film = useRef<HTMLVideoElement | null>(null);
+  const cover = useRef<HTMLImageElement>(null);
   const [shape, setShape] = useState(0);
   // The rest picture: its address once it is made, and whether the page has it ready to draw.
   const [rest, setRest] = useState<string | null>(null);
   const [rested, setRested] = useState(false);
+  // The loop whose film is in the page: none until its way first wakes.
+  const [woken, setWoken] = useState<string | null>(null);
   const read = () => {
     const i = img.current;
     if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
@@ -177,11 +196,101 @@ function WayPicture({ to }: { to: WayOn }) {
       show(null);
     };
   }, [shape, to]);
+  const loop = to.picture.loop;
+  // A film that leaves the page is let go of: one that still names its address keeps what the browser holds of it.
+  const held = useCallback((v: HTMLVideoElement) => {
+    film.current = v;
+    return () => { film.current = null; v.pause(); v.removeAttribute('src'); v.load(); };
+  }, []);
+  useEffect(() => {
+    const way = img.current?.closest('a');
+    if (!way || !loop) return;
+    const pointer = matchMedia(POINTER), still = matchMedia('(prefers-reduced-motion: reduce)');
+    const lap = { el: null as HTMLVideoElement | null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false, sought: -1, home: false };
+    let next = 0, runs = false, shows = false;
+    // One frame of the loop, as a card's is (frame, in src/metal/renderer.ts), and as long as the way is awake or
+    // on its way back to rest: once it is at rest with its film paused, no frame is asked for.
+    const frame = (t0: number) => {
+      next = 0;
+      const v = film.current, shade = cover.current, may = pointer.matches && !still.matches;
+      const want = may && way.matches(':hover, :focus-visible');
+      // A film that cannot be played is left alone, clear and clipped to nothing, and the way is as it is today.
+      if (!v || v.error) {
+        for (const mark of ['data-shows', 'data-unclipped']) v?.removeAttribute(mark);
+        if (want && !v) next = requestAnimationFrame(frame);
+        return;
+      }
+      if (lap.el !== v) { Object.assign(lap, { el: v, t: -1, due: false, n: 0, parked: false, sought: -1, home: false }); runs = shows = false; }
+      // How much of the way's colour is up: what the rest picture has given way, read while it comes and goes and
+      // not while the loop plays. Where there is no rest picture the colour is whole at once.
+      const colour = !may ? 0 : want && runs ? 1 : shade?.hasAttribute('data-rested') ? 1 - Number(getComputedStyle(shade).opacity) : want ? 1 : 0;
+      const rests = !want && colour <= 0;
+      v.toggleAttribute('data-unclipped', !rests);
+      if (lap.sought >= 0 && !v.seeking) lap.sought = -1;
+      if (lap.parked) lap.parked = want && v.seeking;
+      if (!lap.parked) {
+        if (colour >= 1) runs = true;
+        else if (colour <= 0) runs = shows = false;
+        // The film is never stopped while its own turn is under way. One that was stopped and put back to its start
+        // just then, on a page whose frames came slowly, stood a quarter of a second in after (Chrome's engine and
+        // Safari's for Linux, measured). It is stopped a frame on, once that turn is over.
+        const run = want && (runs || (v.readyState < 2 && !v.seeking));
+        if (want && !lap.home && v.readyState >= 2 && v.currentTime > 0) { v.pause(); v.currentTime = 0; lap.sought = t0; lap.home = true; }
+        else if (run && v.paused && (lap.sought < 0 || t0 - lap.sought > SEEK_WAIT)) v.play().catch(() => undefined);
+        else if (want && !run && !v.paused && !v.seeking) { v.pause(); if (v.currentTime > 0) { v.currentTime = 0; lap.sought = t0; } }
+        else if (rests && !v.paused && !v.seeking) { v.pause(); v.currentTime = 0; lap.sought = t0; }
+        if (runs && !v.paused && v.currentTime > 0) shows = true;
+        v.toggleAttribute('data-shows', shows);
+        if (!want || v.paused || lap.n >= EARLY.tries) { lap.t = -1; lap.due = false; }
+        else {
+          const t = v.currentTime, d = v.duration, at = performance.now() / 1000, from = at - t;
+          if (!lap.due) {
+            if (lap.t < 0) lap.from = from;
+            else if (t < lap.t - EARLY.fall) {
+              lap.due = d < Infinity && t <= at - lap.at + EARLY.margin && d - (from - lap.from) > EARLY.margin;
+              lap.from = from;
+            } else if (from < lap.from) lap.from = from;
+            lap.t = t;
+            lap.at = at;
+          }
+          if (lap.due && !v.seeking && t > 0.01) { lap.t = -1; lap.due = false; lap.n++; v.pause(); v.currentTime = 0; lap.parked = true; }
+        }
+      }
+      if (want || !rests || !v.paused) next = requestAnimationFrame(frame);
+    };
+    // The way wakes: under a pointer that is no finger, or under the keyboard's focus. A press of the mouse brings
+    // a focus the page does not show, and that is no wake. A film that is found off its start when its way wakes
+    // from rest is put back before it plays, so that it takes the picture's place from its first frame.
+    const wake = (e: Event) => {
+      if (!pointer.matches || still.matches || (e as PointerEvent).pointerType === 'touch') return;
+      if (e.type === 'focus' && !way.matches(':focus-visible')) return;
+      setWoken(loop);
+      if (next) return;
+      const v = film.current;
+      if (v && !v.error && v.paused && !v.seeking && v.currentTime > 0) { v.currentTime = 0; lap.sought = performance.now(); }
+      next = requestAnimationFrame(frame);
+    };
+    // Once a visitor's pointer goes, or less motion is asked for while the page is open, the way has no film in it.
+    const asked = () => { if (!pointer.matches || still.matches) setWoken(null); };
+    way.addEventListener('pointerenter', wake);
+    way.addEventListener('focus', wake);
+    pointer.addEventListener('change', asked);
+    still.addEventListener('change', asked);
+    return () => {
+      way.removeEventListener('pointerenter', wake);
+      way.removeEventListener('focus', wake);
+      pointer.removeEventListener('change', asked);
+      still.removeEventListener('change', asked);
+      cancelAnimationFrame(next);
+      setWoken(null);
+    };
+  }, [loop]);
   const cut = kept(to, shape);
   return (
     <>
       <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={cut} />
-      {rest && <img className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
+      {loop && woken === loop && <video ref={held} className={styles.wayLoop} src={loop} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-hidden="true" style={cut} />}
+      {rest && <img ref={cover} className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
     </>
   );
 }

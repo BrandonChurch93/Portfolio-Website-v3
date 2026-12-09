@@ -599,7 +599,8 @@
   margin-bottom: var(--space-3);
 }
 
-.wayPicture img {
+.wayPicture img,
+.wayPicture .wayLoop {
   display: block;
   width: 100%;
   height: 100%;
@@ -639,6 +640,31 @@
   .way:focus-visible .wayPicture .wayRest {
     transition: none;
   }
+}
+
+/* The loop (WayPicture, in ProjectView.tsx): the card's own loop over the picture and under the rest picture, in
+   the picture's own size and cut. It is in the page only once its way has woken, and is clear until it runs and
+   has moved: until then the picture, which is its first frame, is what is seen. It takes no pointer.
+   While its way is at rest it is clipped to nothing as well. To Chrome's engine a film is a layer of its own,
+   clear or not, and the rest picture that lay over one was made a layer of its own too, apart from the picture,
+   and drawn softer than it is today wherever the window does not lie on whole pixels of the screen (measured in
+   a window 2560 by 1440). A film that is clipped to nothing lies under nothing, and the rest picture is drawn
+   with the picture again, as it was before the way first woke. It is clipped and not hidden: a film that was
+   hidden until it was shown never moved in Safari's engine for Linux, and so was never shown. */
+.wayPicture .wayLoop {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.wayPicture .wayLoop[data-unclipped] {
+  clip-path: none;
+}
+
+.wayPicture .wayLoop[data-shows] {
+  opacity: 1;
 }
 
 .wayLabel {
