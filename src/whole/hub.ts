@@ -25,6 +25,14 @@ const NARROW = { still: 0.8, over: 150, past: 26 };
 
 type Plan = (c: PlanContext) => Planned;
 
+// What a part of the page that only looks on is told of the stream (the rock at Work's sides, src/components/Walls.tsx):
+// how far along its route the leading end is, and how far along it a place on the page is, both in pixels of the
+// page. Two answers of the stream's own handle, read and never written: nothing here can change the stream.
+export interface Told {
+  head(): number;
+  nearest(x: number, y: number, from?: number): number;
+}
+
 export interface Hub {
   page(): HTMLElement | null;
   // Work's things on the page. It answers with what takes them away again.
@@ -41,9 +49,15 @@ export interface Hub {
   dispose(): void;
 }
 
+// The home page's own hub: what its sections are handed, and besides, for a part of the page that only looks on,
+// where the stream is and nothing else.
+export interface Whole extends Hub {
+  told(): Told;
+}
+
 // `has` is asked when the stream is mounted and not before: the hub is made while the page is still being written
 // on the server, where there is no screen to measure.
-export function createHub(page: () => HTMLElement | null, has: () => { hero: boolean } = () => ({ hero: false })): Hub {
+export function createHub(page: () => HTMLElement | null, has: () => { hero: boolean } = () => ({ hero: false })): Whole {
   let real: StreamHandle | null = null, gone = false, planned = false;
   let work: { title: HTMLElement; work: WorkParts } | null = null;
   const plans: { skills: Plan | null; contact: Plan | null; hero: Plan | null } = { skills: null, contact: null, hero: null };
@@ -65,6 +79,10 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     runs: () => (real ? real.runs() : webgl()),
     dispose: () => undefined,
   };
+
+  // The two answers a looker-on is given, and no way to the handle itself: the same object every time, and it
+  // cannot be added to.
+  const told: Told = Object.freeze({ head: () => handle.head(), nearest: (x: number, y: number, from?: number) => handle.nearest(x, y, from) });
 
   const unit = (c: PlanContext, el: HTMLElement) => { const b = c.box(el); return (b.r - b.l) / SKILLS_BOARD.w; };
 
@@ -251,6 +269,7 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     contact(top) { tops.contact = top; return (plan) => { handed(); plans.contact = plan; mount(); return handle; }; },
     hero() { return (plan) => { handed(); plans.hero = plan; mount(); return handle; }; },
     workTop: () => work?.title ?? null,
+    told: () => told,
     wake() { gone = false; mount(); },
     dispose() { gone = true; stop(); },
   };
