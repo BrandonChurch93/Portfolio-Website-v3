@@ -1,6 +1,9 @@
 /* The place Skills' desk stands in (Room.tsx, src/config/room.ts). Nothing here takes the pointer.
+   No page links this sheet. It is fetched with the room, the first time one is to be built (Room.tsx), so a
+   page that has no room does not pay for it: it is not named in src/styles/every-page.ts and must not be.
    The block lies in Skills' own section, under the desk's picture (1) and the stream's drawing (3), from the
-   room's top to its foot, and is as wide as the window. It cuts what is in it to itself, so the browser knows
+   room's top to its foot, and is as wide as the window: where it lies is written on the block itself (Room.tsx),
+   since the block is in the page before these rules are. It cuts what is in it to itself, so the browser knows
    where the sheets that move can be: without that it takes a moving picture to be anywhere on the page, and keeps
    what the page draws after it as pictures of their own (Walls.module.css). It ends above the rows, so nothing of
    the page lies over it but the desk and the stream, which are pictures of their own already.
@@ -8,10 +11,7 @@
    stream nears the desk, it is dim while the desk is dark, and it is whole when the desk is lit. One group and
    not a shade over it: a shade would be one more picture for the browser to keep. */
 .room {
-  position: absolute;
   z-index: 0;
-  left: calc(50% - 50vw);
-  width: 100vw;
   display: none;
   overflow: clip;
   opacity: 0;
@@ -66,7 +66,7 @@
    more to a pixel, which is where the picture is drawn at well over its own size: everywhere else it is no box at
    all. There it is dark specks, made from the numbers written here: fine noise, of which the darker half is kept
    as black that is nearly clear. No file is asked for. It lies over the stone that stands with the page and under
-   the sheet that ends the room, cut to the stone's own outline (Room.tsx writes where), and it is still: nothing
+   the room's four ends, cut to the stone's own outline (Room.tsx writes where), and it is still: nothing
    moves it, eases it or works it out again as the page scrolls. */
 .grain {
   display: none;
