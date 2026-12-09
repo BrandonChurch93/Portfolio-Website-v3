@@ -5,29 +5,27 @@
 // to the entry Back returns to and to nothing else: a fresh opening of the page (an address typed in, a link) is a
 // new entry, holds nothing, and shows the first category as it always has. And it is there the moment the page
 // wakes: no load waits for it and no store is asked.
-// The category and the sub category are kept by name and not by their place in the list, so a list that has
-// changed since puts nothing wrong back. Where the page stood is kept with them only as the page is left, and
-// not every leaving keeps it: placeOf says where the page goes then.
+// The category is kept by its id (BAR in src/content/work.ts) and not by its place in the list or by its name:
+// the names are his to change, and a list that has changed since puts nothing wrong back. An entry written
+// before Dec 8 holds a name, which is no id, and puts nothing back. Where the page stood is kept with it only as
+// the page is left, and not every leaving keeps it: placeOf says where the page goes then.
 // Nothing here reads the page or the browser, so scripts/check-back.mjs can hold it.
 
 // What an entry holds, under a name of the page's own.
-export type Chosen = { category: string; sub: string | null; y?: number };
+export type Chosen = { category: string; y?: number };
 // The same as the page shows it: the category by its place in the list.
-export type Shown = { category: number; sub: string | null; y: number | null };
-type List = readonly { name: string; subs?: readonly string[] }[];
+export type Shown = { category: number; y: number | null };
+type List = readonly { id: string }[];
 
 // What the entry's state holds for this list, or nothing: where it holds nothing, where the category is no longer
-// in the list, and where it is the first category with all of it showing, which is how the page arrives. A sub
-// category that is no longer under its category gives the category whole.
+// in the list, and where it is the first category, which is how the page arrives.
 export function chosenIn(state: unknown, key: string, list: List): Shown | null {
   const held = state && typeof state === 'object' ? (state as Record<string, unknown>)[key] : null;
   if (!held || typeof held !== 'object') return null;
-  const { category: name, sub: under, y } = held as Partial<Chosen>;
-  const category = list.findIndex((c) => c.name === name);
-  if (category < 0) return null;
-  const sub = typeof under === 'string' && list[category].subs?.includes(under) ? under : null;
-  if (!category && !sub) return null;
-  return { category, sub, y: typeof y === 'number' && Number.isFinite(y) && y >= 0 ? y : null };
+  const { category: id, y } = held as Partial<Chosen>;
+  const category = list.findIndex((c) => c.id === id);
+  if (category < 1) return null;
+  return { category, y: typeof y === 'number' && Number.isFinite(y) && y >= 0 ? y : null };
 }
 
 // The state the entry is to hold with the choice put in it, or with it taken out (null). Everything else in the
@@ -52,8 +50,7 @@ export function chosenOut(state: unknown, key: string, to: Chosen | null): Recor
 // had the page before the change, most is as far as the page could then go, and now reads where the change has
 // left it.
 //   At the page's top there is nothing to hold, and a browser that has not put the page anywhere yet is left to.
-//   Within the page it goes back where it stood: a row of sub categories that comes in above pushes the page down
-//   in Chrome's engine and in Firefox's, and Safari's draws the page up as the cards change.
+//   Within the page it goes back where it stood: Safari's engine draws the page up as the cards change.
 //   At the page's end the first category's page may have been too short for the place. Firefox goes on to it once
 //   the page is long enough, so there the page is only kept from being drawn up.
 export function placeOf(held: number | null, stood: number, most: number, now: () => number): number | null {

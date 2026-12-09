@@ -10,13 +10,16 @@
 // frame, as it was. Then the new ones come one after another, each rising into its place. One whose plate is not
 // made yet comes when it is, in its turn, and none waits for its picture: a wall may be empty for a beat, and never
 // stands still.
-// A sub category keeps the cards it shares with what showed: those stay, and go to their new places. One curve for
-// all of it, the site's own (--ease-settle in src/styles/tokens.css).
+// A category's wall is made of cards of its own, even where it shows a project another category shows too (a
+// project shows under its home, and may show under Featured, AI and Virtual & Augmented Reality as well: BAR in
+// src/content/work.ts). So every card that shows goes and every card of the next comes: none stays. Until Dec 8 a
+// category had sub categories, and a card they shared stayed. He took them away ("No sub categories anymore").
+// One curve for all of it, the site's own (--ease-settle in src/styles/tokens.css).
 
-type List = readonly { items: readonly { slug: string; subs?: readonly string[] }[] }[];
+type List = readonly { items: readonly { slug: string }[] }[];
 
-// What the wall shows: a category by its place in the list, and a sub category of it or none.
-export type Wall = { category: number; sub: string | null };
+// What the wall shows: a category, by its place in the list.
+export type Wall = { category: number };
 
 export const SWITCH = {
   // Going: how long a card takes, in ms, how far it falls, in px, the size it draws back to, and how long after
@@ -36,7 +39,7 @@ export const SWITCH = {
   in: 260,
   rise: 34,
   step: 40,
-  // How long a card that stays takes to its new place, and what stands under the wall to its own, in ms.
+  // How long what stands under the wall takes to its new place, in ms.
   glide: 420,
   // The longest the coming takes, from the change to the last card whole, in ms, however many come.
   most: 450,
@@ -50,20 +53,15 @@ export const SWITCH = {
 
 // The projects a wall shows, by the names in their addresses, in the order they stand.
 export function shownOn(list: List, at: Wall): string[] {
-  const items = list[at.category]?.items ?? [];
-  return (at.sub === null ? items : items.filter((item) => item.subs?.includes(at.sub as string))).map((item) => item.slug);
+  return (list[at.category]?.items ?? []).map((item) => item.slug);
 }
 
-// What a change does with the cards: which go, which stay and which come, each in the order it stands. A card
-// stays only within its category. Another category's wall is made of cards of its own, even where it shows the
-// same project.
-export function partsOf(list: List, from: Wall, to: Wall): { goes: string[]; stays: string[]; comes: string[] } {
-  const was = shownOn(list, from), will = shownOn(list, to), within = from.category === to.category;
-  return {
-    goes: was.filter((slug) => !within || !will.includes(slug)),
-    stays: was.filter((slug) => within && will.includes(slug)),
-    comes: will.filter((slug) => !within || !was.includes(slug)),
-  };
+// What a change does with the cards: which go and which come, each in the order it stands. Another category's
+// wall is made of cards of its own, even where it shows the same project: all that showed goes, and all that
+// will show comes. A change to what already shows moves nothing.
+export function partsOf(list: List, from: Wall, to: Wall): { goes: string[]; comes: string[] } {
+  const same = from.category === to.category;
+  return { goes: same ? [] : shownOn(list, from), comes: same ? [] : shownOn(list, to) };
 }
 
 // How long after the press each of n cards starts to go, in ms, in the order they are read: SWITCH.gap apart, and
@@ -81,13 +79,13 @@ export function slotsOf(n: number): number[] {
 }
 
 // The pick in hand: the wall a press asked for, which the page turns to as soon as the cards it takes are gone, or
-// none. A category's, a sub category's, on a desktop and on a phone alike.
+// none. On a desktop and on a phone alike.
 export type Hand = { picked: Wall | null };
 export const REST: Hand = { picked: null };
 
 // A press picks a wall. The last press is the one that counts, and one for what already shows takes back whatever
 // was picked.
-export const picking = (hand: Hand, shown: Wall, to: Wall): Hand => ({ ...hand, picked: to.category === shown.category && to.sub === shown.sub ? null : to });
+export const picking = (hand: Hand, shown: Wall, to: Wall): Hand => ({ ...hand, picked: to.category === shown.category ? null : to });
 
 // Whether a turn of the page to another wall plays the change. Only a press does: its pick has sent the cards off
 // and waited for them. A page that wakes with what the visitor left (Back, Forward and a reload: ./chosen.ts)
@@ -100,7 +98,7 @@ export const turnedOn = (hand: Hand): Hand => ({ ...hand, picked: null });
 // What a card that shows is doing: at rest, or going. There is nothing between the two: no card waits dimmed.
 export type Role = 'rest' | 'out';
 export function roleOf(list: List, shown: Wall, hand: Hand, slug: string): Role {
-  return hand.picked && !partsOf(list, shown, hand.picked).stays.includes(slug) ? 'out' : 'rest';
+  return hand.picked && partsOf(list, shown, hand.picked).goes.includes(slug) ? 'out' : 'rest';
 }
 
 // How a card stands in each: how much of it shows, how far it has fallen, in px, its size, and how long it takes

@@ -33,6 +33,7 @@ import '../components/MetalButton.module.css';
 import '../components/ContactForm.module.css';
 import '../components/ContactFrame.module.css';
 import '../components/WorkCard.module.css';
+import '../components/WorkFilter.module.css';
 import '../components/AllWork.module.css';
 import '../components/Cliff.module.css';
 import '../components/lab/ContactLab.module.css';

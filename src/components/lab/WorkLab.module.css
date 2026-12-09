@@ -69,133 +69,18 @@
   color: var(--text);
 }
 
-/* One row of names, however many categories show (BAR in src/content/work.ts). A name takes the room its letters
-   need and an even share of what the bar has left, so the names stand evenly apart whatever their lengths: in
-   columns of one width, AI and Films in Code stood nearer to some neighbors than to others. The bar's own box is
-   set here and by nothing inside it, so it is the box it was with four names. The stream plans its route from that
-   box and draws it. */
+/* The bar of categories is the Work filter (../WorkFilter.tsx), and what stands in it is that part's own
+   (../WorkFilter.module.css): the names, their tones, the line under the lit one. Its box is set here and by
+   nothing else: how wide it is, where it stands, its rim and its ground. The stream plans its route from that box
+   and draws it. The box is as tall as what the filter lays in it: one row of names on a phone, two courses of
+   keys from 700 px wide. */
 .bar {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
   width: calc(var(--grid) * 0.6 + 9rem);
   min-height: 3.5rem;
   margin-top: clamp(3.6rem, 6.6vw, 5.6rem);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-3);
   background: var(--bg-2);
-}
-
-/* The words sit over the stream's canvas, which draws the bar itself. */
-.category {
-  /* The room a name keeps at each side. One token: its padding and its press area (below) are both measured from
-     it, so the two cannot part where a narrower screen sets less. */
-  --side-room: var(--space-2);
-  position: relative;
-  z-index: 4;
-  min-height: var(--touch);
-  padding: 0 var(--side-room);
-  border: 0;
-  background: none;
-  /* A tone lighter than the quietest text, the one a card's foot has (.go in WorkCard.module.css): the stream lights
-     the two ends of the bar behind these words, and at that text's own color the letters nearest an end fell under
-     4 to 1 there. An unlit tab is still dimmer than the lit one and than one under the pointer. */
-  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  /* A name of several words stays on one line (Films in Code). */
-  white-space: nowrap;
-  cursor: pointer;
-  /* A press knocks the bar, and the words go with it (src/stream/surge.ts). */
-  translate: 0 var(--knock, 0px);
-  transition: color var(--dur-1) var(--ease-settle);
-}
-
-/* On a phone a name is as wide as its word, and the two shortest (AI, 3D) are about 24 px wide at 390 and 18 at
-   320: less than the 44 px a finger's target is to have. So a press also lands beside a name, as far as makes
-   44 px, and never on another name's letters.
-   Toward the name after, the area runs on to that name's box and no further: that box comes later in the row, so
-   it lies over the area, side room and all.
-   Toward the name before, the area lies over that name's box, so it is kept short: one side room (the name before
-   keeps as much after its last letter) and 2 px of the gap. Five names stand at least 2.9 px apart from 280 px
-   wide up (measured at every width to 430), so a pixel and more stays clear of the letters. A sixth name wants
-   that gap measured again.
-   Nothing is drawn there and nothing moves, as on the thumbnails (Viewer.module.css). A name 44 px wide or more
-   is its own target. */
-.category::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: min(0px, calc((100% - var(--touch)) / 2));
-  left: max(calc(-1 * (var(--side-room) + 2px)), min(0px, calc((100% - var(--touch)) / 2)));
-}
-
-/* The last name takes nothing toward the name before it. Nothing stands after it, so its other side is free; and
-   the gap before it is all the room the name before has on that side, which is the shorter of the two (3D beside
-   Games). So AI and 3D come to the same width. */
-.category:last-child::before {
-  left: 0;
-}
-
-.category:hover {
-  color: var(--text-2);
-}
-
-.category[aria-pressed='true'] {
-  color: var(--copper-light);
-}
-
-/* The lit tab is told by more than its color: a copper hairline under its word, the mark All Work draws under a
-   picked word (.sub in AllWork.module.css). It is the page's own line and stands over the stream's canvas as the
-   words do, so the stream draws the bar as it did. The word's box is an inline one, so its letters stand in the
-   tab's own line, where they stand with no box round them: as an inline block, the test browser with Safari's engine
-   laid them 1/128 px to the left on an iPad laid wide. */
-.word {
-  position: relative;
-}
-
-.word::after {
-  content: '';
-  position: absolute;
-  /* As wide as the letters: the spacing after the last one is left out. */
-  inset: auto var(--track-label) -0.3em 0;
-  /* A border and not a ground: CSS snaps a border's width to whole screen pixels, never under one, in every
-     browser. Measured in Chrome's engine: one row at a scale of 1 to 1.75, two at 2 and 2.625, three at 3. */
-  border-top: 1px solid var(--copper-light);
-  scale: 0 1;
-  transition: scale var(--dur-2) var(--ease-settle);
-}
-
-.category[aria-pressed='true'] .word::after {
-  scale: 1 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .word::after {
-    transition: none;
-  }
-}
-
-/* A forced palette gives no tab a color of its own. It sets a plate of its ground behind each word and none behind
-   the hairline, which would stand in the palette's ink on the stream's dark bar. There the lit word is underlined,
-   on its plate. */
-@media (forced-colors: active) {
-  .word::after {
-    display: none;
-  }
-
-  .category[aria-pressed='true'] .word {
-    text-decoration: underline;
-  }
-}
-
-.category:focus-visible {
-  outline: var(--focus);
-  outline-offset: -4px;
-  border-radius: var(--radius-2);
 }
 
 .grid {
@@ -505,18 +390,9 @@
     --grid: min(40rem, 100vw - 6.25rem);
   }
 
-  /* One row, as on a wide screen, each name as wide as its word: in two rows of two it was a block of words
-     twice the bar's height ("the category selection for one is really bad looks", his words on the phone). The
-     room the names leave lies between them. */
+  /* The bar is as wide as the stream leaves it there. */
   .bar {
-    justify-content: space-between;
     width: min(calc(var(--grid) + 2.4rem), 100vw - 5.25rem);
-    padding: 0 clamp(0.2rem, 1.4vw, 1.2rem);
-  }
-
-  .category {
-    --side-room: clamp(0.3rem, 1.3vw, 0.9rem);
-    font-size: clamp(0.5625rem, 2.78vw, var(--step--1));
   }
 
   .layer {
@@ -549,39 +425,6 @@
   }
 }
 
-/* A phone. The bar is as wide as the stream leaves it, which falls each side of it about 22 px in from the screen's
-   edge, and five names stand in it where four did, one of them three words long. At the spacing of a wide screen
-   the names stood little further from each other than the words of Films in Code stand from one another, and the
-   row read as one line of words. So the letters stand closer, as they already did on the narrowest screens, and the
-   words of a name closer still: what that frees lies between the names. The spacing is set through its token, so
-   whatever is measured from it inside a tab follows. */
-@media (max-width: 479.98px) {
-  .category {
-    --track-label: 0.04em;
-    word-spacing: -0.15em;
-  }
-}
-
-/* A sixth name (VR, once it holds a project: BAR in src/content/work.ts) still stands in the one row on a phone:
-   each name keeps less room at its sides and its words stand closer again. Tried with a sixth name put into the
-   built page: six names fit from 430 px down to 300 px wide (11 px between names at 390, 7 px at 300). At 280 px
-   the last name runs 11 to 17 px over the bar's rim, so that width will want closer letters or a row that
-   scrolls when the sixth name comes. */
-@media (max-width: 519.98px) {
-  .bar:has(> .category:nth-child(6)) .category {
-    --track-label: 0.04em;
-    --side-room: clamp(0.2rem, 0.85vw, 0.9rem);
-    word-spacing: -0.2em;
-  }
-}
-
-/* A small phone (narrower than 375 px): each name keeps the least room at its sides. */
-@media (max-width: 374.98px) {
-  .category {
-    --side-room: 0.2rem;
-  }
-}
-
 /* Two cards to a row again from 919 px wide to under 1100, in a window at least 480 px tall (an iPad 1024 or 1032
    wide held upright, one 1024 or 1080 wide on its side, a narrow window on a computer): the bar and the cards only.
    Still no stones and no rail. The stream lands on the bar and falls off its ends past the cards' sides, as in the
@@ -601,12 +444,8 @@
     --grid: calc(100vw - 2 * (48px + 0.4375rem + 2.015625rem + 1.2rem));
   }
 
-  /* The names stand in columns of one width, however many names the bar holds: with four columns set by number, a
-     fifth name stood in a narrow column of its own at the bar's end. */
   .bar {
-    grid-auto-columns: 1fr;
     width: calc(var(--grid) + 2.4rem);
-    padding: 0;
   }
 
   .layer {
@@ -619,24 +458,6 @@
 @media (min-width: 1000px) and (max-width: 1099px) and (min-height: 480px) {
   .section {
     --grid: calc(100vw - 2 * (48px + 0.375rem + 2.34375rem + 1.2rem));
-  }
-}
-
-/* Narrower than 320 px (a folded phone's cover, 280 px). The bar is as wide as the stream leaves it, which falls each
-   side of it about 22 px in from the screen's edge, and at a phone's least size of letter the words were wider
-   than it: with four names the last ran 26 px over its rim and under the stream. Still one row. The letters follow
-   the screen down to 8 px where they stopped at 9, stand closer again, and keep less room each side. The bar is
-   where it was, so the stream's route is too. The page of all his work closes its words up as well
-   (AllWork.module.css). */
-@media (max-width: 319.98px) {
-  .bar {
-    padding: 0 0.1875rem;
-  }
-
-  .category {
-    --track-label: 0.02em;
-    --side-room: 0.15rem;
-    font-size: clamp(0.5rem, 2.78vw, var(--step--1));
   }
 }
 

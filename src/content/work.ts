@@ -44,19 +44,21 @@ export interface WorkItem {
   picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number }; beside?: { focus?: [number, number]; zoom?: number }; flat?: { focus?: [number, number]; zoom?: number } };
   page: string;
   links: WorkLink[];
-  // The sub categories it is under on the page of all his work, in the category that is showing: a project may
-  // stand in more than one category, and each has sub categories of its own (BAR, below, where they are set).
-  subs?: string[];
   // Not a real project: a card that stands in until he has the work to show.
   standIn?: boolean;
 }
 
-// A kind of work, as the category bar names it, and the projects it shows: up to four on the home page.
+// A category, as the bar names it, and the projects it shows: up to four on the home page.
 export interface WorkCategory {
+  // What the site keeps of a category and knows it by, never its name: the names are his to change (BAR, below).
+  id: string;
   name: string;
+  // pick: the few he picks by hand. home: where a project lives. across: a kind of work found in every home.
+  kind: 'pick' | 'home' | 'across';
   items: WorkItem[];
-  // Its sub categories, in the order they are shown. None: the category is not divided, as Films in Code is not.
-  subs?: string[];
+  // How many projects it holds, on the home page as on the page of all his work. A pick has none: it is not a
+  // kind of work, and the bar gives it no count.
+  count?: number;
 }
 
 const GITHUB = 'https://github.com/BrandonChurch93';
@@ -430,7 +432,6 @@ export const played: WorkItem[] = [
       { label: 'Play it', href: 'https://space-shooter-game-v2-rust.vercel.app/' },
       howMade('halation-v2'),
     ],
-    subs: ['Web'],
   },
   {
     slug: 'halation',
@@ -445,13 +446,12 @@ export const played: WorkItem[] = [
       { label: 'Play it', href: 'https://space-shooter-game-perpelxity.vercel.app/' },
       howMade('halation'),
     ],
-    subs: ['Web'],
   },
 ];
 
 // His 3D art. Fantasy Weapon Pack 1 stands here and not under Software (his word, Dec 1: "fantasy weapons pack one
-// should be within 3-D assets category not software"), under Game asset, the sub category he named on Nov 17. It
-// keeps its own page with its film: a project with a film follows the one formula, whatever its category.
+// should be within 3-D assets category not software"). It keeps its own page with its film: a project with a film
+// follows the one formula, whatever its category.
 export const made: WorkItem[] = [
   // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff), each figure with
   // its source there. A draft of his to rewrite. It has no Code link, by the word of the chat he keeps his projects
@@ -469,7 +469,6 @@ export const made: WorkItem[] = [
     picture: { src: '/media/work/fantasy-weapon-pack-1-card.webp', alt: 'The Starfall battle axe, the Sanctum great sword and the Primeval great sword stand on a dark stage, with the other sixteen weapons out of focus behind them.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-1-loop.mp4' },
     page: `${ALL_WORK}/fantasy-weapon-pack-1`,
     links: [],
-    subs: ['Game asset'],
   },
   // From the project's own portfolio entry (Fantasy RPG Weapon Pack 2 - Portfolio Entry.md in the portfolio folder
   // of its repository, as it came to this site on Dec 7), each figure with its source there. A draft of his to
@@ -491,7 +490,6 @@ export const made: WorkItem[] = [
     picture: { src: '/media/work/fantasy-rpg-weapon-pack-2-card.webp', alt: 'The three main weapons side by side above a mirroring floor: the Archangel scythe in pink light, the Eclipse staff in green light and the Harvest moon sabre in violet light.', focus: [0.5, 0.5], loop: '/media/work/fantasy-rpg-weapon-pack-2-loop.mp4' },
     page: `${ALL_WORK}/fantasy-rpg-weapon-pack-2`,
     links: [howMade('fantasy-rpg-weapon-pack-2')],
-    subs: ['Game asset'],
   },
 ];
 
@@ -508,83 +506,91 @@ const photography = (n: number): WorkItem[] => count(n).map((n) => standIn('phot
 // sitemap and away from search engines (standsIn in projects.ts).
 export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D print' })), ...photography(1)];
 
-// The category bar, in its order, and what stands in each category, in the order it shows. His yes of Dec 3 ("I’ll
-// go with your recommendations on those two decisions") was to the proposal of that day: the bar reads AI, Software,
-// Films in Code, 3D, Games and VR, and a project may stand in more than one category (his words, Dec 3: "I think we
-// should overlap things in the categories", and of Design System Extractor "I think that should live in multiple
-// categories"). Photography left the bar for a page of its own (src/app/photography/page.tsx).
-// Which project stands where is that proposal's. The Carcass is not named in it: it is a film drawn in code, so it
-// stands under Films in Code. Snow Globe Seasons and Galactic War came after it: the globe stands under 3D and the
-// film under Films in Code (Fable's word, Dec 4).
-// The order within a category was set when this was built (Dec 4), and is his to say: a category's first four are
-// the ones the home page shows, and no place there holds the same project under two categories, so a press changes
-// every card. The two that came after stand where this file has them among the others, which is where the page of
-// all his work has shown them: the globe first in 3D, the film after The Carcass. Kestrel is last in 3D so that
-// Fantasy Weapon Pack 1 is among the four: the pack is in no other category, and Kestrel is among Software's four
-// (Fable's word, Dec 4). Fantasy RPG Weapon Pack 2 came on Dec 7 and stands after Pack 1 and before Kestrel, so
-// the four the home page shows under 3D are as they were: which of the two packs it shows is his to say.
-// AI is first, with the four cards the home page opened on before this, in their order: the stream plans its
-// route through Work round the first category's cards (src/stream/stream.ts), so that route is as it was.
-// VR has no project yet. A category with no real project is not shown, on the home page or on the page of all his
-// work, and comes onto the bar with its first one. Nothing is filled out with stand ins.
-// subs are a category's sub categories on the page of all his work, in the order they show, each with what is
-// under it. A project may be under several. Games' three and 3D's Game asset and 3D print are the ones he named
-// (Nov 17), and the rest are the proposal's. AI and Films in Code are not divided. Which project is under which
-// sub category was set when this was built (Dec 4), and is his to say. The two Halations and Fantasy Weapon Pack 1
-// still carry a subs line of their own further up, from before the bar was divided: the page reads these lists and
-// not those.
-const BAR: { name: string; slugs: string[]; subs?: [name: string, slugs: string[]][] }[] = [
-  { name: 'AI', slugs: ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'] },
+// The bar, in his order, and what each category holds, in his order (his list of Dec 7: "The new categories, in
+// order", and "Where every project sits today"). The names are his, spelled as he wrote them, and may still
+// change: "Cinematics" stands in until he picks its name. So the site knows a category by its id and never by its
+// name: what a visitor chose is kept by it (src/components/chosen.ts), and no rule of the layout reads a name's
+// letters or its length (his words: "Don't design around exact word lengths").
+// Three kinds (his words, Dec 7):
+//   pick: Featured, "a handful of projects I hand pick". It is the one a visitor lands on, and there is no "All".
+//     The four here are his stand ins until he has picked.
+//   home: "Every project has one home category out of Software, Cinematics, Games, 3D Assets and Physical Products."
+//   across: "AI and Virtual & Augmented Reality pull from every category. One press shows every project of that
+//     kind, wherever its home is." So a project shows under its home and under each of these it belongs to.
+// There are no sub categories (his words: "No sub categories anymore").
+// A category that holds nothing is not on the bar, on the home page or on the page of all his work, and comes onto
+// it with its first project (his words: "an empty category stays off the bar until its first project lands").
+// Physical Products and Virtual & Augmented Reality hold nothing yet. Nothing is filled out with stand ins.
+// Fantasy RPG Weapon Pack 2 came on Dec 7, after his list was written, and is not in it. It stands after Pack 1
+// under 3D Assets, where it stood before: its home is his to say.
+// A category's first four are the ones the home page shows. The first on the bar must hold four: the stream plans
+// its route through Work round the cards a visitor lands on (src/stream/stream.ts).
+const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string[] }[] = [
+  { id: 'featured', name: 'Featured', kind: 'pick', slugs: ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2'] },
   {
+    id: 'software',
     name: 'Software',
-    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'design-system-extractor', 'desktop-pc-builder', 'micro-interactions-library'],
-    subs: [
-      ['Tools', ['design-system-extractor', 'hero-animation-builder', 'micro-interactions-library']],
-      ['Sites', ['modern-softworks', 'kestrel']],
-      ['Apps', ['kestrel', 'desktop-pc-builder']],
-    ],
+    kind: 'home',
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'],
   },
-  { name: 'Films in Code', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
-  {
-    name: '3D',
-    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'kestrel'],
-    subs: [
-      ['Interactive', ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'kestrel']],
-      ['Game asset', ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2']],
-      ['3D print', []],
-    ],
-  },
-  { name: 'Games', slugs: ['halation-v2', 'halation'], subs: [['Web', ['halation-v2', 'halation']], ['Unreal', []], ['Unity', []]] },
-  { name: 'VR', slugs: [] },
+  { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
+  { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
+  { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2'] },
+  { id: 'physical', name: 'Physical Products', kind: 'home', slugs: [] },
+  { id: 'ai', name: 'AI', kind: 'across', slugs: ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'] },
+  { id: 'xr', name: 'Virtual & Augmented Reality', kind: 'across', slugs: [] },
 ];
 
-// Every real project. A name on the bar that is no project's, and a project that stands in no category, stop the
-// build here: the first would be a hole in a category, and the second a project no page of the site leads to.
+// Every real project. What stops the build here: a name on the bar that is no project's, which would be a hole in
+// a category. A project named twice in one category. And a project that has no home or has two: with none, no
+// page of the site leads to it, and with two it would no longer be his list.
 const real = [...software, ...more, ...played, ...made];
 const named = (slug: string): WorkItem => {
   const item = real.find((i) => i.slug === slug);
   if (!item) throw new Error(`work.ts: the bar names "${slug}", and no project is called that`);
   return item;
 };
-const left = real.filter((item) => !BAR.some((c) => c.slugs.includes(item.slug)));
-if (left.length) throw new Error(`work.ts: in no category of the bar: ${left.map((i) => i.slug).join(', ')}`);
+for (const { id, slugs } of BAR) {
+  const twice = slugs.filter((slug, at) => slugs.indexOf(slug) !== at);
+  if (twice.length) throw new Error(`work.ts: named twice under ${id}: ${twice.join(', ')}`);
+}
+// Where a project lives: the one home category that names it.
+const homes = (slug: string) => BAR.filter((c) => c.kind === 'home' && c.slugs.includes(slug));
+const astray = real.filter((item) => homes(item.slug).length !== 1);
+if (astray.length) throw new Error(`work.ts: each project has one home category: ${astray.map((i) => `${i.slug} has ${homes(i.slug).length}`).join(', ')}`);
 
-// Everything, for the page of all his work: each category that holds a project, with all it holds. A sub category
-// shows once something is under it, and a category shows its sub categories once two of them do: one alone would
-// only say the category's own name again.
-export const catalog: WorkCategory[] = BAR.filter((c) => c.slugs.length).map(({ name, slugs, subs = [] }) => {
-  const held = subs.filter(([, under]) => under.length);
-  return {
-    name,
-    items: slugs.map((slug) => ({ ...named(slug), subs: held.filter(([, under]) => under.includes(slug)).map(([sub]) => sub) })),
-    ...(held.length > 1 ? { subs: held.map(([sub]) => sub) } : {}),
-  };
-});
+// Everything, for the page of all his work: each category that holds a project, with all it holds, in his order.
+// Its count is how many it holds. Featured has none (WorkCategory, above).
+export const catalog: WorkCategory[] = BAR.filter((c) => c.slugs.length).map(({ id, name, kind, slugs }) => ({ id, name, kind, items: slugs.map(named), ...(kind === 'pick' ? {} : { count: slugs.length }) }));
 
-// The home page: the same categories, each with its first four. A category that holds fewer leaves its last places
-// empty (Games holds two). The first must fill all four: they are the places the stream is planned round.
-export const categories: WorkCategory[] = catalog.map(({ name, items }) => ({ name, items: items.slice(0, 4) }));
-if (categories[0].items.length < 4) throw new Error(`work.ts: ${categories[0].name} is first on the bar and must hold four projects`);
+// The four places of the home page, and what a category shows there: its first four. A category that holds fewer
+// leaves its last places empty (Games holds two).
+// No place there holds the same project under two categories where that can be helped, so a press changes every
+// card. A project now shows under several by his own rule: Featured picks from every home, and AI is found in
+// every home. So a category's four are set in the order nearest to his in which no place holds what an earlier
+// category of the bar holds there: every order of the four is tried, the one with the fewest such places wins, then
+// the one that moves its projects the least, then the one that keeps his first ones first. Featured is first and
+// stands as he picked it. On the page of all his work every category is in his order (catalog, above).
+export const PLACES = 4;
+const orders = (n: number): number[][] => (n < 2 ? [[...Array(n).keys()]] : orders(n - 1).flatMap((rest) => [...Array(n).keys()].map((at) => [...rest.slice(0, at), n - 1, ...rest.slice(at)])));
+const first = (a: number[], b: number[]): number => { const at = a.findIndex((n, i) => n !== b[i]); return at < 0 ? 0 : a[at] - b[at]; };
+// Each list's first four as the home page is to place them, the lists in the bar's order.
+export function placed(lists: readonly (readonly string[])[]): string[][] {
+  const set: string[][] = [];
+  for (const slugs of lists) {
+    const four = slugs.slice(0, PLACES);
+    const cost = (order: number[]): number[] => [order.filter((from, place) => set.some((earlier) => earlier[place] === four[from])).length, order.reduce((sum, from, place) => sum + Math.abs(from - place), 0), ...order];
+    const [best] = orders(four.length).map((order) => ({ order, cost: cost(order) })).sort((a, b) => first(a.cost, b.cost));
+    set.push(best.order.map((from) => four[from]));
+  }
+  return set;
+}
+
+// The home page: the same categories, each with the four it shows there. The first must fill all four: they are
+// the places the stream is planned round.
+const fours = placed(catalog.map((c) => c.items.map((i) => i.slug)));
+export const categories: WorkCategory[] = catalog.map((category, at) => ({ ...category, items: fours[at].map(named) }));
+if (categories[0].items.length < PLACES) throw new Error(`work.ts: ${categories[0].name} is first on the bar and must hold four projects`);
 
 // Every How it’s made page on this site, by its address, each once.
 export const madePages = (): string[] => [...new Set(catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => l.label === 'How it’s made').map((l) => l.href))];

@@ -11,6 +11,7 @@ import { keptIn, keptOut } from './kept';
 import { Shell } from './Shell';
 import { MetalButton } from '../MetalButton';
 import { CARD_LOOK, PICTURE_ASPECT, WorkCard } from '../WorkCard';
+import { WorkFilter } from '../WorkFilter';
 import styles from './WorkLab.module.css';
 
 const ROWS = [0, 1];
@@ -32,7 +33,7 @@ const left = (): number => { try { return keptIn(history.state, categories); } c
 const keep = (index: number): void => {
   try {
     if (left() === index) return;
-    const state = keptOut(history.state, index ? categories[index].name : null);
+    const state = keptOut(history.state, index ? categories[index].id : null);
     if (state) history.replaceState(state, '');
   } catch { /* nothing is kept */ }
 };
@@ -56,8 +57,8 @@ const keep = (index: number): void => {
 // blanks on (BLANKS in src/config/site.ts, or ?blanks=1): off, every card shows from the start, and a card the stream
 // is not on changes with the others and is not struck.
 // The bar shows each category that holds a project, and every card is a real project (BAR in
-// src/content/work.ts). A project may stand in more than one category, and so be on the page more than once, in
-// one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
+// src/content/work.ts). A project shows under its home category, and may show under Featured, AI and Virtual &
+// Augmented Reality as well, and so be on the page more than once, in one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
 // runs by the first category's cards there, which lie hidden in those places (WorkLab.module.css).
 // The category bar's look and the button are stand ins. ?ui=0 hides the label.
 // On a page with more sections than this one (hub), it lays itself out and hands the hub its things, and the hub
@@ -117,17 +118,13 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
       )}
       <section id="work" className={styles.section} aria-labelledby="work-title">
         <h2 ref={title} id="work-title" className={styles.title}>Work</h2>
-        <div ref={bar} className={styles.bar} role="group" aria-label="Categories">
-          {categories.map((cat, index) => (
-            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}><span className={styles.word}>{cat.name}</span></button>
-          ))}
-        </div>
+        <WorkFilter ref={bar} page="home" box={styles.bar} list={categories} lit={category} pick={pick} />
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
         <div ref={grid} className={styles.grid} data-shades="" style={PACE}>
           {ROWS.map((row) => (
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (
-                <div key={cat.name} className={styles.layer} data-part="layer" data-current={index === 0}>
+                <div key={cat.id} className={styles.layer} data-part="layer" data-current={index === 0}>
                   {cat.items.slice(row * 2, row * 2 + 2).map((item, at) => (
                     <div key={item.slug} className={styles.cut} data-part="cut" data-from={at ? 'right' : 'left'}>
                       <div className={styles.back} data-part="back" style={HOLD}>
