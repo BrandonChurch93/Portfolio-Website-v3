@@ -93,6 +93,8 @@ interface Plate extends PlateEntry {
   banded: boolean;
   // Whether it is to be drawn at all. A card that is waiting behind another keeps its bake and is not lit.
   shown: boolean;
+  // It keeps the light it has: it is not lit again in a frame until that is taken back (setKept). Off unless told.
+  kept: boolean;
   // Within HANDHELD.plates of the screen, and within HANDHELD.put of it.
   inFar: boolean;
   inClose: boolean;
@@ -432,7 +434,7 @@ class PlateRenderer {
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
       visible: false, bakeGen: 0, begun: 0, sig: '', tilt: { x: 0, y: 0, gx: 0, gy: 0 }, stream: { x: 0, y: 0, z: 26, k: 0 },
       hover: { v: 0, goal: 0, pinned: false }, pointer: { x: 0, y: 0 }, hovered: '',
-      seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, away: false, inFar: false, inClose: false,
+      seed: seedOf(entry.spec), baked: 0, wipe: new Float32Array(3), burn: 0, blank: false, wiping: false, end: { x: 0, y: 0, k: 0 }, banded: false, enter: { x: 0, y: 0 }, meant: false, shown: true, kept: false, away: false, inFar: false, inClose: false,
       dark: false,
       // A browser that loses the process it draws with empties a plate's own picture as well as the context the
       // plates are lit in, and says so on the plate's canvas: once as the picture goes, and once when it has given
@@ -583,6 +585,14 @@ class PlateRenderer {
     if (this.close) this.place(p);
     // It is drawn as it now is before it is seen. Its canvas still holds what it showed when it was put away.
     if (on && p.visible && p.mask) this.draw(p, false);
+  }
+
+  // Whether a plate keeps the light it has. One that does is not lit again in a frame, whatever moves round it: a
+  // card that a band of light is taking away is told so for the time it has left (src/stream/surge.ts), so a place
+  // that shows two cards for that long lights one. What has reset its picture is still drawn, once.
+  setKept(host: Element, on: boolean): void {
+    const p = this.byHost.get(host);
+    if (p) p.kept = on;
   }
 
   // A card as it is this frame: how it is turned, in radians as its page turns it, how awake it is, and how many
@@ -1166,6 +1176,8 @@ class PlateRenderer {
     let nth = 0;
     for (const [p, r] of this.rects) {
       if (!p.shown || !this.plates.has(p)) continue;
+      // A plate that keeps its light (setKept) stands as it was last lit, and takes no turn in the sharing.
+      if (p.kept && p.sig) continue;
       if (share && p.area && p.sig && p.hover.v === 0 && p.hover.goal === 0 && !p.wiping && Math.abs(p.tilt.x) + Math.abs(p.tilt.y) < 1e-4 && (nth++ % 2 === 0) === this.odd) continue;
       this.draw(p, false, r);
     }
