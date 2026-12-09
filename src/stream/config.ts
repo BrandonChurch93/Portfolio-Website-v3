@@ -234,6 +234,26 @@ export const STREAM = {
 
   // When the category changes (surge.ts). Times are in seconds and lengths in units.
   change: {
+    // Whether a press sends a surge down the stream. Off since Dec 7 2026, as a trial: he said he no longer knew
+    // that he liked the surge going down the stream at a change of category, and that he liked the strikes. Off, a
+    // press sends nothing along the stream: every strike of the press comes at the press, in its place, and from
+    // the strike a band of light crosses each card and prints the new one (band, below). Set it to true and a
+    // change is what it was before that day, with nothing else to alter: the cards cross in place over fade, the
+    // surge runs from the bar to the meeting, and each thing it passes is struck as it passes (surge.ts).
+    surge: false as boolean,
+    // The band of light, where no surge is sent: how long from the strike until it has crossed a card, in seconds.
+    // How many times quicker it sets out than it lands, and the share of its time over which it slows to its
+    // landing pace: it keeps that pace to the far edge, so the last of its way is no crawl. Twice is a gentle
+    // start: at 3.6 times its first step on a screen that draws 60 a second was 46 px of a card 500 wide and its
+    // last 13, and two frames of its line stood apart; at twice they are 34 and 17. The share of its way after
+    // which its light dies, so that it is out as it lands and nothing is left lit. And how long after the strike
+    // it sets out. That last is one frame of a screen that draws 60 a second: no more than plates new cards are
+    // lit between two frames, so two of the four come into view a frame after the others, and with the band held
+    // for that frame all four are seen to set out together.
+    band: [0.4, 2, 0.5, 0.88, 1 / 60] as [number, number, number, number, number],
+    // How much of its light a band has on a card the stream is not on, which no strike has lit. It crosses in
+    // the same time as the others, so all four land together.
+    faint: 0.5,
     // The surge takes this long from the bar to the meeting under the button.
     length: 1.1,
     // A card's change does not stretch with the surge. Where no stream runs the old card is gone by out, dropping
@@ -265,7 +285,8 @@ export const STREAM = {
     light: 0.6,
     // The share of their shards the light contacts of a surge throw, which leaves the budget to the cards' strikes.
     loose: 0.25,
-    // How long an earlier surge takes to die when a later press cuts in.
+    // How long an earlier surge takes to die when a later press cuts in. A band of light that is still crossing
+    // when a later press comes is given this long to land, and the newest pick's band sets out as it lands.
     cut: 0.12,
     // The bar's jolt, in pixels, and how long after the last strike things are still settling.
     jolt: 5,
