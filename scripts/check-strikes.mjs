@@ -22,6 +22,9 @@
 //   the bolt strikes six landings on the home page and none on a phone or anywhere else;
 //   on the bolt a slow strike counts as the floor and throws no more than a full one did, and a full one counts
 //   and throws what it did, with what it throws leaving faster by the one number;
+//   with no surge sent a press tells all its strikes at once, as ones that yield: with the stream on both rows and
+//   the rail, every spark and shard the stream asks for itself through a press is made, at the top grade and the
+//   middle one, a strike's spark giving up its place where the pool is full;
 //   every new light is under what is drawn within half a second of the hardest strike, and a knocked card is back
 //   in less, moved by the surge alone and never for a visitor who asked for less motion;
 //   the knock is written on the page in one place, when the frame's picture has been drawn, and never as the cards
@@ -49,14 +52,14 @@ import { fileURLToPath } from 'node:url';
 // is taken away again, and the check runs those (as scripts/check-sides.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-strikes-'));
-let StreamSim, LOOSE, routes, config, routeThroughHero, routeThroughSkills, routeThroughContact, join;
+let StreamSim, LOOSE, SPARK, routes, config, routeThroughHero, routeThroughSkills, routeThroughContact, join;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   const sources = ['sim', 'route-hero', 'route-skills', 'route-contact', 'join'].map((name) => path.join(root, `src/stream/${name}.ts`));
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, ...sources], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(plain, 'check.cjs'));
-  ({ StreamSim, LOOSE_FLOATS: LOOSE } = need('./stream/sim.js'));
+  ({ StreamSim, LOOSE_FLOATS: LOOSE, SPARK_FLOATS: SPARK } = need('./stream/sim.js'));
   routes = need('./stream/route.js');
   config = need('./stream/config.js');
   ({ routeThroughHero } = need('./stream/route-hero.js'));
@@ -211,6 +214,57 @@ check(`a full strike on the bolt counts and throws what it did, and what it thro
   K.fling >= 1 && K.fling <= 1.5 && full.length === 6 && full.every(({ o, was }) => +o.hit.toFixed(4) === was.hit && o.shards === was.shards && o.sparks === was.sparks && o.forks === was.forks && Math.abs(o.speed - was.speed * K.fling) <= 0.001 * was.speed * K.fling + 1),
   few(full.map(({ o, was }) => `${said(o)} (it was ${was.hit}, ${was.shards} shards at ${was.speed})`), 6));
 
+// ---- a change of category takes nothing of the stream's own
+// With no surge sent a press tells every strike of its change at once (src/stream/surge.ts). On a window tall
+// enough for both rows and the rail that is ten strikes, and what they throw fills the pool of sparks at the top
+// grade and the middle one. The stream's own comes first: a strike told as one that yields (setEvents, in sim.ts)
+// gives the place of its spark or shard nearest its end to one of the stream's own that finds no room, and takes
+// no place itself. Here the stream stands settled on the whole of the home page's route, the press's strikes are
+// told as stream.ts tells the band's, and for three seconds every spark and shard that is asked for is counted.
+// Whose each is is seen from outside: a strike's are asked inside its burst and carry a mark, a spark's in its
+// heat and a shard's in how deep it lies, which a fine spark has from the one it came of and which nothing in a
+// step reads. At the low grade the pool is too small for the stream's own alone, press or none, so nothing is
+// said of it.
+const pressed = (grade) => {
+  const route = MADE.home(), at = new StreamSim(route, config.STREAM_BUDGET[grade], S.seed, S.sizes.facets), C = S.change ?? {}, MARK = 1e6;
+  const out = { asked: 0, short: 0, given: 0, wrong: 0, taken: 0, astray: 0 }, room = at.room, burst = at.burst, spark = at.spark, shard = at.throwShard, move = at.moveSparks;
+  if (!room) return { ...out, short: NaN };
+  let strike = false, theirs = false, moving = false, last = -1;
+  at.burst = function (...given) { strike = given.length > 2; burst.apply(this, given); strike = false; };
+  at.spark = function (x, y, vx, vy, life, heat, ...more) { theirs = strike || heat > MARK / 2; spark.call(this, x, y, vx, vy, life, heat + (strike ? MARK : 0), ...more); theirs = false; };
+  at.throwShard = function (...given) { last = -1; shard.apply(this, given); if (strike && last >= 0) this.loose[last * LOOSE + 2] += MARK; };
+  at.moveSparks = function (...given) { moving = true; move.apply(this, given); moving = false; };
+  at.room = function (what, told) {
+    const n = what ? this.looseCount : this.sparkCount, place = last = room.call(this, what, told);
+    const p = what ? this.loose : this.sparks, size = what ? LOOSE : SPARK, age = what ? 13 : 4, mark = what ? 2 : 6, left = (k) => p[k * size + age + 1] - p[k * size + age];
+    if (what ? strike : theirs) { if (place >= 0 && place < n) out.taken += 1; return place; }
+    out.asked += 1;
+    if (place < 0) out.short += 1; else if (place < n) {
+      out.given += 1;
+      // A strike's it must be, and the one of them nearest its end: looked at wherever the sparks are not half moved.
+      if (p[place * size + mark] < MARK / 2 || (!moving && Array.from({ length: n }, (_, k) => k).some((k) => p[k * size + mark] > MARK / 2 && left(k) < left(place)))) out.wrong += 1;
+    }
+    return place;
+  };
+  const first = route.branches[0], line = first.y[first.n - 1] + 400;
+  at.settle(line, 10);
+  at.setEvents([0, 1].flatMap((side) => {
+    const own = route.landings.map((L, i) => ({ L, i })).filter(({ L }) => L.side === side), lands = own.filter(({ L }) => L.kind === 'land'), stop = (kind) => own.find(({ L }) => L.kind === kind).i;
+    return [[lands[0].i, C.knock, C.loose], [lands[1].i, C.hard[0], 1], [stop('post'), C.hard[2], 1], [stop('side'), C.hard[1], 1], [stop('rail'), C.light, C.loose]].map(([i, hard, loose]) => ({ t: at.time + STEP, i, hard, loose, yields: true }));
+  }));
+  // After every step the stream's own mark beside each spark and shard in the air says what the mark from outside says.
+  for (let k = 0; k < 3 / STEP; k++) {
+    at.step(line, 0);
+    for (let j = 0; j < at.sparkCount; j++) if (!!at.told[0][j] !== at.sparks[j * SPARK + 6] > MARK / 2) out.astray += 1;
+    for (let j = 0; j < at.looseCount; j++) if (!!at.told[1][j] !== at.loose[j * LOOSE + 2] > MARK / 2) out.astray += 1;
+  }
+  return out;
+};
+const presses = ['high', 'mid'].map((grade) => ({ grade, ...pressed(grade) }));
+check("a change of category takes nothing of the stream's own: with the stream on both rows and the rail and a press's ten strikes told at once as ones that yield, every spark and shard the stream asks for itself in the three seconds after is made, at the top grade and the middle one; each that found the pool full was given the place of a strike's spark or shard, the one nearest its end; what a strike throws takes no place; after every step the stream's own marks say whose each spark and shard in the air is; and stream.ts tells the band's strikes so wherever no surge is sent",
+  presses.every((p) => p.asked > 0 && p.short === 0 && p.given > 0 && p.wrong === 0 && p.taken === 0 && p.astray === 0) && count(stream, 'loose: e.loose, yields: !S.change.surge }') === 1,
+  `${presses.map((p) => `${p.grade}: ${p.short} of the ${p.asked} it asked for not made, ${p.given} given a place in a full pool (if none, the pool was never full and this proves nothing), ${p.wrong} of those places not a strike's or not the one nearest its end, ${p.taken} places taken by what a strike threw, ${p.astray} marks astray`).join('; ')}; stream.ts tells a strike as one that yields in ${count(stream, 'loose: e.loose, yields: !S.change.surge }')} places`);
+
 // ---- every new light is gone, and a knocked card is back
 // The hardest strike is a full one on the landing the bolt strikes hardest. Each light is drawn while it is over
 // its own cut, which is written beside it in stream.ts.
@@ -235,17 +289,21 @@ check('a card the surge strikes is knocked no more than 6 units and is back with
   furthest <= 6 && furthest <= K.knock[0] + 1e-9 && K.knock[2] <= 0.3 && Math.abs(knock(K.knock[2])) < 1e-9
     && stream.includes('const d = K[0] * unit * e.hard * (v / K[1]) * Math.exp(1 - v / K[1]) * Math.min(1, (K[2] - v) / (0.2 * K[2]));') && stream.includes('if (v >= K[2]) break;')
     && stream.includes('if (there && sim && route && !still && opts.work) {') && /for \(let E = opts\.work\.swap\.strikes\(\), n = E\.length - 1; n >= 0; n--\) \{/.test(stream)
-    && count(stream, '.style.translate = ') === 2 && count(stream, 'c.turned.style.translate = ') === 2,
+    && count(stream, '.style.translate = ') === 2 && count(stream, 'c.held.style.translate = ') === 2,
   `furthest ${Number(furthest).toFixed(2)} units, back after ${K.knock?.[2]} s, written on the page in ${count(stream, '.style.translate = ')} places; or one of its lines has changed`);
 // A style written as the cards are stepped is worked out again inside the stream's frame, where each card's style is
-// read. So the knock is kept as the cards are stepped and written once the frame's picture is out.
+// read. So the knock is kept as the cards are stepped and written once the frame's picture is out. It is written
+// on what holds the card (held): with the surge sent that is the element the pointer turns, as it was, and with
+// none it is the card's holder, which a band of light cuts, so both cards of a place, the cut and the light are
+// knocked as one (src/stream/surge.ts).
 const writtenAt = stream.indexOf('    writeKnocks();\n    tell();\n  };'), platesAt = stream.indexOf('const stood = platesNow();');
 check("the knock is written on the page in one place, when the frame's picture has been drawn, and never as the cards are stepped, where their styles are read",
-  stream.includes('const writeKnocks = (): void => { for (const c of unwritten) c.turned.style.translate = c.knock; unwritten.length = 0; };')
+  stream.includes('const writeKnocks = (): void => { for (const c of unwritten) c.held.style.translate = c.knock; unwritten.length = 0; };')
     && stream.includes('if (put !== c.knock) { c.knock = put; unwritten.push(c); }') && stream.includes("if (c.knock) { c.knock = ''; unwritten.push(c); }")
     && count(stream, 'unwritten.push(c);') === 2 && count(stream, 'writeKnocks();') === 1 && count(stream, 'const stood = platesNow();') === 1
     && platesAt > 0 && platesAt < stream.indexOf('renderer.draw(f);') && stream.indexOf('renderer.draw(f);') < writtenAt
-    && stream.includes("const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.turned.style.translate = ''; } };"),
+    && stream.includes("const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.held.style.translate = ''; } };")
+    && stream.includes("held: (S.change.surge ? null : el.closest<HTMLElement>('[data-part=\"cut\"]')) ?? plate.parentElement,"),
   `the cards are stepped at ${platesAt}, the picture drawn at ${stream.indexOf('renderer.draw(f);')}, the knock written at ${writtenAt}; kept for writing in ${count(stream, 'unwritten.push(c);')} places`);
 
 // ---- what the page is told

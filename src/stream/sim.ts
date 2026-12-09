@@ -60,12 +60,20 @@ export class StreamSim {
   // Every straight solid on the page, the rails first, and each one's own directions.
   private readonly bars: Rail[];
   private readonly frames: ReturnType<typeof railFrame>[];
-  private events: { t: number; i: number; hard: number; loose: number }[] = [];
+  private events: { t: number; i: number; hard: number; loose: number; yields?: boolean }[] = [];
   private fronts: SimFront[] = [];
   // When a front last fused with each side's leading end, and when the two sides' fronts last met.
   readonly endAt = [-100, -100];
   metAt = -100;
   private next = 0;
+  // Which sparks ([0]) and which shards ([1]) in the air a strike that yields threw (setEvents): a mark beside
+  // each, moved as it is moved, and a fine spark has its parent's. Whether such a strike is throwing now, and
+  // until when what one threw can still be in the air.
+  private readonly told: [Uint8Array, Uint8Array];
+  private telling = 0;
+  private toldUntil = -100;
+  // While the sparks are moved, those from the first of these up to the second are not in their places.
+  private readonly unplaced = [0, 0];
   // Says where along a side nothing is thrown: a stretch the stream runs unseen, where sparks would show it.
   mute: ((side: number, s: number) => boolean) | null = null;
 
@@ -74,6 +82,7 @@ export class StreamSim {
     this.sparks = new Float32Array(budget.sparks * SPARK);
     this.loose = new Float32Array(budget.loose * LOOSE);
     this.looseSeed = new Float32Array(budget.loose);
+    this.told = [new Uint8Array(budget.sparks), new Uint8Array(budget.loose)];
     this.maxForks = 40 + 4 * Math.max(0, landings - 2);
     this.forks = new Float32Array(this.maxForks * FORK);
     this.hitAt = new Float64Array(landings).fill(-100);
@@ -233,7 +242,11 @@ export class StreamSim {
     // Strikes that were set for a time: the stream is already lying on the thing, and something has struck it again.
     for (; this.next < this.events.length && this.events[this.next].t <= this.time; this.next++) {
       const e = this.events[this.next], L = this.route.landings[e.i];
-      if (L && this.head[L.side] >= L.s) this.burst(e.i, e.hard, e.loose);
+      if (!L || this.head[L.side] < L.s) continue;
+      // What a strike that yields throws is marked as its own, and lives no longer than a shard does.
+      if (e.yields) { this.telling = 1; this.toldUntil = this.time + S.loose.life[1]; }
+      this.burst(e.i, e.hard, e.loose);
+      this.telling = 0;
     }
     for (let n = 0; n < this.fronts.length; n++) {
       const f = this.fronts[n], e = this.time - f.t0;
@@ -294,8 +307,9 @@ export class StreamSim {
     this.hit[i] = (0.4 + 0.6 * hard) * L.force;
   }
 
-  // Strikes to come, each at a time, on a landing, so hard. Those already past are not struck again.
-  setEvents(events: { t: number; i: number; hard: number; loose: number }[]): void {
+  // Strikes to come, each at a time, on a landing, so hard. Those already past are not struck again. One that
+  // yields gives up what it threw to the stream's own where a pool is full (room).
+  setEvents(events: { t: number; i: number; hard: number; loose: number; yields?: boolean }[]): void {
     this.events = events;
     this.next = events.findIndex((e) => e.t > this.time);
     if (this.next < 0) this.next = events.length;
@@ -333,10 +347,30 @@ export class StreamSim {
     this.fork(tmp[0], tmp[1], angle, reach, A.life[0] + (A.life[1] - A.life[0]) * r(3), r(4) * 1000, 0.55 + 0.45 * r(5));
   }
 
-  private spark(x: number, y: number, vx: number, vy: number, life: number, heat: number, kind: number): void {
-    if (this.sparkCount >= this.budget.sparks) return;
-    const o = this.sparkCount++ * SPARK;
-    this.sparks.set([x, y, vx, vy, 0, life, heat, kind], o);
+  // Where the next spark (what 0) or shard (what 1) is put, or -1 for nowhere. A pool with room gives its next
+  // place. A full one gives none, as it always did, but for this: while something a strike that yields threw
+  // is in the air, the stream's own takes the place of that strike's spark or shard nearest its end. So a
+  // change of category takes nothing of the stream's own from it, however much it throws.
+  private room(what: number, told: number): number {
+    const p = what ? this.loose : this.sparks, size = what ? LOOSE : SPARK, age = what ? 13 : 4, marks = this.told[what];
+    const count = what ? this.looseCount : this.sparkCount;
+    let at = count;
+    if (count < (what ? this.budget.loose : this.budget.sparks)) { if (what) this.looseCount++; else this.sparkCount++; } else {
+      at = -1;
+      if (told || this.time > this.toldUntil) return at;
+      for (let k = 0, least = Infinity; k < count; k++) {
+        if (!marks[k] || (!what && k >= this.unplaced[0] && k < this.unplaced[1])) continue;
+        const left = p[k * size + age + 1] - p[k * size + age];
+        if (left < least) { least = left; at = k; }
+      }
+    }
+    if (at >= 0) marks[at] = told;
+    return at;
+  }
+
+  private spark(x: number, y: number, vx: number, vy: number, life: number, heat: number, kind: number, told = this.telling): void {
+    const at = this.room(0, told);
+    if (at >= 0) this.sparks.set([x, y, vx, vy, 0, life, heat, kind], at * SPARK);
   }
 
   private headSpark(b: number, k: number): void {
@@ -381,7 +415,8 @@ export class StreamSim {
   }
 
   private throwShard(i: number, k: number, hard: number, carried = 0, fling = 1): void {
-    if (this.looseCount >= this.budget.loose) return;
+    const at = this.room(1, this.telling);
+    if (at < 0) return;
     const u = this.route.unit, L = this.route.landings[i], r = (j: number) => this.rnd(emitter(i, SHARDS), k, j);
     const way = L.out === 0 ? (r(0) < 0.5 ? -1 : 1) : (r(0) < 0.8 ? 1 : -1) * L.out;
     const clear = r(1) < S.shards.clear;
@@ -390,7 +425,7 @@ export class StreamSim {
     const lean = L.face + way * (0.12 + 1.0 * r(3));
     const v = (170 + 450 * r(4) * (0.4 + 0.6 * r(5))) * u * (0.45 + 0.5 * Math.min(1, hard)) * fling;
     const vx = Math.cos(lean) * v, vy = Math.sin(lean) * v;
-    const o = this.looseCount * LOOSE;
+    const o = at * LOOSE;
     const q = [r(6) - 0.5, r(7) - 0.5, r(8) - 0.5, r(9) - 0.5], ql = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
     const spin = 3 + 9 * r(10);
     const w = [r(11) - 0.5, r(12) - 0.5, r(13) - 0.5], wl = Math.hypot(w[0], w[1], w[2]) || 1;
@@ -402,7 +437,7 @@ export class StreamSim {
       // A landing that lets its shards fall less far than the route does is taken as that much higher than it is.
       L.fall === undefined ? tmp[1] : tmp[1] - (this.route.fall - L.fall),
     ], o);
-    this.looseSeed[this.looseCount++] = r(19);
+    this.looseSeed[at] = r(19);
   }
 
   // While a landing is not being struck it throws a single shard now and then, at uneven gaps, never a steady flow.
@@ -479,19 +514,22 @@ export class StreamSim {
       if (kind === 0 && age > life * 0.5 && hash(Math.round(life * 1e6), 11, this.seed) < K.fork) {
         kind = 2;
         const v = Math.hypot(vx, vy), a = Math.atan2(vy, vx);
+        this.unplaced[0] = n; this.unplaced[1] = i + 1;
         for (let k = 0; k < 3; k++) {
           const h = hash(k, Math.round(life * 1e5), i);
           const fa = a + (h - 0.5) * 1.9, fv = v * (0.5 + 0.7 * hash(k + 5, Math.round(life * 1e5), i));
-          this.spark(x, y, Math.cos(fa) * fv, Math.sin(fa) * fv, 0.1 + 0.2 * h, p[o + 6] * 0.9, 1);
+          this.spark(x, y, Math.cos(fa) * fv, Math.sin(fa) * fv, 0.1 + 0.2 * h, p[o + 6] * 0.9, 1, this.told[0][i]);
         }
         age = Math.max(age, life - 0.07);
       }
+      this.told[0][n] = this.told[0][i];
       const w = n++ * SPARK;
       p[w] = x; p[w + 1] = y; p[w + 2] = vx; p[w + 3] = vy; p[w + 4] = age; p[w + 5] = life; p[w + 6] = p[o + 6]; p[w + 7] = kind;
     }
     // Sparks born of a burst this step were added past the live ones: close the gap.
-    for (let i = live; i < this.sparkCount; i++) { p.copyWithin(n * SPARK, i * SPARK, (i + 1) * SPARK); n++; }
+    for (let i = live; i < this.sparkCount; i++) { p.copyWithin(n * SPARK, i * SPARK, (i + 1) * SPARK); this.told[0][n++] = this.told[0][i]; }
     this.sparkCount = n;
+    this.unplaced[0] = this.unplaced[1] = 0;
   }
 
   private moveLoose(dt: number): void {
@@ -604,6 +642,7 @@ export class StreamSim {
       p[w] = x; p[w + 1] = y; p[w + 2] = p[o + 2] + p[o + 5] * dt; p[w + 3] = vx; p[w + 4] = vy; p[w + 5] = p[o + 5] * Math.exp(-1.2 * dt);
       p[w + 6] = qx; p[w + 7] = qy; p[w + 8] = qz; p[w + 9] = qw; p[w + 10] = wx; p[w + 11] = wy; p[w + 12] = wz;
       p[w + 13] = age; p[w + 14] = life; p[w + 15] = p[o + 15]; p[w + 16] = p[o + 16]; p[w + 17] = p[o + 17];
+      this.told[1][n] = this.told[1][i];
       this.looseSeed[n++] = this.looseSeed[i];
     }
     this.looseCount = n;
