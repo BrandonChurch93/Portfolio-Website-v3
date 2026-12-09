@@ -1,0 +1,169 @@
+/* The place Skills' desk stands in (Room.tsx, src/config/room.ts). Nothing here takes the pointer.
+   The block lies in Skills' own section, under the desk's picture (1) and the stream's drawing (3), from the
+   room's top to its foot, and is as wide as the window. It cuts what is in it to itself, so the browser knows
+   where the sheets that move can be: without that it takes a moving picture to be anywhere on the page, and keeps
+   what the page draws after it as pictures of their own (Walls.module.css). It ends above the rows, so nothing of
+   the page lies over it but the desk and the stream, which are pictures of their own already.
+   How clear the whole block is, is the stage's to say (src/skills/stage.ts): nothing of it is seen until the
+   stream nears the desk, it is dim while the desk is dark, and it is whole when the desk is lit. One group and
+   not a shade over it: a shade would be one more picture for the browser to keep. */
+.room {
+  position: absolute;
+  z-index: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  display: none;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  /* Never the box a browser holds the page to when the layout changes: two of its sheets move as the page scrolls
+     (Hung.module.css says what Firefox does then). */
+  overflow-anchor: none;
+}
+
+/* A window wide enough for the desk. A narrower one has no room. */
+@media (min-width: 1100px) {
+  .room {
+    display: block;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no live desk and is given no room: Room.tsx builds none
+   there and asks for none of its pictures. This keeps it out of such a page should the mark ever come after it
+   was built. */
+:global(html[data-plain]) .room {
+  display: none;
+}
+
+/* The picture's own top left corner: every sheet is laid from it, in the board's units (Room.tsx writes where). */
+.corner {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.room picture,
+.room img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sheet {
+  position: absolute;
+}
+
+/* The stream's light on the slab it comes down onto: the same stone, lit, over the stone itself. The stage says
+   whether the stream's end is there (--land on the block, 0 or 1, src/skills/stage.ts), and the light comes and
+   goes over --land-ease (LAND in src/config/room.ts) on the site's own curve. It is eased by the browser, so
+   nothing is written for it as it changes. */
+.land {
+  opacity: var(--land, 0);
+  transition: opacity var(--land-ease) var(--ease-settle);
+}
+
+/* The stone's grain (GRAIN in src/config/room.ts). It is a box only where a wide screen has two device pixels and
+   more to a pixel, which is where the picture is drawn at well over its own size: everywhere else it is no box at
+   all. There it is dark specks, made from the numbers written here: fine noise, of which the darker half is kept
+   as black that is nearly clear. No file is asked for. It lies over the stone that stands with the page and under
+   the sheet that ends the room, cut to the stone's own outline (Room.tsx writes where), and it is still: nothing
+   moves it, eases it or works it out again as the page scrolls. */
+.grain {
+  display: none;
+}
+
+@media (min-width: 1900px) and (min-resolution: 2dppx), (min-width: 1900px) and (-webkit-min-device-pixel-ratio: 2) {
+  .grain {
+    display: block;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 -0.27'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+}
+
+/* The arrival. Nothing of the room is drawn until every sheet is read into memory (data-arrived, Room.tsx): so
+   none comes in before another and none comes in part drawn. Then all of it comes in as one, by how clear it is,
+   over --arrive (ARRIVE in src/config/room.ts, which Room.tsx writes on the block) on the site's own curve. That
+   is nearly always while the block itself is still clear, long before the stream reaches the desk, and nothing
+   of it is seen: it is for a room whose pictures are read only after that. It is a change that is eased and not
+   a fade that is played: it comes once, when the mark comes (Walls.module.css).
+   The room is never seen before the desk. The stage marks the block when the desk has drawn its first frame
+   (--desk, 0 or 1, src/skills/stage.ts): until then, and whenever the desk is taken down, every sheet is clear,
+   whatever the stage says of the block. That change is eased the same way, by the browser, so nothing is written
+   for it as it changes. */
+.corner {
+  opacity: var(--desk, 0);
+  transition: opacity var(--arrive) var(--ease-settle);
+}
+
+.room:not([data-arrived]) .corner {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Where a sheet that slides rests: the picture's own box, which is the box its pass is measured by and the one
+   that is marked while it is near. */
+.rest {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* What moves: the sheet. Not shown, and no picture the browser keeps, until the room is within reach of the
+   window (data-near, passing.ts). */
+.moved {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.rest[data-near] > .moved {
+  visibility: inherit;
+}
+
+/* Passed at its depth's pace. A sheet is where the picture has it when the picture's middle is in the middle of
+   the screen, and it loses `--lag` of the way the page goes all the way through its pass, which runs from three
+   tenths of a screen before the picture's box comes in to three tenths after it has gone. The picture is about as
+   tall as the screen, so each end of the pass is half its own height and 80vh away, where a small piece's is
+   80vh (Walls.module.css). Where the browser cannot tie a movement to the scroll a listener writes `--pass`
+   (passing.ts), which is the 80vh part of the same sum, and `--gain` makes it the whole of it; the block carries
+   the listener's mark. */
+@supports (animation-timeline: view(block -20%)) {
+  .rest[data-near] > .moved {
+    animation: room-pass linear both;
+    animation-timeline: view(block -30%);
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes room-pass {
+    from {
+      translate: 0 calc(var(--lag) * (50% + 80vh));
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * (-50% - 80vh));
+    }
+  }
+}
+
+.room[data-passing] .moved {
+  animation: none;
+}
+
+.room[data-passing] .rest[data-near] > .moved {
+  translate: 0 calc(var(--pass, 0px) * var(--gain, 1));
+  will-change: translate;
+}
+
+/* With reduced motion nothing slides, nothing is watched for and nothing is eased: every sheet stands where the
+   picture has it. */
+@media (prefers-reduced-motion: reduce) {
+  .room .rest > .moved {
+    animation: none;
+    visibility: inherit;
+  }
+
+  .corner,
+  .land {
+    transition: none;
+  }
+}
