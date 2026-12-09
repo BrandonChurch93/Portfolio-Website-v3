@@ -722,3 +722,14 @@
     clip-path: polygon(0 -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) -1px, calc(50% - 437 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) 2px, calc(50% - 123 * min(calc(min(100vw, 2400px) / 1460), max(calc(1rem * 1100 / 23360), calc((100vh - 7.5rem - 9px) / 705)))) -1px, 100% -1px, 100% 2px, 0 2px);
   }
 }
+
+/* Where the far side of Contact stands (src/components/Cliff.tsx) the pad is higher and its stone is nowhere near
+   the rule. The rule passes behind the fall of the rock the pad stands on, and comes out from behind the last
+   loose rock at the fall's right: the rule and the cursor's light on it are cut from their left end to there.
+   Cliff.tsx marks the foot (data-shelf) while that rock is shown and writes how far the cut reaches (--shelf, in
+   px from the foot's left edge) when it measures where the rock stands, and at no other time: nothing is worked
+   out again as the lamp moves. The foot is not marked data-stone then (src/components/lab/ContactLab.tsx). */
+.foot[data-here='home'][data-shelf]::before,
+.foot[data-here='home'][data-shelf] .cut {
+  clip-path: inset(-1px 0 -1px var(--shelf, 0px));
+}

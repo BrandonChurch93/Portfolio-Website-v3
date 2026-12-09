@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BOARD } from '../../hero/board';
-import { createHub, type Hub } from '../../whole/hub';
+import { createHub, type Whole } from '../../whole/hub';
 import { Hung } from '../Hung';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
@@ -23,7 +23,7 @@ export function WholeLab() {
   const page = useRef<HTMLElement>(null);
   // Made with the page and not after it, so the sections are in the page's own HTML: made in an effect, the page
   // was sent with no words in it at all.
-  const [hub] = useState<Hub>(() => createHub(() => page.current, () => ({ hero: matchMedia(`(min-width: ${BOARD.least}px)`).matches })));
+  const [hub] = useState<Whole>(() => createHub(() => page.current, () => ({ hero: matchMedia(`(min-width: ${BOARD.least}px)`).matches })));
   const [ui, setUi] = useState(true);
   const at = useCallback(() => page.current, []);
 
@@ -54,7 +54,7 @@ export function WholeLab() {
       {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
       <Hung page={at} part="back" />
       {/* The rock at Work's sides (src/components/Walls.tsx): before the sections, so its deep wall lies under them. */}
-      <Walls page={at} />
+      <Walls page={at} told={hub.told()} />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />

@@ -1,17 +1,18 @@
 /* The rock at Work's sides (Walls.tsx, src/config/walls.ts). Nothing here takes the pointer.
    The block has no level of its own and no height. So the deep wall is painted with the page's own ground, before
    the page's sections, and is no picture the browser keeps by itself: once it has arrived its level is the
-   ground's own (0). The near wall's box lies where the hung pieces lie (Hung.module.css), over the page and under
+   ground's own (0). The near pile's box lies where the hung pieces lie (Hung.module.css), over the page and under
    the stream's drawing (3), so no wall can stand between the stream and the eye. A wall that moves is a picture
    the browser keeps by itself, and whatever of the page is drawn over such a picture has to be kept by itself
-   too: so nothing of the page is drawn over a wall, and a wall stands only where the page is empty. */
+   too: so nothing of the page is drawn over a wall, and a wall stands only where the page is empty. The deep
+   wall's lit copy lies between the two (1), over the page's sections and under the near pile. */
 .walls {
   position: absolute;
   inset: 0 0 auto;
   height: 0;
   display: none;
   pointer-events: none;
-  /* Never the box a browser holds the page to when the layout changes: the near wall moves as the page scrolls
+  /* Never the box a browser holds the page to when the layout changes: the near pile moves as the page scrolls
      (Hung.module.css says what Firefox does then). */
   overflow-anchor: none;
 }
@@ -31,15 +32,16 @@
 }
 
 /* Where a wall stands is measured from its stone and written on the block by Walls.tsx, in px on whole pixels of
-   the screen: --top and --tall, the wall from its upper end to its lower; --wide, as much of its width as the
-   window is given; --in-left and --in-right, how far its inner edge stands from the page's own edge; --sweep, the
-   room the near wall's pass takes above and below. The wall at the right is the same picture turned half round,
-   so the two are not the same rock mirrored. */
+   the screen. The deep wall: --top and --tall, from its upper end to its lower; --wide, as much of its width as
+   the window is given; --in-left and --in-right, how far its reach stands from the page's own edge; --past, how
+   far past the reach it comes in. Its lit copy: --lit-wide and --lit-tall, measured from the deep wall's inner
+   side and from its lower end. The near pile: --near-top and --near-tall; --near-wide, as much of its width as
+   the window is given; --near-left and --near-right, how far its inner edge stands from the page's own edge;
+   --reg and --sweep, of its pass. The right side is the left's mirrored, all of it: so the two piers are a pair. */
 .deep,
+.lit,
 .side {
   position: absolute;
-  top: var(--top);
-  height: var(--tall);
 }
 
 .walls picture,
@@ -50,10 +52,12 @@
 }
 
 /* The deep wall: part of the page's own ground, at the ground's own level. It is never moved, so the browser keeps
-   no picture for it once it has arrived. */
+   no picture for it once it has arrived. It comes in past its reach, round its stone. */
 .deep {
   z-index: 0;
-  width: var(--wide);
+  top: var(--top);
+  width: calc(var(--wide) + var(--past));
+  height: var(--tall);
 }
 
 .deep[data-side='left'] {
@@ -62,15 +66,45 @@
 
 .deep[data-side='right'] {
   right: calc(var(--in-right) - var(--wide));
-  rotate: 180deg;
+  scale: -1 1;
+}
+
+/* The deep wall's lit copy: the picture's own light on the same stone, a picture of its own laid on the deep
+   wall's and standing with the page as it does. It is never moved. It is clear while the stream is away. While
+   the stream stands on the stones the block is marked data-light='on' and the copy is part clear, at the hold
+   (--hold, LIGHT.hold in src/config/walls.ts, which Walls.tsx writes on the block), and still. Walls.tsx fades it
+   as the light comes, as it goes and at a strike, and for as long as it fades it is a picture the browser keeps
+   by itself: whatever of the page is drawn over such a picture is kept by itself too. So its level is over the
+   page's sections and under the near pile: it stands only where the page is empty and is clear where its stone
+   stands, so it covers nothing. */
+.lit {
+  z-index: 1;
+  top: calc(var(--top) + var(--tall) - var(--lit-tall));
+  width: var(--lit-wide);
+  height: var(--lit-tall);
+  opacity: 0;
+}
+
+.lit[data-side='left'] {
+  left: calc(var(--in-left) + var(--past) - var(--lit-wide));
+}
+
+.lit[data-side='right'] {
+  right: calc(var(--in-right) + var(--past) - var(--lit-wide));
+  scale: -1 1;
+}
+
+.walls[data-light='on'] .lit {
+  opacity: var(--hold);
 }
 
 /* The arrival. As they are built the walls are clear and nothing of them is drawn: the block is marked
-   data-arrived (Walls.tsx) only when the deep and the near picture are both read into memory, on both sides. So
-   no wall comes in before the other and none comes in part drawn. Then all of it comes in as one, by how clear
-   it is and by nothing else, over --arrive (ARRIVE in src/config/walls.ts, which Walls.tsx writes on the block)
-   on the site's own curve. It is a change that is eased and not a fade that is played: it comes once, when the
-   mark comes, and cannot come again while the walls stand. When it is over a wall is as it is at rest. */
+   data-arrived (Walls.tsx) only when every picture of theirs is read into memory, on both sides. So no wall comes
+   in before the other and none comes in part drawn. Then all of it comes in as one, by how clear it is and by
+   nothing else, over --arrive (ARRIVE in src/config/walls.ts, which Walls.tsx writes on the block) on the site's
+   own curve. It is a change that is eased and not a fade that is played: it comes once, when the mark comes, and
+   cannot come again while the walls stand. When it is over a wall is as it is at rest. Where the stream stands on
+   the stones as the walls come in, Walls.tsx brings the lit copy in with them over the same time. */
 .side {
   transition: opacity var(--arrive) var(--ease-settle);
 }
@@ -78,10 +112,10 @@
 /* For as long as it comes in, the deep wall is a picture the browser keeps by itself, and whatever of the page is
    drawn over such a picture is kept by itself too. Under the page's sections that was the sections, as one
    picture as tall as the page (measured on Dec 7 in a window 1100 px wide: 1100 by 6145 px, for as long as the
-   walls came in). So until it has come in the deep wall lies over the sections, under the near wall and the hung
-   pieces: it stands only where the page is empty and its picture is clear where its stone stands, so it covers
-   nothing. It gives the level up when --arrive is over and no sooner, by a change that takes no time and waits
-   that long: then it is the page's ground again, and no picture of its own. */
+   walls came in). So until it has come in the deep wall lies over the sections, under its lit copy, the near
+   pile and the hung pieces: it stands only where the page is empty and its picture is clear where its stone
+   stands, so it covers nothing. It gives the level up when --arrive is over and no sooner, by a change that takes
+   no time and waits that long: then it is the page's ground again, and no picture of its own. */
 .deep {
   transition: opacity var(--arrive) var(--ease-settle), z-index 0s linear var(--arrive);
 }
@@ -96,41 +130,44 @@
 }
 
 .walls:not([data-arrived]) .deep,
+.walls:not([data-arrived]) .lit,
 .walls:not([data-arrived]) .rest > .moved {
   visibility: hidden;
 }
 
-/* The near wall. Its side's box is all the room it is ever in: its place at rest and, above and below, as far as
+/* The near pile. Its side's box is all the room it is ever in: its place at rest and, above and below, as far as
    its pass takes it (--sweep, which Walls.tsx writes with the other lengths: the same sum as the pass's two ends,
-   on whole pixels of the screen, so the wall at rest stands on whole pixels too). The box cuts what is in it to
+   on whole pixels of the screen, so the pile at rest stands on whole pixels too). The box cuts what is in it to
    itself, so the browser knows where the moving picture can be. Without that it takes a moving picture to be
    anywhere on the page, and keeps what the page draws after it as pictures of their own, wherever they stand: the
-   first screen's words among them. None of the three boxes has anything of its own to show. */
+   first screen's words among them. None of the three boxes has anything of its own to show. The side's box ends
+   at the page's own edge: what a window has no room for is out past it and is not kept. */
 .side {
   z-index: 2;
-  top: calc(var(--top) - var(--sweep));
-  height: calc(var(--tall) + 2 * var(--sweep));
+  top: calc(var(--near-top) - var(--sweep));
+  height: calc(var(--near-tall) + 2 * var(--sweep));
   overflow: clip;
   visibility: hidden;
 }
 
 .side[data-side='left'] {
-  left: max(0px, calc(var(--in-left) - var(--wide)));
-  width: calc(var(--in-left) - max(0px, calc(var(--in-left) - var(--wide))));
+  left: max(0px, calc(var(--near-left) - var(--near-wide)));
+  width: calc(var(--near-left) - max(0px, calc(var(--near-left) - var(--near-wide))));
 }
 
 .side[data-side='right'] {
-  right: max(0px, calc(var(--in-right) - var(--wide)));
-  width: calc(var(--in-right) - max(0px, calc(var(--in-right) - var(--wide))));
+  right: max(0px, calc(var(--near-right) - var(--near-wide)));
+  width: calc(var(--near-right) - max(0px, calc(var(--near-right) - var(--near-wide))));
 }
 
-/* Where the wall rests: the box the pass is measured by, and the one that is marked while the wall is near. */
+/* Where the pile rests, which is where the picture has it against the pier: the box the pass is measured by, and
+   the one that is marked while the pile is near. */
 .rest {
   position: absolute;
   inset: var(--sweep) 0;
 }
 
-/* What moves: the wall and its lit copy, as one. Not shown, and no picture the browser keeps, until the wall is
+/* What moves: the pile's two pictures, as one. Not shown, and no picture the browser keeps, until the pile is
    within reach of the window (data-near, passing.ts). */
 .moved {
   position: absolute;
@@ -139,35 +176,40 @@
 }
 
 .side[data-side='right'] .moved {
-  rotate: 180deg;
+  scale: -1 1;
 }
 
 .rest[data-near] > .moved {
   visibility: visible;
 }
 
-/* The wall's inner edge is the box's, and what the window has no room for is out past the box's other side. */
-.rock,
-.lit {
+/* The pile's inner edge is the box's, and what the window has no room for is out past the box's other side. */
+.rock {
   position: absolute;
   top: 0;
   right: 0;
-  width: var(--wide);
+  width: var(--near-wide);
   height: 100%;
 }
 
-/* The lit copy is clear until the stream strikes on its side. Walls.tsx then plays one fade of it, from lit to
-   clear, and it is clear again when the fade ends. Nothing else makes it seen. */
-.lit {
-  opacity: 0;
+/* The pile has two pictures and shows one: its dark one while the stream is away, and its lit one, which is cut
+   with the light it has at the hold, for as long as the block is marked data-light. Neither has a filter then.
+   Walls.tsx plays a filter on the two as one (on .moved, the picture the browser already keeps) only while the
+   light changes: it takes the lit picture down to the dark one's look and up to the peak's, so one picture takes
+   the other's place unseen. */
+.walls:not([data-light]) .rock[data-lit],
+.walls[data-light] .rock:not([data-lit]) {
+  visibility: hidden;
 }
 
-/* Passed at the near depth's pace. The wall is where it rests when its middle is in the middle of the screen,
-   and it gains `--lag` of the way the page goes all the way through its pass, which runs from three tenths of a
-   screen before its box comes in to three tenths after it has gone. A wall is taller than the screen, so each end
-   of the pass is half its own height and 80vh away, where a small piece's is 80vh. Where the browser cannot tie a
-   movement to the scroll a listener writes `--pass` (passing.ts), which is the 80vh part of the same sum, and
-   `--gain` makes it the whole of it; the block carries the listener's mark. */
+/* Passed at the near depth's pace. The pile gains `--lag` of the way the page goes all the way through its pass,
+   which runs from three tenths of a screen before its box comes in to three tenths after it has gone. A pile is
+   as tall as a small screen, so each end of the pass is half its own height and 80vh away, where a small piece's
+   is 80vh. A piece so passed is where it rests when its middle is in the middle of the screen: `--reg` puts all
+   of the pass lower, so the pile is where it rests, as the picture has it against the pier, when the lit copy's
+   upper end is at the top of the window. Where the browser cannot tie a movement to the scroll a listener writes
+   `--pass` (passing.ts), which is the 80vh part of the same sum, and `--gain` makes it the whole of it; the block
+   carries the listener's mark. */
 @supports (animation-timeline: view(block -20%)) {
   .rest[data-near] > .moved {
     animation: wall-pass linear both;
@@ -177,11 +219,11 @@
 
   @keyframes wall-pass {
     from {
-      translate: 0 calc(var(--lag) * (50% + 80vh));
+      translate: 0 calc(var(--lag) * (50% + 80vh) + var(--reg));
     }
 
     to {
-      translate: 0 calc(var(--lag) * (-50% - 80vh));
+      translate: 0 calc(var(--lag) * (-50% - 80vh) + var(--reg));
     }
   }
 }
@@ -191,12 +233,12 @@
 }
 
 .walls[data-passing] .rest[data-near] > .moved {
-  translate: 0 calc(var(--pass, 0px) * var(--gain, 1));
+  translate: 0 calc(var(--pass, 0px) * var(--gain, 1) + var(--reg));
   will-change: translate;
 }
 
-/* In a window too tall for the notch to clear the stone all the way (HOLDS in src/config/walls.ts) the near wall
-   is not moved and nothing is watched for: it stands where it rests. */
+/* In a window so tall that the pile's foot would hang in sight under the deep wall's (HOLDS in
+   src/config/walls.ts) the pile is not moved and nothing is watched for: it stands where it rests. */
 .walls[data-still] .moved {
   animation: none;
   translate: none;
@@ -204,9 +246,9 @@
   visibility: visible;
 }
 
-/* With reduced motion nothing slides, nothing is watched for, nothing lights and nothing fades in: both walls are
-   there at once when their pictures are read, where they rest, the deep wall at the ground's level at once, and
-   Walls.tsx builds no lit copy. */
+/* With reduced motion nothing slides, nothing is watched for, nothing fades and nothing comes in by degrees: the
+   walls are there at once when their pictures are read, lit (Walls.tsx marks the block data-light='on' as it is
+   built and never again), the near pile where it rests and the deep wall at the ground's level at once. */
 @media (prefers-reduced-motion: reduce) {
   .walls .rest > .moved {
     animation: none;
@@ -216,9 +258,5 @@
   .deep,
   .side {
     transition: none;
-  }
-
-  .lit {
-    display: none;
   }
 }

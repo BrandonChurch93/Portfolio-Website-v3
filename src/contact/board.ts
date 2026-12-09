@@ -40,6 +40,15 @@ export const seatOn = (tall: number): number => Math.max(CONTACT.low, Math.min(C
 // Where the pad's host stands: as wide as the pad draws itself, with the stone's middle where the board has it.
 export const PAD = { l: CONTACT.pad.x - HOST.wide / 2, w: HOST.wide, b: CONTACT.pad.y + HOST.up } as const;
 
+// Where the far side stands (src/config/cliff.ts: the home page's wide board, for a computer with a fine pointer)
+// the pad stands on a shelf of rock that falls away under it, and the fall has to be seen over the foot of the
+// page. So the pad is drawn there at `scale` of its size and its stone's middle stands at `y`, higher up the board:
+// the shelf's lip comes 113 units over the foot of the section. Nothing else on the board moves. The host is
+// narrower by the same share and its foot is higher; `trim` is how much higher, which the host is shorter by, so
+// its top is where it was and the rocket climbs as far as it did before it is out of its picture.
+export const FAR = { scale: 0.75, y: 628 } as const;
+export const PAD_FAR = { l: CONTACT.pad.x - (HOST.wide * FAR.scale) / 2, w: HOST.wide * FAR.scale, b: FAR.y + HOST.up * FAR.scale, trim: PAD.b - (FAR.y + HOST.up * FAR.scale) } as const;
+
 // A point of the pad, in its own units (src/pieces/pad/layout.ts), as a place on the board. The pad is looked at
 // from so far away that this holds to within a unit or two.
 export const onBoard = (x: number, y: number, z: number): [number, number] => [CONTACT.pad.x + x, CONTACT.pad.y + z * FLAT - y * Math.cos(VIEW.el * D2R)];
