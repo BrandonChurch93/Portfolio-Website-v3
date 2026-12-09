@@ -20,7 +20,10 @@
   background: none;
 }
 
-.page[data-room] > :not(canvas) {
+/* Every part of the page stands over the room. The bar is named with them: what holds it is no box under 1600 px
+   wide (.side, below), and there it is the bar that is the page's part. */
+.page[data-room] > :not(canvas),
+.page[data-room] .bar {
   position: relative;
   z-index: 1;
 }
@@ -44,8 +47,8 @@
 }
 
 /* The head is kept short (the visual audit's 51): with the air it first had, the first card began past the middle
-   of a laptop's screen and no card was whole on it. The four spaces down to the cards are the ones that closed
-   up: over the title, over the bar, over the sub categories and over the cards. No size changed. */
+   of a laptop's screen and no card was whole on it. The spaces down to the cards are the ones that closed up:
+   over the title, over the bar and over the cards. No size changed. */
 .head {
   display: grid;
   justify-items: center;
@@ -77,12 +80,12 @@
   color: var(--text-2);
 }
 
-/* One row of names, however many categories show: each takes the room its letters need and an even share of what
-   the bar has left. */
+/* The bar of categories is the Work filter (WorkFilter.tsx), and what stands in it is that part's own
+   (WorkFilter.module.css). Its box is set here: how wide it is, where it stands, its rim, its ground and its
+   shadow. Under 700 px wide it is as wide as the page's column, which is narrower than the 42rem it stops at. From
+   there it holds the filter's keys in two courses and may be 50rem wide, as on the sheet he said yes to on Dec 8
+   (800 px in a window 1280 wide). From 1600 it is a column beside the cards (further down). */
 .bar {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: auto;
   width: min(var(--grid), 42rem);
   min-height: 3.5rem;
   margin-top: clamp(1.5rem, 3vw, 2rem);
@@ -92,177 +95,16 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--copper-light) 22%, transparent), 0 1.2rem 2.4rem -1.4rem #000;
 }
 
-.category {
-  /* The press area (below) is placed from this box. */
-  position: relative;
-  min-height: var(--touch);
-  /* The least room a name keeps at its sides. On a phone it is less, so that five names stand in the row, and
-     what the bar has left is shared out among them as before. One token: the padding and the press area are both
-     measured from it. */
-  --side-room: clamp(0.2rem, 1.1vw, var(--space-2));
-  padding: 0 var(--side-room);
-  border: 0;
-  background: none;
-  /* The tone of the home page's unlit tabs (WorkLab.module.css), so the two bars read alike. */
-  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
-  font-family: var(--font-mono);
-  font-size: clamp(0.625rem, 2.6vw, var(--step--1));
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  /* A name of several words stays on one line (Films in Code). */
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--dur-1) var(--ease-settle);
-}
-
-/* On a phone the two shortest names (AI, 3D) are narrower than the 44 px a finger's target is to have: about 41 px
-   at 390 wide, 35.6 at 360, 29.8 at 320. The names' boxes touch here, so there is no gap to take. A strip at each
-   side of a short name takes the press instead: on the edge of the neighbour's box, as far as makes 44 px and no
-   further in than the least room a name keeps at its sides. Every name's letters stand at least that far inside
-   its box, so no press on a letter is taken. The strips lie over the neighbours' boxes, so they are one step up.
-   A strip is outside its own name's box and a name 44 px wide or more has none, so no name covers its neighbour's
-   strip. No word moves and nothing is drawn. */
-.category::before,
-.category::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  bottom: 0;
-  width: clamp(0px, calc((var(--touch) - 100%) / 2), var(--side-room));
-}
-
-.category::before {
-  right: 100%;
-}
-
-.category::after {
-  left: 100%;
-}
-
-/* The last name takes nothing toward the name before it, as on the home page's bar. Under 293 px wide Games is
-   short as well, and 3D and Games would each answer on a sliver of the other's edge. */
-.category:last-child::before {
-  width: 0;
-}
-
-/* A small phone (under 360 px wide). Five names, one of them three words long, stood little further from each
-   other than the words of that one stand from one another. The letters stand closer, and the words of a name
-   closer still, so the names read apart. */
-@media (max-width: 359.98px) {
-  .category {
-    letter-spacing: 0.04em;
-    word-spacing: -0.15em;
+@media (min-width: 700px) {
+  .bar {
+    width: min(var(--grid), 50rem);
   }
 }
 
-/* Narrower than 320 px (a folded phone's cover) the words are wider than their bar, and the last ran over its
-   rim. The letters are a size smaller there, so the row fits. */
-@media (max-width: 319.98px) {
-  .category {
-    font-size: 0.5625rem;
-  }
-}
-
-.category:hover {
-  color: var(--text-2);
-}
-
-.category[aria-pressed='true'] {
-  color: var(--copper-light);
-}
-
-.category:focus-visible {
-  outline: var(--focus);
-  outline-offset: -4px;
-  border-radius: var(--radius-2);
-}
-
-/* The sub categories: a row of quiet words under the bar, not a second bar. The one picked is copper with a rule
-   under it. */
-.subs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-2);
-  width: var(--grid);
-  margin-top: var(--space-4);
-}
-
-.sub {
-  position: relative;
-  min-height: var(--touch);
-  padding: 0 var(--space-4);
-  border: 0;
-  background: none;
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color var(--dur-1) var(--ease-settle);
-}
-
-.sub::after {
-  content: '';
-  position: absolute;
-  inset: auto var(--space-4) 0.55rem;
-  height: 1px;
-  background: var(--copper-light);
-  scale: 0 1;
-  transition: scale var(--dur-2) var(--ease-settle);
-}
-
-/* A phone under 375 px wide. The words kept a rem at each side and half a rem between, and the row was too short
-   for them: Software's four stood as three and one (Apps alone) at 280, 320 and 344 px, 3D's three as two and one
-   (Game asset alone) from 280 to 360 px. The words keep their size and their 44 px. The room at their sides and
-   between them is halved, so one row holds Software's four from 280 px and 3D's three from 320 px. */
-@media (max-width: 374.98px) {
-  .subs {
-    column-gap: var(--space-1);
-  }
-
-  .sub {
-    padding: 0 var(--space-2);
-  }
-
-  .sub::after {
-    inset: auto var(--space-2) 0.55rem;
-  }
-}
-
-.sub:hover {
-  color: var(--text-2);
-}
-
-.sub[aria-pressed='true'] {
-  color: var(--copper-light);
-}
-
-.sub[aria-pressed='true']::after {
-  scale: 1 1;
-}
-
-/* A forced palette gives every word one tone and paints the rule under a sub category as its own ground: nothing
-   told the picked category or the picked sub category from the rest. They are underlined, as the home page's lit
-   tab is (WorkLab.module.css), and as there the rule is taken out: painted as the ground, it lay over the
-   underline. Measured in Firefox's engine at 2560 by 1440 and a scale of 1.5. */
-@media (forced-colors: active) {
-  .sub::after {
-    display: none;
-  }
-
-  .category[aria-pressed='true'],
-  .sub[aria-pressed='true'] {
-    text-decoration: underline;
-  }
-}
-
-.sub:focus-visible {
-  outline: var(--focus);
-  outline-offset: -4px;
-  border-radius: var(--radius-2);
+/* What holds the bar (AllWork.tsx). Under 1600 px wide it is no box at all, so the bar is the page's own part, laid
+   by the rules above as it was. From 1600 it is the column the bar stands in (further down). */
+.side {
+  display: contents;
 }
 
 .count {
@@ -288,7 +130,7 @@
    yes of Nov 30 changes it for windows 1600 wide and wider, and under that it stands. From 1600 wide the grid is
    as wide as three of those cards and the room between them, so a card is the size it was wherever the window has
    the width, and a little narrower where it has not. The columns are set and not fitted to the count: six half
-   columns, of which a card takes two. So a sub category with two cards shows them at a card's size in the middle
+   columns, of which a card takes two. So a category with two cards (Games) shows them at a card's size in the middle
    of the page, where a grid fitted to the count stretches them to fill it, and a lone card's place is the middle
    two half columns (number 208's rule, further down, leaves it as wide as its place). A short last row starts at
    the left, as in any grid. */
@@ -311,6 +153,76 @@
 
   .grid > article:first-of-type:nth-last-of-type(2) {
     grid-column: 2 / span 2;
+  }
+}
+
+/* From 1600 px wide the filter is the Index (FILTER.index.work in ./filter.ts; what stands in it is
+   WorkFilter.module.css): a column beside the cards, as on the sheet he said yes to on Dec 8. The page has a
+   column for it. The bar stands at the left, then the room between, then the count and the cards, which have the
+   rest of the grid's width: so the three stand in the width the cards alone had, and a card is narrower by its
+   share of the column (386 px for 495 on his MacBook's screen, as that sheet said). Every other part of the page
+   lies across all of it, as it did. What holds the bar (.side) lies beside two rows, the count's and the cards',
+   and is as tall as the two: the bar stands at its top, level with the count.
+   Beside the count and one row of cards the column is the shorter (measured Dec 8 on his MacBook's screen with
+   eight keys: 400 px beside 507), so the two rows are as tall as the count and the cards make them. A column
+   taller than both would have the two rows share what it needs more: the cards keep their own height then
+   (.cell, below) and stand lower by half of it. */
+@media (min-width: 1600px) {
+  .page {
+    --side: 15.5rem;
+    --between: 3.25rem;
+    grid-template-columns:
+      minmax(0, 1fr) var(--side) var(--between)
+      minmax(0, calc(var(--grid) - var(--side) - var(--between))) minmax(0, 1fr);
+  }
+
+  .page > * {
+    grid-column: 1 / -1;
+  }
+
+  .page > .side {
+    display: block;
+    grid-column: 2;
+    grid-row: span 2;
+    justify-self: stretch;
+  }
+
+  .side > .bar {
+    width: auto;
+    margin-top: 2.25rem;
+  }
+
+  .page > .count {
+    grid-column: 4;
+    justify-self: start;
+    margin-top: 2.25rem;
+  }
+
+  .page > .cell {
+    grid-column: 4;
+    justify-self: stretch;
+    align-self: start;
+  }
+
+  .grid {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+
+  /* The column stays on the screen while the cards go by: it sticks under the page's own bar at the top, for as
+     long as the cards beside it last. It sticks only once the page has moved (data-sticks, which AllWork.tsx
+     sets): a part that sticks may be a layer of its own to a browser, and at rest, with the head whole on the
+     screen, the bar is laid as every other part is.
+     A part that sticks goes no further than the box it stands in, which is why the bar has a holder as tall as
+     the two rows. As the page's own part it was held by the whole page in Chrome's engine and not by the rows it
+     lay beside (measured Dec 8, Chrome's engine 158: it went on down past the last card, over the closing line,
+     to the page's foot).
+     In a window too short to hold the column whole it turns within itself, so its last key can be reached. */
+  .page > .side > .bar[data-sticks] {
+    position: sticky;
+    top: calc(var(--nav) + 1.5rem);
+    max-height: calc(100vh - var(--nav) - 3rem);
+    overflow-y: auto;
   }
 }
 
@@ -341,8 +253,9 @@
   text-align: center;
 }
 
-/* A sub category with one card (number 208). The grid above fits its columns to the count, so one card
-   was as wide as two and the room between them, and taller than the screen. It stands at a card's size in the
+/* A category with one card (number 208, first made for a sub category with one; there are none since Dec 8, and
+   a category that comes onto the bar with its first project is such a one). The grid above fits its columns to
+   the count, so one card was as wide as two and the room between them, and taller than the screen. It stands at a card's size in the
    middle of the page wherever two cards would stand side by side, and is as wide as the column where they would
    not (a phone). --one is a card's width in two columns. The clamp is a switch on the grid's own figure: where
    --one is under the 21.25rem a card must have for two columns, its middle term is far over 100% and the card is

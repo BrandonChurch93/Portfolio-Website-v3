@@ -952,8 +952,9 @@ export const standsIn = (slug: string): boolean => stood.some((i) => i.slug === 
 // project's name is a dead end for a visitor. So on a real project's page the two are the nearest real projects in
 // its own category, and where that holds fewer than three, the nearest real projects in the whole order of the page
 // of all his work.
-// A project may stand in more than one category (his word of Dec 3). Its own is the first of them in the bar's
-// order, and the whole order holds it once, at its first place.
+// A project shows under its home category, and may show under Featured, AI and Virtual & Augmented Reality as
+// well (BAR in src/content/work.ts). Its own category is its home, and the whole order is the homes' one after
+// another, which holds every project once.
 // A stand in's page has no card on the site since Dec 4 (stood, src/content/work.ts), so nothing stands before or
 // after it: it shows no way on.
 // scripts/check-way-on.mjs holds every page to this in npm test.
@@ -961,10 +962,10 @@ export function projectOf(slug: string): { page: ProjectPage; item: WorkItem; pr
   const page = projects.find((p) => p.slug === slug);
   const alone = stood.find((i) => i.slug === slug);
   if (page && alone) return { page, item: alone, prev: null, next: null };
-  const own = catalog.find((c) => c.items.some((i) => i.slug === slug))?.items ?? [];
+  const homes = catalog.filter((c) => c.kind === 'home');
+  const own = homes.find((c) => c.items.some((i) => i.slug === slug))?.items ?? [];
   const real = (items: WorkItem[]) => items.filter((i) => !i.standIn);
-  const once = (items: WorkItem[]) => items.filter((item, at) => items.findIndex((i) => i.slug === item.slug) === at);
-  const among = real(own).length > 2 ? real(own) : once(real(catalog.flatMap((c) => c.items)));
+  const among = real(own).length > 2 ? real(own) : real(homes.flatMap((c) => c.items));
   const at = among.findIndex((i) => i.slug === slug);
   if (!page || at < 0) return null;
   // The way on goes round, so three or more always have a project before and one after.

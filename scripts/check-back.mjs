@@ -5,11 +5,12 @@
 // rule against the list of categories as it stands:
 //
 //   an entry that holds nothing puts nothing back, and is not written for the first category;
-//   every category and every sub category comes back as it was kept, with where the page stood;
+//   every category comes back as it was kept, by its id, with where the page stood;
 //   what the router keeps in the entry is handed back as it was, with the choice in it and with it taken out;
-//   a name that is no longer in the list puts nothing back, and a sub category that is no longer under its
-//   category gives the category whole;
-//   the first category whole is kept as nothing;
+//   an id that is no longer in the list puts nothing back, and so does a category's name, which is what an entry
+//   held before Dec 8: the names are his to change (BAR in src/content/work.ts), so no id is a name;
+//   an entry of any shape puts the first category back and never throws, on either page;
+//   the first category is kept as nothing;
 //   an entry the router has not marked as its own is never written, on either page: the browser makes one for a
 //   link within the page that it follows itself, and the router loads the whole page again when Back or Forward
 //   comes to one that holds anything. The mark is the one the router as installed writes;
@@ -70,37 +71,67 @@ const few = (list, n = 4) => `${list.slice(0, n).join('; ')}${list.length > n ? 
 const KEY = 'site:work';
 const router = () => ({ __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: { tree: ['', { children: ['work', {}] }], renderedSearch: '' } });
 const first = catalog[0];
-// Every state the page can show: each category whole, and each of its sub categories.
-const states = catalog.flatMap((c, category) => [null, ...(c.subs ?? [])].map((sub) => ({ category, name: c.name, sub })));
-const said = (s) => `${s.name}${s.sub ? `, ${s.sub}` : ''}`;
+// Every state the page can show: each category.
+const states = catalog.map((c, category) => ({ category, id: c.id, name: c.name }));
+const said = (s) => s.name;
 
 check('the list holds a first category and at least one other', catalog.length > 1 && states.length > 1, `found ${catalog.length}`);
 check('an entry that holds nothing puts nothing back', [null, undefined, 'a word', 7, {}, router()].every((state) => chosenIn(state, KEY, catalog) === null), 'something came back');
 check('an entry that holds nothing is not written for the first category', [null, {}, router()].every((state) => chosenOut(state, KEY, null) === null), 'it would be written');
 
-// Kept and put back: the same category by its place in the list, the same sub category, the same place on the page.
+// What a category is kept by: an id of its own, which is no category's name.
+const ids = catalog.map((c) => c.id), names = catalog.map((c) => c.name);
+const shared = ids.filter((id, at) => typeof id !== 'string' || !id || ids.indexOf(id) !== at || names.includes(id));
+check('each category has an id of its own, and no id is a category\'s name', shared.length === 0, few(shared.map(String)));
+
+// Kept and put back: the same category by its place in the list, the same place on the page.
 const astray = states.filter((s) => {
-  const got = chosenIn(chosenOut(router(), KEY, { category: s.name, sub: s.sub, y: 1234.5 }), KEY, catalog);
-  return s.category === 0 && !s.sub ? got !== null : !same(got, { category: s.category, sub: s.sub, y: 1234.5 });
+  const got = chosenIn(chosenOut(router(), KEY, { category: s.id, y: 1234.5 }), KEY, catalog);
+  return s.category === 0 ? got !== null : !same(got, { category: s.category, y: 1234.5 });
 }).map(said);
-check(`every category and every sub category comes back as it was kept (${states.length} of them)`, astray.length === 0, few(astray));
+check(`every category comes back as it was kept, by its id (${states.length} of them)`, astray.length === 0, few(astray));
 
 // The router's own part of the entry: the same with the choice in it, and the same again with it taken out.
 const mixed = states.filter((s) => {
-  const before = router(), held = chosenOut(before, KEY, { category: s.name, sub: s.sub });
+  const before = router(), held = chosenOut(before, KEY, { category: s.id });
   const { [KEY]: choice, ...rest } = held ?? {};
-  return !held || !same(before, router()) || !same(rest, router()) || !same(choice, { category: s.name, sub: s.sub }) || !same(chosenOut(held, KEY, null), router());
+  return !held || !same(before, router()) || !same(rest, router()) || !same(choice, { category: s.id }) || !same(chosenOut(held, KEY, null), router());
 }).map(said);
 check('what the router keeps in the entry is handed back as it was, with the choice in it and with it taken out', mixed.length === 0, few(mixed));
 
-const other = states.find((s) => s.category > 0), under = states.find((s) => s.sub);
-check('a category that is no longer in the list puts nothing back', chosenIn({ ...router(), [KEY]: { category: `${other.name} no more`, sub: null, y: 300 } }, KEY, catalog) === null, 'something came back');
-check('the list holds a sub category', !!under, 'found none');
-if (under) check('a sub category that is no longer under its category gives the category whole', same(chosenIn({ ...router(), [KEY]: { category: under.name, sub: `${under.sub} no more`, y: 300 } }, KEY, catalog), { category: under.category, sub: null, y: 300 }), JSON.stringify(chosenIn({ ...router(), [KEY]: { category: under.name, sub: `${under.sub} no more`, y: 300 } }, KEY, catalog)));
-check('the first category whole puts nothing back, whatever place is kept with it', chosenIn({ ...router(), [KEY]: { category: first.name, sub: null, y: 900 } }, KEY, catalog) === null, 'something came back');
-const odd = ['900', -1, Number.NaN, Number.POSITIVE_INFINITY, null, undefined].filter((y) => chosenIn({ ...router(), [KEY]: { category: other.name, sub: null, y } }, KEY, catalog)?.y !== null).map(String);
-check('where the page stood is put back only where it is a distance down the page', odd.length === 0 && chosenIn({ ...router(), [KEY]: { category: other.name, sub: null, y: 0 } }, KEY, catalog)?.y === 0, few(odd));
-check('a choice kept under another name is not this page\'s', chosenIn({ ...router(), 'site:other': { category: other.name, sub: null } }, KEY, catalog) === null, 'it came back');
+const other = states.find((s) => s.category > 0);
+check('a category that is no longer in the list puts nothing back', chosenIn({ ...router(), [KEY]: { category: `${other.id}-no-more`, y: 300 } }, KEY, catalog) === null, 'something came back');
+const named = states.filter((s) => chosenIn({ ...router(), [KEY]: { category: s.name, sub: null, y: 300 } }, KEY, catalog) !== null).map(said);
+check('an entry that holds a category\'s name, as every entry did before Dec 8, puts nothing back', named.length === 0, few(named));
+check('the first category puts nothing back, whatever place is kept with it', chosenIn({ ...router(), [KEY]: { category: first.id, y: 900 } }, KEY, catalog) === null, 'something came back');
+const odd = ['900', -1, Number.NaN, Number.POSITIVE_INFINITY, null, undefined].filter((y) => chosenIn({ ...router(), [KEY]: { category: other.id, y } }, KEY, catalog)?.y !== null).map(String);
+check('where the page stood is put back only where it is a distance down the page', odd.length === 0 && chosenIn({ ...router(), [KEY]: { category: other.id, y: 0 } }, KEY, catalog)?.y === 0, few(odd));
+check('a choice kept under another name is not this page\'s', chosenIn({ ...router(), 'site:other': { category: other.id } }, KEY, catalog) === null, 'it came back');
+
+// An entry of any shape puts the first category back and never throws, on either page: one written before Dec 8
+// (a name, with or without a sub category), an id the page does not know, and what no page of this site ever
+// wrote. The first category is nothing put back on the page of all his work, and place 0 on the home page's bar.
+const olden = [...states.map((s) => ({ category: s.name, sub: null })), ...states.map((s) => ({ category: s.name, sub: 'Web', y: 300 })), { category: 'All' }];
+const unknown = [{ category: `${other.id}-no-more` }, { category: '' }, { category: 'constructor' }, { category: '__proto__' }, { category: 'toString' }];
+const shapeless = [{}, { category: null }, { category: undefined }, { category: 3 }, { category: 0 }, { category: true }, { category: {} }, { category: [other.id] }, { category: { id: other.id } }, { sub: other.id }, [], [other.id], 'a word', other.id, 7, true, null, undefined, Object.create(null), new Date(0), () => other.id];
+const tried = [...olden, ...unknown, ...shapeless];
+const whole = [null, undefined, 'a word', 7, true, [], [other.id], Object.create(null)];
+const thrown = [], wrong = [];
+const safely = (what, run, right) => { try { if (!right(run())) wrong.push(what); } catch (error) { thrown.push(`${what}: ${error?.message ?? error}`); } };
+tried.forEach((held, at) => {
+  const what = `${at < olden.length ? 'before Dec 8' : at < olden.length + unknown.length ? 'an unknown id' : 'no shape of ours'} ${JSON.stringify(held) ?? typeof held}`;
+  safely(`the page of all his work, ${what}`, () => chosenIn({ ...router(), [KEY]: held }, KEY, catalog), (got) => got === null);
+  safely(`the home page, ${what}`, () => keptIn({ ...router(), [KEPT]: held }, categories), (got) => got === 0);
+});
+whole.forEach((state) => {
+  const what = `a state that is ${JSON.stringify(state) ?? typeof state}`;
+  safely(`the page of all his work, ${what}`, () => chosenIn(state, KEY, catalog), (got) => got === null);
+  safely(`the home page, ${what}`, () => keptIn(state, categories), (got) => got === 0);
+  safely(`the page of all his work writing into ${what}`, () => chosenOut(state, KEY, { category: other.id }), (got) => got === null);
+  safely(`the home page writing into ${what}`, () => keptOut(state, other.id), (got) => got === null);
+});
+check(`an entry of any shape never throws, on either page: one written before Dec 8, an id the page does not know, and what no page wrote (${tried.length} entries and ${whole.length} whole states)`, thrown.length === 0, few(thrown, 3));
+check('and each of them puts the first category back: nothing on the page of all his work, the first place on the home page\'s bar', wrong.length === 0 && tried.length > 30, few(wrong, 3));
 
 // Where the page goes once the choice is in it. The numbers are a phone's: the first category's page lets the page
 // go 2124 down, and the browser has clamped a deeper place to that (Firefox a little short of it).
@@ -116,21 +147,21 @@ check('with no place held, a page at its end is left to the browser, and only ke
 // (src/components/lab/kept.ts): each category by its place on the bar, the first as nothing, and the router's part
 // of the entry as it was, with the category in it and with it taken out.
 const strayed = categories.filter((c, place) => {
-  const before = router(), held = keptOut(before, place ? c.name : null);
+  const before = router(), held = keptOut(before, place ? c.id : null);
   if (!place) return held !== null || keptIn(before, categories) !== 0;
   const { [KEPT]: choice, ...rest } = held ?? {};
-  return !held || keptIn(held, categories) !== place || !same(choice, { category: c.name, sub: null }) || !same(before, router()) || !same(rest, router()) || !same(keptOut(held, null), router());
+  return !held || keptIn(held, categories) !== place || !same(choice, { category: c.id }) || !same(before, router()) || !same(rest, router()) || !same(keptOut(held, null), router());
 }).map((c) => c.name);
 check(`every category of the home page's bar comes back as it was kept (${categories.length} of them), and its first as nothing`, categories.length > 1 && strayed.length === 0, few(strayed));
-const none = [null, undefined, 'a word', 7, {}, router(), { ...router(), [KEPT]: 'a word' }, { ...router(), [KEPT]: { category: 3 } }, { ...router(), [KEPT]: { category: `${categories[1].name} no more`, sub: null } }].filter((state) => keptIn(state, categories) !== 0).map((state) => JSON.stringify(state));
-check('on the home page an entry that holds nothing, or a name that is no longer on the bar, puts the first category back', none.length === 0, few(none));
-check('the home page and the page of all his work do not read each other\'s choice', keptIn(chosenOut(router(), KEY, { category: categories[1].name, sub: null }), categories) === 0 && chosenIn(keptOut(router(), other.name), KEY, catalog) === null, 'one read the other\'s');
+const none = [null, undefined, 'a word', 7, {}, router(), { ...router(), [KEPT]: 'a word' }, { ...router(), [KEPT]: { category: 3 } }, { ...router(), [KEPT]: { category: `${categories[1].id}-no-more` } }, ...categories.map((c) => ({ ...router(), [KEPT]: { category: c.name, sub: null } }))].filter((state) => keptIn(state, categories) !== 0).map((state) => JSON.stringify(state));
+check('on the home page an entry that holds nothing, an id that is no longer on the bar, or a category\'s name as before Dec 8, puts the first category back', none.length === 0, few(none));
+check('the home page and the page of all his work do not read each other\'s choice', keptIn(chosenOut(router(), KEY, { category: categories[1].id }), categories) === 0 && chosenIn(keptOut(router(), other.id), KEY, catalog) === null, 'one read the other\'s');
 
 // An entry the router has not marked as its own (__NA): the browser makes one for a link within the page that it
 // follows itself. The router loads the whole page again when Back or Forward comes to such an entry that holds
 // anything, so neither page writes one, whatever is picked there and whatever it holds.
-const bare = [null, undefined, {}, { other: 1 }, { __NA: false }, { [KEY]: { category: other.name, sub: null } }, { [KEPT]: { category: categories[1].name, sub: null } }];
-const written = bare.filter((state) => chosenOut(state, KEY, { category: other.name, sub: null, y: 300 }) !== null || chosenOut(state, KEY, null) !== null || keptOut(state, categories[1].name) !== null || keptOut(state, null) !== null).map((state) => JSON.stringify(state) ?? 'undefined');
+const bare = [null, undefined, {}, { other: 1 }, { __NA: false }, { [KEY]: { category: other.id } }, { [KEPT]: { category: categories[1].id } }];
+const written = bare.filter((state) => chosenOut(state, KEY, { category: other.id, y: 300 }) !== null || chosenOut(state, KEY, null) !== null || keptOut(state, categories[1].id) !== null || keptOut(state, null) !== null).map((state) => JSON.stringify(state) ?? 'undefined');
 check('an entry the router has not marked as its own is never written, on either page', written.length === 0, few(written));
 // The mark is the router's name for its own entries, and the lines above take it on trust: were the router to name
 // it otherwise, both pages would keep nothing and every check above would still pass.
