@@ -85,12 +85,10 @@ export const WIDE: readonly Hung[] = [
   near('m1', 'slab', 'skills', -575, 220, 130, -32, true),
   close('c1', 'pair', 'skills', 860, 250, 389, -14, true, true),
 
-  // Beside Skills: the stream falls down the rows' left, so only the right margin is hung, and all of it in the
-  // one column that is clear of the desk and of the rows from top to bottom. Down it the depths take turns, deep,
-  // far, deep, near, so that any screen of it holds three and each is seen to go by at its own pace.
-  deep('d1', 'flake', 'skills', 706, 640, 36, 40, true),
-  far('g5', 'flake', 'skills', 672, 940, 50, 70),
-  deep('d2', 'chip', 'skills', 704, 1210, 34, -60, true),
+  // Beside Skills: the room behind the desk (./room.ts) is the depth there, a far wall and a fall that go by more
+  // slowly than the desk. The stream falls down the rows' left, so only the right margin was ever hung; of its
+  // column the three small pieces that hung where the room now stands are gone, and the near pair stays, low
+  // beside the last rows and at the screen's edge.
   near('m2', 'pair', 'skills', 792, 1470, 280, -18, true, true),
 
   // Nothing hangs beside About: that section is left as it is.
