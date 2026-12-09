@@ -11,13 +11,17 @@
 //   that a sheet would not stand where the picture has it when the picture's middle is in the window's middle;
 //   the fall is not whole behind the sheets before it on one of his screens: its top or its foot would come into
 //   the block while the block is in the window;
-//   the room reaches down to the rows, or the sheet that ends it does not lie over all of it;
+//   the room reaches down to the rows, or its four ends do not lie over all of it;
+//   an end of it is a picture, is moved, is another colour than the page's ground, is short, is not whole where
+//   the room's block ends, or begins inside what a window 3840 px wide shows of its sides;
 //   a picture of it is missing, is not the size the plan gives, or the pictures a window is sent weigh more than
 //   280,000 bytes in all;
 //   anything of it is in the page, or asked for, before the visitor has scrolled an uncovered page and Skills is
 //   near, in a window under 1100 px wide, on a handheld, with no 3D, where the desk is a picture, or at ?place=0;
 //   one of the desk's two kept pictures, which stand in for the live desk on a narrow screen, is taken with the
 //   place behind it and not on the desk's plain floor;
+//   a page links its sheet, a file takes its sheet as it is read, a room is built before its rules are there, or
+//   the block is not laid by what is written on it until they are;
 //   anything of it is shown before every sheet is read into memory, or it comes in other than as one;
 //   anything of it is seen before the desk has drawn its first frame, or after the desk is taken down;
 //   more than the two sheets that slide are moved, a sheet is moved or kept before it is marked as near, or
@@ -65,7 +69,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { PICTURE, SHEETS, FILES, DIR, MOVED, REACH, FOOT, WIDE, AHEAD, REST, ARRIVE, LAND, GRAIN } = R;
+const { PICTURE, SHEETS, FILES, DIR, ENDS, MOVED, REACH, FOOT, WIDE, AHEAD, REST, ARRIVE, LAND, GRAIN } = R;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -94,7 +98,7 @@ const names = Object.keys(SHEETS);
 const paces = MOVED.map((name) => SHEETS[name].pace);
 check(`the sheets that slide go by at the hung pieces' own paces, the furthest the slowest: the fall at ${hung.LAYERS.deep.pace} of the page's pace and the far wall at ${hung.LAYERS.far.pace}; the floor, the kerb and the left wall go with the page`,
   MOVED.join() === 'abyss,far' && SHEETS.abyss.pace === hung.LAYERS.deep.pace && SHEETS.far.pace === hung.LAYERS.far.pace && paces.every((p, i) => p < 1 && (i === 0 || p > paces[i - 1]))
-    && SHEETS.near.pace === 1 && SHEETS.land.pace === 1 && SHEETS.veil.pace === 1 && /abyss: \{[^}]*pace: LAYERS\.deep\.pace \}/.test(read('src/config/room.ts')) && /far: \{[^}]*pace: LAYERS\.far\.pace \}/.test(read('src/config/room.ts')),
+    && SHEETS.near.pace === 1 && SHEETS.land.pace === 1 && /abyss: \{[^}]*pace: LAYERS\.deep\.pace \}/.test(read('src/config/room.ts')) && /far: \{[^}]*pace: LAYERS\.far\.pace \}/.test(read('src/config/room.ts')),
   `the fall ${SHEETS.abyss.pace} against ${hung.LAYERS.deep.pace}, the far wall ${SHEETS.far.pace} against ${hung.LAYERS.far.pace}, the floor ${SHEETS.near.pace}, or they are not read from src/config/hung.ts`);
 const pct = Math.round(REACH * 100), half = Math.round((0.5 + REACH) * 100);
 check(`their pass is the hung pieces' own: view(block -${pct}%), half the picture's height and ${half}vh either way, each by its own lag, and the listener's way has the same sum`,
@@ -108,7 +112,7 @@ check(`their pass is the hung pieces' own: view(block -${pct}%), half the pictur
 check("where the room rests every sheet stands where the picture has it: each pass is measured by the picture's own box, and each sheet is laid from the picture's own corner by its plan",
   /const whole = \{ width: u\(PICTURE\.w \* PICTURE\.unit\), height: u\(PICTURE\.h \* PICTURE\.unit\) \} as CSSProperties;/.test(part) && /className=\{styles\.rest\} data-pass="" data-sheet=\{name\} style=\{\{ \.\.\.whole, /.test(part)
     && /\n\.rest \{\s*position: absolute;\s*left: 0;\s*top: 0;\s*\}/.test(rules) && /\n\.moved \{\s*position: absolute;\s*inset: 0;/.test(rules)
-    && /return \{ left: u\(s\.x \* k\), top: u\(s\.y \* k\), width: u\(s\.w \* k\), height: u\(s\.h \* k\) \};/.test(part) && count(part, 'style={box(') === 4 && count(part, 'data-pass') === 2,
+    && /return \{ left: u\(s\.x \* k\), top: u\(s\.y \* k\), width: u\(s\.w \* k\), height: u\(s\.h \* k\) \};/.test(part) && count(part, 'style={box(') === 3 && count(part, 'data-pass') === 2,
   "a pass is measured by another box than the picture's, or a sheet is laid another way");
 
 // ---- what a window can come to see
@@ -134,11 +138,26 @@ for (const [wide, tall] of HIS) {
   }
 }
 check(`on each of his screens (${HIS.map((s) => s.join(' by ')).join(', ')}) the fall is whole behind the sheets before it at every scroll that shows the room, and the far wall's top never comes into it`, !short.length, short.join('; '));
-const ends = SHEETS.veil.y * PICTURE.unit + PICTURE.y, veilFoot = ends + SHEETS.veil.h * PICTURE.unit, right = Math.max(...names.map((n) => SHEETS[n].x + SHEETS[n].w));
-check(`the room ends above the rows, and the sheet that ends it lies over all of it: the room's foot is at ${FOOT} units and the rows begin at ${plan.SKILLS.rows.t}`,
-  FOOT < plan.SKILLS.rows.t && FOOT > plan.SKILLS.rows.t - 12 && Math.abs(ends - top) < 0.01 && veilFoot >= FOOT && SHEETS.veil.x <= Math.min(...names.map((n) => SHEETS[n].x)) && SHEETS.veil.x + SHEETS.veil.w >= right
-    && /const block = \{ top: u\(TOP\), height: u\(FOOT - TOP\), /.test(part) && /\n\.room \{[^}]*overflow: clip;/.test(rules) && /\n\.room \{[^}]*left: calc\(50% - 50vw\);\s*width: 100vw;/.test(rules),
-  `the foot is at ${FOOT}, the veil reaches from ${ends.toFixed(1)} to ${veilFoot.toFixed(1)} units, or the block is not cut to itself`);
+const ends = ENDS.y * PICTURE.unit + PICTURE.y, veilFoot = ends + ENDS.h * PICTURE.unit, right = Math.max(...names.map((n) => SHEETS[n].x + SHEETS[n].w));
+check(`the room ends above the rows, and its four ends lie over all of it: the room's foot is at ${FOOT} units and the rows begin at ${plan.SKILLS.rows.t}`,
+  FOOT < plan.SKILLS.rows.t && FOOT > plan.SKILLS.rows.t - 12 && Math.abs(ends - top) < 0.01 && veilFoot >= FOOT && ENDS.x <= Math.min(...names.map((n) => SHEETS[n].x)) && ENDS.x + ENDS.w >= right
+    && /const block = \{ position: 'absolute', left: 'calc\(50% - 50vw\)', width: '100vw', top: u\(TOP\), height: u\(FOOT - TOP\), /.test(part) && /\n\.room \{[^}]*overflow: clip;/.test(rules),
+  `the foot is at ${FOOT}, the ends reach from ${ends.toFixed(1)} to ${veilFoot.toFixed(1)} units, or the block is not cut to itself`);
+// The four ends. Each is the page's ground, whole where the room's block ends and clear over the room, drawn by the
+// browser from the plan's numbers: no picture, and not in a sheet that moves. In the picture's pixels: the block's
+// foot, and what a window 3840 px wide shows of the room's sides.
+const footPx = (FOOT - PICTURE.y) / PICTURE.unit, wideUnit = Math.min(3840, plan.BOARD.most) / plan.BOARD.w, perPx = wideUnit * PICTURE.unit;
+const seenLeft = -((3840 - wideUnit * plan.BOARD.w) / 2 + PICTURE.x * wideUnit) / perPx, seenRight = seenLeft + 3840 / perPx;
+const long = (e) => Math.abs(e.clear - e.ground), steps = ENDS.ease;
+check(`the room goes into the page's ground at each of its four ends, evenly and over a long way: the top over ${long(ENDS.top)} px of the picture, the foot over ${long(ENDS.foot)}, the foot under the fall's light over ${long(ENDS.fall)}; each is whole where the block ends, the two sides begin past what a window 3840 px wide shows, and they are the ground's own colour, drawn from numbers and not moved`,
+  ENDS.y === SHEETS.near.y && ENDS.h === SHEETS.near.h && ENDS.top.ground === ENDS.y && long(ENDS.top) >= 360 && ENDS.top.clear > 0 && ENDS.top.clear <= 200
+    && ENDS.foot.ground <= footPx - 8 && ENDS.fall.ground <= footPx - 8 && long(ENDS.foot) >= 200 && long(ENDS.fall) >= long(ENDS.foot) + 100 && ENDS.fall.from > 2300 && ENDS.fall.from < PICTURE.w
+    && ENDS.left.ground === ENDS.x && ENDS.left.clear <= Math.ceil(seenLeft) && ENDS.right.ground === ENDS.x + ENDS.w && ENDS.right.clear >= Math.floor(seenRight)
+    && steps.length >= 7 && steps[0] === 1 && steps[steps.length - 1] === 0 && steps.every((a, i) => i === 0 || a < steps[i - 1])
+    && part.includes("const ground = (much: number) => (much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`);")
+    && part.includes("background: [end('bottom', ENDS.top), end('top', ENDS.foot), `${end('top', ENDS.fall)} right / ${share((ENDS.x + ENDS.w - ENDS.fall.from) / ENDS.w)} 100% no-repeat`, end('right', ENDS.left), end('left', ENDS.right)].join(', '),")
+    && /<span className=\{styles\.sheet\} data-ends="" style=\{ENDED\} \/>\n\s*<\/div>\n\s*\)\}/.test(part) && count(part, 'ENDED') === 2 && count(part, 'data-ends') === 1 && !/url\(|#[0-9a-f]{3,8}\b|rgb\(/i.test(part),
+  `the top's end is ${long(ENDS.top)} px, the foot's ${long(ENDS.foot)} and whole at ${ENDS.foot.ground} where the block ends at ${footPx.toFixed(1)}, the sides clear at ${ENDS.left.clear} and ${ENDS.right.clear} where the window shows ${seenLeft.toFixed(1)} to ${seenRight.toFixed(1)}, or they are drawn another way`);
 
 // ---- the pictures
 // How big a picture is, from its own first bytes: a WebP's first chunk and an AVIF's box of sizes.
@@ -160,19 +179,19 @@ const wrong = names.flatMap((name) => KINDS.flatMap((kind) => {
   const [w, h] = sizeOf(file(name, kind));
   return w === FILES[name].w && h === FILES[name].h ? [] : [`${name}.${kind} is ${w} by ${h}`];
 }));
-const shape = names.filter((name) => Math.abs((FILES[name].w / FILES[name].h) / (SHEETS[name].w / SHEETS[name].h) - 1) > 0.01 || (name !== 'veil' && (FILES[name].w !== SHEETS[name].w || FILES[name].h !== SHEETS[name].h)));
-check('each sheet has its two pictures, an AVIF and a WebP, of the size the plan gives and of the shape of the box it is laid in', !wrong.length && !shape.length && readdirSync(path.join(root, 'public', DIR)).length === names.length * KINDS.length,
+const shape = names.filter((name) => Math.abs((FILES[name].w / FILES[name].h) / (SHEETS[name].w / SHEETS[name].h) - 1) > 0.01 || FILES[name].w !== SHEETS[name].w || FILES[name].h !== SHEETS[name].h);
+check('each sheet has its two pictures, an AVIF and a WebP, of the size the plan gives, which is the size of the box it is laid in, and the room has no other file', !wrong.length && !shape.length && readdirSync(path.join(root, 'public', DIR)).length === names.length * KINDS.length,
   [...wrong, ...shape.map((name) => `${name} is laid in another shape`)].join(', ') || `public${DIR} holds other files`);
 const weight = Object.fromEntries(KINDS.map((kind) => [kind, wrong.length ? Infinity : names.reduce((n, name) => n + statSync(file(name, kind)).size, 0)]));
 check(`a window is sent no more than ${CAP.toLocaleString('en-US')} bytes for the room, whichever kind it takes (${KINDS.map((kind) => `${kind} ${weight[kind].toLocaleString('en-US')}`).join(', ')})`, KINDS.every((kind) => weight[kind] <= CAP), KINDS.map((kind) => `${kind} ${weight[kind]}`).join(', '));
 check('a browser takes each as an AVIF if it can and as a WebP if not, from markup the page is given: no picture is one React makes, and none is asked for ahead',
   part.includes('`<picture><source type="image/avif" srcset="${DIR}/${name}.avif"><img src="${DIR}/${name}.webp" alt="" width="${FILES[name].w}" height="${FILES[name].h}" decoding="async"></picture>`')
-    && !/<img\b[^`]*\/>|<picture>\s*\{|preload|fetchPriority|new Image\(/.test(part.replace(/`[^`]*`/g, '')) && count(part, 'dangerouslySetInnerHTML') === 4,
+    && !/<img\b[^`]*\/>|<picture>\s*\{|preload|fetchPriority|new Image\(/.test(part.replace(/`[^`]*`/g, '')) && count(part, 'dangerouslySetInnerHTML') === 3,
   'a picture is built another way');
 
 // ---- when it is there
 check(`nothing of it is in the page, or asked for, until the visitor has scrolled an uncovered page and Skills is within ${AHEAD} screens`,
-  /const up = asked && live && shown && wide && near;/.test(part) && /\{up && \(\s*<div className=\{styles\.corner\}/.test(part) && count(part, '{up && (') === 1
+  /const want = asked && live && shown && wide && near;/.test(part) && /const up = want && styles !== NONE;/.test(part) && count(part, 'const up = ') === 1 && /\{up && \(\s*<div className=\{styles\.corner\}/.test(part) && count(part, '{up && (') === 1
     && /let scrolled = scrollY > 0;\s*const look = \(\) => \{ if \(scrolled && !loading\.covered\(\)\) setShown\(true\); \};/.test(part) && /const heard = loading\.subscribe\(look\);/.test(part)
     && /new IntersectionObserver\(\(all\) => \{ if \(all\.some\(\(e\) => e\.isIntersecting\)\) setNear\(true\); \}, \{ rootMargin: `\$\{AHEAD \* 100\}% 0px` \}\)/.test(part) && AHEAD >= 1 && AHEAD <= 3,
   'the room is built before the first scroll, on a covered page, or before Skills is near');
@@ -205,7 +224,7 @@ check('the room is never seen before the desk: every sheet is clear until the de
   'the mark is not the desk the page hands over, the desk is handed over before it is drawn, or a sheet is seen without the mark');
 
 // ---- what it costs. A sheet that moves is a picture the browser keeps by itself: there are two, and the floor,
-// the kerb and the left wall with the sheet that ends the room are what the block itself is painted with.
+// the kerb and the left wall with the room's four ends are what the block itself is painted with.
 check('two sheets are moved and no more, and neither is shown, moved or kept until it is marked as near',
   /\n\.moved \{[^}]*visibility: hidden;/.test(rules) && /\n\.rest\[data-near\] > \.moved \{\s*visibility: inherit;\s*\}/.test(rules) && /\.rest\[data-near\] > \.moved \{\s*animation: room-pass linear both;/.test(rules) && count(rules, 'animation: room-pass') === 1
     && /\n\.room\[data-passing\] \.moved \{\s*animation: none;/.test(rules) && /\n\.room\[data-passing\] \.rest\[data-near\] > \.moved \{[^}]*will-change: translate;[^}]*\}/.test(rules) && count(rules, 'will-change') === 1
@@ -233,14 +252,14 @@ check(`how much of it is seen is the stage's to say, in one line: none before th
 // is, in the sheet that stands with the page, and lit, in a small sheet over it. The stage marks the block while
 // the stream's end is at the slab, and the lit sheet is as clear as the mark says.
 const lit = SHEETS.land, stone = SHEETS.near, meets = (LAND.y - PICTURE.y) / PICTURE.unit, line = (plan.SKILLS.spine - PICTURE.x) / PICTURE.unit;
-check(`nothing in the rock glows by itself: the stone the stream comes down onto is lit only while the stream's end is within ${LAND.ahead} units of the slab or past it, by the stage's one mark, and the light comes and goes over ${LAND.ease} ms`,
+check(`the stone the stream comes down onto is lit by the stream alone: only while the stream's end is within ${LAND.ahead} units of the slab or past it, by the stage's one mark, and the light comes and goes over ${LAND.ease} ms`,
   /\n\.land \{\s*opacity: var\(--land, 0\);\s*transition: opacity var\(--land-ease\) var\(--ease-settle\);\s*\}/.test(rules) && /'--land-ease': `\$\{LAND\.ease\}ms`/.test(part) && !/--land\b(?!-ease)/.test(part)
     && /if \(!whole && landing\.s < 0\) landing\.s = stream\.nearest\(landing\.x, landing\.y, stream\.reached\('lamp'\)\);\s*set\('room:l', room, '--land', whole \|\| stream\.head\(\) >= landing\.s - landing\.ahead \? '1' : '0'\);/.test(stage) && count(stage, "'room:l'") === 1 && count(stage, '--land') === 1
     && /landing = \{ \.\.\.on\(SKILLS\.spine, LAND\.y, S0\), s: -1, ahead: LAND\.ahead \* k \};/.test(stage) && LAND.ahead >= 40 && LAND.ahead <= 200 && LAND.ease >= 200 && LAND.ease <= 800,
   'the lit stone is seen by something else, or the mark is not the stream\'s end at the slab');
-check("the lit stone is the stone's own, where the stream meets the slab: its sheet lies inside the sheet that stands with the page, over it and under the sheet that ends the room, and the meeting place is well inside it",
+check("the lit stone is the stone's own, where the stream meets the slab: its sheet lies inside the sheet that stands with the page, over it and under the room's four ends, and the meeting place is well inside it",
   lit.x >= stone.x && lit.y >= stone.y && lit.x + lit.w <= stone.x + stone.w && lit.y + lit.h <= stone.y + stone.h && meets > lit.y + 60 && meets < lit.y + lit.h - 60 && line > lit.x + 60 && line < lit.x + lit.w - 60
-    && /data-sheet="near"[^\n]*\n\s*<span className=\{`\$\{styles\.sheet\} \$\{styles\.land\}`\} data-sheet="land" style=\{box\('land'\)\} dangerouslySetInnerHTML=\{PICTURES\.land\} \/>\n\s*<span className=\{`\$\{styles\.sheet\} \$\{styles\.grain\}`\} style=\{GRAINED\} \/>\n\s*<span className=\{styles\.sheet\} data-sheet="veil"/.test(part),
+    && /data-sheet="near"[^\n]*\n\s*<span className=\{`\$\{styles\.sheet\} \$\{styles\.land\}`\} data-sheet="land" style=\{box\('land'\)\} dangerouslySetInnerHTML=\{PICTURES\.land\} \/>\n\s*<span className=\{`\$\{styles\.sheet\} \$\{styles\.grain\}`\} style=\{GRAINED\} \/>\n\s*<span className=\{styles\.sheet\} data-ends=""/.test(part),
   `the meeting place is at the picture's ${line.toFixed(0)}, ${meets.toFixed(0)} and the lit sheet is ${lit.w} by ${lit.h} at ${lit.x}, ${lit.y}, or it is laid elsewhere`);
 
 // ---- the stone's grain. Where the picture is drawn large its stone loses its grain, and a fine one is laid over
@@ -254,12 +273,16 @@ check(`the stone's grain is no file and no box at all but on a screen 1900 px wi
     && !/https?:|\.(png|jpe?g|webp|avif|svg)\b|%3Cimage|href/.test(noise.replace("xmlns='http://www.w3.org/2000/svg'", '')) && count(rules, 'background') === 2,
   'the grain is drawn elsewhere, from a file, or takes or adds more');
 const edge = GRAIN.outline, box0 = SHEETS.near;
-check(`the grain is cut to the stone that stands with the page: its outline runs from the sheet's top to its foot within the sheet, ${edge.length} points, and it lies over the lit stone and under the sheet that ends the room`,
-  edge.length >= 8 && edge[0][1] === box0.y && edge[edge.length - 1][1] >= box0.y + box0.h - 2 && edge.every(([x, y]) => x > box0.x && x < box0.x + box0.w && y >= box0.y && y <= box0.y + box0.h) && edge.every(([, y], i) => i === 0 || y >= edge[i - 1][1])
+// Whether two parts of the outline cross: then the grain's cut would be turned inside out there.
+const turn = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+const crosses = (a, b, c, d) => turn(a, b, c) !== turn(a, b, d) && turn(c, d, a) !== turn(c, d, b);
+const tangled = edge.some((p, i) => i > 0 && edge.some((q, j) => j > i + 1 && crosses(edge[i - 1], p, edge[j - 1], q)));
+check(`the grain is cut to the stone that stands with the page: its outline runs from the sheet's top to its foot within the sheet and never crosses itself, ${edge.length} points, and it lies over the lit stone and under the room's four ends`,
+  edge.length >= 8 && edge[0][1] === box0.y && edge[edge.length - 1][1] >= box0.y + box0.h - 2 && edge.every(([x, y]) => x > box0.x && x < box0.x + box0.w && y >= box0.y && y <= box0.y + box0.h) && !tangled
     && edge.every(([x]) => x >= SHEETS.abyss.x - 20 && x <= PICTURE.w)
     && part.includes("clipPath: `polygon(0 0, ${GRAIN.outline.map(([x, y]) => `${share((x - SHEETS.near.x) / SHEETS.near.w)} ${share((y - SHEETS.near.y) / SHEETS.near.h)}`).join(', ')}, 0 100%)`") && /const GRAINED = \{\s*\.\.\.box\('near'\),/.test(part)
     && count(part, 'styles.grain') === 1 && count(part, 'GRAINED') === 2,
-  'the outline leaves the sheet, does not run from its top to its foot, or the grain is laid another way');
+  'the outline leaves the sheet, does not run from its top to its foot, crosses itself, or the grain is laid another way');
 
 // ---- reduced motion
 check('with reduced motion nothing slides, nothing is watched for and nothing is eased: every sheet stands where the picture has it',
@@ -272,7 +295,20 @@ check("it is built once, in Skills' own section, before the desk's block; the de
   /<h2 id=\{`\$\{id\}-skills`\}[^\n]*\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Room live=\{!deskPictured\} \/>/.test(lab) && lab.indexOf('<Room ') < lab.indexOf('data-part="desk"')
     && /const roomed = wide && way !== '0' && !!h\.closest\('\[data-part="desk"\]'\)\?\.parentElement\?\.querySelector\('\[data-part="room"\]'\);/.test(desk) && /if \(!only && !roomed\) \{\s*const floor = /.test(desk),
   'SkillsLab.tsx builds it elsewhere, or the desk no longer leaves its floor out where the room is');
-check("every page has its sheet: its line stands before Skills' own in src/styles/every-page.ts", /import '\.\.\/components\/Room\.module\.css';\n(import [^\n]*\n)*import '\.\.\/components\/lab\/SkillsLab\.module\.css';/.test(read('src/styles/every-page.ts')), 'the line is missing or stands after it');
+// The room's rules are no page's: a page that has no room is not to pay for them. A sheet a file takes as it is
+// read (import ... from, import '...') is written into a sheet the pages link, and one named in
+// src/styles/every-page.ts is every page's. So no file takes it so and the list does not name it: the room's own
+// part fetches it, once, the first time a room is to be built, and builds none without it. Until then the block
+// wears no class: where it lies is written on it, it is no box where there can be no room, and it is not seen.
+const words = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\n)[ \t]*\/\/[^\n]*/g, '$1');
+const takers = under('src').filter((name) => /(?:^|\n)[ \t]*(?:import|export)\s[^\n(]*['"][^'"\n]*Room\.module\.css['"]/.test(words(read(name))));
+check('no page links its sheet: its rules are fetched with the room, once, the first time one is to be built, no room is built without them, and until then the block is laid by what is written on it',
+  !takers.length && !/Room\.module\.css/.test(words(read('src/styles/every-page.ts')))
+    && /let fetched: Promise<Rules> \| undefined;\s*const rules = \(\) => \(fetched \?\?= import\('\.\/Room\.module\.css'\)\.then\(\(sheet\) => sheet\.default\)\);/.test(part) && count(part, 'Room.module.css') === 1 && count(part, 'rules()') === 1
+    && /const \[styles, setStyles\] = useState<Rules>\(NONE\);/.test(part) && /if \(!want \|\| styles !== NONE\) return;\s*let here = true;\s*void rules\(\)\.then\(\(got\) => \{ if \(here\) setStyles\(got\); \}, \(\) => undefined\);/.test(part) && count(part, 'setStyles(') === 1
+    && /const there = asked && live && wide;/.test(part) && /height: u\(FOOT - TOP\), display: there \? undefined : 'none', visibility: up \? undefined : 'hidden', /.test(part)
+    && !/\n\.room \{[^}]*(position|left|width|top|height):/.test(rules),
+  takers.length ? `${takers.join(', ')} takes the sheet as it is read` : 'the list names the sheet, the room is built without its rules, or the block is laid another way');
 
 // ---- what knows of it
 const knows = under('src/stream').filter((name) => /config\/room|components\/Room|data-part="room"|\broom:[old]\b|--land\b|--desk\b/.test(read(name)));

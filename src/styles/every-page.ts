@@ -38,7 +38,6 @@ import '../components/AllWork.module.css';
 import '../components/Cliff.module.css';
 import '../components/lab/ContactLab.module.css';
 import '../components/lab/HeroLab.module.css';
-import '../components/Room.module.css';
 import '../components/lab/SkillsLab.module.css';
 import '../components/lab/WorkLab.module.css';
 import '../components/Hung.module.css';
