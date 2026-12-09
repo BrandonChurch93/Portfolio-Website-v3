@@ -21,9 +21,11 @@ const live = process.env.NODE_ENV === 'production';
 // Everything the site runs is its own. The form posts to FormSubmit, pictures may be made in the page, and Next
 // writes small scripts and styles into the page itself.
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://formsubmit.co";
-// Galactic War's page about its making sets its words in Satoshi, which it takes from Fontshare as its own build
-// made it. That one page may fetch that one stylesheet and its type, and nothing else from anywhere.
-const CSP_GALACTIC_WAR_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://api.fontshare.com").replace("font-src 'self' data:", "font-src 'self' data: https://cdn.fontshare.com");
+// Two pages about a project's making set their words in Satoshi, which each takes from Fontshare as its own build
+// made it: Galactic War's and Cultist Leader's. Each of the two may fetch that one stylesheet and its type, and
+// nothing else from anywhere.
+const SATOSHI_MADE = ['galactic-war', 'cultist-leader'];
+const CSP_SATOSHI_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://api.fontshare.com").replace("font-src 'self' data:", "font-src 'self' data: https://cdn.fontshare.com");
 const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
 const nextConfig: NextConfig = {
@@ -92,10 +94,10 @@ const nextConfig: NextConfig = {
         source: '/how-its-made/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
       },
-      {
-        source: '/work/galactic-war/how-its-made',
-        headers: [{ key: 'Content-Security-Policy', value: CSP_GALACTIC_WAR_MADE }],
-      },
+      ...SATOSHI_MADE.map((slug) => ({
+        source: `/work/${slug}/how-its-made`,
+        headers: [{ key: 'Content-Security-Policy', value: CSP_SATOSHI_MADE }],
+      })),
       {
         // The world's files, when asked for by a name: their own, or this build's.
         source: '/world/:file*',

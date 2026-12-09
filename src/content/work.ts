@@ -491,6 +491,23 @@ export const made: WorkItem[] = [
     page: `${ALL_WORK}/fantasy-rpg-weapon-pack-2`,
     links: [howMade('fantasy-rpg-weapon-pack-2')],
   },
+  // From the project's own portfolio entry (Cultist Leader - Portfolio Entry.md, as it came to this site on Dec 9),
+  // each figure with its source there. A draft of his to rewrite. The entry's words are kept, in the spelling the
+  // rest of this site uses. It stands alone under 3D Assets (his words, Dec 9: "a standalone project within the
+  // 3-D category section"). It has no Code link: the project has no repository. The model is not offered for
+  // download. Its link opens the page that shows how the film was made.
+  {
+    slug: 'cultist-leader',
+    name: 'Cultist Leader',
+    kind: 'Character film',
+    year: '2026',
+    line: 'A 30 second boss introduction for a painted game character in a burning temple. Each of its 28 shots starts on a hit in the score, and the middle takes the model apart: sculpt, wireframe, normals, base color, glow, nine parts.',
+    tags: ['3D character', 'Beat-synced', 'three.js'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/cultist-leader-card.webp', alt: 'The Cultist Leader floats above a glowing magic circle in a dark stone temple, with fire in bowls and floor channels on both sides and a round furnace gate behind her.', focus: [0.5, 0.5], loop: '/media/work/cultist-leader-loop.mp4' },
+    page: `${ALL_WORK}/cultist-leader`,
+    links: [howMade('cultist-leader')],
+  },
 ];
 
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -523,6 +540,8 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // Physical Products and Virtual & Augmented Reality hold nothing yet. Nothing is filled out with stand ins.
 // Fantasy RPG Weapon Pack 2 came on Dec 7, after his list was written, and is not in it. It stands after Pack 1
 // under 3D Assets, where it stood before: its home is his to say.
+// Cultist Leader came on Dec 9 and stands after the two packs under 3D Assets, by his word of that day ("a
+// standalone project within the 3-D category section"). Where it stands among the three is his to say.
 // A category's first four are the ones the home page shows. The first on the bar must hold four: the stream plans
 // its route through Work round the cards a visitor lands on (src/stream/stream.ts).
 const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string[] }[] = [
@@ -535,7 +554,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
-  { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2'] },
+  { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'cultist-leader'] },
   { id: 'physical', name: 'Physical Products', kind: 'home', slugs: [] },
   { id: 'ai', name: 'AI', kind: 'across', slugs: ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'] },
   { id: 'xr', name: 'Virtual & Augmented Reality', kind: 'across', slugs: [] },
