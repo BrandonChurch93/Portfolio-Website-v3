@@ -53,28 +53,27 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] The foot's links: under the pointer or the keyboard a thin copper line runs under a link's words and its arrow takes the light, in place of arrows that moved (his words, Dec 7: "I kind of wish those arrows did something."; Dec 8, 11:03 AM, of the line on the preview: "The link looks good"). Dec 8. `LOG.md`, the entry "A line runs under a link of the foot".
 - [x] A choice between his two résumés on every résumé link, the design one first (his words, Dec 7: "a nice model basically explaining I have two resumes"; Dec 8, 11:03 AM: "the pop-up looks good, I wish that the resumes were swapped"; Dec 8, 1:10 PM: "I approved both the resumes pop-up with the design résumé first, and the about tabs change you may add those to the actual site"). Its words are stand ins, and both plates hand the one résumé the site has until his two files come. Dec 8. `LOG.md`, the entry "The choice between his two résumés and About's quiet tabs go live".
 - [x] About's tabs change without the stream's surge (his word, Dec 8, 1:10 PM, the same sentence). Dec 8. `LOG.md`, the entry "The choice between his two résumés and About's quiet tabs go live".
-- [x] The robots file lets a reader open the pages before the launch, and no search engine lists them still (his word, Dec 8, 1:45 PM: "Can you maybe change the setting so that they can view it and give me the link so that they can view?"). Dec 8. `LOG.md`, top entry.
+- [x] The robots file lets a reader open the pages before the launch, and no search engine lists them still (his word, Dec 8, 1:45 PM: "Can you maybe change the setting so that they can view it and give me the link so that they can view?"). Dec 8. `LOG.md`, the entry "The robots file lets a reader in before the launch".
+- [x] His new words as they stand, on the first screen and in About's two tabs (his word, Dec 9, 10:55 AM: "The new words on the about me, you can just approve those so you stop listening it."). His updated text is coming and waits for his yes as a line of its own. Dec 9. `LOG.md`, top entry.
+- [x] On a project's page the two cards at the foot that lead to the project before and the one after play their card's loop under the pointer (his words, Dec 8: "the previous next projects at the bottom don't play their loop when you hover them they're just screenshots"; Dec 9, 10:55 AM: "Previous and next cards animating on the project page is approved"). Dec 9. `LOG.md`, top entry.
+- [x] Parallax under the first screen and under Work: on a wide screen a rock near a visitor hangs beside one behind it and passes it as the page scrolls (his words, Dec 8: "They just don't have the parallax effect."; Dec 9, 10:55 AM: "Parallax looks good as of now", "No need to change anything"). To be looked at again once the new places behind Work, Skills and Contact are in (the same message: "we may have to come back and revisit this"). Dec 9. `LOG.md`, top entry.
 
 ### To the preview, `look/next` (waits for his yes)
 
-On the preview:
+On the preview, each with a fault he named that is mended first:
 
-- The rock at Work's sides, a trial. It is not what he picked (his word, Dec 8: "I don't think we agreed on the walls?"), and G2 takes its place (below).
-- The ledge under the desk in Skills, a trial. His word, Dec 8: "The ledge section doesn't look right either." It is being built again (below).
+- [~] Work on the home page, a change of category. The burst is approved and the cards' change goes back to what it was (his words, Dec 9, 10:55 AM: "I like the new burst. I do not like the animation of the card switching I don't think I approve that. Let's go back to what we had before.").
+- [~] A new filter for Work's categories, one filter in three layouts, with his eight categories (his word, Dec 9, 10:55 AM: "Yes, I like the filtering on the work section."). Two faults he found come first: a touchpad's sideways scroll does not turn the names in a narrow window, and on the Work page some categories show no card on a large screen.
 
-Built and tested on a branch, next for the preview:
+On the preview and being made again, each from a picture he approved to build from (his word, Dec 9, 10:29 AM: "These all look super cool!"):
 
-- Nothing yet.
+- [~] A place behind Work on the home page: the quarry, there from the start and of one piece with the rock at its sides (his words, Dec 9, 9:02 AM: "The new design only comes in after they've touched the sun stones"; "it doesn't feel like one cohesive picee").
+- [~] The room behind the desk in Skills: more detail in the rock, darker, stronger torches, the site's own copper, and the word SKILLS a step brighter (his words, Dec 9: "this ominous look"; "the word skills is a bit too dark now").
+- [~] A place behind Contact on the home page: the far side with a sky behind it (his words, Dec 9: "there was some space stuff happening in the background"; "we have to watch the colors, though in the background").
 
-Being made:
+Asked for, not built:
 
-- [~] Work on the home page, a change of category: the burst stays and the surge goes (his words, Dec 8: "I like the particle explosion it feels impactful when you switch categories, what I don't like is the actual surge that comes out of the stream").
-- [~] A place behind Work on the home page (his word, Dec 6: "It doesn't feel like it's a 3-D environment"): G2, the quarry with a carved seat behind each Sun stone (his word, Dec 8: "let's go G2").
-- [~] The ledge in Skills, built again to the picture he picked, with its depth and the fall under it (his words, Dec 8: "the image I approved had 3-D depth to it. It looked like there was a fall underneath it that went down into an abyss or something.").
-- [~] A place behind Contact on the home page: Far side 2 (his word, Dec 8: "The contact let's go with far side 2").
-- [~] A new filter for Work's categories, one filter in three layouts, with his eight categories (his words, Dec 7: "I think we need a new filtering component"; Dec 8: "I approved the work, filtering your proposing that looks great.").
-- [~] On a project's page the two cards at the foot that lead to the project before and the one after play their card's loop under the pointer (his word, Dec 8: "the previous next projects at the bottom don't play their loop when you hover them they're just screenshots").
-- [~] Parallax on every screen: on a wide screen the pieces near a visitor and the ones behind them go by at clearly different paces, as on a narrow one (his words, Dec 8: "I want parallax throughout my side that way the whole site really feels like a 3-D environment that you're inside of."; of the rocks on his monitor: "They just don't have the parallax effect.").
+- [ ] Proposals for the rails at the foot of Work, where the stream comes together again (his word, Dec 9, 10:55 AM: "we could really have some fun and make something really cool out of those diagonal shoots").
 - [ ] A new design for a phone, on hold on his word (Dec 8: "I think I'm gonna hold off for a moment save those"). The proposals are kept.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
