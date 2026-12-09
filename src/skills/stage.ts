@@ -1,6 +1,7 @@
 import { BAY, DESK, MAT, PLACES, SCREEN, SHADE, VIEW, WORD } from '../pieces/desk/layout';
 import { registry } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
+import { LAND, REST } from '../config/room';
 import { STREAM } from '../stream/config';
 import type { RailShape } from '../stream/renderer';
 import type { Cue, Rail } from '../stream/route';
@@ -121,7 +122,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   const root = parts.root ?? parts.page;
   const q = <T extends HTMLElement = HTMLElement>(part: string, within: Element = root) => within.querySelector<T>(`[data-part="${part}"]`)!;
   const all = (part: string) => [...root.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
-  const desk = q('desk');
+  const desk = q('desk'), room = root.querySelector<HTMLElement>('[data-part="room"]');
   const rows = all('row'), names = all('name'), lists = all('lists'), things = all('thing').map((el) => ({ el, row: Number(el.dataset.row ?? 0) }));
   const reflector = q('reflector'), light = q('light'), portrait = q('portrait'), cover = q('cover'), coverGlow = cover.firstElementChild as HTMLElement;
   const heading = q('about-title'), tabs = q('tabs'), panel = q('panel');
@@ -138,6 +139,10 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   let keepOff: { quads: Quad[]; l: number; t: number; r: number; b: number }[] = [];
   let outline: { a: Uint8Array; w: number; h: number } | null = null;
   let him = { l: 0, t: 0, w: 1, h: 1, dx: 0, dy: 0, k: 1 };
+  // Where the stream comes off the wall onto the slab of the place the desk stands in (LAND in src/config/room.ts),
+  // on the page; how far along the stream that is, worked out once for each plan, when it is first asked for; and
+  // how far before it the stream's end already lights the slab.
+  let landing = { x: 0, y: 0, s: -1, ahead: 0 };
   let focused = false;
   const waiting: { at: number; done: () => void }[] = [];
   const swings: { t: number; a: number }[] = [];
@@ -173,6 +178,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     const B = c.box(parts.board), k = (B.r - B.l) / BOARD.w, S0 = c.box(parts.skills).t, A0 = c.box(parts.about).t;
     const on = (x: number, y: number, top: number) => ({ x: B.l + x * k, y: top + y * k });
     const D = c.box(desk), shade = bench?.where(...SHADE);
+    landing = { ...on(SKILLS.spine, LAND.y, S0), s: -1, ahead: LAND.ahead * k };
     const R = SKILLS.rows, boxes = rows.map((r) => c.box(r)), T = throwLine(), a = ABOUT.line.angle * RAD;
     rules = [...boxes.map((r) => r.t), boxes[boxes.length - 1].b].map((y) => ({ ax: B.l + R.l * k, ay: y, bx: B.l + R.r * k, by: y, half: RULE.half * c.unit }));
     const lens = on(T.lens[0], T.lens[1], A0), host = ABOUT.light.host * k;
@@ -272,6 +278,21 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     const near = since('near'), lit = since('lamp');
     hush = whole ? 1 : ramp(lit, QUIET.over);
     set('desk:o', desk, 'opacity', near > 0 ? '1' : '0');
+    // The place the desk stands in (src/components/Room.tsx) comes out of the dark with the desk, as far as REST:
+    // seen, and darker than its picture. It is whole when the last of the desk's lights is. One number for all of
+    // it, which is how clear its block is over the page's ground.
+    if (room) set('room:o', room, 'opacity', (ramp(near, SHOW.room) * (REST + (1 - REST) * ramp(lit, [0, SHOW.pc[1]]))).toFixed(3));
+    // The room is never seen before the desk. The page hands the desk over only when it has drawn its first frame
+    // (PieceView.tsx), and takes it back when the desk is taken down: until it is here, and whenever it is not,
+    // every sheet of the room is clear. The room's own sheet eases the change (Room.module.css), so this is
+    // written only as it turns.
+    if (room) set('room:d', room, '--desk', bench ? '1' : '0');
+    // The stream's light on the slab it comes down onto: there while the stream's end is at the slab or past it,
+    // and at no other time. The room's own sheet eases it (Room.module.css), so this is written only as it turns.
+    if (room) {
+      if (!whole && landing.s < 0) landing.s = stream.nearest(landing.x, landing.y, stream.reached('lamp'));
+      set('room:l', room, '--land', whole || stream.head() >= landing.s - landing.ahead ? '1' : '0');
+    }
     bench?.setStream(whole ? 1 : lampHit.on, whole ? 60 : t - lampHit.at);
     bench?.setLights({ room: ramp(near, SHOW.room), lamp: lit > 0 ? 0.6 + 0.4 * ramp(lit, SHOW.lamp) : 0, tablet: ramp(lit, SHOW.tablet), monitor: ramp(lit, SHOW.monitor), keys: ramp(lit, SHOW.keys), pc: ramp(lit, SHOW.pc), word: ramp(lit, SHOW.word) });
     rows.forEach((_, i) => {
