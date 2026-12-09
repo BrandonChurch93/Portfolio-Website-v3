@@ -74,12 +74,14 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
   let size = { hw: 1, hh: 1, unit: 1 }, wore = '', held: number | null = null;
   let pointerOn = false, focusOn = false, entered: Start = [0, 0, -1, 0];
   let keepOff: Box[] = [], k = 1;
+  // The stone's middle on the page, and the scale the pad is drawn at there (plan).
+  let mid = { x: 0, y: 0 }, kp = 1;
   // Where the foot of the screen stands as the stream lands on the home page, where the plate and the rocket stand
   // side by side: the foot of the form (seat-with-form.ts, number 338). One for this mounting of Contact: it keeps
   // the foot of the form as it last read it.
   const withForm = seatWithForm(CONTACT, STREAM);
   // Where the route lands and where it comes in, on the page, for the light the stream's end lays on the blank.
-  let route = { x0: 0, x1: 0, y1: 0, l: 0, t: 0 }, origin = { x: 0, y: 0 };
+  let route = { x0: 0, x1: 0, y1: 0 }, origin = { x: 0, y: 0 };
 
   const set = (() => {
     const was = new Map<string, string>();
@@ -95,10 +97,15 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     const B = c.box(parts.board), top = c.box(parts.contact).t;
     // On a screen of one column the pad stands under the plate, as wide as its own host: everything of it is
     // placed from where its host is. On a wide screen it is where the board has it.
-    const narrow = !matchMedia(`(min-width: ${BOARD.least}px)`).matches, H = c.box(q('pad'));
+    const narrow = !matchMedia(`(min-width: ${BOARD.least}px)`).matches, host = q('pad'), H = c.box(host);
     k = narrow ? (H.r - H.l) / HOST.wide : (B.r - B.l) / BOARD.w;
-    const mid = narrow ? { x: (H.l + H.r) / 2, y: H.b - HOST.up * k } : { x: B.l + CONTACT.pad.x * k, y: top + CONTACT.pad.y * k };
-    const at = ([x, y]: [number, number]) => ({ x: mid.x + (x - CONTACT.pad.x) * k, y: mid.y + (y - CONTACT.pad.y) * k });
+    // Where the far side stands the pad is smaller than the board's scale draws it and its stone stands higher
+    // (FAR in ./board.ts). There too everything of the pad is placed from where its host is, at the host's own
+    // scale, and the board keeps its scale for everything else: where the stream comes in, how it turns, the seat.
+    const own = narrow || host.dataset.far === 'on';
+    kp = own ? (H.r - H.l) / HOST.wide : k;
+    mid = own ? { x: (H.l + H.r) / 2, y: H.b - HOST.up * kp } : { x: B.l + CONTACT.pad.x * k, y: top + CONTACT.pad.y * k };
+    const at = ([x, y]: [number, number]) => ({ x: mid.x + (x - CONTACT.pad.x) * kp, y: mid.y + (y - CONTACT.pad.y) * kp });
     const land = at(LANDS);
     // There it falls beside the plate, as it falls beside Work's cards, and turns in to the stone under the plate.
     const N = STREAM.work.narrow, L = STREAM.pad.lane, pb = c.box(plate);
@@ -109,7 +116,7 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // The table, the tower and the rocket, as one box from the tower's lamp down to the table's near legs.
     const a = at(onBoard(Math.min(TABLE.l, TOWER.l) - CLEAR, TOWER.lamp + CLEAR, 0)), b = at(onBoard(Math.max(TABLE.r, ROCKET.fin) + CLEAR, 0, TABLE.deep / 2 + CLEAR));
     keepOff = [c.box(plate), c.box(title), { l: a.x, t: a.y, r: b.x, b: b.y }];
-    route = { x0: from.x, x1: land.x, y1: land.y, l: B.l, t: top };
+    route = { x0: from.x, x1: land.x, y1: land.y };
     // Where the page itself is in the document, so a place on it can be told to a plate as a place on the screen.
     const pr = parts.page.getBoundingClientRect();
     origin = { x: pr.left + scrollX, y: pr.top + scrollY };
@@ -120,7 +127,10 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // under the form there, so a launch with the form whole would be under the foot of the screen. Contact's own
     // page has no stream to land (alone.ts): it keeps that seat too, and with it the count of its launch.
     const make = (seat: number): Route => routeThroughContact({ width: c.width, unit: c.unit, view: c.view, board: k, from, joined: !!c.from, via, hidden: narrow && !!c.from, land, inward: -1, seat, rests });
-    const way = !narrow && c.from ? withForm(make, c, content, top, k) : make(mid.y + (CONTACT.h - CONTACT.pad.y + seatOn(c.view / k)) * k);
+    // The foot of the section on the page: under the stone where the page is one column, and where the board has it
+    // on a wide screen, wherever the stone stands on that board.
+    const foot = narrow ? mid.y + (CONTACT.h - CONTACT.pad.y) * k : top + CONTACT.h * k;
+    const way = !narrow && c.from ? withForm(make, c, content, top, k) : make(foot + seatOn(c.view / k) * k);
     // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
     // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
     // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window
@@ -191,7 +201,7 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
       plates.setEnd(metal, route.x0 + (route.x1 - route.x0) * clamp(landY > 0 ? y / landY : 1) + sx, y, whole ? 0 : END);
       // The engine's fire lights the plate's near edge until the rocket has climbed away.
       const fire = whole ? 0 : burn(age) * FIRE.on * clamp(1 - climbed(age) / FIRE.gone), engine = onBoard(0, ROCKET.mouth + climbed(age), 0);
-      plates.setStream(metal, route.l + engine[0] * k + sx, route.t + engine[1] * k + sy, fire);
+      plates.setStream(metal, mid.x + (engine[0] - CONTACT.pad.x) * kp + sx, mid.y + (engine[1] - CONTACT.pad.y) * kp + sy, fire);
       plates.setBand(metal, awake ? null : wipe, burning);
     }
     const words = veil(awake ? null : wipe, hw, hh, unit);

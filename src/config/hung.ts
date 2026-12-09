@@ -101,7 +101,8 @@ export const WIDE: readonly Hung[] = [
   // Between About and Contact, at the right of where the stream comes out from behind him, and on down the
   // right margin beside the form. A near pair hangs at the right edge and a deep piece further down the margin,
   // each low enough in the gap that no step of its pass brings it up beside him: a slow piece is ahead of its
-  // place as it comes into sight, by about a quarter of a screen, and a fast one as it leaves.
+  // place as it comes into sight, by about a quarter of a screen, and a fast one as it leaves. On a computer the
+  // far side of Contact (./cliff.ts) is the depth there, and none of the six is hung where it stands (ROOMED).
   far('g7', 'flake', 'contact', 250, 216, 60, 105),
   far('g8', 'tooth', 'contact', 480, 196, 52, 172, true),
   deep('d3', 'wedge', 'contact', 690, 460, 38, -35),
@@ -113,5 +114,5 @@ export const WIDE: readonly Hung[] = [
 // The pieces a room stands in for. Where a room is built behind a section it is the depth there, sheets of rock
 // that go by at these same paces, and the small pieces that hung in its place are not hung (src/components/
 // Hung.tsx). A room stands only on a computer: a handheld laid out wide has none, and there these hang as they
-// always did. `at` says whose room: the one behind Skills (./room.ts).
-export const ROOMED: readonly string[] = ['d1', 'g5', 'd2'];
+// always did. `at` says whose room: the one behind Skills (./room.ts) or the far side of Contact (./cliff.ts).
+export const ROOMED: readonly string[] = ['d1', 'g5', 'd2', 'g7', 'g8', 'd3', 'm5', 'g9', 'm4'];
