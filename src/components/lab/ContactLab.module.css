@@ -51,13 +51,16 @@
 /* The pad's host stands with the stone at its foot and reaches up well past the top of the screen as the stream
    lands, so the rocket climbs out of the screen and never out of its own picture. It reaches a third of a screen
    further than that: scrolled back up that far while the rocket is coming down, the rocket still comes in at the
-   top of the screen and not half way down it, cut off by its picture's edge. Nothing in it takes the pointer. */
+   top of the screen and not half way down it, cut off by its picture's edge. Nothing in it takes the pointer.
+   Where the far side stands the stone is higher on the board, and the host's foot with it (FAR in
+   src/contact/board.ts): the host is shorter by as much (--trim, in the board's units), so its top is where it
+   was. */
 .pad {
   position: absolute;
   top: auto;
   bottom: calc(100% - var(--u) * var(--foot));
-  height: calc((100vh - var(--u) * 13) * 1.06 + 36vh);
-  height: calc((100lvh - var(--u) * 13) * 1.06 + 36lvh);
+  height: calc((100vh - var(--u) * 13) * 1.06 + 36vh - var(--u) * var(--trim, 0));
+  height: calc((100lvh - var(--u) * 13) * 1.06 + 36lvh - var(--u) * var(--trim, 0));
   z-index: 1;
   pointer-events: none;
 }

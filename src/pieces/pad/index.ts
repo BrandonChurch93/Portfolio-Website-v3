@@ -158,6 +158,10 @@ export function createPad(): PadPiece {
   let stage: Stage | null = null, canvas: HTMLCanvasElement | null = null;
   let parts: { name: PartName; part: PadPart }[] = [];
   let off: (() => void) | null = null, watch: ResizeObserver | null = null, near: IntersectionObserver | null = null;
+  // Where the far side stands (src/config/cliff.ts) the pad stands on a shelf of rock, which the page lays under
+  // this drawing. The box this is drawn in says so (data-far, 'on'), and the floor is not drawn there: watched, so
+  // a window pulled narrower or wider is told at once.
+  let marked: MutationObserver | null = null;
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
   // How far the pad's time stands from the page's clock, in seconds: nothing, unless a page asks (fromStill).
@@ -291,6 +295,14 @@ export function createPad(): PadPiece {
         floor.receiveShadow = true;
         floor.userData.noWire = true;
         root.add(floor);
+        // ?far=1 in the address takes the floor away wherever the pad is drawn, to look at it so.
+        const box = h.closest<HTMLElement>('[data-far]'), asked = q.get('far') === '1';
+        const ground = () => { floor.visible = !asked && box?.dataset.far !== 'on'; stale = true; };
+        ground();
+        if (box) {
+          marked = new MutationObserver(() => { ground(); frame(); });
+          marked.observe(box, { attributes: true, attributeFilter: ['data-far'] });
+        }
       }
       const names = only ? [only] : [...PARTS];
       parts = [];
@@ -446,6 +458,8 @@ export function createPad(): PadPiece {
       off?.();
       watch?.disconnect();
       near?.disconnect();
+      marked?.disconnect();
+      marked = null;
       for (const { part } of parts) part.dispose?.();
       parts = [];
       fall?.dispose();
