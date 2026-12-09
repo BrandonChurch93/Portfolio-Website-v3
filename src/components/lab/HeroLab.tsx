@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { hero } from '../../content/hero';
 import { BOARD, CITY, CX, FIT, LAG, SKY, WORDS, WORK, WORLD } from '../../hero/board';
 import type { HeroStage } from '../../hero/stage';
@@ -53,6 +53,11 @@ const FALL: Adrift[] = [
 // own scripts have run (src/components/Preloader.tsx), and laid out when they did it was seen to move. They are
 // written as src/components/Still.tsx writes its own, and a page made in the browser never runs them and needs none.
 const early = `(function(s){try{var q=new URLSearchParams(location.search),b=s.parentNode.parentNode;if(q.get('words')==='third')b.setAttribute('data-words','third');if(q.get('look')!=='was'&&q.get('short')!=='0')b.parentNode.setAttribute('data-short','')}catch(e){}})(document.currentScript)`;
+
+// His paragraph, a sentence to a span. On a desktop each sentence takes a line of its own (his word of Dec 8:
+// "three lines, with one sentence on each"), which the style sheet does; on a narrower screen the spans run on as
+// one paragraph. Each sentence keeps its full stop.
+const SENTENCES = hero.lead.split('. ').map((s, i, all) => (i < all.length - 1 ? `${s}.` : s));
 
 export function HeroLab({ hub }: { hub?: Hub }) {
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), city = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
@@ -192,7 +197,7 @@ export function HeroLab({ hub }: { hub?: Hub }) {
         <header ref={words} className={`${styles.words} ${opens.words}`} style={{ width: u(WORDS.w) }}>
           <p className={`${styles.role} ${opens.late}`}>{hero.role}</p>
           <h1 className={`${styles.name} ${opens.name}`}>{hero.name}<LoaderLine word={hero.loading} /></h1>
-          <p className={`${styles.lead} ${opens.late}`}>{hero.lead}</p>
+          <p className={`${styles.lead} ${opens.late}`}>{SENTENCES.map((s, i) => <Fragment key={s}>{i > 0 && ' '}<span>{s}</span></Fragment>)}</p>
           <div className={styles.buttons}>
             <MetalButton label={hero.work.label} href={hero.work.href} className={`${styles.button} ${opens.late}`} />
             <MetalButton label={hero.resume.label} variant="accent" href={hero.resume.href} download className={`${styles.button} ${opens.late}`} />

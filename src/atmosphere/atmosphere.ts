@@ -213,9 +213,11 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   const ARRIVE = 0.9;
   let dpr = 1, w = 1, h = 1, light = { px: innerWidth * 0.3, py: innerHeight * 0.3, led: 0 }, gone = false;
   // The room dims for a film (his number 91): the last film played on the page, and how much light the room has.
-  // A film that is taken off the page stops without a word here, so it is asked on every frame.
+  // A film that is taken off the page stops without a word here, so it is asked on every frame. A loop is not one:
+  // a way on plays its card's loop under the pointer (ProjectView.tsx) in the room's own light, as a card of All
+  // Work does.
   let film: HTMLMediaElement | null = null, house = 1;
-  const played = (e: Event) => { if (e.target instanceof HTMLMediaElement) film = e.target; };
+  const played = (e: Event) => { if (e.target instanceof HTMLMediaElement && !e.target.loop) film = e.target; };
   if (quiet) host.addEventListener('play', played, true);
   const size = () => {
     w = innerWidth; h = innerHeight;

@@ -2,7 +2,9 @@
 // their depth and to what they may cost. On Dec 6 a screen as wide as his showed two depths where a phone shows
 // six: every far piece went by at one pace, in one size and one light, and nothing passed anything. And every
 // piece was a picture the browser kept by itself all the way down the page, with the page's own content pushed
-// into one more, as tall as the page, because the far ones lay under it. This is where either turns red again.
+// into one more, as tall as the page, because the far ones lay under it. And on Dec 8, on his own screen, the
+// rocks in the fall under the hero were there and had no depth: the far ones all hung together and the near ones
+// out at the edges, so no piece went by its neighbour. This is where any of the three turns red again.
 //
 //   node scripts/check-hung.mjs
 //
@@ -60,8 +62,12 @@ check('every piece has a name of its own', new Set(ids).size === ids.length, ids
 const SMALL = ['chip', 'flake', 'tooth', 'wedge'], LARGE = ['pair', 'slab'];
 const of = (layer) => WIDE.filter((p) => p.layer === layer);
 const bad = (list, ok) => list.filter((p) => !ok(p)).map((p) => p.id).join(' ');
-check('a deep piece is one of the small rocks, 22 to 40 units wide', !bad(of('deep'), (p) => SMALL.includes(p.rock) && p.w >= 22 && p.w <= 40), bad(of('deep'), (p) => SMALL.includes(p.rock) && p.w >= 22 && p.w <= 40));
-check('a far piece is 48 to 82 units wide', !bad(of('far'), (p) => p.w >= 48 && p.w <= 82), bad(of('far'), (p) => p.w >= 48 && p.w <= 82));
+// A fall is the open dark between two sections: under the hero down to Work's title, and under Work down to the
+// desk. There the pieces are drawn larger than beside a section, and hang in pairs.
+const inFall = (p) => (p.at === 'work' || p.at === 'skills') && p.y <= 300;
+const FALLS = [['under the hero', WIDE.filter((p) => p.at === 'work' && p.y <= 300)], ['under Work', WIDE.filter((p) => p.at === 'skills' && p.y <= 300)]];
+check('a deep piece is one of the small rocks, 22 to 40 units wide beside a section and no more than 70 in a fall', !bad(of('deep'), (p) => SMALL.includes(p.rock) && p.w >= 22 && p.w <= (inFall(p) ? 70 : 40)), bad(of('deep'), (p) => SMALL.includes(p.rock) && p.w >= 22 && p.w <= (inFall(p) ? 70 : 40)));
+check('a far piece is 48 to 82 units wide beside a section and no more than 140 in a fall', !bad(of('far'), (p) => p.w >= 48 && p.w <= (inFall(p) ? 140 : 82)), bad(of('far'), (p) => p.w >= 48 && p.w <= (inFall(p) ? 140 : 82)));
 check('a near or a close piece takes a picture with the pixels for it, the pair or the slab', !bad([...of('near'), ...of('close')], (p) => LARGE.includes(p.rock)), bad([...of('near'), ...of('close')], (p) => LARGE.includes(p.rock)));
 // Three of a picture's pixels are one unit, and the widest board draws a unit as 3.3 pixels at scale 2: the
 // slab by the top of Work is drawn at 1.43 times its own size there, and nothing is to be softer than that.
@@ -69,16 +75,56 @@ const soft = (p) => (p.w * 3) / ROCKS[p.rock].w;
 check('no piece is drawn at more than 1.45 times its own picture on a board 2400 px wide at scale 2', !bad(WIDE, (p) => soft(p) * (2400 / 1460) * (2 / 3) <= 1.45), bad(WIDE, (p) => soft(p) * (2400 / 1460) * (2 / 3) <= 1.45));
 // The board is 1460 units wide, so the screen's edge is 730 from the middle.
 const shown = (p) => Math.max(0, Math.min(p.w, 730 - (Math.abs(p.x) - p.w / 2)));
-check('a close piece is the pair, the widest thing hung, and three quarters of it or more is out of the frame', !bad(of('close'), (p) => p.rock === 'pair' && p.w >= Math.max(...WIDE.map((q) => q.w)) && shown(p) <= p.w / 4), bad(of('close'), (p) => p.rock === 'pair' && shown(p) <= p.w / 4));
-check('a close piece hangs in a gap between two sections and not beside one: under Work, within 300 units of the top of Skills', !bad(of('close'), (p) => p.at === 'skills' && p.y >= 150 && p.y <= 300), bad(of('close'), (p) => p.at === 'skills' && p.y >= 150 && p.y <= 300));
-check('a near piece hangs at the screen\'s edge: a quarter of it or more is out of the frame', !bad(of('near'), (p) => shown(p) <= (p.w * 3) / 4), bad(of('near'), (p) => shown(p) <= (p.w * 3) / 4));
+const widest = Math.max(...of('near').map((q) => q.w));
+check('a close piece is the pair, as wide as any near piece or wider, and three quarters of it or more is out of the frame', !bad(of('close'), (p) => p.rock === 'pair' && p.w >= widest && shown(p) <= p.w / 4), bad(of('close'), (p) => p.rock === 'pair' && p.w >= widest && shown(p) <= p.w / 4));
+check('a close piece hangs in a fall between two sections and not beside one: over the top of Work, or within 300 units under the top of Skills', !bad(of('close'), (p) => (p.at === 'work' && p.y <= 0) || (p.at === 'skills' && p.y >= 150 && p.y <= 300)), bad(of('close'), (p) => (p.at === 'work' && p.y <= 0) || (p.at === 'skills' && p.y >= 150 && p.y <= 300)));
+check('a near piece beside a section hangs at the screen\'s edge: a quarter of it or more is out of the frame', !bad(of('near'), (p) => inFall(p) || shown(p) <= (p.w * 3) / 4), bad(of('near'), (p) => inFall(p) || shown(p) <= (p.w * 3) / 4));
+// What he asked for on Dec 8: the near ones going by at another speed than the ones behind them. A near piece
+// that rests no more than 120 units from a far one's height crosses it while both are on the screen, on the
+// shortest of his screens (876 units tall, 2560 by 1440).
+const beside = (list) => list.filter((p) => p.layer === 'near' && shown(p) === p.w && list.some((q) => q.layer === 'far' && Math.sign(q.x) === Math.sign(p.x) && Math.abs(q.x - p.x) <= 200 && Math.abs(q.y - p.y) <= 120));
+const pairs = FALLS.map(([, list]) => beside(list));
+check('in each fall a near piece hangs whole on the screen beside a far one, at each side of the stream', pairs.every((list) => new Set(list.map((p) => Math.sign(p.x))).size === 2), FALLS.map(([name], i) => `${pairs[i].map((p) => p.id).join(' ') || 'none'} ${name}`).join(', '));
+check('the fall under the hero holds the deep, the far and the near, and the fall under Work the far, the near and the close', ['deep', 'far', 'near'].every((l) => FALLS[0][1].some((p) => p.layer === l)) && ['far', 'near', 'close'].every((l) => FALLS[1][1].some((p) => p.layer === l)), FALLS.map(([name, list]) => `${[...new Set(list.map((p) => p.layer))].join(' ')} ${name}`).join(', '));
+// His widest screen is 3840 px and the board stops growing at 2400, so a tenth of that screen is 234 units.
+check('the largest piece whole on the screen under the hero is a tenth of the screen\'s width or more, on every screen', Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w)) >= 234, `${Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w))} units`);
+// A turned piece is wider than its width: the room is measured from the box round it as it hangs.
+const wide = (p) => { const h = (p.w * ROCKS[p.rock].h) / ROCKS[p.rock].w, a = ((p.turn ?? 0) * Math.PI) / 180; return Math.abs(p.w * Math.cos(a)) + Math.abs(h * Math.sin(a)); };
+const off280 = bad(FALLS[0][1], (p) => Math.abs(p.x) - wide(p) / 2 >= 280);
+check('under the hero nothing hangs within 280 units of the middle, where the stream falls', !off280, off280);
+// A piece is not where it rests until it is in the middle of the screen: a slow one is behind its place above the
+// middle and ahead of it below, a fast one the other way, and the taller the screen the further. On the tallest
+// of his (2160 px, 657 units from the middle to an edge) that is this far, at the moment the last of it leaves.
+const tall = (p) => { const h = (p.w * ROCKS[p.rock].h) / ROCKS[p.rock].w, a = ((p.turn ?? 0) * Math.PI) / 180; return Math.abs(p.w * Math.sin(a)) + Math.abs(h * Math.cos(a)); };
+const off = (p) => Math.abs(1 - 1 / LAYERS[p.layer].pace) * (657 + tall(p) / 2);
+const top = (p) => p.y - tall(p) / 2 - off(p), foot = (p) => p.y + tall(p) / 2 + off(p);
+// Measured on the page, in units: the stream's arms round Work's title reach 440 either side of the middle and
+// begin 377 under Work's top; Work's rail ends 616 either side and 6 over the top of Skills, and the desk's
+// picture begins 434 under it. 15 units are 24 px on the widest board.
+const inner = (p) => Math.abs(p.x) - wide(p) / 2;
+// The planet's own debris hangs down the fall, drawn with the planet, and a piece hung over it would cross it, a
+// far or a deep one as a thing seen through. Measured on the page at 1728 and at 2560 px wide, going down it as a
+// visitor does: the lowest of that debris in each stretch across, in units from the middle and from Work's top.
+const FIELD = [[-730, -480, -158], [-480, -280, -24], [280, 440, -33], [440, 480, -235], [480, 520, -133], [520, 730, -249]];
+const under = (p) => FIELD.every(([a, b, low]) => p.x + wide(p) / 2 <= a || p.x - wide(p) / 2 >= b || top(p) >= low + 15);
+check('under the hero no step of a pass brings a piece up into the planet\'s own debris', !bad(FALLS[0][1], under), bad(FALLS[0][1], under));
+// Work's rock begins 586 units either side of the middle and 706 under Work's top.
+check('under the hero no step of a pass brings a piece down on Work\'s rock', !bad(FALLS[0][1], (p) => foot(p) <= 706 - 15), bad(FALLS[0][1], (p) => foot(p) <= 706 - 15));
+check('under the hero no step of a pass brings a piece down on the stream\'s arms round the title', !bad(FALLS[0][1], (p) => inner(p) >= 440 + 15 || foot(p) <= 377 - 15), bad(FALLS[0][1], (p) => inner(p) >= 440 + 15 || foot(p) <= 377 - 15));
+check('under Work no step of a pass brings a piece up on the rail or down on the desk', !bad(FALLS[1][1], (p) => inner(p) >= 616 + 15 || (top(p) >= -6 + 15 && foot(p) <= 434 - 15)), bad(FALLS[1][1], (p) => inner(p) >= 616 + 15 || (top(p) >= -6 + 15 && foot(p) <= 434 - 15)));
+check('the depth costs no more pieces than it did: 26 or fewer', WIDE.length <= 26, `${WIDE.length}`);
 check('nothing hangs beside About: no piece is measured from it, and none from Skills hangs lower than the rows', !bad(WIDE, (p) => ['work', 'skills', 'contact'].includes(p.at) && (p.at !== 'skills' || p.y <= 1500)), bad(WIDE, (p) => p.at !== 'skills' || p.y <= 1500));
-// Below Work: whatever screen a piece is on, three depths are on it. His shortest screen is 944 units tall
-// (1728 by 1117), so the pieces within 700 units of a piece are on the screen with it.
+// Below Work: whatever screen a piece is on with another, three depths are on it. His shortest screen is 944
+// units tall (1728 by 1117), so the pieces within 700 units of a piece are on the screen with it. A stretch may
+// be given to a room that draws its own depth, and its pieces are then taken out of the list: so the rules read
+// the list as it is. A piece left to hang alone has what the room draws to go by and is asked for no more, and
+// where nothing hangs down the column beside Skills the fall under Work keeps its own three.
 const below = WIDE.filter((p) => p.at !== 'work');
-const thin = below.filter((p) => new Set(below.filter((q) => q.at === p.at && Math.abs(q.y - p.y) <= 700).map((q) => q.layer)).size < 3).map((p) => p.id).join(' ');
-check('below Work every piece has three depths within a screen of it', !thin, thin);
-check('the stretch below Work has all four depths', new Set(below.filter((p) => p.at === 'skills' && p.y <= 700).map((p) => p.layer)).size === 4, 'a depth is missing between Work and Skills');
+const withIt = (p) => below.filter((q) => q.at === p.at && Math.abs(q.y - p.y) <= 700);
+const thin = below.filter((p) => withIt(p).length > 1 && new Set(withIt(p).map((q) => q.layer)).size < 3).map((p) => p.id).join(' ');
+check('below Work every piece that has another within a screen of it has three depths there', !thin, thin);
+const stretch = below.filter((p) => p.at === 'skills' && p.y <= 700), depths = new Set(stretch.map((p) => p.layer)).size;
+check('the stretch below Work has all four depths, or its fall\'s three where nothing hangs beside Skills\' first rows', stretch.some((p) => !inFall(p)) ? depths === 4 : depths >= 3, `${depths} depths between Work and Skills`);
 // The same rock twice on one side, within a screen, is mirrored or turned by a sixth of a turn or more.
 const twins = [];
 for (const p of WIDE) for (const q of WIDE) {

@@ -2,15 +2,17 @@ import type { RockName } from './debris';
 
 // The planet broke, and its pieces hang in the dark all the way down the home page. They are pictures of the hero's
 // own rock (./debris.ts) that the browser moves as the page scrolls, at four depths (src/components/Hung.tsx):
-//   deep   the smallest and the faintest, passed the most slowly;
-//   far    small and dim, passed more slowly than the page;
-//   near   large and dark, at the screen's edges only, passed faster than the page;
-//   close  the largest, most of it out of the frame, in a gap between two sections only, passed the fastest.
+//   deep   small and the faintest, passed the most slowly;
+//   far    dim, passed more slowly than the page;
+//   near   large and dark, passed faster than the page: whole on the screen in a fall between two sections, at
+//          the screen's edge beside one;
+//   close  the largest, most of it out of the frame, in a fall between two sections only, passed the fastest.
 // The page itself, with the hero's live field, is the depth between far and near and is not moved. What reads as
-// depth is the grading: a piece's pace, its size and its light go together, and where three depths are on the
-// screen at once they pass one another. Nothing here follows the pointer, and nothing is read from the stream: no
-// piece hangs where the stream runs or where the page has anything to show, and all of them lie under the
-// stream's own drawing. This file imports nothing but the list of rocks.
+// depth is the grading: a piece's pace, its size and its light go together, and in a fall a near piece hangs
+// beside a far one, so that as the page scrolls the one is seen to pass the other. Nothing here follows the
+// pointer, and nothing is read from the stream: no piece hangs where the stream runs or where the page has
+// anything to show, and all of them lie under the stream's own drawing. This file imports nothing but the list of
+// rocks.
 
 // How fast a depth goes by against the page (1 is the page's own pace), and how much of its picture's light it
 // keeps: the deeper a piece hangs the fainter it is.
@@ -41,7 +43,8 @@ export interface Hung { id: string; layer: LayerName; rock: RockName; at: Anchor
 const hung = (layer: LayerName) => (id: string, rock: RockName, at: Anchor, x: number, y: number, w: number, turn = 0, flip = false, side = false): Hung => ({ id, layer, rock, at, x, y, w, turn, flip, side });
 // A deep piece is one of the small rocks, drawn small. A near or a close one is drawn large, so it takes a picture
 // that has the pixels for it, `pair` or `slab`: a smaller one would be drawn at up to 1.7 times its own size on a
-// screen 2560 px wide at scale 2, and go soft.
+// screen 2560 px wide at scale 2, and go soft. In a fall the far and the deep pieces are drawn as large as their
+// pictures stay sharp at, so that each is seen to move.
 const deep = hung('deep'), far = hung('far'), near = hung('near'), close = hung('close');
 
 // A screen wide enough for the board (1100 px and wider). A narrower one has no list: under the hero's own fall
@@ -49,32 +52,38 @@ const deep = hung('deep'), far = hung('far'), near = hung('near'), close = hung(
 // the stream down both sides, and the one open place, between Work's last button and the desk, is where the
 // stream's sparks fall.
 export const WIDE: readonly Hung[] = [
-  // The fall under the first screen, from where the hero's own field thins out down to Work's title. The far
-  // pieces hang at both sides of the stream and well clear of it, and none so low that it could come down on the
-  // title or on the stream's way round it; the two near ones hang at the screen's edges, half out of it. The same
-  // rock is never used twice on one side, and where it is used twice it is mirrored and turned.
-  far('f1', 'wedge', 'work', -520, 30, 72, 12),
-  far('f2', 'block', 'work', 545, -10, 82, -8, true),
-  far('f3', 'chip', 'work', -315, 120, 54, 20),
-  far('f4', 'flake', 'work', 335, 150, 62, -14),
-  far('f5', 'tooth', 'work', -535, 215, 50, 8, true),
-  far('f6', 'wedge', 'work', 640, 190, 68, -112, true),
-  far('f7', 'flake', 'work', -430, 175, 48, 150, true),
-  far('f8', 'chip', 'work', 455, 60, 52, -96),
-  near('n1', 'pair', 'work', -775, 150, 389, 0),
-  near('n2', 'slab', 'work', 700, 20, 150, -10, true),
+  // The fall under the first screen. The planet's own debris, drawn with the planet, hangs down it to about 160
+  // units over Work's top at the sides, and goes by at the page's pace; these hang under it, down to Work's title.
+  // On Dec 8 he saw the rocks here on his own screen and no depth in them: eight far pieces went by at one pace
+  // with the two near ones out at the edges, so no piece passed its neighbour. Now the depths hang side by side
+  // at each side of the stream: at the right a far slab with the near pair, whole on the screen and the largest
+  // thing on it, and a deep tooth under them; at the left a far block with a near slab, and a deep chip under
+  // them. For every screen the page scrolls a near piece gains about a third of a screen on the far one beside
+  // it, and both go by the debris over them, which is neither's pace.
+  // A piece is ahead of its place or behind it for as long as it is in sight, a deep one by a quarter of the
+  // screen's height and more, so each rests where the whole of its pass is clear: under the planet's debris,
+  // which a far or a deep piece would show through; 280 units or more from the middle, where the stream falls;
+  // the two far ones, within reach of the stream's arms round the title (440 units either side, from 377 under
+  // Work's top), high enough never to come down on them; the rest outside that reach and over Work's rock. No
+  // close piece hangs here: its pass is longer than the room. No rock is used twice on one side.
+  far('f1', 'slab', 'work', 400, 170, 130, 14, true),
+  near('n1', 'pair', 'work', 590, 116, 240, -6, true),
+  deep('d5', 'tooth', 'work', 600, 255, 58, 20),
+  far('f2', 'block', 'work', -420, 176, 96, -10),
+  near('n2', 'slab', 'work', -600, 170, 150, -12),
+  deep('d4', 'chip', 'work', -520, 273, 66, 5, true),
 
   // Between Work and Skills, where the stream leaves Work's rail by the middle and bears left for the desk: the
-  // open dark at its right, and the corner at its left over the desk's far end. Four depths pass here at once: the
-  // far pieces at both sides, a near slab at the left edge, well above where the stream comes down on the desk,
-  // and at the right edge the one close piece, most of it out of the frame, with a deep one below it
-  // that it passes on its way up.
-  far('g1', 'tooth', 'skills', 330, 172, 56, -24),
-  far('g2', 'wedge', 'skills', 520, 232, 64, 64, true),
-  far('g3', 'chip', 'skills', -440, 172, 58, -150, true),
-  far('g4', 'block', 'skills', -548, 240, 60, 14),
-  near('m1', 'slab', 'skills', -742, 200, 118, -32, true),
-  close('c1', 'pair', 'skills', 845, 250, 389, -14, true, true),
+  // open dark at its right, and the corner at its left over the desk's far end. The same again, a far piece with
+  // a near one beside it and whole on the screen, at each side: a block with a slab at the right, a wedge with a
+  // slab at the left. The four hang under the rail and over the desk, 440 units apart, so all rest at about one
+  // height, where no step of their pass brings them to either; no deep piece hangs here, for there is not the
+  // room for its pass. At the right edge is the close piece, most of it out of the frame.
+  far('g1', 'block', 'skills', 500, 195, 96, -24, true),
+  near('m3', 'slab', 'skills', 375, 225, 150, -12, true),
+  far('g2', 'wedge', 'skills', -450, 200, 82, 64, true),
+  near('m1', 'slab', 'skills', -575, 220, 130, -32, true),
+  close('c1', 'pair', 'skills', 860, 250, 389, -14, true, true),
 
   // Beside Skills: the stream falls down the rows' left, so only the right margin is hung, and all of it in the
   // one column that is clear of the desk and of the rows from top to bottom. Down it the depths take turns, deep,
