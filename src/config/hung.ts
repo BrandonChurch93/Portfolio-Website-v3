@@ -85,10 +85,15 @@ export const WIDE: readonly Hung[] = [
   near('m1', 'slab', 'skills', -575, 220, 130, -32, true),
   close('c1', 'pair', 'skills', 860, 250, 389, -14, true, true),
 
-  // Beside Skills: the room behind the desk (./room.ts) is the depth there, a far wall and a fall that go by more
-  // slowly than the desk. The stream falls down the rows' left, so only the right margin was ever hung; of its
-  // column the three small pieces that hung where the room now stands are gone, and the near pair stays, low
-  // beside the last rows and at the screen's edge.
+  // Beside Skills: the stream falls down the rows' left, so only the right margin is hung, and all of it in the
+  // one column that is clear of the desk and of the rows from top to bottom. Down it the depths take turns, deep,
+  // far, deep, near, so that any screen of it holds three and each is seen to go by at its own pace. On a computer
+  // the room behind the desk (./room.ts) is the depth there, a far wall and a fall that go by more slowly than the
+  // desk, and the three small pieces are not hung where it stands (ROOMED, below); the near pair stays, low beside
+  // the last rows and at the screen's edge.
+  deep('d1', 'flake', 'skills', 706, 640, 36, 40, true),
+  far('g5', 'flake', 'skills', 672, 940, 50, 70),
+  deep('d2', 'chip', 'skills', 704, 1210, 34, -60, true),
   near('m2', 'pair', 'skills', 792, 1470, 280, -18, true, true),
 
   // Nothing hangs beside About: that section is left as it is.
@@ -104,3 +109,9 @@ export const WIDE: readonly Hung[] = [
   far('g9', 'chip', 'contact', 673, 504, 50, 40),
   near('m4', 'slab', 'contact', 745, 800, 104, -128, true, true),
 ];
+
+// The pieces a room stands in for. Where a room is built behind a section it is the depth there, sheets of rock
+// that go by at these same paces, and the small pieces that hung in its place are not hung (src/components/
+// Hung.tsx). A room stands only on a computer: a handheld laid out wide has none, and there these hang as they
+// always did. `at` says whose room: the one behind Skills (./room.ts).
+export const ROOMED: readonly string[] = ['d1', 'g5', 'd2'];
