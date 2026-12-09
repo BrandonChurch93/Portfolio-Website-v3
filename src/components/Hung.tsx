@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ROCKS } from '../config/debris';
-import { LAYERS, REACH, WIDE, type Anchor, type Hung as Piece, type LayerName } from '../config/hung';
-import { webgl } from '../world/device';
+import { LAYERS, REACH, ROOMED, WIDE, type Anchor, type Hung as Piece, type LayerName } from '../config/hung';
+import { handheld, webgl } from '../world/device';
 import { loading } from '../world/loading';
 import { follow } from './passing';
 import styles from './Hung.module.css';
@@ -41,6 +41,9 @@ const picture = (file: string, w: number, h: number) => ({ __html: `<img src="${
 export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'back' | 'front' }) {
   const root = useRef<HTMLDivElement>(null);
   const [placed, setPlaced] = useState(false), [shown, setShown] = useState(false), [wide, setWide] = useState(false);
+  // The sections a room may stand behind here (ROOMED in src/config/hung.ts): none on a handheld, and Contact's
+  // only for a fine pointer, as its board has it. Not known until the page is in the browser.
+  const [rooms, setRooms] = useState<readonly Anchor[] | null>(null);
 
   // Where the sections begin, measured from the page, so a piece keeps its place by the fall it hangs in on every
   // screen.
@@ -66,6 +69,9 @@ export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'ba
     return () => board.removeEventListener('change', is);
   }, []);
 
+  // Where a room stands in for the pieces that hung in its place.
+  useEffect(() => setRooms(handheld() ? [] : matchMedia('(pointer: fine)').matches ? ['skills', 'contact'] : ['skills']), []);
+
   // Whether the pieces may be hung yet. Never on a plain page.
   useEffect(() => {
     if (shown || !webgl()) return;
@@ -79,6 +85,8 @@ export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'ba
   }, [shown]);
 
   const hang = placed && shown && wide;
+  // A piece a room stands in for is not hung where that room may stand, nor before that is known.
+  const roomed = (p: Piece) => ROOMED.includes(p.id) && (!rooms || rooms.includes(p.at));
   useEffect(() => (hang && root.current ? follow(root.current, { reach: REACH, mark: true }) : undefined), [hang]);
 
   const hung = (p: Piece) => {
@@ -90,7 +98,7 @@ export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'ba
   };
   return (
     <div ref={root} className={styles.hung} data-hung={part} aria-hidden="true">
-      {hang && HALVES[part].flatMap((layer) => WIDE.filter((p) => p.layer === layer)).map(hung)}
+      {hang && HALVES[part].flatMap((layer) => WIDE.filter((p) => p.layer === layer && !roomed(p))).map(hung)}
     </div>
   );
 }

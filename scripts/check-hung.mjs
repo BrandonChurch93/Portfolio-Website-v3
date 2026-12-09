@@ -21,13 +21,13 @@ import { fileURLToPath } from 'node:url';
 // again, and the check reads that (as scripts/check-sides.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-hung-'));
-let LAYERS, REACH, WIDE, ROCKS;
+let LAYERS, REACH, WIDE, ROOMED, ROCKS;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/config/hung.ts'), path.join(root, 'src/config/debris.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(plain, 'check.cjs'));
-  ({ LAYERS, REACH, WIDE } = need('./hung.js'));
+  ({ LAYERS, REACH, WIDE, ROOMED } = need('./hung.js'));
   ({ ROCKS } = need('./debris.js'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
@@ -116,9 +116,9 @@ check('the depth costs no more pieces than it did: 26 or fewer', WIDE.length <= 
 check('nothing hangs beside About: no piece is measured from it, and none from Skills hangs lower than the rows', !bad(WIDE, (p) => ['work', 'skills', 'contact'].includes(p.at) && (p.at !== 'skills' || p.y <= 1500)), bad(WIDE, (p) => p.at !== 'skills' || p.y <= 1500));
 // Below Work: whatever screen a piece is on with another, three depths are on it. His shortest screen is 944
 // units tall (1728 by 1117), so the pieces within 700 units of a piece are on the screen with it. A stretch may
-// be given to a room that draws its own depth, and its pieces are then taken out of the list: so the rules read
-// the list as it is. A piece left to hang alone has what the room draws to go by and is asked for no more, and
-// where nothing hangs down the column beside Skills the fall under Work keeps its own three.
+// be given to a room that draws its own depth on a computer, and its pieces are then not hung there (ROOMED): the
+// rules read the whole list, which is what a screen with no room hangs. Where a room stands, a piece left to hang
+// alone has what the room draws to go by and is asked for no more.
 const below = WIDE.filter((p) => p.at !== 'work');
 const withIt = (p) => below.filter((q) => q.at === p.at && Math.abs(q.y - p.y) <= 700);
 const thin = below.filter((p) => withIt(p).length > 1 && new Set(withIt(p).map((q) => q.layer)).size < 3).map((p) => p.id).join(' ');
@@ -134,6 +134,11 @@ for (const p of WIDE) for (const q of WIDE) {
 }
 check('no two pieces near each other on one side show the same rock the same way up', !twins.length, twins.join(', '));
 check('the pieces are pictures already in the site: none asks for a rock the hero has not', !bad(WIDE, (p) => p.rock in ROCKS), bad(WIDE, (p) => p.rock in ROCKS));
+// A room that draws its own depth stands in for the small pieces in its place, on a computer and nowhere else.
+const strays = ROOMED.filter((id) => !WIDE.some((p) => p.id === id && p.at !== 'work'));
+check('the pieces a room stands in for are pieces of the list below Work, and they are left out only where a room may stand: never on a handheld, and not before the page knows', !strays.length && new Set(ROOMED).size === ROOMED.length
+  && /setRooms\(handheld\(\) \? \[\] : /.test(hung) && /ROOMED\.includes\(p\.id\) && \(!rooms \|\| rooms\.includes\(p\.at\)\)/.test(hung) && /p\.layer === layer && !roomed\(p\)/.test(hung),
+  strays.length ? `not in the list below Work: ${strays.join(' ')}` : 'Hung.tsx leaves them out by another rule');
 
 // What they cost. A piece that moves is a picture the browser keeps by itself.
 check('both halves lie over the page and under the stream\'s drawing: nothing of the page is pushed into a picture of its own', /\.hung \{\s*z-index: 2;\s*\}/.test(rules) && !/data-hung/.test(rules), 'the two halves are not both at z-index 2');
