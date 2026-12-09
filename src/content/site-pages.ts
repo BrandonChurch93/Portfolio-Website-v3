@@ -26,8 +26,6 @@ export const allWork = {
   projects: 'projects',
   standIn: 'stand in',
   standIns: 'stand ins',
-  all: 'All',
-  subs: 'sub categories',
   close: { line: 'Have something in mind?', button: 'Get in touch' },
 } as const;
 

@@ -17,6 +17,7 @@ import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
 import { useSwitch } from './useSwitch';
 import { WorkCard } from './WorkCard';
+import { atOnce, WorkFilter } from './WorkFilter';
 import styles from './AllWork.module.css';
 
 // The pictures of the categories that do not show are fetched while the page is idle, so a press finds them in the
@@ -54,12 +55,12 @@ const keep = (to: Chosen | null): void => {
 };
 
 // The page of all his work (BRIEF.md, Open 33): the same categories as the home page, each with everything it
-// holds, in two columns of the home page's own card. A project may stand in more than one category (BAR in
-// src/content/work.ts). No stream runs here and no card sleeps: a visitor comes to see all of it at once. What ties
-// the page to the home page is its material, the cards, the type and the cursor's light. Under the bar a category
-// that is divided shows its sub categories, and picking one shows only what is under it. His photography is not on
-// the bar. A small link under the closing line, near the foot, leads to the page it has to itself
-// (src/app/photography/page.tsx).
+// holds, in two columns of the home page's own card. A project shows under its home category, and may show under
+// Featured, AI and Virtual & Augmented Reality as well (BAR in src/content/work.ts). No stream runs here and no
+// card sleeps: a visitor comes to see all of it at once. What ties the page to the home page is its material, the
+// cards, the type and the cursor's light. There are no sub categories (his words of Dec 7: "No sub categories
+// anymore"). His photography is not on the bar. A small link under the closing line, near the foot, leads to the
+// page it has to itself (src/app/photography/page.tsx).
 // A change of category is moved (./switch.ts, ./useSwitch.ts): the cards that show go at the press, one after
 // another, and the next category's come the same way when the last of them is gone. Nothing holds the cards that
 // show for the next ones to be made (his words of Dec 6, in ./switch.ts). On a desktop or a laptop the next
@@ -75,25 +76,39 @@ export function AllWork({ look = null }: { look?: Look | null }) {
 
   useRoom(page, look);
 
-  // The sub category picked within the category, or none: everything in it.
-  const [sub, setSub] = useState<string | null>(null);
   // The change is moved (./useSwitch.ts): the cards that show go at the press, and the new ones come.
-  const change = useSwitch(page, category, sub);
+  const change = useSwitch(page, category);
   // The category that was picked, while it is made behind the one that shows: from when every card has begun to
   // go, so that its making, which is the page's own work, holds none of them back. None at rest.
-  const next = desk && change.sent && change.lit.category !== category ? change.lit.category : null;
-  const now = catalog[category], shown = sub ? now.items.filter((i) => i.subs?.includes(sub)) : now.items, n = shown.length;
-  // Back, Forward and a reload show what the visitor left: the category, the sub category and where the page stood
-  // (./chosen.ts). The page arrives as the server wrote it, with the first category, and what its entry holds
-  // takes that one's place before the browser paints again. It goes straight in: nobody pressed, so no card goes
-  // and none comes (plays in ./switch.ts). Then the page is put where it stood, which the first
-  // category's page may be too short for. Where the entry holds no place the browser's own stands: it is read
-  // here, before the change, and the change is not to move the page (placeOf in ./chosen.ts).
-  // For that one turn the browser is not to hold the page to a line of it either (overflow-anchor): the count
-  // stays through the change, a row of sub categories comes in above it, and Firefox's engine moved the page by
-  // that row's height a frame after it had been put right.
+  const next = desk && change.sent && change.lit !== category ? change.lit : null;
+  const now = catalog[category], shown = now.items, n = shown.length;
+  // Back, Forward and a reload show what the visitor left: the category and where the page stood (./chosen.ts).
+  // The page arrives as the server wrote it, with the first category, and what its entry holds takes that one's
+  // place before the browser paints again. It goes straight in: nobody pressed, so no card goes and none comes
+  // (plays in ./switch.ts). Then the page is put where it stood, which the first category's page may be too
+  // short for. Where the entry holds no place the browser's own stands: it is read here, before the change, and
+  // the change is not to move the page (placeOf in ./chosen.ts).
+  // For that one turn the browser is not to hold the page to a line of it either (overflow-anchor). That was set
+  // when a row of sub categories came in above the count and Firefox's engine moved the page by that row's
+  // height a frame after it had been put right. The row is gone (Dec 8). The hold stays: the cards under the
+  // count still change, and no browser was read without it.
   const back = useRef<(Shown & { stood: number; most: number }) | null>(null);
   const bar = useRef<HTMLDivElement>(null);
+  // Where the filter is a column beside the cards (the Index, from FILTER.index.work px wide), the column stays on
+  // the screen while the cards go by: the sheet lets the bar stick (.bar[data-sticks] in AllWork.module.css). It
+  // is marked to stick only while the page has moved, which is while the head's top is above the window's: well
+  // before the bar comes to the place it sticks at, which is under the head. At rest the bar is laid as every
+  // other part is, so the page has no layer there that it did not have.
+  const head = useRef<HTMLElement>(null);
+  const stick = (top = head.current?.getBoundingClientRect().top ?? 0) => { bar.current?.toggleAttribute('data-sticks', top < 0); };
+  useEffect(() => {
+    if (!head.current) return;
+    // Told as the head's top crosses the window's, both ways, and once as the page is made. Only its top is asked
+    // about: the room under the window is counted in, so the head's foot is never the edge that is crossed.
+    const sees = new IntersectionObserver(([entry]) => stick(entry.boundingClientRect.top), { threshold: 1, rootMargin: '0px 0px 9999px 0px' });
+    sees.observe(head.current);
+    return () => sees.disconnect();
+  }, []);
   useLayoutEffect(() => {
     const was = left();
     if (!was) return;
@@ -101,41 +116,38 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     back.current = { ...was, stood, most: stood > 0 ? document.documentElement.scrollHeight - innerHeight : 0 };
     page.current?.style.setProperty('overflow-anchor', 'none');
     setCategory(was.category);
-    setSub(was.sub);
   }, []);
   useLayoutEffect(() => {
     const was = back.current;
-    if (!was || was.category !== category || was.sub !== sub) return;
+    if (!was || was.category !== category) return;
     back.current = null;
     // A name in the bar takes its tone over a moment, which is a press's to show. Nobody pressed: for this one
-    // turn the names take their tone at once, or the first category's would be lit a little longer as it faded.
-    const names = [...(bar.current?.children ?? [])] as HTMLElement[];
-    for (const name of names) name.style.transition = 'none';
-    for (const name of names) void getComputedStyle(name).color;
-    for (const name of names) { name.style.transition = ''; if (!name.getAttribute('style')) name.removeAttribute('style'); }
+    // turn the names take their look at once, or the first category's would be lit a little longer as it faded.
+    atOnce(bar.current);
     const to = placeOf(was.y, was.stood, was.most, () => scrollY);
-    if (to !== null) scrollTo({ top: to, behavior: 'instant' });
+    // Put part way down, the column sticks from this frame and not from the next.
+    if (to !== null) { scrollTo({ top: to, behavior: 'instant' }); stick(); }
     // The page is the browser's to hold again.
     const el = page.current;
     if (el) { el.style.removeProperty('overflow-anchor'); if (!el.getAttribute('style')) el.removeAttribute('style'); }
-  }, [category, sub]);
-  // What shows is kept as it changes, and where the page stands is kept with it as the page is left by a full
-  // load: a card's link, a reload. Nothing is listened to for it but that leaving. The first category whole is
-  // kept as nothing, so an entry that never held a choice is never written. And the place is written only into
-  // an entry that still holds this choice: as a page is left for another entry of the history, Safari's engine
-  // already answers with that entry's state.
+  }, [category]);
+  // What shows is kept as it changes, by the category's id, and where the page stands is kept with it as the page
+  // is left by a full load: a card's link, a reload. Nothing is listened to for it but that leaving. The first
+  // category is kept as nothing, so an entry that never held a choice is never written. And the place is written
+  // only into an entry that still holds this choice: as a page is left for another entry of the history, Safari's
+  // engine already answers with that entry's state.
   useEffect(() => {
     if (back.current) return;
-    const shows = category || sub ? { category: catalog[category].name, sub } : null;
+    const shows = category ? { category: catalog[category].id } : null;
     keep(shows);
     if (!shows) return;
     const leave = () => {
       const held = left();
-      if (held && held.category === category && held.sub === sub) keep({ ...shows, y: scrollY });
+      if (held && held.category === category) keep({ ...shows, y: scrollY });
     };
     addEventListener('pagehide', leave);
     return () => removeEventListener('pagehide', leave);
-  }, [category, sub]);
+  }, [category]);
   // A press asks for the picked category's pictures as the pointer goes down, a finger's as a mouse's, ahead of
   // the click that picks it (a key's press has only its click), and the going gives them a quarter of a second.
   // On a phone or an iPad only those of the cards that will stand within the plates' own distance of the screen
@@ -146,17 +158,16 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     const cards = handheld() ? [...(page.current?.querySelectorAll('section[data-shades]:not([data-waits]) > article') ?? [])].filter((el) => el.getBoundingClientRect().top < within).length : Infinity;
     for (const src of picturesOf(index).slice(0, cards)) if (!asked.has(src)) fetched(src, false);
   };
-  // The last press is the one that counts: the category that shows, or one of its sub categories, takes back a
-  // pick whose cards are still going. A press on the category that shows puts it back to all of it, as before.
+  // The last press is the one that counts: a press on the category that shows takes back a pick whose cards are
+  // still going.
   // A phone or an iPad makes nothing behind the wall: for the moment of a change the page would hold both sets of
   // cards, and what that costs an iPad's memory cannot be measured on a test machine (scripts/mem.mjs reads
   // Safari's engine on a Mac alone). Asked at the press, never while the page is drawn.
   const pick = (index: number) => {
     reach(index);
     setDesk(!handheld());
-    change.after(index, null, () => { setCategory(index); setSub(null); });
+    change.after(index, () => setCategory(index));
   };
-  const pickSub = (name: string | null) => change.after(category, name, () => setSub(name));
   // The other categories' pictures, fetched ahead (AHEAD): one at a time, each when the page is next idle, the
   // nearest category's first, behind everything else the page asks for. Not before the page has loaded, not while
   // it is hidden, not for a visitor who asked to save data and not on a slow line. What shows is asked for by its
@@ -203,30 +214,25 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     <>
     <SiteNav here="work" />
     <main ref={page} id={MAIN} className={styles.page} data-room={look ?? undefined}>
-      <header className={styles.head}>
+      <header ref={head} className={styles.head}>
         <h1 className={styles.title} data-casts="">{allWork.title}</h1>
         <p className={styles.lead}>{allWork.lead}</p>
       </header>
-      <div ref={bar} className={styles.bar} role="group" aria-label="Categories" data-stands="">
-        {catalog.map((cat, index) => (
-          <button key={cat.name} type="button" className={styles.category} aria-pressed={change.lit.category === index} onPointerDown={(press) => { if (press.isPrimary && press.button === 0) reach(index); }} onClick={() => pick(index)}>{cat.name}</button>
-        ))}
+      {/* The bar is a thing on the wall as the cards are, and throws its shadow there (data-stands). What holds it
+          is no box under FILTER.index.work px wide, so the bar is the page's own part there, as it was. From that
+          width it is the column the bar stands in, as tall as the count and the cards beside it, and the bar
+          sticks within it (.side in AllWork.module.css). */}
+      <div className={styles.side}>
+        <WorkFilter ref={bar} page="work" box={styles.bar} list={catalog} lit={change.lit} pick={pick} reach={reach} data-stands="" />
       </div>
-      {now.subs && (
-        <div className={styles.subs} role="group" aria-label={`${now.name}, ${allWork.subs}`}>
-          {[null, ...now.subs].map((name) => (
-            <button key={name ?? 'all'} type="button" className={styles.sub} aria-pressed={change.lit.sub === name} onClick={() => pickSub(name)}>{name ?? allWork.all}</button>
-          ))}
-        </div>
-      )}
-      <p className={styles.count} role="status">{now.name}{sub ? ` · ${sub}` : ''} · {n ? [said(n - standIns(shown), allWork.project, allWork.projects), said(standIns(shown), allWork.standIn, allWork.standIns)].filter(Boolean).join(' · ') : `0 ${allWork.projects}`}</p>
+      <p className={styles.count} role="status">{now.name} · {n ? [said(n - standIns(shown), allWork.project, allWork.projects), said(standIns(shown), allWork.standIn, allWork.standIns)].filter(Boolean).join(' · ') : `0 ${allWork.projects}`}</p>
       {/* One section for each, written the same way, so the next category's cards are the same cards when they
           take the place: nothing is made twice. data-waits tells the room to throw no shadow for a card that
           is not yet shown (src/atmosphere/atmosphere.ts). */}
-      <div className={styles.cell} aria-busy={change.lit.category !== category}>
+      <div className={styles.cell} aria-busy={change.lit !== category}>
         {grids.map(({ cat, items, waits }) => (
-          <section key={cat.name} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined} data-shades="">
-            {!waits && <h2 id="work-shown" className="visually-hidden">{cat.name}{sub ? `, ${sub}` : ''}</h2>}
+          <section key={cat.id} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined} data-shades="">
+            {!waits && <h2 id="work-shown" className="visually-hidden">{cat.name}</h2>}
             {/* beside: on a phone held sideways the card lies on its side, so one is whole on the screen (WorkCard). */}
             {items.map((item) => <WorkCard key={item.slug} item={item} beside />)}
           </section>

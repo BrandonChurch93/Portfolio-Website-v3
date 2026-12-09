@@ -1,0 +1,510 @@
+/* The Work filter (WorkFilter.tsx): the bar of categories on the home page and on the page of all his work, one
+   filter in three layouts by the window's width (./filter.ts names the widths, and why).
+   The bar's own box is the page's and not this sheet's: how wide it is, where it stands, its rim, its ground and
+   its shadow are .bar in lab/WorkLab.module.css and in AllWork.module.css, which are read after this sheet. On the
+   home page the stream plans its route from that box and draws it. This sheet sets what stands in the box: the
+   row and its keys.
+   The Rail stands under 700 px wide on both pages and the Plate from there. The Index takes the Plate's place
+   where the screen is wide: a flat table from 1400 on the home page, and from 1600 a column beside the cards on
+   the page of all his work. */
+.filter {
+  /* One cell as wide as the box: the row. A row wider than the box runs over its own edge and does not widen
+     the cell. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A key. Its look is one on both pages, so the two bars read alike. */
+.key {
+  /* What is placed from a key's box: the ring of the keyboard's focus in the Plate. */
+  position: relative;
+  border: 0;
+  background: none;
+  /* A tone lighter than the quietest text, the one a card's foot has (.go in WorkCard.module.css): on the home
+     page the stream lights the two ends of the bar behind these words, and at that text's own color the letters
+     nearest an end fell under 4 to 1 there. An unlit key is still dimmer than the lit one and than one under the
+     pointer. */
+  color: color-mix(in srgb, var(--text-3) 60%, var(--text-2));
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-settle);
+}
+
+.key:hover {
+  color: var(--text-2);
+}
+
+.key[aria-pressed='true'] {
+  color: var(--copper-light);
+}
+
+.key:focus-visible {
+  outline: var(--focus);
+  outline-offset: -4px;
+  border-radius: var(--radius-2);
+}
+
+/* The number and the count are the Index's. The Plate and the Rail show the name alone. */
+.num,
+.count {
+  display: none;
+}
+
+/* The lit key is told by more than its color: a copper hairline under its word. It is the page's own line and, on
+   the home page, stands over the stream's canvas as the words do. In a row the word's box is an inline one, so its
+   letters stand in the key's own line, where they stand with no box round them: as an inline block, the test
+   browser with Safari's engine laid them 1/128 px to the left on an iPad laid wide. */
+.word {
+  position: relative;
+}
+
+.word::after {
+  content: '';
+  position: absolute;
+  /* As wide as the letters: the spacing after the last one is left out. */
+  inset: auto var(--track-label) -0.3em 0;
+  /* A border and not a ground: CSS snaps a border's width to whole screen pixels, never under one, in every
+     browser. Measured in Chrome's engine: one row at a scale of 1 to 1.75, two at 2 and 2.625, three at 3. */
+  border-top: 1px solid var(--copper-light);
+  scale: 0 1;
+  transition: scale var(--dur-2) var(--ease-settle);
+}
+
+.key[aria-pressed='true'] .word::after {
+  scale: 1 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::after {
+    transition: none;
+  }
+}
+
+/* For one turn nothing in the bar takes its time (atOnce in WorkFilter.tsx): a category that Back put back is lit
+   as the page shows it, and the first is not seen to fade. */
+.filter[data-still] .key,
+.filter[data-still] .num,
+.filter[data-still] .count,
+.filter[data-still] .word::after {
+  transition: none;
+}
+
+/* A forced palette gives no key a color of its own. It sets a plate of its ground behind each word and none behind
+   the hairline, which would stand in the palette's ink on the stream's dark bar. There the lit word is underlined,
+   on its plate. */
+@media (forced-colors: active) {
+  .word::after {
+    display: none;
+  }
+
+  .key[aria-pressed='true'] .word {
+    text-decoration: underline;
+  }
+}
+
+/* The Plate, from 700 px wide: every category a key, laid in courses, all of them on the screen. The row is the
+   plate. Its ground shows as a hairline between the keys, and it keeps the corners of the box it stands in, one
+   rim's width inside it.
+   The columns are as many as ./filter.ts counts for this many keys (--cols). Each is as wide as its longest name
+   wants, as far as there is room, and what room is left is shared out evenly: so a long name takes two lines
+   before a short one is squeezed, whatever the names are. No width is written for a name. */
+@media (min-width: 700px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), auto);
+    gap: 1px;
+    overflow: hidden;
+    border-radius: calc(var(--radius-3) - 1px);
+    background: color-mix(in srgb, var(--copper-light) 17%, var(--bg-2));
+    /* The plate's own width is the measure of a name's line (.word, below). */
+    container-type: inline-size;
+  }
+
+  /* On the home page the plate stands over the stream's canvas, as the words of the row did, and goes with the
+     knock a press gives the bar (src/stream/surge.ts) as one thing. The bar's own box is not moved: a box that is
+     moved gathers what is in it into itself, and it would go under the canvas for as long. */
+  .filter[data-page='home'] .row {
+    position: relative;
+    z-index: 4;
+    translate: 0 var(--knock, 0px);
+  }
+
+  .key {
+    display: grid;
+    place-items: center;
+    /* The last key of a short last row runs on to the row's end (--runs, from ./filter.ts). */
+    grid-column: span var(--runs, 1);
+    min-height: 3.25rem;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    background: var(--bg-2);
+    /* Two lines of a name stand in the key's least height, so a course with a long name in it is no taller than
+       one without. */
+    line-height: 1.35;
+    /* A name of several words may take two lines, and takes them evenly. */
+    text-wrap: balance;
+  }
+
+  /* A line of a name is at most this share of the plate, a little under a third. A longer name takes two lines
+     where the plate would have room for it on one, and does not push the short names to the plate's ends. On a
+     plate wide enough every name stands on one line. One word longer than that keeps its own width. */
+  .word {
+    min-inline-size: min-content;
+    max-inline-size: 31.5cqi;
+  }
+
+  .key[aria-pressed='true'] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bronze) 22%, var(--bg-2)), color-mix(in srgb, var(--bronze-deep) 14%, var(--bg-2)));
+  }
+
+  /* The ring of the keyboard's focus stands inside the key, where it stood, round at its corners. It is drawn by
+     a box of its own: rounded itself, the key would show the plate's hairline at its four corners. */
+  .key:focus-visible {
+    outline: none;
+    border-radius: 0;
+  }
+
+  .key:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: calc(var(--radius-2) - 4px);
+    outline: var(--focus);
+  }
+}
+
+/* A forced palette draws its own ground on a key and leaves a picture laid on it: the lit key's is taken off, so
+   its word stands on the palette's ground like the rest. */
+@media (min-width: 700px) and (forced-colors: active) {
+  .key[aria-pressed='true'] {
+    background-image: none;
+  }
+}
+
+/* The Index on the home page, from 1400 px wide (FILTER.index.home in ./filter.ts): a flat table in the bar's
+   place. A key is one line of the table: its number, its name, and at its column's right how many projects it
+   holds. The keys stand in the Plate's courses and columns (--cols, --runs) with no ground of their own, so the
+   bar's own box shows behind them, and a hairline is ruled under every course but the last (data-end, from
+   WorkFilter.tsx).
+   A column is as wide as its longest line wants, as far as there is room, and what room is left is shared out
+   evenly. No width is written for a column or for a name. */
+@media (min-width: 1400px) {
+  .filter[data-page='home'] .row {
+    gap: 0 1.25rem;
+    padding: 0.25rem 0.9rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    container-type: normal;
+  }
+
+  .filter[data-page='home'] .key {
+    grid-template-columns: 1.75rem auto 1fr;
+    place-items: center start;
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    line-height: 1.2;
+    text-align: start;
+  }
+
+  .filter[data-page='home'] .key:not([data-end]) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filter[data-page='home'] .num,
+  .filter[data-page='home'] .count {
+    display: block;
+    color: var(--text-3);
+    transition: color var(--dur-1) var(--ease-settle);
+  }
+
+  .filter[data-page='home'] .count {
+    justify-self: end;
+    padding-left: 0.6rem;
+  }
+
+  /* A name takes the lines its column gives it: the Plate's measure of a line is not the table's. */
+  .filter[data-page='home'] .word {
+    max-inline-size: none;
+  }
+
+  .filter[data-page='home'] .key[aria-pressed='true'] {
+    background: none;
+  }
+
+  .filter[data-page='home'] .key[aria-pressed='true'] .num {
+    color: var(--copper);
+  }
+
+  .filter[data-page='home'] .key[aria-pressed='true'] .count {
+    color: var(--copper-light);
+  }
+
+  /* The ring of the keyboard's focus stands round the key, in the room between the columns. */
+  .filter[data-page='home'] .key:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-1);
+  }
+
+  .filter[data-page='home'] .key:focus-visible::after {
+    content: none;
+  }
+}
+
+/* The Index on the page of all his work, from 1600 px wide (FILTER.index.work in ./filter.ts): a column beside
+   the cards, in the bar's own box, which the page stands there (AllWork.module.css). One key to a line: its
+   number, its name, and at the line's right how many projects it holds. The keys have no ground of their own, so
+   the box shows behind them, and a hairline is ruled between one key and the next.
+   A name has the room its line leaves and takes the lines it needs there. No width is written for a name. */
+@media (min-width: 1600px) {
+  .filter[data-page='work'] .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0.35rem 1.1rem;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+    container-type: normal;
+  }
+
+  .filter[data-page='work'] .key {
+    /* One key to a line, the last one too: nothing runs on (--runs is the Plate's). */
+    grid-column: auto;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    place-items: center start;
+    min-height: 2.75rem;
+    padding: 0.3rem 0;
+    background: none;
+    text-align: start;
+  }
+
+  .filter[data-page='work'] .key + .key {
+    border-top: 1px solid var(--line);
+  }
+
+  .filter[data-page='work'] .num,
+  .filter[data-page='work'] .count {
+    display: block;
+    color: var(--text-3);
+    transition: color var(--dur-1) var(--ease-settle);
+  }
+
+  .filter[data-page='work'] .count {
+    justify-self: end;
+    padding-left: 0.75rem;
+  }
+
+  /* A name takes the lines its room gives it: the Plate's measure of a line is not the column's. */
+  .filter[data-page='work'] .word {
+    max-inline-size: none;
+  }
+
+  .filter[data-page='work'] .key[aria-pressed='true'] {
+    background: none;
+  }
+
+  .filter[data-page='work'] .key[aria-pressed='true'] .num {
+    color: var(--copper);
+  }
+
+  .filter[data-page='work'] .key[aria-pressed='true'] .count {
+    color: var(--copper-light);
+  }
+
+  /* The ring of the keyboard's focus stands round the key, in the room at the column's sides. */
+  .filter[data-page='work'] .key:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-1);
+  }
+
+  .filter[data-page='work'] .key:focus-visible::after {
+    content: none;
+  }
+}
+
+/* The Rail, under 700 px wide: one row that turns, in a bar as tall as the one it took the place of. The lit
+   name stands in the middle of the bar. The keys are written in the bar's order and stood in a loop round the
+   lit one (--at: WorkFilter.tsx), as many before it as after it, and what the bar has no room for runs off its
+   two ends, which fade. An arrow at each end lights the name before or the name after, and a tick for each
+   category says how many there are and which is lit. A turn slides, which the page does (WorkFilter.tsx): the
+   keys are moved by translate, and no rule here sets it on a key.
+   Each name is on one line at its own width, with the same room at its sides. No width is written for a name. */
+.signs {
+  display: none;
+}
+
+@media (max-width: 699.98px) {
+  /* The row and its signs lie in the one cell, the signs over the row. The bar's own box is not placed: on the
+     home page the stream draws it. */
+  .row,
+  .signs {
+    grid-area: 1 / 1;
+  }
+
+  .row {
+    /* The room a name keeps at each side. */
+    --side-room: 1.1rem;
+    /* Where an end starts to fade, and how far in it is clear. */
+    --fade: 1.6rem;
+    --clear: 5.2rem;
+    display: flex;
+    justify-content: center;
+    /* What runs over the row's ends is cut there and cannot be scrolled to: a key the keyboard comes to is
+       brought to the middle by the page, and a row that scrolled as well would carry it past. */
+    overflow: hidden;
+    overflow: clip;
+    /* The two ends fade. The middle name is kept clear to its last letter, however long it is (--half, set by
+       the page once it runs): the fade then begins no nearer the middle than the name's end. */
+    -webkit-mask-image: linear-gradient(90deg, transparent var(--fade), #000 min(var(--clear), 50% - var(--half, 0px)), #000 max(100% - var(--clear), 50% + var(--half, 0px)), transparent calc(100% - var(--fade)));
+    mask-image: linear-gradient(90deg, transparent var(--fade), #000 min(var(--clear), 50% - var(--half, 0px)), #000 max(100% - var(--clear), 50% + var(--half, 0px)), transparent calc(100% - var(--fade)));
+  }
+
+  .key {
+    flex: none;
+    order: var(--at);
+    min-height: var(--touch);
+    padding: 0 var(--side-room);
+    /* A name of several words stays on one line. */
+    white-space: nowrap;
+    /* The row stands with its own middle on the bar's middle, and this brings the lit name there. Measured, once
+       the page runs (--shift). Before that, worked out: every letter of this face is one width (1ch) with its
+       spacing after it, so the names after the lit one are wider than the names before it by --lean letters,
+       and by the side room of one name more where one more name stands after it (--odd). Half of that. */
+    transform: translateX(var(--shift, calc(var(--lean) * (1ch + var(--track-label)) / 2 + var(--odd) * var(--side-room))));
+  }
+
+  /* A finger drawn along the row turns it (swipeOf in filter.ts). The browser keeps what is its own, the page's
+     way up and down and two fingers' zoom, and leaves a move along the bar to the page. Not where every name has
+     room: there is nothing to turn. */
+  .row:not([data-fits]),
+  .row:not([data-fits]) + .signs {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* The ring of the keyboard's focus stands round the name and over the ticks, clear of them. */
+  .key:focus-visible {
+    outline-offset: -11px;
+  }
+
+  /* Each page's letters are the size they were on its one row of names. */
+  .filter[data-page='home'] .key {
+    font-size: clamp(0.5625rem, 2.78vw, var(--step--1));
+  }
+
+  .filter[data-page='work'] .key {
+    font-size: clamp(0.625rem, 2.6vw, var(--step--1));
+  }
+
+  /* On the home page the row and its signs stand over the stream's canvas, and go with the knock a press gives
+     the bar (src/stream/surge.ts). The bar's own box is not moved: a box that is moved gathers what is in it
+     into itself, and it would go under the canvas for as long. */
+  .filter[data-page='home'] .row,
+  .filter[data-page='home'] .signs {
+    position: relative;
+    z-index: 4;
+    translate: 0 var(--knock, 0px);
+  }
+
+  /* The signs: for the eye and the finger. Only an arrow takes a press. */
+  .signs {
+    display: block;
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* An arrow stands where the names have faded out. A press lands on it and beside it, a finger's width from
+     the bar's end. */
+  .arrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: grid;
+    align-items: center;
+    width: var(--touch);
+    padding: 0 1.05rem;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .arrow[data-way='back'] {
+    left: 0;
+    justify-items: start;
+  }
+
+  .arrow[data-way='on'] {
+    right: 0;
+    justify-items: end;
+  }
+
+  /* The ticks, under the names. A tick is a border and not a ground: CSS snaps a border's width to whole screen
+     pixels, never under one, and a forced palette keeps it. */
+  .ticks {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ticks i {
+    width: 6px;
+    border-top: 1px solid color-mix(in srgb, var(--text-3) 70%, transparent);
+  }
+
+  .ticks i[data-lit] {
+    border-top-color: var(--copper-light);
+  }
+
+  /* Where every name has room in the bar (data-fits, set by the page once it has measured them): the names in
+     the bar's order with the spare room shared out round them, nothing faded, and no signs. */
+  .row[data-fits] {
+    justify-content: space-around;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .row[data-fits] .key {
+    order: 0;
+    transform: none;
+  }
+
+  .row[data-fits] + .signs {
+    display: none;
+  }
+}
+
+/* A forced palette gives every tick one ink: the lit one is the thicker. */
+@media (max-width: 699.98px) and (forced-colors: active) {
+  .ticks i[data-lit] {
+    border-top-width: 3px;
+  }
+}
+
+/* Narrower than 320 px (a folded phone's cover, 280 px): the letters are smaller there and stand closer, as
+   they did on the one row of names, so the longest name still stands clear between the two arrows. */
+@media (max-width: 319.98px) {
+  .filter[data-page='home'] .key {
+    --track-label: 0.02em;
+    font-size: clamp(0.5rem, 2.78vw, var(--step--1));
+  }
+
+  .filter[data-page='work'] .key {
+    font-size: 0.5625rem;
+  }
+}
