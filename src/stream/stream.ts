@@ -129,9 +129,6 @@ const RIDER = 17;
 interface Card {
   host: Element;
   turned: HTMLElement;
-  // What a strike's knock moves. With the surge it is the element the pointer turns. With no surge sent it is the
-  // holder the card stands in, so the card, its cut and its light are moved as one while a band of light crosses.
-  held: HTMLElement;
   // Its band as its plate takes it (src/metal/renderer.ts, Plate.wipe), the mask its words wear to be uncovered
   // behind the band, and whether it is wholly asleep.
   wipe: Float32Array;
@@ -362,7 +359,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   let section: HTMLElement | null = null;
   const sectionAt = [0, 0];
   // A card that stood knocked when the page is laid out again, or when the stream goes, is put back where it stands.
-  const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.held.style.translate = ''; } };
+  const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.turned.style.translate = ''; } };
   // What the stream draws that can move when a row changes height or the bar is knocked, as it was planned.
   let base: { reliefs: CardShape[]; posts: PostShape[]; rails: RailShape[]; bars: Bar[] } | null = null;
   // How much taller each row is this frame than it was planned, what the swap says is happening, and the last of
@@ -455,17 +452,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // Every card of every category, where it stands when it is seated. A card that is waiting is laid out at the
       // top of its row like the one that shows, and is measured from the layout, not from where it is drawn.
       table = W.sets.map((set, cat) => set.map((el, slot) => {
-        const plate = el.querySelector('[data-kind="card"]'), row = Math.min(rows.length - 1, Math.floor(slot / 2));
-        if (!plate || !plate.parentElement) return null;
-        // How far it is laid out from its row's corner: summed over each box it is measured from on the way up to
-        // the row. It stands in a holder (src/components/lab/WorkLab.tsx), and which of the boxes round it a
-        // browser measures from is not the same in every browser, nor while the holder is moved.
-        let left = 0, off = 0, box: HTMLElement | null = el;
-        for (; box && box !== W.rows[row]; box = box.offsetParent as HTMLElement | null) { left += box.offsetLeft; off += box.offsetTop; }
-        if (!box) return null;
+        const plate = el.querySelector('[data-kind="card"]'), layer = el.offsetParent as HTMLElement | null, row = Math.min(rows.length - 1, Math.floor(slot / 2));
+        if (!plate || !plate.parentElement || !layer) return null;
         const k = el.offsetWidth / CARD.width;
         const c: Card = {
-          host: plate, turned: plate.parentElement, held: (S.change.surge ? null : el.closest<HTMLElement>('[data-part="cut"]')) ?? plate.parentElement, wipe: new Float32Array(3), veil: '', sound: false, cat, slot, row, l: rowLeft[row] + left, off, w: el.offsetWidth, h: el.offsetHeight, r: CARD.radius * k,
+          host: plate, turned: plate.parentElement, wipe: new Float32Array(3), veil: '', sound: false, cat, slot, row, l: rowLeft[row] + layer.offsetLeft + el.offsetLeft, off: layer.offsetTop + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, r: CARD.radius * k,
           shape: { x: 0, y: 0, hw: 0, hh: 0, r: 0 }, inset: 1.5 * k, deep: parseFloat(getComputedStyle(el).perspective) || 1e6, baked: -1, bake: '', win: [0, 0, 1, 1], frame: 0, rim: 0, scale: 1, watch: 0, landings: [], knock: '',
         };
         cards.push(c);
@@ -503,14 +494,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       });
       const [A, B] = sides;
       const share = (a: Side, s: number) => (s - a.bar) / (a.meet - a.bar);
-      // Where the route has no stops beside the cards, as on a screen too narrow for the stones and the rail, a
-      // surge has nothing to run to and the change is told there is no stream. With no surge sent it is told there
-      // is one that strikes nothing and that no card sleeps under: the band of light crosses the cards there too.
       W.swap.bind(A && B ? {
         at: [A, B].map((a) => [share(a, a.top), share(a, a.stone), share(a, a.side - S.change.ahead * unit), share(a, a.rail)]) as [number[], number[]],
         reached: () => !!sim && !still && (sim.head[0] >= A.bar || sim.head[1] >= B.bar),
         on: (place: number) => { const i = landed[place]?.[0], L = i === undefined ? null : route!.landings[i]; return !!sim && !still && !!L && sim.head[L.side] >= L.s; },
-      } : S.change.surge ? null : { at: [[], []], reached: () => false, on: () => true });
+      } : null);
       // The two halves of the rail are one drawing in a mirror: the same marks, a blade on the outer end, a cap on the
       // inner one, and two brackets under each.
       const K = S.work.keel;
@@ -679,16 +667,15 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
 
   // A card a change of category has just struck is knocked a little away from where the stream landed on it, and
   // is back in a moment. Only a change does it, and only on the bolt; a strike by the scroll moves nothing, and nor
-  // does anything for a visitor who asked for less motion. With the surge it strikes a card that stands whole, and
-  // the knock is written on the element the pointer turns, which is a layer already and which that change never
-  // moves. With no surge sent the strike comes as a band of light sets out across the place, so both cards of the
-  // place are knocked, as one: it is written on each card's holder, which is a layer for as long as the band
-  // crosses (held). It is written when the frame's picture has been drawn (writeKnocks): the cards' styles are
-  // read as the cards are stepped, and a style written among those readings would be worked out again inside the
-  // stream's frame.
+  // does anything for a visitor who asked for less motion. It is written on the element the pointer turns, which
+  // is a layer already and which the change of category never moves, and it is written when the frame's picture
+  // has been drawn (writeKnocks): the cards' styles are read as the cards are stepped, and a style written among
+  // those readings would be worked out again inside the stream's frame. With the surge it strikes a card that
+  // stands whole. With no surge sent the strike comes as the cards begin to cross, so both cards of the place are
+  // knocked, as one (platesNow).
   const knocked = [0, 0];
   const unwritten: Card[] = [];
-  const writeKnocks = (): void => { for (const c of unwritten) c.held.style.translate = c.knock; unwritten.length = 0; };
+  const writeKnocks = (): void => { for (const c of unwritten) c.turned.style.translate = c.knock; unwritten.length = 0; };
   const knockOf = (c: Card, there: boolean): void => {
     let far = 0, face = 0;
     if (there && sim && route && !still && opts.work) {
@@ -725,8 +712,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const c = table[show.cat]?.[show.slot];
       if (!c) continue;
       seen.add(c);
-      // Under a band of light the two cards of a place are one whole card between them, and are knocked as one.
-      knockOf(c, !show.leaving || !!show.band);
+      // With no surge sent a strike comes as the cards begin to cross: the two cards of a place are one whole card
+      // between them, and are knocked as one.
+      knockOf(c, !show.leaving || (!S.change.surge && show.dy === 0));
       const top = rows[c.row].top + c.off + show.dy + knocked[1];
       c.shape = { x: c.l + c.w / 2 + knocked[0], y: top + c.h / 2, hw: c.w / 2, hh: c.h / 2, r: c.r };
       const st = plates.cardOf(c.host);
@@ -781,10 +769,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       wear(c, veil(wipe, c.shape.hw, c.shape.hh, c.w / CARD.width));
       if (c.bake) keep.add(c.bake);
       // Not until it can be seen: a card on its way in that still shows nothing would shade the ground it is not on.
-      // Under a band of light the place holds a whole card throughout: the card on it stands for both, whole, and
-      // the other is given none of the stream's light, so the light on the place is laid once.
-      if (!show.leaving && (show.band || show.alpha > 0.5)) stood.push({ ...c.shape, hw: c.shape.hw - c.inset, hh: c.shape.hh - c.inset });
-      out.push({ ...c.shape, inset: c.inset, turn, tiltX, tiltY, bake: c.bake, win: c.win, frame: c.frame, rim: c.rim, unit: (2 * c.shape.hw) / CARD.width, flare, struck: [fx, fy], ring: [run, S.work.strike.ring[1] * unit, ring > 0.02 ? ring : 0], there: show.band ? (show.leaving ? 0 : 1) : show.alpha, wipe });
+      if (!show.leaving && show.alpha > 0.5) stood.push({ ...c.shape, hw: c.shape.hw - c.inset, hh: c.shape.hh - c.inset });
+      out.push({ ...c.shape, inset: c.inset, turn, tiltX, tiltY, bake: c.bake, win: c.win, frame: c.frame, rim: c.rim, unit: (2 * c.shape.hw) / CARD.width, flare, struck: [fx, fy], ring: [run, S.work.strike.ring[1] * unit, ring > 0.02 ? ring : 0], there: show.alpha, wipe });
     }
     // A card that is put away is kept as its place is, asleep or awake, so the frame it comes back in shows it
     // that way. Left as it was when it went, a card that came back to a sleeping place was seen awake first.

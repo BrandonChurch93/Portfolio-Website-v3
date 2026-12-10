@@ -29,6 +29,8 @@
 //   in less, moved by the surge alone and never for a visitor who asked for less motion;
 //   the knock is written on the page in one place, when the frame's picture has been drawn, and never as the cards
 //   are stepped, where their styles are read;
+//   with no surge sent the two cards of a place that is crossing are knocked as one, and with it only the card on
+//   the place, as it was;
 //   the event is streamstrike, from Work's section and nowhere else; it does not bubble and cannot be cancelled;
 //   it carries a plain object; a frame's strikes are gathered as the stream steps and sent as the last thing the
 //   frame does, after its picture is drawn; none is gathered from a frame held still or where nothing steps; a
@@ -220,7 +222,7 @@ check(`a full strike on the bolt counts and throws what it did, and what it thro
 // grade and the middle one. The stream's own comes first: a strike told as one that yields (setEvents, in sim.ts)
 // gives the place of its spark or shard nearest its end to one of the stream's own that finds no room, and takes
 // no place itself. Here the stream stands settled on the whole of the home page's route, the press's strikes are
-// told as stream.ts tells the band's, and for three seconds every spark and shard that is asked for is counted.
+// told as stream.ts tells a press's, and for three seconds every spark and shard that is asked for is counted.
 // Whose each is is seen from outside: a strike's are asked inside its burst and carry a mark, a spark's in its
 // heat and a shard's in how deep it lies, which a fine spark has from the one it came of and which nothing in a
 // step reads. At the low grade the pool is too small for the stream's own alone, press or none, so nothing is
@@ -261,7 +263,7 @@ const pressed = (grade) => {
   return out;
 };
 const presses = ['high', 'mid'].map((grade) => ({ grade, ...pressed(grade) }));
-check("a change of category takes nothing of the stream's own: with the stream on both rows and the rail and a press's ten strikes told at once as ones that yield, every spark and shard the stream asks for itself in the three seconds after is made, at the top grade and the middle one; each that found the pool full was given the place of a strike's spark or shard, the one nearest its end; what a strike throws takes no place; after every step the stream's own marks say whose each spark and shard in the air is; and stream.ts tells the band's strikes so wherever no surge is sent",
+check("a change of category takes nothing of the stream's own: with the stream on both rows and the rail and a press's ten strikes told at once as ones that yield, every spark and shard the stream asks for itself in the three seconds after is made, at the top grade and the middle one; each that found the pool full was given the place of a strike's spark or shard, the one nearest its end; what a strike throws takes no place; after every step the stream's own marks say whose each spark and shard in the air is; and stream.ts tells a press's strikes so wherever no surge is sent",
   presses.every((p) => p.asked > 0 && p.short === 0 && p.given > 0 && p.wrong === 0 && p.taken === 0 && p.astray === 0) && count(stream, 'loose: e.loose, yields: !S.change.surge }') === 1,
   `${presses.map((p) => `${p.grade}: ${p.short} of the ${p.asked} it asked for not made, ${p.given} given a place in a full pool (if none, the pool was never full and this proves nothing), ${p.wrong} of those places not a strike's or not the one nearest its end, ${p.taken} places taken by what a strike threw, ${p.astray} marks astray`).join('; ')}; stream.ts tells a strike as one that yields in ${count(stream, 'loose: e.loose, yields: !S.change.surge }')} places`);
 
@@ -289,22 +291,23 @@ check('a card the surge strikes is knocked no more than 6 units and is back with
   furthest <= 6 && furthest <= K.knock[0] + 1e-9 && K.knock[2] <= 0.3 && Math.abs(knock(K.knock[2])) < 1e-9
     && stream.includes('const d = K[0] * unit * e.hard * (v / K[1]) * Math.exp(1 - v / K[1]) * Math.min(1, (K[2] - v) / (0.2 * K[2]));') && stream.includes('if (v >= K[2]) break;')
     && stream.includes('if (there && sim && route && !still && opts.work) {') && /for \(let E = opts\.work\.swap\.strikes\(\), n = E\.length - 1; n >= 0; n--\) \{/.test(stream)
-    && count(stream, '.style.translate = ') === 2 && count(stream, 'c.held.style.translate = ') === 2,
+    && count(stream, '.style.translate = ') === 2 && count(stream, 'c.turned.style.translate = ') === 2,
   `furthest ${Number(furthest).toFixed(2)} units, back after ${K.knock?.[2]} s, written on the page in ${count(stream, '.style.translate = ')} places; or one of its lines has changed`);
 // A style written as the cards are stepped is worked out again inside the stream's frame, where each card's style is
-// read. So the knock is kept as the cards are stepped and written once the frame's picture is out. It is written
-// on what holds the card (held): with the surge sent that is the element the pointer turns, as it was, and with
-// none it is the card's holder, which a band of light cuts, so both cards of a place, the cut and the light are
-// knocked as one (src/stream/surge.ts).
+// read. So the knock is kept as the cards are stepped and written once the frame's picture is out.
 const writtenAt = stream.indexOf('    writeKnocks();\n    tell();\n  };'), platesAt = stream.indexOf('const stood = platesNow();');
 check("the knock is written on the page in one place, when the frame's picture has been drawn, and never as the cards are stepped, where their styles are read",
-  stream.includes('const writeKnocks = (): void => { for (const c of unwritten) c.held.style.translate = c.knock; unwritten.length = 0; };')
+  stream.includes('const writeKnocks = (): void => { for (const c of unwritten) c.turned.style.translate = c.knock; unwritten.length = 0; };')
     && stream.includes('if (put !== c.knock) { c.knock = put; unwritten.push(c); }') && stream.includes("if (c.knock) { c.knock = ''; unwritten.push(c); }")
     && count(stream, 'unwritten.push(c);') === 2 && count(stream, 'writeKnocks();') === 1 && count(stream, 'const stood = platesNow();') === 1
     && platesAt > 0 && platesAt < stream.indexOf('renderer.draw(f);') && stream.indexOf('renderer.draw(f);') < writtenAt
-    && stream.includes("const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.held.style.translate = ''; } };")
-    && stream.includes("held: (S.change.surge ? null : el.closest<HTMLElement>('[data-part=\"cut\"]')) ?? plate.parentElement,"),
+    && stream.includes("const unknock = (): void => { for (const c of cards) if (c.knock) { c.knock = ''; c.turned.style.translate = ''; } };"),
   `the cards are stepped at ${platesAt}, the picture drawn at ${stream.indexOf('renderer.draw(f);')}, the knock written at ${writtenAt}; kept for writing in ${count(stream, 'unwritten.push(c);')} places`);
+// With no surge sent a strike comes as the two cards of a place begin to cross (src/stream/surge.ts), and they are
+// one whole card between them: knocked apart, the place would show two. With the surge a strike finds one card.
+check('with no surge sent the two cards of a place that is crossing are knocked as one, and with the surge only the card on the place, as it was',
+  count(stream, 'knockOf(c, ') === 1 && stream.includes('knockOf(c, !show.leaving || (!S.change.surge && show.dy === 0));'),
+  `a card is knocked in ${count(stream, 'knockOf(c, ')} places; or the line that says which cards are has changed`);
 
 // ---- what the page is told
 const streamFiles = under('src/stream');

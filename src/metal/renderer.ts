@@ -588,8 +588,8 @@ class PlateRenderer {
   }
 
   // Whether a plate keeps the light it has. One that does is not lit again in a frame, whatever moves round it: a
-  // card that a band of light is taking away is told so for the time it has left (src/stream/surge.ts), so a place
-  // that shows two cards for that long lights one. What has reset its picture is still drawn, once.
+  // card that is going from a place where two cross is told so for the time it has left (src/stream/surge.ts), so
+  // a place that shows two cards for that long lights one. What has reset its picture is still drawn, once.
   setKept(host: Element, on: boolean): void {
     const p = this.byHost.get(host);
     if (p) p.kept = on;
