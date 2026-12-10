@@ -4,8 +4,10 @@ import { RESUME } from './resume-link';
 // design, front end, VR and video games and one for full stack, back end and forward deployed positions, and
 // every résumé link of the site offers both, the design one first (his asks of Dec 7 and Dec 8).
 //
-// The words are stand ins and his to write. The two files are his to send: until they arrive, both kinds hand the
-// one résumé the site has (./resume-link.ts). A kind's file is an address under public/downloads.
+// The words are his own, as he sent them on Dec 9: the title, the lead, and each kind's name and what it is for.
+// So is the spelling: resume, with no accent, wherever a visitor reads or hears the word (scripts/check-resume.mjs
+// holds the site to it). Close is a stand in. The two files are his to send: until they arrive, both kinds hand
+// the one résumé the site has (./resume-link.ts). A kind's file is an address under public/downloads.
 //
 // bytes is how large a kind's file is, which its plate prints beside the file's type: scripts/check-resume.mjs
 // holds it true to the file.
@@ -16,20 +18,20 @@ import { RESUME } from './resume-link';
 // their masters by scripts/resume-pictures.mjs, and a picture is changed there, with no change here.
 export const resume = {
   // The small label over the title.
-  kicker: 'Résumé',
-  title: 'Two résumés',
-  lead: 'I keep two. Pick the one closer to the role you have in mind.',
+  kicker: 'Resume',
+  title: 'Two resumes',
+  lead: 'I work across design and engineering, so I keep one for each.',
   // What the foot of each kind says, before its arrow.
   get: 'Download PDF',
   close: 'Close',
   // On the band of each plate: this word after the plate's number, and the file's type before its size.
-  label: 'Résumé',
+  label: 'Resume',
   type: 'PDF',
   kinds: [
     // Its picture: a headset, a controller, and a tablet with its stylus.
-    { name: 'Design and front end', about: 'Focused on design, front end, VR and video games.', file: RESUME, bytes: 252683, picture: 'design' },
+    { name: 'The creative side', about: 'Full stack and AI, leaning toward design, 3D, VR and games.', file: RESUME, bytes: 252683, picture: 'design' },
     // Its picture: a stack of servers, copper cables and a keyboard.
-    { name: 'Full stack and back end', about: 'Built for full stack development, back end and forward deployed positions.', file: RESUME, bytes: 252683, picture: 'engineering' },
+    { name: 'The engineering side', about: 'Full stack and AI, leaning toward back end and forward deployed work.', file: RESUME, bytes: 252683, picture: 'engineering' },
   ],
 } as const;
 
