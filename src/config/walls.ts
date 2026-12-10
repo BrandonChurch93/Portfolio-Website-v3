@@ -39,12 +39,14 @@ export const QUARRY = { top: 0, wide: 816, tall: 1792, unit: 0.75, in: 396.8 } a
 // and 1.24 px at 2560. A quarry laid by it holds 35 in 100 of the window's width a side at 1728 and under 30 at
 // 2560, and there its first row stands 250 px under the window's top where the page rests: two blocks low in the
 // corners, where the frame's stone fills the height. So in a window over `wide` px wide the quarry is laid by a
-// unit of its own: the window's width over `wide`, so it holds the share of the width it has at 1728. It is never
-// more than the window's height over the frame's own (PICTURE.foot rows at PICTURE.unit, 960 units): the frame's
-// foot is at the window's foot where the page rests, so its first row is never over the window's top there. It
-// is never more than `most`, at which the full cut is drawn at 1.2 of its own pixels: that is what a window 3840
-// px wide draws it at by the page's unit, and the bytes are held before the pixels. And it is never less than the
-// page's unit: in a window up to `wide` px wide, in a low one and from 3821 px wide up the quarry is laid by the
+// unit of its own: the window's width over `wide`, so it holds the share of the width it has at 1728. The
+// window's height does not tell in it (ruled Dec 10): a window of any height holds that share. The frame's foot
+// is at the window's foot where the page rests, so in a window lower than the frame (PICTURE.foot rows at
+// PICTURE.unit, 960 units: a window under 5 ninths of its width tall) the frame's first rows are over the
+// window's top there and the towers run out of it, as they do by the page's unit in a low window up to `wide`
+// px wide. It is never more than `most`, at which the full cut is drawn at 1.2 of its own pixels: that is what a
+// window 3840 px wide draws it at by the page's unit, and the bytes are held before the pixels. And it is never
+// less than the page's unit: in a window up to `wide` px wide and from 3821 px wide up the quarry is laid by the
 // page's unit, as it always was. The frame is put up from its foot, which stays at the window's foot where the
 // page rests, and the quarry's upper end is put up by as much, px for px: so the stone stands to its upper end as
 // it does by the page's unit. A pier is held to its Sun stone and does not grow, and the two ends are as tall as

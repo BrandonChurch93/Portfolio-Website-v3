@@ -25,7 +25,7 @@ import styles from './Walls.module.css';
 // and the Sun stones when they are built and when the page's or the window's size changes, and at no other
 // time: at the picture's own moment all of it stands to the word as the frame has it. In a window over 1728 px
 // wide the quarry is laid larger than the page's unit has it, from the frame's foot up (OWN): there it holds the
-// window as the frame has it.
+// window's width as the frame has it, whatever the window's height.
 // The stream's light. The quarry is told where the stream's leading end is (src/whole/hub.ts) and looks, once a
 // frame on the site's own clock and only while a box of it is in the window, how near the end has come to the Sun
 // stone: the lit copies come up over the stone as it nears and go down as it draws back, and while the light is
@@ -183,10 +183,10 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       // the frame by the page's unit, and of the pier's cut.
       const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;
       // The quarry's own unit (OWN): the page's, and in a wide window the window's width over OWN.wide, as far as
-      // the window's height and the cut's pixels allow. With reduced motion it is the page's. kq: a pixel of the
-      // quarry's cut; kf: a pixel of the frame as the quarry has it; rise: how far that puts the frame's first row
-      // up, its foot staying where the page's unit has it.
-      const own = calm ? unit : Math.max(unit, Math.min(box.width / OWN.wide, screen / (PICTURE.foot * PICTURE.unit), OWN.most));
+      // the cut's pixels allow, whatever the window's height. With reduced motion it is the page's. kq: a pixel of
+      // the quarry's cut; kf: a pixel of the frame as the quarry has it; rise: how far that puts the frame's first
+      // row up, its foot staying where the page's unit has it.
+      const own = calm ? unit : Math.max(unit, Math.min(box.width / OWN.wide, OWN.most));
       const kq = QUARRY.unit * own, kf = PICTURE.unit * own, rise = (PICTURE.foot - QUARRY.top) * (kf - k);
       // The page's own upper end in the document, and the picture's own moment: the scroll at which its foot is at
       // the foot of the window.
