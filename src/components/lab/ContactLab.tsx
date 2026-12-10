@@ -10,6 +10,7 @@ import { handheld, webgl } from '../../world/device';
 import type { Piece } from '../../world/piece';
 import { Cliff } from '../Cliff';
 import { ContactForm } from '../ContactForm';
+import { FarSky } from '../FarSky';
 import { PieceView } from '../PieceView';
 import type { Hub } from '../../whole/hub';
 import { Shell } from './Shell';
@@ -194,6 +195,9 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
 
   return (
     <Shell ref={page} className={styles.page} data-wide={wide ?? undefined} data-embed={hub ? '' : undefined} data-alone={alone ? '' : undefined}>
+      {/* The sky behind the far side (src/components/FarSky.tsx): built where the far side is, and laid before the
+          board, so that everything on the board is drawn over it. */}
+      {far && wide && live && <FarSky contact={section} />}
       {ui && (
         <div className={styles.head}>
           <p className={styles.label}>Study 28 · Contact</p>

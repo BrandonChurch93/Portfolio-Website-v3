@@ -1,0 +1,177 @@
+/* The sky behind the far side of Contact (FarSky.tsx, src/config/farsky.ts): a nebula and stars, a ringed planet
+   and a moon. Nothing here takes the pointer. The block is as large as Contact's own block and is laid before
+   Contact's board, with no level of its own: so the rock, the pad, the stream, the title and the form are all
+   drawn over it. It cuts what is in it to itself, so the browser knows where a moving layer can be (Cliff.module.css
+   says what it does without that), and so the sky ends where Contact does: at its top, and at the site's foot. */
+.sky {
+  /* One unit of the board, as a length. FarSky.tsx writes how many pixels it is, and where the section's corner
+     stands in the block (--ox, --oy), and how far the page has still to go as Contact rests (--foot). */
+  --unit: calc(var(--k) * 1px);
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  visibility: hidden;
+  /* Never the box a browser holds the page to when the layout changes: its layers move as the page scrolls
+     (Hung.module.css says what Firefox does then). */
+  overflow-anchor: none;
+}
+
+/* Not shown until every picture is read into memory (data-read): then all of it is there at once. */
+.sky[data-read] {
+  visibility: visible;
+}
+
+/* The nebula and the stars: one layer, as wide as the block. A layer that is passed stands lower in the block than
+   where it rests (--drop, below), so this one is taller than the block by as much: where it rests it reaches the
+   block's foot, and at the foot of the page it has gone down behind it. */
+.field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% + var(--drop, 0px));
+}
+
+/* A picture's box: so many units from the section's corner, and so many wide and tall. */
+.plate {
+  position: absolute;
+  left: calc(var(--ox) + var(--unit) * var(--x));
+  top: calc(var(--oy) + var(--drop, 0px) + var(--unit) * var(--y));
+  width: calc(var(--unit) * var(--w));
+  height: calc(var(--unit) * var(--h));
+}
+
+.plate picture,
+.plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The stars: a drawing as large as their layer, over the nebula. What is in it is counted in the board's units
+   from the section's corner, and is laid there and drawn at the board's size. */
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cells {
+  transform: translate(var(--ox), calc(var(--oy) + var(--drop, 0px))) scale(var(--k));
+}
+
+/* Where the sky ends. At the block's top it comes out of the page's ground, and at its foot it goes back into it:
+   two plain sheets of the ground over every layer, each clear at its inner side. A third stands at the left,
+   where the far side's wall and shelf have their soft sides (src/config/farsky.ts, EDGE). They are part of the
+   block and go with the page. A fourth is the nebula's own and goes with it (.thin, below). */
+.top,
+.foot,
+.side,
+.thin {
+  --shade: var(--bg), color-mix(in srgb, var(--bg) 96%, transparent) 12.5%, color-mix(in srgb, var(--bg) 84%, transparent) 25%, color-mix(in srgb, var(--bg) 68%, transparent) 37.5%, color-mix(in srgb, var(--bg) 50%, transparent) 50%, color-mix(in srgb, var(--bg) 32%, transparent) 62.5%, color-mix(in srgb, var(--bg) 16%, transparent) 75%, color-mix(in srgb, var(--bg) 4%, transparent) 87.5%, transparent;
+  position: absolute;
+}
+
+.top {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--oy) * var(--edge-top));
+  background: linear-gradient(to bottom, var(--shade));
+}
+
+.foot {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--unit) * var(--edge-foot));
+  background: linear-gradient(to top, var(--shade));
+}
+
+/* The ground whole as far as its left border is wide, from the block's left side to so many units past the
+   section's corner, and from there the same shade over its own width. */
+.side {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: content-box;
+  width: calc(var(--unit) * (var(--edge-side-to) - var(--edge-side)));
+  border-left: max(0px, var(--ox) + var(--unit) * var(--edge-side)) solid var(--bg);
+  background: linear-gradient(to right, var(--shade));
+}
+
+/* The nebula's right end, in a window wide enough to show it (src/config/farsky.ts, THIN): the ground once more,
+   in the nebula's own layer and under the stars, clear at its left, so the cloud thins out over a long way and
+   the side of its picture is not seen. Its right side is the picture's. It is as wide as the window reaches past
+   --thin-from, --thin-rate times over, and --thin-most units at most: 0 in a window that shows nothing of the end. */
+.thin {
+  top: 0;
+  bottom: 0;
+  right: calc(100% - var(--ox) - var(--unit) * var(--thin-end));
+  width: clamp(0px, (100% - var(--ox) - var(--unit) * var(--thin-from)) * var(--thin-rate), var(--unit) * var(--thin-most));
+  background: linear-gradient(to left, var(--shade));
+}
+
+/* The far side's dust is soft all over and lies where the nebula is lightest: over a lit sky it is a blur. While
+   the sky is seen it is not drawn, and without the sky it is there as before. The far side stands in the board
+   that follows this block (lab/ContactLab.tsx, Cliff.tsx). */
+.sky[data-read] ~ * [data-cut='dust'] {
+  display: none;
+}
+
+/* How far the page still has to go, where a listener writes it (below). It is each layer's own and is handed
+   down to nothing in it: the stars are many, and none of them is to be looked at again when it changes. */
+@property --sky-gone {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Passed at the layer's own pace. From `--reach` screens over the foot of the page down to the place it holds
+     from (--hold over the foot of the page: nothing, or the foot's height, where Contact rests), a layer loses
+     `--lag` of the way the page still has to go to that place: it stands higher on the way in. It is laid lower
+     in the block by what it has lost as Contact rests (--drop), so it is where the config has it at that moment.
+     Only while the sky is near (data-near): a layer that moves is a picture the browser keeps by itself, and the
+     page keeps these near Contact alone. Where the browser cannot tie a movement to the scroll one listener
+     writes `--sky-gone`, the way still to go (FarSky.tsx), the same sum, and the block carries its mark. */
+  .sky > [data-pass] {
+    --drop: calc(max(0px, var(--foot) - var(--hold)) * -1 * var(--lag));
+  }
+
+  @supports (animation-timeline: view(block -20%)) {
+    .sky[data-near] > [data-pass] {
+      animation: sky-pass linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(100% - var(--reach) * 100vh) calc(100% - var(--hold));
+    }
+
+    @keyframes sky-pass {
+      from {
+        translate: 0 calc(var(--lag) * (var(--reach) * 100vh - var(--hold)));
+      }
+
+      to {
+        translate: 0 0;
+      }
+    }
+  }
+
+  .sky[data-passing] > [data-pass] {
+    animation: none;
+  }
+
+  .sky[data-passing][data-near] > [data-pass] {
+    translate: 0 calc(max(0px, var(--sky-gone) - var(--hold)) * var(--lag));
+    will-change: translate;
+  }
+}
+
+/* With reduced motion nothing slides: every layer stands where it does as Contact rests, and goes with the page.
+   None of the rules that move a layer holds then, and no layer is told to pass either (FarSky.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .sky > * {
+    animation: none;
+    translate: none;
+  }
+}
