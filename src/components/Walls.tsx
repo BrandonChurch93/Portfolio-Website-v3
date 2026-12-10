@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, ARRIVE, BOARD, CUTS, DEEP, DIR, HOLDS, LIGHT, LIT, NEAR, PACE, PILE, REACH, STONE, STRIKE, WALL, WHOLE, fileOf, pixels, type Part } from '../config/walls';
+import { AHEAD, ARRIVE, BOARD, CUTS, DIR, ENDS, INNER, LIGHT, PACE, PICTURE, PIER, QUARRY, REACH, SIGHT, STONE, STRIKE, WORD, seenIn, type Seen } from '../config/walls';
 import type { Told } from '../whole/hub';
 import { clock } from '../world/clock';
 import { webgl } from '../world/device';
@@ -9,51 +9,57 @@ import { loading } from '../world/loading';
 import { follow } from './passing';
 import styles from './Walls.module.css';
 
-// The rock at Work's sides (src/config/walls.ts): at each side a pier of worked stone in rough rock, with a carved
-// ring round the Sun stone. They are pictures, at two depths. The deep wall is painted with the page's own ground,
-// under the page's sections, and is never moved. The near pile lies where the hung pieces lie and is moved by its
-// transform as the page scrolls, as they are (./Hung.tsx): by the stylesheet where it can tie a movement to the
-// scroll, and by the one small listener of ./passing.ts where it cannot. It is shown, and moved, only while it is
-// within reach of the window.
-// Both are dark at rest. While the stream stands on the Sun stones the picture's own light lies on the walls: the
-// deep wall's lit copy, a picture of its own that stands with the page over the deep wall, is part clear and still,
-// and the near pile shows its lit picture in its dark one's place. The walls are told where the stream's leading
-// end is and nothing else (told(), src/whole/hub.ts): once a plan they ask how far along the route their stone is,
-// and once a frame, on the site's own clock and only while a wall is in the window, whether the end has come that
-// far. As it comes the light rises once to its peak and settles; when the end draws back above the stone the light
-// goes out. A strike the stream tells of on a side while it stands there (`streamstrike`, src/stream/stream.ts)
-// lifts that side's light and lets it fall back. Each of these is one fade a picture, which reads nothing of the
-// page's layout: of how clear the lit copy is, and of a filter on the near pile, which has none at rest and none
-// while the light is steady.
-// Their block is empty in the page's first HTML, and no picture of theirs is asked for with the first screen: the
-// walls are built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work
+// The quarry at Work's sides (src/config/walls.ts): at each side the ruins of a quarry town in cut stone, with
+// its torches, and a pier under the Sun stone. They are pictures, all cut from plates of one stone, and all of
+// them lie where the hung pieces lie, over the page and under the stream's own drawing. The quarry is moved by
+// its transform as the page scrolls, as the hung pieces are (./Hung.tsx): by the stylesheet where it can tie a
+// movement to the scroll, and by the one small listener of ./passing.ts where it cannot. It goes by far more
+// slowly than the page, so it stays beside Work all the way down it; a pier goes with the page, as its stone
+// does.
+// The quarry is seen only where the page is empty, and there right up to the bar and the cards, so its stone
+// ends on no straight line that the bar or a card does not stand before. Each side has four boxes that go with
+// the page and cut what is in them to themselves (seenIn in src/config/walls.ts): over the bar at the quarry's
+// whole width, beside the bar and the cards, between those two beside the bar, and under the bar's foot. Each
+// holds the part of the one quarry picture it can ever show, and no more: the browser keeps a moving picture by
+// itself, at the size of what is moved. Where every piece stands is measured from the word, the bar, the cards
+// and the Sun stones when they are built and when the page's or the window's size changes, and at no other
+// time: at the picture's own moment all of it stands to the word as the frame has it.
+// The stream's light. The quarry is told where the stream's leading end is (src/whole/hub.ts) and looks, once a
+// frame on the site's own clock and only while a box of it is in the window, how near the end has come to the Sun
+// stone: the lit copies come up over the stone as it nears and go down as it draws back, and while the light is
+// whole the block is marked data-light. Work's section sends an event for each strike, and a strike lifts the light.
+// Their block is empty in the page's first HTML, and no picture of theirs is asked for with the first screen:
+// they are built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work
 // is near. Nothing of them is shown as they are built: the block is marked (data-arrived) when every picture is
 // read into memory, on both sides, and the stylesheet then brings all of it in as one, once.
 // A window under 1100 px wide has none, and nor has a browser with no WebGL (src/world/device.ts), whose page has
-// no stream and no stones. With reduced motion the walls are lit from their first paint, the near pile stands
-// where the picture has it, and nothing of them ever changes.
+// no stream and no stones. With reduced motion nothing of it moves: every piece stands where the picture has it
+// beside the word.
 // The block is marked data-hung, as the two halves of the hung pieces are: Hung.tsx counts the page's sections
 // past every block so marked.
 const WORK = 'work';
+const TITLE = 'work-title';
+const CARDS = '[data-shades]';
 const STONES = '[data-part="stone"]';
 const CALM = '(prefers-reduced-motion: reduce)';
 const SIDES = ['left', 'right'] as const;
+type SideName = (typeof SIDES)[number];
 // What the stream tells of a strike (src/stream/stream.ts): which stop, on which side (0 is the left), where, and
 // how hard, 0 to 1.
 interface Strike { stop: 'top' | 'stone' | 'side'; side: 0 | 1; x: number; y: number; hard: number }
 
-// A wall's picture, written into its box as markup: React hangs two listeners on every <img> it makes itself
-// (Hung.tsx says so), and nothing here waits on one of them. The browser takes the first cut whose rule holds, as
-// an AVIF if it can and as a WebP if not. The near pile's two are drawn with the frame that first shows them and
-// not after it: one takes the other's place, and the pile must not stand empty for a frame between them.
-const picture = (part: Part, sync = false) => {
-  const file = (cut: (typeof CUTS)[number], kind: string) => `${DIR}/${part}-${fileOf(cut, part)}.${kind}`;
-  const last = CUTS[CUTS.length - 1], [across, down] = pixels(last, part);
-  const sources = CUTS.flatMap((c) => ['avif', 'webp'].map((kind) => `<source${c.when ? ` media="${c.when}"` : ''} type="image/${kind}" srcset="${file(c, kind)}">`));
-  return { __html: `<picture>${sources.join('')}<img src="${file(last, 'webp')}" alt="" width="${across}" height="${down}" decoding="${sync ? 'sync' : 'async'}"></picture>` };
+// A picture, written into its box as markup: React hangs two listeners on every <img> it makes itself (Hung.tsx
+// says so), and nothing here waits on one of them. The browser takes the first cut whose rule holds, as an AVIF if
+// it can and as a WebP if not. across and down: its size in the picture's own pixels.
+const picture = (name: string, across: number, down: number) => {
+  const sources = CUTS.flatMap((c) => ['avif', 'webp'].map((kind) => `<source${c.when ? ` media="${c.when}"` : ''} type="image/${kind}" srcset="${DIR}/${name}-${c.name}.${kind}">`));
+  const last = CUTS[CUTS.length - 1].name;
+  return { __html: `<picture>${sources.join('')}<img src="${DIR}/${name}-${last}.webp" alt="" width="${Math.round(across * PICTURE.unit)}" height="${Math.round(down * PICTURE.unit)}" decoding="async"></picture>` };
 };
-const PICTURES = { deep: picture('deep'), lit: picture('deep-lit'), pile: picture('near', true), pileLit: picture('near-lit', true) };
-// The pictures the walls are not shown without: all of them, on both sides.
+const QUARRIES = { left: picture('quarry-left', QUARRY.wide, QUARRY.tall), right: picture('quarry-right', QUARRY.wide, QUARRY.tall) };
+const LIT = { left: picture('quarry-left-lit', QUARRY.wide, QUARRY.tall), right: picture('quarry-right-lit', QUARRY.wide, QUARRY.tall) };
+const PIERS = { dim: picture('pier', PIER.wide, PIER.tall), lit: picture('pier-lit', PIER.wide, PIER.tall) };
+// The pictures the quarry is not shown without: all of them, on both sides.
 const FIRST = 'picture > img';
 // A picture read into memory, ready to be drawn. The browser lets an asking go when the picture changes under it
 // (a window pulled across a cut's width as the picture comes takes another cut), so it is asked again: three
@@ -64,37 +70,53 @@ const read = (img: HTMLImageElement): Promise<void> => {
   return ask(2);
 };
 
-// The near pile's filter at a level of light, which is how clear the lit copy is: none at the hold, where the
-// pile's lit picture is as it was cut. Under the hold it is as much of the way to the pile's dark as the level is
-// to none, and over it the picture is brighter, as much as PILE.peak at the light's peak. Always the same five,
-// in the same order, so a browser can go from any one to any other.
-const tint = (level: number): string => {
-  const down = Math.min(1, Math.max(0, 1 - level / LIGHT.hold)), over = Math.max(0, (level - LIGHT.hold) / (LIGHT.peak - LIGHT.hold));
-  const at = (to: number, from: number) => Math.round((from + (to - from) * down) * 1000) / 1000;
-  const bright = Math.round((at(PILE.dark.brightness, 1) + (PILE.peak - 1) * over) * 1000) / 1000;
-  return `contrast(${at(PILE.dark.contrast, 1)}) brightness(${bright}) sepia(${at(PILE.dark.sepia, 0)}) saturate(${at(PILE.dark.saturate, 1)}) hue-rotate(${at(PILE.dark.hue, 0)}deg)`;
-};
+// The quarry's two ends: the ground's own colour over it, whole at the end and clear toward the quarry's middle
+// by the steps the plan gives. An eased step and not a ramp, so neither where an end begins nor where it is whole
+// can be read as a line.
+const ground = (much: number) => (much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`);
+const end = (to: 'bottom' | 'top') => `linear-gradient(to ${to}, ${ENDS.ease.map((much, i) => `${ground(much)} ${Number(((i * 100) / (ENDS.ease.length - 1)).toFixed(2))}%`).join(', ')})`;
+const BANDS = { top: end('bottom'), foot: end('top') };
+
+// What a pass needs of a piece (Walls.module.css): how much faster than the page it goes (lag, under 0 for a
+// slower one), how far its pass is put up or down so the piece is where it rests at the picture's own moment
+// (reg, px), and what makes the listener's sum the whole of the pass for a piece of its height (gain).
+interface Pass { lag: number; reg: number; gain: number }
+// One of a side's four boxes, px on whole pixels: its upper end in the page's box, its height and its width, and
+// near, how far its outer side stands from the page's edge on its own side. And the part of the quarry's picture
+// it holds: at, where that part's own box begins against the box's upper end, and rows, its height; first, the
+// row of the picture it begins with; off, how far its place at the picture's own moment is from that box, which
+// is all it is moved by with reduced motion; from and till, the share of its pass between which it has anything
+// to show. up and down: where the quarry's two ends lie in it, the upper one's top against the box's upper end
+// and the lower one's foot against the box's foot; null in a box that holds none of that end.
+interface Box extends Pass { id: Seen['id']; top: number; tall: number; wide: number; near: number; at: number; rows: number; first: number; off: number; from: number; till: number; up: number | null; down: number | null }
+// A pier: where it stands in the page's box, px on whole pixels.
+interface Pier { side: SideName; top: number; left: number; wide: number; tall: number }
+// All of it, as last measured. wide and tall: the quarry picture's size; out: how far its outer edge stands from
+// the page's edge, 0 or less; over and under: the heights of its two ends.
+interface Plan { wide: number; tall: number; out: number; over: number; under: number; boxes: Record<SideName, Box[]>; piers: Pier[] }
+
 // One step of a fade: a level of light, and where in the fade it is reached and how it goes on from there if the
 // fade says.
 interface Step { level: number; offset?: number; easing?: string }
-// A side's two pictures that take the light, its lit copy and its near pile, the fades now on them, and when its
-// light last came up.
-interface Side { lit: HTMLElement; pile: HTMLElement; runs: Animation[]; at: number }
-// One fade of a side's light, on both of its pictures as one: whatever fade was on them is let go.
+// A side's lit copies, the fades now on them, and when its light last came up.
+interface Side { lits: HTMLElement[]; runs: Animation[]; at: number }
+// One fade of a side's light, on all of its lit copies as one: whatever fade was on them is let go.
 const fade = (side: Side, steps: Step[], timing: KeyframeAnimationOptions): void => {
   for (const run of side.runs) run.cancel();
-  const frames = (of: (level: number) => Keyframe): Keyframe[] => steps.map(({ level, offset, easing }) => ({ ...of(level), ...(offset === undefined ? {} : { offset }), ...(easing ? { easing } : {}) }));
-  side.runs = [side.lit.animate(frames((level) => ({ opacity: level })), timing), side.pile.animate(frames((level) => ({ filter: tint(level) })), timing)];
+  const frames: Keyframe[] = steps.map(({ level, offset, easing }) => ({ opacity: level, ...(offset === undefined ? {} : { offset }), ...(easing ? { easing } : {}) }));
+  side.runs = side.lits.map((lit) => lit.animate(frames, timing));
 };
 const still = (side: Side): void => { for (const run of side.runs) run.cancel(); side.runs = []; };
 
 export function Walls({ page, told }: { page: () => HTMLElement | null; told: Told }) {
   const root = useRef<HTMLDivElement>(null);
-  // Where the left Sun stone's middle is in the page's box, and a unit of the walls in px, as last measured; and
+  // What was last measured, as written out: a measuring that finds the same changes nothing.
+  const last = useRef('');
+  // Where the left Sun stone's middle is in the page's box, and a unit of the quarry in px, as last measured; and
   // how many times they have been measured.
   const stone = useRef({ x: 0, y: 0, unit: 1, n: 0 });
   const [wide, setWide] = useState(false), [calm, setCalm] = useState(true), [shown, setShown] = useState(false);
-  const [near, setNear] = useState(false), [placed, setPlaced] = useState(false), [held, setHeld] = useState(false);
+  const [near, setNear] = useState(false), [plan, setPlan] = useState<Plan | null>(null);
   // Whether every picture is read into memory, on both sides.
   const [arrived, setArrived] = useState(false);
 
@@ -121,7 +143,7 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
     return () => { heard(); removeEventListener('scroll', moved); };
   }, [shown]);
 
-  // Whether Work is near. Once it has been, the walls stay built.
+  // Whether Work is near. Once it has been, the quarry stays built.
   useEffect(() => {
     if (!shown || !wide || near) return;
     const work = document.getElementById(WORK);
@@ -131,158 +153,179 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
     return () => seen.disconnect();
   }, [shown, wide, near]);
 
-  // Where the walls stand: measured from the two stones when they are built and when the page's or the window's
-  // size changes, and at no other time. Every length is put on whole pixels of the screen, so a wall is drawn on
-  // its own pixels and not between them.
+  // Where everything stands. Every place and size is put on whole pixels of the screen, so at the picture's own
+  // moment each picture is drawn on its own pixels and not between them.
   useEffect(() => {
-    const el = root.current, host = page();
-    if (!el || !host || !wide || !near) return;
+    const host = page();
+    if (!host || !wide || !near) return;
+    const keep = (next: Plan | null) => { const said = JSON.stringify(next); if (said !== last.current) { last.current = said; setPlan(next); } };
     const place = () => {
-      const posts = [...(document.getElementById(WORK)?.querySelectorAll<HTMLElement>(STONES) ?? [])];
-      const [a, b] = SIDES.map((side) => posts.find((p) => p.dataset.side === side)?.getBoundingClientRect());
-      if (!a || !b || !a.width) { setPlaced(false); return; }
-      const box = host.getBoundingClientRect(), unit = a.width / STONE, dense = devicePixelRatio || 1;
-      const snap = (px: number) => Math.round(px * dense) / dense;
-      const whole = matchMedia(WHOLE).matches, given = whole ? WALL.full : WALL.slim;
-      const tall = snap(WALL.tall * unit), wideBy = snap(given * unit), past = snap(DEEP.past * unit);
-      const put = (name: string, px: number) => el.style.setProperty(name, `${px}px`);
-      const middle = a.top + a.height / 2 - box.top;
-      put('--tall', tall);
-      put('--wide', wideBy);
-      // The deep wall comes in past the reach. Its lit copy is laid on its picture, so the copy's box is measured
-      // on that picture as it lies here: from the picture's inner side and from its lower end, which are the
-      // copy's own.
-      put('--past', past);
-      put('--lit-wide', snap((LIT.wide * (wideBy + past)) / (given + DEEP.past)));
-      put('--lit-tall', snap((LIT.tall * tall) / WALL.tall));
-      put('--top', snap(middle - tall / 2));
-      put('--in-left', snap(a.left - box.left + WALL.reach * unit));
-      put('--in-right', snap(box.right - b.right + WALL.reach * unit));
-      // The near pile: its inner edge out from its stone's outer edge, and further in where the window leaves it
-      // less than its room. Both sides by the left's measure, so the two stand alike.
-      const out = (NEAR.out - Math.min(NEAR.most, Math.max(0, NEAR.room - (a.left + a.width / 2 - box.left) / unit))) * unit;
-      const pile = snap(NEAR.tall * unit);
-      put('--near-tall', pile);
-      put('--near-wide', snap((whole ? NEAR.wide : NEAR.slim) * unit));
-      put('--near-top', snap(middle - NEAR.up * unit));
-      put('--near-left', snap(a.left - box.left - out));
-      put('--near-right', snap(box.right - b.right - out));
-      // Its pass. A piece that is passed stands where it rests when its middle is in the middle of the screen: the
-      // pile is to stand so when the lit copy's upper end is at the top of the window, so all of its pass is put
-      // lower by --reg. --sweep: the room the pass takes above the pile's place at rest and below it, the same
-      // sum as the pass's two ends in Walls.module.css, taken up to a whole pixel of the screen.
-      const lag = PACE - 1, reg = snap(lag * (innerHeight / 2 - (NEAR.tall / 2 - NEAR.up + LIT.up) * unit));
-      put('--reg', reg);
-      put('--sweep', Math.ceil((lag * (pile / 2 + (0.5 + REACH) * innerHeight) + Math.abs(reg)) * dense) / dense);
-      // For the listener that moves the pile where the stylesheet cannot: its sum is for a small piece, 80vh
-      // either way, and the pile's is half its own height more.
-      el.style.setProperty('--gain', `${Math.round((1 + pile / (2 * (0.5 + REACH) * innerHeight)) * 1000) / 1000}`);
-      setHeld(innerHeight > HOLDS * unit);
-      stone.current = { x: a.left + a.width / 2 - box.left, y: middle, unit, n: stone.current.n + 1 };
-      setPlaced(true);
+      const work = document.getElementById(WORK), title = document.getElementById(TITLE);
+      const parts = [title, work?.parentElement, title?.nextElementSibling, work?.querySelector(CARDS), work?.lastElementChild];
+      const posts = [...(work?.querySelectorAll<HTMLElement>(STONES) ?? [])];
+      const stones = SIDES.map((side) => posts.find((p) => p.dataset.side === side)?.getBoundingClientRect());
+      const unit = (stones[0]?.width ?? 0) / STONE;
+      if (!unit || parts.some((p) => !p)) { keep(null); return; }
+      const box = host.getBoundingClientRect(), dense = devicePixelRatio || 1, screen = innerHeight;
+      const snap = (px: number) => Math.round(px * dense) / dense, under = (px: number) => Math.floor(px * dense) / dense, above = (px: number) => Math.ceil(px * dense) / dense;
+      const [word, top, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });
+      // A row of the picture, in the page's box: the picture is laid by the middle of the word's letters.
+      const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;
+      // The page's own upper end in the document, and the picture's own moment: the scroll at which its foot is at
+      // the foot of the window.
+      const page0 = box.top + scrollY, rest = Math.round(row(PICTURE.foot) + page0 - screen);
+      const pass = (lag: number, from: number, size: number): Pass => ({
+        lag: Math.round(lag * 1000) / 1000,
+        reg: Math.round(-lag * (page0 + from + size / 2 - rest - screen / 2) * 1000) / 1000,
+        gain: Math.round((1 + size / (2 * (0.5 + REACH) * screen)) * 100000) / 100000,
+      });
+      // The quarry's inner side: where the picture has it from the page's middle, and never further in than its
+      // own width from the page's edge.
+      const size = snap(QUARRY.wide * k), inner = snap(Math.min(box.width / 2 - QUARRY.in * k, QUARRY.wide * k));
+      // The quarry: its upper end in the page's box at the picture's own moment, its height, and where its upper
+      // end is when the window's upper end is at `s` of the document: it is carried along with the page by all
+      // of the page's way but its own pace.
+      const q0 = snap(row(QUARRY.top)), tall = snap(QUARRY.tall * k), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);
+      // The quarry's upper end, the bar's top and its foot, the cards' top, and the quarry's lower end. With
+      // reduced motion the quarry stands where the picture has it, and its lower end is the picture's own.
+      const lines = [snap(top.top - ENDS.over * unit), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];
+      const over = snap(ENDS.top * unit), low0 = snap(ENDS.foot * unit);
+      const boxes = (side: SideName): Box[] => seenIn(inner, lines, under(bar[side] - 1), under(cards[side] - 1)).map(({ id, from, to, near, far }) => {
+        // A box that holds only the picture's inmost columns has nothing to show over the row from which those
+        // columns hold stone, which is its side's own (INNER.bare, the narrowest step that holds the box).
+        const step = INNER.bare.find((s) => (inner - near) / k <= s.cols);
+        const bare = step ? Math.min(tall, under(step.rows[side] * k)) : 0;
+        // The rows of the picture the box can ever show. As the page scrolls: the highest when its upper end goes
+        // out at the window's top, the lowest when its foot comes up into the window. With reduced motion: the
+        // rows in it at the picture's own moment, and no others.
+        const first = Math.min(tall, Math.max(bare, under(calm ? from - q0 : from - topAt(page0 + from))));
+        const low = Math.max(first, Math.min(tall, above(calm ? to - q0 : to - topAt(page0 + to - screen))));
+        const rows = low - first;
+        // Its own box: in the box that cuts it, as near as that allows to where it is at the picture's own moment.
+        const at = snap(Math.min(Math.max(q0 + first, from), Math.max(from, to - rows))), off = snap(q0 + first - at);
+        const moved = pass(PACE - 1, at, rows);
+        // Its pass runs from a reach before its own box comes up into the window to a reach after it has gone. It
+        // has something to show from when the box that cuts it is in sight to when that box is out of sight or
+        // the first of its rows has gone under the box's foot, whichever is first.
+        const begin = page0 + at - (1 + REACH) * screen, whole = rows + (1 + 2 * REACH) * screen;
+        const share = (s: number) => Math.round(Math.min(1, Math.max(0, (s - begin) / whole)) * 10000) / 100;
+        const seen = page0 + from - (1 + SIGHT) * screen, gone = Math.min(page0 + to + SIGHT * screen, rest + (to - q0 - first) / slow);
+        // The quarry's two ends lie across all of its width: a box holds its part of each, where it reaches one.
+        const up = from < lines[0] + over ? lines[0] - from : null, down = to > lines[4] - low0 ? to - lines[4] : null;
+        return { id, top: from, tall: to - from, wide: far - near, near, at: at - from, rows, first, off, from: share(seen), till: share(gone), up, down, ...moved, reg: Math.round((moved.reg + off) * 1000) / 1000 };
+      });
+      // A pier stands under its Sun stone: its seat's middle at the stone's. The right one is turned over.
+      const piers = SIDES.flatMap((side, i): Pier[] => {
+        const s = stones[i];
+        if (!s) return [];
+        const across = snap(PIER.wide * k), seat = (side === 'left' ? PIER.seat[0] : PIER.wide - PIER.seat[0]) * k;
+        return [{ side, top: snap(s.top + s.height / 2 - box.top - PIER.seat[1] * k), left: snap(s.left + s.width / 2 - box.left - seat), wide: across, tall: snap(PIER.tall * k) }];
+      });
+      const a = stones[0];
+      if (a) stone.current = { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top, unit, n: stone.current.n + 1 };
+      keep({ wide: size, tall, out: inner - size, over, under: low0, boxes: { left: boxes('left'), right: boxes('right') }, piers });
     };
     place();
     const seen = new ResizeObserver(place);
     seen.observe(host);
     addEventListener('resize', place, { passive: true });
     return () => { seen.disconnect(); removeEventListener('resize', place); };
-  }, [page, wide, near]);
+  }, [page, wide, near, calm]);
 
-  const up = placed && shown && wide && near;
-  // The arrival. The walls are built clear (Walls.module.css) and are marked as arrived only when every picture
-  // of theirs is read into memory: so no wall comes in before the other, none comes in part drawn, both sides
-  // come in together, and no light is ever asked of a picture that is not there. The stylesheet eases the change
-  // from clear, and a browser eases a change only from what it last knew of a box: so how clear each wall is is
-  // read before the mark, which lays nothing out, and a wall built and marked in one go is not there at once.
-  // Walls that are taken down and built again arrive again.
+  const up = plan !== null && shown && wide && near;
+  // The arrival. The quarry is built clear (Walls.module.css) and is marked as arrived only when every picture of
+  // it is read into memory: so no piece comes in before another, none comes in part drawn, and both sides come in
+  // together. The stylesheet eases the change from clear, and a browser eases a change only from what it last
+  // knew of a box: so how clear each piece is is read before the mark, which lays nothing out, and a piece built
+  // and marked in one go is not there at once. A quarry that is taken down and built again arrives again.
   useEffect(() => {
     const el = root.current;
     if (!up || !el) return;
     let live = true;
     void Promise.all([...el.querySelectorAll<HTMLImageElement>(FIRST)].map(read)).then(() => {
       if (!live) return;
-      for (const wall of el.children) void getComputedStyle(wall).opacity;
+      for (const piece of el.children) void getComputedStyle(piece).opacity;
       setArrived(true);
     }, () => undefined);
     return () => { live = false; setArrived(false); };
   }, [up]);
 
-  // The near pile's pass. Not with reduced motion, and not in a window too tall for it.
-  useEffect(() => (up && !calm && !held && root.current ? follow(root.current, { reach: REACH, mark: true }) : undefined), [up, calm, held]);
+  // The pass of every piece. Not with reduced motion.
+  useEffect(() => (up && !calm && root.current ? follow(root.current, { reach: REACH, mark: true }) : undefined), [up, calm]);
 
-  // The light. The block is marked data-light while the stream stands on the stones ('on') and while the light
-  // goes out after it ('out'), and the stylesheet does the rest: how clear the lit copy is, and which of its two
-  // pictures the near pile shows. The mark and the fades that go with it are set in one go, so no frame has one
+  // The light. How much of it is on goes with the stream's leading end (LIGHT): none, a part of it, or all of it.
+  // A part is written on the lit copies themselves; while all of it is on the block is marked data-light, and the
+  // stylesheet holds the copies at the hold. The mark and what is written are set in one go, so no frame has one
   // without the other.
   useEffect(() => {
     const el = root.current, host = page(), work = document.getElementById(WORK);
     if (!up || !el) return;
-    // With reduced motion the walls are lit from their first paint and never change: nothing is watched for.
+    // With reduced motion the piers are lit from their first paint and never change, and the quarry stands as the
+    // picture has it at rest (Walls.module.css): nothing is watched for.
     if (calm) { el.dataset.light = 'on'; return () => { delete el.dataset.light; }; }
     if (!arrived || !host || !work) return;
-    const found = SIDES.map((side) => ({ lit: el.querySelector<HTMLElement>(`[data-lit][data-side="${side}"]`), pile: el.querySelector<HTMLElement>(`[data-wall="${side}"] [data-pile]`) }));
-    const sides: Side[] = found.flatMap(({ lit, pile }) => (lit && pile ? [{ lit, pile, runs: [], at: -STRIKE.every }] : []));
-    if (sides.length !== SIDES.length) return;
+    const sides: Side[] = SIDES.map((side) => ({ lits: [...el.querySelectorAll<HTMLElement>(`[data-lit][data-side="${side}"]`)], runs: [], at: -STRIKE.every }));
+    if (sides.some((side) => !side.lits.length)) return;
+    const copies = sides.flatMap((side) => side.lits);
     const born = performance.now(), ease = getComputedStyle(el).getPropertyValue('--ease-settle').trim() || 'ease-out';
-    // lit: whether the stream stands on the stones, as last compared. first: the next comparison is the first since
-    // the walls were built, since the route was planned again or since a wall came back into the window: what it
-    // finds is set with no fade.
-    let lit = false, first = true;
-    // The light is out: the pile shows its dark picture again, which its lit one has by then been dimmed to.
-    const out = () => { if (el.dataset.light !== 'out') return; delete el.dataset.light; sides.forEach(still); };
-    const light = (on: boolean, plain: boolean) => {
-      lit = on;
-      // How much light is on each side now, read before anything is written.
-      const now = plain ? [] : sides.map((side) => parseFloat(getComputedStyle(side.lit).opacity) || 0);
-      if (on) el.dataset.light = 'on';
-      else if (plain) delete el.dataset.light;
-      else el.dataset.light = 'out';
-      sides.forEach((side, i) => {
-        if (plain) {
-          still(side);
-          // Lit as the walls themselves come in: the lit copy comes in with them, by how clear it is.
-          if (on && performance.now() - born < ARRIVE) side.runs = [side.lit.animate([{ opacity: 0 }, { opacity: LIGHT.hold }], { duration: ARRIVE, easing: ease })];
-        } else if (on) {
-          // The arrival: up to the peak once, and down to the hold.
-          side.at = performance.now();
-          fade(side, [{ level: now[i], easing: 'ease-out' }, { level: LIGHT.peak, offset: LIGHT.up, easing: STRIKE.ease }, { level: LIGHT.hold }], { duration: LIGHT.arrive });
-        } else {
-          // The stream has left: out, slowly. The fade holds its end until the mark is taken off with it.
-          fade(side, [{ level: now[i] }, { level: 0 }], { duration: LIGHT.leave, easing: 'ease-out', fill: 'forwards' });
-        }
-      });
-      if (!on && !plain) sides[0].runs[0].onfinish = out;
+    // much: how much of the light is on, in steps of LIGHT.steps, as last written. kept: whether the browser is
+    // told the copies are about to change, so it keeps each by itself and a change draws nothing again. idle: for
+    // how many frames the light has not changed since. first: the next look is the first since the quarry was
+    // built, since the route was planned again or since a box came back into the window.
+    let much = 0, kept = false, idle = 0, first = true;
+    const keep = (on: boolean) => {
+      if (on === kept) return;
+      kept = on;
+      for (const copy of copies) copy.style.willChange = on ? 'opacity' : '';
+    };
+    const light = (to: number, plain: boolean) => {
+      const whole = to >= LIGHT.steps, part = to > 0 && !whole;
+      if (whole !== (much >= LIGHT.steps)) { if (whole) el.dataset.light = 'on'; else delete el.dataset.light; }
+      much = to;
+      idle = 0;
+      keep(part);
+      const level = part ? String(Math.round((LIGHT.hold * to * 1000) / LIGHT.steps) / 1000) : '';
+      for (const copy of copies) copy.style.opacity = level;
+      for (const side of sides) {
+        // Whatever a strike was doing to the light is let go.
+        still(side);
+        // Whole as the quarry itself comes in: the lit copies come in with it, by how clear they are.
+        if (plain && whole && performance.now() - born < ARRIVE) side.runs = side.lits.map((copy) => copy.animate([{ opacity: 0 }, { opacity: LIGHT.hold }], { duration: ARRIVE, easing: ease }));
+      }
     };
     // Where the stone is along the stream's route, in px of the page: asked once a plan. The stream says it is on
-    // each time it plans (data-stream on the page, src/stream/stream.ts), and the walls are placed again when the
+    // each time it plans (data-stream on the page, src/stream/stream.ts), and the quarry is placed again when the
     // page's size changes: after either it is asked again. 0: not known yet, or no route.
     let at = 0, placing = -1, stale = true, runs = host.dataset.stream === 'on';
     const planned = new MutationObserver(() => { runs = host.dataset.stream === 'on'; stale = true; });
     planned.observe(host, { attributes: true, attributeFilter: ['data-stream'] });
-    // Once a frame: whether the stream's leading end has come to the stone.
+    // Once a frame: how far short of the stone the stream's leading end is, in units, and so how much of the light
+    // is on: none at LIGHT.far, all of it within LIGHT.lead. A light that is kept and has not changed for
+    // LIGHT.rest frames is let go.
     const look = () => {
       const s = stone.current;
       if (stale || s.n !== placing) { at = told.nearest(s.x, s.y); placing = s.n; stale = !(at > 0); first = true; }
-      const on = runs && at > 0 && told.head() >= at - LIGHT.lead * s.unit;
-      if (on !== lit) light(on, first);
+      const short = runs && at > 0 ? (at - told.head()) / s.unit : LIGHT.far;
+      const to = Math.round(LIGHT.steps * Math.min(1, Math.max(0, (LIGHT.far - short) / (LIGHT.far - LIGHT.lead))));
+      if (to !== much) light(to, first);
+      else if (kept && ++idle >= LIGHT.rest) keep(false);
       first = false;
     };
-    // Only while a deep wall is in the window, and after every other listener of the frame, the stream's among
-    // them: so what is compared is where the end is in this frame.
+    // Only while a box of the quarry is in the window, and after every other listener of the frame, the stream's
+    // among them: so what is compared is where the end is in this frame.
     let off: (() => void) | null = null;
     const inside = new Set<Element>();
     const seen = new IntersectionObserver((all) => {
       for (const e of all) { if (e.isIntersecting) inside.add(e.target); else inside.delete(e.target); }
       if (inside.size && !off) { first = true; off = clock.onFrame(look, true); }
-      else if (!inside.size && off) { off(); off = null; }
+      else if (!inside.size && off) { off(); off = null; keep(false); }
     });
-    for (const wall of el.querySelectorAll('[data-deep]')) seen.observe(wall);
-    // A strike on a side while the stream stands on the stones: that side's light is lifted from the hold toward
-    // the peak by the strike's strength, at once, and falls back to the hold. The listener reads nothing of the
-    // layout.
+    for (const box of el.querySelectorAll('[data-box]')) seen.observe(box);
+    // A strike on a side while all of the light is on: that side's light is lifted from the hold toward the peak
+    // by the strike's strength, at once, and falls back to the hold. The listener reads nothing of the layout.
     const struck = (e: Event) => {
       const said = (e as CustomEvent<Strike>).detail, side = said ? sides[said.side === 1 ? 1 : 0] : null;
-      if (!said || !side || !lit || e.timeStamp - side.at < STRIKE.every) return;
+      if (!said || !side || much < LIGHT.steps || e.timeStamp - side.at < STRIKE.every) return;
       side.at = e.timeStamp;
       const lift = STRIKE.lifts[said.hard >= STRIKE.hard[1] ? 2 : said.hard >= STRIKE.hard[0] ? 1 : 0];
       fade(side, [{ level: LIGHT.hold + (LIGHT.peak - LIGHT.hold) * lift }, { level: LIGHT.hold }], { duration: STRIKE.ms, easing: STRIKE.ease });
@@ -294,24 +337,32 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       planned.disconnect();
       work.removeEventListener('streamstrike', struck);
       sides.forEach(still);
+      for (const copy of copies) { copy.style.opacity = ''; copy.style.willChange = ''; }
       delete el.dataset.light;
     };
   }, [page, told, up, calm, arrived]);
 
-  const vars = { '--lag': Math.round((PACE - 1) * 1000) / 1000, '--arrive': `${ARRIVE}ms`, '--hold': LIGHT.hold } as CSSProperties;
+  const vars = (p: Pass) => ({ '--lag': p.lag, '--reg': `${p.reg}px`, '--gain': p.gain });
+  const all = plan && up ? ({ '--arrive': `${ARRIVE}ms`, '--hold': LIGHT.hold, '--wide': `${plan.wide}px`, '--tall': `${plan.tall}px`, '--out': `${plan.out}px` } as CSSProperties) : undefined;
   return (
-    <div ref={root} className={styles.walls} data-hung="walls" data-still={held ? '' : undefined} data-arrived={arrived ? '' : undefined} aria-hidden="true" style={vars}>
-      {up && SIDES.map((side) => <span key={`deep-${side}`} className={styles.deep} data-side={side} data-deep="" dangerouslySetInnerHTML={PICTURES.deep} />)}
-      {up && SIDES.map((side) => <span key={`lit-${side}`} className={styles.lit} data-side={side} data-lit="" dangerouslySetInnerHTML={PICTURES.lit} />)}
-      {up && SIDES.map((side) => (
-        <div key={side} className={styles.side} data-side={side} data-wall={side}>
-          <div className={styles.rest} data-pass="">
-            <div className={styles.moved} data-pile="">
-              {!calm && <span className={styles.rock} dangerouslySetInnerHTML={PICTURES.pile} />}
-              <span className={styles.rock} data-lit="" dangerouslySetInnerHTML={PICTURES.pileLit} />
+    <div ref={root} className={styles.walls} data-hung="walls" data-arrived={arrived ? '' : undefined} aria-hidden="true" style={all}>
+      {plan && up && SIDES.flatMap((side) => plan.boxes[side].map((b) => (
+        <div key={`${side}-${b.id}`} className={styles.box} data-side={side} data-box={b.id} style={{ top: b.top, height: b.tall, width: b.wide, '--in': `${b.near}px` } as CSSProperties}>
+          <div className={styles.piece} data-pass="" style={{ top: b.at, height: b.rows, '--first': `${-b.first}px`, '--off': `${b.off}px`, '--from': `${b.from}%`, '--till': `${b.till}%`, ...vars(b) } as CSSProperties}>
+            <div className={styles.moved}>
+              <span className={styles.stone} dangerouslySetInnerHTML={QUARRIES[side]} />
+              <span className={styles.lit} data-lit="" data-side={side} dangerouslySetInnerHTML={LIT[side]} />
             </div>
           </div>
+          {b.up !== null && <span className={styles.band} data-end="top" style={{ top: b.up, height: plan.over, background: BANDS.top }} />}
+          {b.down !== null && <span className={styles.band} data-end="foot" style={{ bottom: b.down, height: plan.under, background: BANDS.foot }} />}
         </div>
+      )))}
+      {plan && up && plan.piers.map((p) => (
+        <span key={`pier-${p.side}`} className={styles.pier} data-pier="" data-side={p.side} style={{ top: p.top, left: p.left, width: p.wide, height: p.tall }}>
+          <span className={styles.stone} dangerouslySetInnerHTML={PIERS.dim} />
+          <span className={styles.lit} data-lit="" data-side={p.side} dangerouslySetInnerHTML={PIERS.lit} />
+        </span>
       ))}
     </div>
   );

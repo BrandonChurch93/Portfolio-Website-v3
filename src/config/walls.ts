@@ -1,135 +1,149 @@
-// The rock at Work's sides (src/components/Walls.tsx). Behind the two columns of cards the page was one flat dark:
-// now each Sun stone stands in a place of its own, a pier of worked stone carved out of the rock, with a carved ring
-// round the stone, a block and two courses under it, and rough rock round all of it. It is one painted picture, cut
-// into what stands with the page and what stands before it. The deep wall is part of the page's own ground and
-// never moves: the pier, the ring, the block, the courses and the dark rock behind them. The near pile is the
-// picture's own front rock, boulders and rough rock at the pier's outer side: it stands before the deep wall and
-// goes by a little faster than the page, as the near pieces hung down the page do (./hung.ts), so the wall has
-// depth as the page scrolls. All of it is dark at rest, and nothing of it glows. While the stream stands on a
-// side's Sun stone the picture's own light lies on that side's stone, steady; it comes up once as the stream
-// arrives, lifts a little at each later strike, and goes out when the stream leaves. Nothing here follows the
-// pointer, and nothing here can change the stream: the walls are told where its leading end is (src/whole/hub.ts)
-// and hear the event Work's section sends for a strike. This file imports nothing.
+// The quarry at Work's sides (src/components/Walls.tsx). At each side of Work stand the ruins of a quarry town:
+// walls of cut stone with doorways, stairs and carved bands, and small torches burning on them; and under each
+// Sun stone stands a pier of the same stone, with a round socket the stone sits in. All of it is cut by a script
+// from three painted plates of one stone, one for each side and one for the pier: so the stone at Work's sides is
+// one piece and nothing stands there that is not that stone.
+// The quarry is there, dim and readable, from the moment Work comes into the window: its torches are part of the
+// picture, lit and still, and dimmer than the stream. As the page scrolls it goes by far more slowly than the
+// page, so it stays beside Work from the word to its last block. While the stream is by the Sun stones its light
+// lies on the stone beside it. Nothing here follows the pointer, and nothing here can change the stream: all of
+// it lies under the stream's own drawing, is told where the stream's leading end is (src/whole/hub.ts) and hears
+// the event Work's section sends for a strike. This file imports nothing.
 
-// One unit of a wall is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. A wall
-// hangs on its stone and is measured in the stone's own size, so in every window it stands to the stone, to the
-// cards and to the stream's way as it does at 1728.
+// One unit of the quarry is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. So in
+// every window it stands to the stone, to the cards and to the stream's way as it does at 1728.
 export const STONE = 90.25;
 
-// The deep wall's box, in units. tall: its height, with the stone at its middle; its two ends thin away to
-// nothing. reach: its box is measured from this far in past the stone's outer edge, about the stone's middle.
-// slim and full: how much of its width a window is given, measured out from the reach: `slim` is all a window up
-// to 1728 px wide can show, and a wider one has all of it, to where its outer side thins into the ground.
-export const WALL = { tall: 1480, reach: 46, slim: 172, full: 344 } as const;
+// The frame the quarry is laid in, in the pixels of its larger cut. unit: how many units one of those pixels is
+// laid at. wide: the frame's width, and mid its middle column, which is the page's middle. word: the row of the
+// middle of the word's letters. foot: the row that stands at the foot of the window at the picture's own moment,
+// when the page rests with the word in sight. Every place below is in these pixels.
+export const PICTURE = { unit: 0.625, wide: 2752, mid: 1376, word: 1312.5, foot: 1536 } as const;
+// Where the middle of the word's letters is in the title's own box, as a share of the box's height from its top.
+// The quarry is laid by it: so it stands to the word as the frame has it.
+export const WORD = 0.4717;
 
-// The deep wall comes in past the reach, round its stone and above and below it. past: how far past the reach its
-// picture goes, at the most: short of the cards in every window. The pier's head, its shaft and its ring stand
-// where the picture has them, round the stone. Everything else of the wall is held row by row to the room the
-// stream's way leaves at each height (scripts/check-walls.mjs). clear: under the stone's own disc the picture is
-// clear, this far out from the stone's middle: the stone is 45.125 across its half, so the ring begins under the
-// stone's rim and nothing of the wall shows through the stone.
-export const DEEP = { past: 88, clear: 43.6 } as const;
+// A side's quarry, as it is cut, in the frame's pixels. top: the frame's row its cut begins at. wide and tall: the
+// cut's size; the frame's foot is 1272 rows down the cut, and under that the same painting goes on: it is what
+// comes up beside the cards. in: how far its inner side stands from the frame's middle. The left one's outer side
+// is the frame's left edge, the right one's its right edge: in a window too narrow for all of it the outer part
+// is out past the window's edge, and in a wider one the quarry stands at the window's edge.
+export const QUARRY = { top: 264, wide: 816, tall: 1792, in: 560 } as const;
+// The cut's inner side is no line: the stone ends before it by its own outline, and no stone stands in the cut's
+// last `clear` columns. So where the quarry is seen at its whole width it ends as the painting has it. bare: over
+// row `rows` of a side's cut its inmost `cols` columns hold nothing at all (the left one's inmost 80 hold nothing
+// from top to foot). A box of the quarry that holds only those columns has nothing to show over that row, and
+// keeps no picture of it. The narrowest step first.
+export const INNER = {
+  clear: 48,
+  bare: [
+    { cols: 80, rows: { left: 1792, right: 1040 } },
+    { cols: 288, rows: { left: 592, right: 648 } },
+  ],
+} as const;
 
-// The lit copy: the picture's own light on the same stone, laid on the page over the deep wall and clear where no
-// light falls. Its box is the picture's own: the deep wall's inner `wide` units, from `up` units above the stone's
-// middle, `tall` units down, which is the deep wall's lower end. Every end of its light thins away inside the
-// rock.
-export const LIT = { wide: 260, up: 189, tall: 929 } as const;
+// How fast the quarry goes by against the page (1 is the page's own pace). It is the deepest thing at Work's
+// sides: the page goes about a screen from the word to the cards, and the quarry a fifth of one.
+export const PACE = 0.22;
+// How far past each edge of the screen a pass begins and ends, as a share of the screen's height
+// (Walls.module.css has the same number, as view(block -100%) and as 150vh). A slow piece is far from where its
+// box is by the time it leaves the window, so a pass reaches a whole screen past each edge.
+export const REACH = 1;
+// How far past an edge of the screen a box of the quarry is still counted as in sight, as a share of the screen's
+// height: the quarry's picture in a box is kept by the browser only while the box is this near and the quarry has
+// something to show in it (Walls.module.css has the same number, as view(block -20%)).
+export const SIGHT = 0.2;
 
-// The near pile's box, in units. wide and tall: its picture's. slim: how much of its width, from its inner edge,
-// a window up to 1728 px wide is given. out: its inner edge stands this far out from the stone's outer edge. up:
-// its upper end is this far above the stone's middle. Where a window leaves less than `room` units from the
-// screen's edge to the stone's middle, most of the pile would fall outside the window: there it is set further in
-// by what is missing, and by `most` at the most, which brings it over the pier's dark side face and 5 units of
-// its lit face.
-export const NEAR = { wide: 182, slim: 72, tall: 680, out: 54, up: 9, room: 168, most: 37 } as const;
+// The pier under a Sun stone, as it is cut, in the frame's pixels: its size, and where the middle of its round
+// socket is from its upper left corner. The socket is a little smaller than the stone, so the stone covers it and
+// the carved ring shows round the stone. It goes with the page, as the stone does. Its last 60 units thin away
+// into the ground's dark, so it ends on no line. The right pier is the left one's picture turned over.
+export const PIER = { wide: 256, tall: 416, seat: [152.21, 146.21] } as const;
 
-// How fast the near pile goes by against the page (1 is the page's own pace): the pace of the near pieces hung
-// down the page, which it passes among. The deep wall is the page's own.
-export const PACE = 1.2;
-// How far past each edge of the screen its pass begins and ends, as a share of the screen's height: the hung
-// pieces' own reach (REACH in ./hung.ts; Walls.module.css has the same number, as view(block -30%) and as 80vh).
-export const REACH = 0.3;
-// The pile stands to the pier as the picture has it when the picture's upper edge, which is the lit copy's, is at
-// the top of the window. Lower on the screen it stands lower against the pier than the picture has it, and higher
-// up it stands higher. In a very tall window its foot would so come into sight under the deep wall's own foot.
-// spare: how far under, in units, it may. In a window taller than HOLDS, in units, it would be more: there the
-// pile is not moved and stands where the picture has it. 1484 px at 1728 px wide, 1837 at 2560, 2382 at 3840.
-export const SPARE = 35;
-const FOOT = NEAR.tall - NEAR.up;
-export const HOLDS = Math.floor(FOOT + LIT.up + ((SPARE + WALL.tall / 2 - FOOT) * PACE) / (PACE - 1));
-// Through all of its pass the near pile's rock comes no nearer its stone's middle than this, in units: so it goes
-// by beside the ring and never over it or the stone.
-export const NEAREST = 64;
+// Where the quarry may be seen, in units. It lies over the page, where the hung pieces lie, and only where the
+// page is empty (seenIn, below). over: it begins this far over Work's top, which is where the planet's own debris
+// ends. short: it ends this far short of Work's last block, which is at the cards' foot or over it in every
+// window: the last block begins 130 units under the cards at the most (WorkLab.module.css), and under the cards
+// no card stands before the stone, so no stone stands there. top and foot: at its upper end and at its lower the
+// quarry thins into the ground's own colour over this far, so neither end is a line and a later piece can join
+// its foot. ease: how much of the ground's colour lies there at nine even steps of the way from ground to clear,
+// the steps the room behind Skills ends by (./room.ts). gap and past: between two rows of cards the stone has no
+// card before it, and there its last `gap` units are eased into the ground by the same steps, from `past` units
+// over the gap to as far under it. That shade hangs on the cards' own grid (WorkLab.module.css has the same two
+// numbers and the same steps), so the page lays it and nothing here follows the cards.
+export const ENDS = { over: 160, top: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
 
-// A window wide enough for the two columns and the stones (WorkLab.module.css): a narrower one has no walls and is
-// asked for none of their pictures.
+// The parts of a side the quarry is seen in: boxes that go with the page and cut the quarry to themselves, px in
+// the page's box. from and to: a box's upper end and its lower. near and far: its outer side and its inner, from
+// the page's edge on its own side.
+export interface Seen { id: 'a' | 'b' | 'c' | 'd'; from: number; to: number; near: number; far: number }
+// THE RULE: the quarry's stone ends on no straight line, unless the bar or a card stands before that line. So the
+// stone is seen wherever the page is empty, right up to the bar and the cards:
+//   a  over the bar, from the quarry's upper end to the bar's top, at the quarry's whole width;
+//   c  beside the bar and the cards, from the bar's top to the quarry's lower end, a pixel short of the cards;
+//   b  beside the bar, between c and a pixel short of the bar, from the bar's top to the cards' top;
+//   d  under the bar's foot, between b and the quarry's inner side, from the bar's foot to the cards' top.
+// What ends each: the quarry's upper end and its lower are eased into the ground (ENDS); the quarry's inner side
+// is the stone's own outline (INNER); every other side is the bar's rim or a card's, but for c's inner side in a
+// gap between two rows of cards, which is eased into the ground too (ENDS.gap).
+// inner: the quarry's inner side. lines: the quarry's upper end, the bar's top, the bar's foot, the cards' top and
+// the quarry's lower end. bar and cards: a pixel short of the bar and of the cards. A part that has no room in a
+// window is given no size, and all four are always there.
+export const seenIn = (inner: number, lines: readonly number[], bar: number, cards: number): Seen[] => {
+  const [top, over, under, row, foot] = lines;
+  const c = Math.max(0, Math.min(inner, cards)), b = Math.max(c, Math.min(inner, bar)), low = Math.min(row, foot);
+  const part = (id: Seen['id'], from: number, to: number, near: number, far: number): Seen => ({ id, from, to: Math.max(from, to), near, far: Math.max(near, far) });
+  return [part('a', top, over, 0, inner), part('b', over, low, c, b), part('c', over, foot, 0, c), part('d', under, low, b, inner)];
+};
+
+// A window wide enough for the two columns and the stones (WorkLab.module.css): a narrower one has no quarry and
+// is asked for none of its pictures.
 export const BOARD = '(min-width: 1100px)';
-// Wider than 1728 px a window shows the walls' whole width.
-export const WHOLE = '(min-width: 1729px)';
 
-// The pictures: cut by a script from the one painted picture, two of its pixels to a unit. Outward of the picture
-// and above it the picture's own dark rock is used again, so the wall goes on to the screen's edge and to its
-// upper end. Three cuts, so a wall is drawn at about its own pixels on the screens it is seen on and none is sent
-// more than it shows:
-//   slim   the inner part at two pixels a unit: a window up to 1728 px wide (at scale 2 there);
-//   wide   all of the width at 1833 pixels of height, the size a window 2560 px wide at scale 1 draws it;
-//   sharp  all of the width at two pixels a unit: a wide window on a dense screen, or one 3000 px wide and more,
-//          which draws a unit larger.
-// deep, lit and near: a part's own pixels in the cut, across and down. litIn: the lit copy has no outer part, so
-// the slim cut takes the sharp one's file for it.
-// Each is an AVIF with a WebP beside it for a browser that takes none. The first cut whose `when` holds is the one
-// a browser takes, as in a <picture>.
+// The pictures: at each side the quarry and its lit copy, and the pier with its lit copy, each an AVIF with a
+// WebP beside it for a browser that takes none. Two cuts: `slim` at one pixel a unit, all a window up to 1728 px
+// wide at scale 1 can show, and `full` at the frame's own pixels for a wider window or a dense screen. The first
+// cut whose `when` holds is the one a browser takes, as in a <picture>.
 export const DIR = '/media/walls';
 export const CUTS = [
-  { name: 'sharp', when: '(min-width: 1729px) and (min-resolution: 1.25dppx), (min-width: 3000px)', deep: [864, 2960], lit: [520, 1858], near: [364, 1360], litIn: 'sharp' },
-  { name: 'wide', when: WHOLE, deep: [535, 1833], lit: [322, 1151], near: [225, 842], litIn: 'wide' },
-  { name: 'slim', when: '', deep: [520, 2960], lit: [520, 1858], near: [144, 1360], litIn: 'sharp' },
+  { name: 'full', when: '(min-width: 1729px), (min-resolution: 1.25dppx)' },
+  { name: 'slim', when: '' },
 ] as const;
-// deep: the deep wall at rest. deep-lit: its lit copy. near: the near pile at rest. near-lit: the near pile with
-// the picture's light on it, as strong as the lit copy is at the hold: it is shown in the rest picture's place
-// while the stream stands on the stone.
-export type Part = 'deep' | 'deep-lit' | 'near' | 'near-lit';
-type Cut = (typeof CUTS)[number];
-// A part's own pixels in a cut, across and down, and the cut whose file it is.
-export const pixels = (cut: Cut, part: Part): readonly [number, number] => (part === 'deep' ? cut.deep : part === 'deep-lit' ? cut.lit : cut.near);
-export const fileOf = (cut: Cut, part: Part): string => (part === 'deep-lit' ? cut.litIn : cut.name);
 
-// The light. The stream is away from a side's Sun stone until its leading end has come to the stone, and again
-// when it has drawn back above it: the wall is at rest, dark. While the stream stands on the stone the lit copy
-// lies on the wall at `hold`, steady, and the near pile shows its lit picture. peak: as the stream arrives the
-// light comes up to this once, the picture's own light at its strongest here, and settles to the hold. arrive:
-// how long that takes, all of it, in ms; `up` is the share of it in which the light rises, and it settles from
-// the peak as a strike's light does (STRIKE.ease), fast at first. leave: when the stream leaves, the light goes
-// out over this many ms. lead: the stone's place along the stream's route is asked by the stone's middle,
-// which lies 2 to 11 units past where the stream lands on the stone; the leading end never rests within 22 units
-// above a landing (src/stream/config.ts), so the stream counts as on the stone from this many units short of that
-// place.
-export const LIGHT = { hold: 0.65, peak: 0.86, arrive: 800, up: 0.15, leave: 650, lead: 16 } as const;
+// The light. The stream is away from a side's Sun stone while its leading end is `far` or more short of the
+// stone, along its route: the quarry is at rest, dim. From there the light comes with the stream's end, evenly,
+// and it is whole when the end is within `lead` of the stone: then the lit copy lies on the stone at `hold`,
+// steady. The copy is the same stone as the stream's light leaves it: lit on the outer side of the stream's way,
+// the more the nearer the stream's line, and still warm; in shade between the stream's way and the cards, where
+// the stream's own glow lies on it; and clear elsewhere. It is whole down the upper four tenths of the quarry's
+// picture and clear from six tenths down: the stone under the stream's end stays dim. As the stream draws back
+// the light goes down the same way. far and lead: in units along the stream's route.
+// The light is whole while the stream's end is still coming down beside the first card, about 140 units short of
+// the stone; and where the page rests with the bar at the window's top the end rests short of the stone too
+// (measured on Dec 9 in a window 1728 by 1117 px: 62 px short). The stone's place along the route is asked by the
+// stone's middle, which lies 2 to 11 units past where the stream lands on the stone. steps: the light is written
+// in this many even steps from none to whole, so an end that barely moves writes nothing. rest: a light on its
+// way is a picture the browser keeps by itself; when it has not changed for this many frames it is let go into
+// the stone's picture again. peak: what a strike lifts the light toward (STRIKE). No level of any picture here is
+// over 200 of 255, lit or not: the script that cuts them holds them under it, as they are read back from their
+// files.
+export const LIGHT = { hold: 0.75, peak: 1, far: 400, lead: 160, steps: 100, rest: 12 } as const;
 
-// The near pile's own light. It is one picture the browser keeps, and its light is changed on that picture by a
-// filter, only while the light changes: at rest and at the hold it has none. dark: the filter that takes its lit
-// picture down to its rest picture, so one can stand in the other's place unseen. peak: how much brighter than at
-// the hold it is at the light's peak. Both are worked out by the script that cuts the pictures, for the pictures
-// as they are cut.
-export const PILE = { dark: { contrast: 0.78, brightness: 0.221, sepia: 1, saturate: 2.6, hue: -15 }, peak: 1.198 } as const;
-
-// A strike on a side while the stream stands on its stone lifts the light from the hold toward the peak, and it
+// A strike on a side while the stream is by its stone lifts the light from the hold toward the peak, and it
 // falls back to the hold. ms: how long that takes, all of it; the light is at its strongest at once. ease: how it
 // falls back, fast at first. lifts: how far toward the peak, for a light, a middling and a hard strike; hard:
 // from which strength, as the stream tells it, a strike is the middling one and the hard one (in Work's two
 // columns the stream tells of none under 0.7: one the visitor came to slowly is 0.7, one at full pace is 1).
 // every: a side's light is lifted again no sooner than this after it last came up, in ms: the stream may tell of
-// eight strikes a second on a side, and a wall that answered each would flicker. With it no side's light comes up
-// more than three times in a second.
+// eight strikes a second on a side, and a quarry that answered each would flicker. With it no side's light comes
+// up more than three times in a second.
 export const STRIKE = { ms: 420, ease: 'cubic-bezier(0.2, 0.7, 0.3, 1)', lifts: [0.5, 0.75, 1], hard: [0.8, 0.93], every: 350 } as const;
 
-// How near Work has to be before anything of the walls is in the page or asked for: its section within this much
+// How near Work has to be before anything of the quarry is in the page or asked for: its section within this much
 // of the screen's height, above the screen or below it. And never before the visitor's first scroll.
-export const AHEAD = 0.5;
+export const AHEAD = 1;
 
-// The arrival. Nothing of the walls is shown until every picture of theirs is read into memory, on both sides:
-// then all of it comes in as one, once, by how clear it is, over this many ms on the site's own curve
-// (--ease-settle in src/styles/tokens.css). With reduced motion it is not eased: the walls are there at once,
-// when the pictures are read.
+// The arrival. Nothing of the quarry is shown until every picture of it is read into memory, on both sides: then
+// all of it comes in as one, once, by how clear it is, over this many ms on the site's own curve (--ease-settle
+// in src/styles/tokens.css). With reduced motion it is not eased: it is there at once, when the pictures are read.
 export const ARRIVE = 300;

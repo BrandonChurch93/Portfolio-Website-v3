@@ -4,7 +4,9 @@
 // piece was a picture the browser kept by itself all the way down the page, with the page's own content pushed
 // into one more, as tall as the page, because the far ones lay under it. And on Dec 8, on his own screen, the
 // rocks in the fall under the hero were there and had no depth: the far ones all hung together and the near ones
-// out at the edges, so no piece went by its neighbour. This is where any of the three turns red again.
+// out at the edges, so no piece went by its neighbour. This is where any of the three turns red again. (Since
+// Dec 9 the fall under the hero is the quarry's: it stands at Work's sides and goes by far more slowly than the
+// page, and scripts/check-walls.mjs holds it.)
 //
 //   node scripts/check-hung.mjs
 //
@@ -84,10 +86,12 @@ check('a near piece beside a section hangs at the screen\'s edge: a quarter of i
 // shortest of his screens (876 units tall, 2560 by 1440).
 const beside = (list) => list.filter((p) => p.layer === 'near' && shown(p) === p.w && list.some((q) => q.layer === 'far' && Math.sign(q.x) === Math.sign(p.x) && Math.abs(q.x - p.x) <= 200 && Math.abs(q.y - p.y) <= 120));
 const pairs = FALLS.map(([, list]) => beside(list));
-check('in each fall a near piece hangs whole on the screen beside a far one, at each side of the stream', pairs.every((list) => new Set(list.map((p) => Math.sign(p.x))).size === 2), FALLS.map(([name], i) => `${pairs[i].map((p) => p.id).join(' ') || 'none'} ${name}`).join(', '));
-check('the fall under the hero holds the deep, the far and the near, and the fall under Work the far, the near and the close', ['deep', 'far', 'near'].every((l) => FALLS[0][1].some((p) => p.layer === l)) && ['far', 'near', 'close'].every((l) => FALLS[1][1].some((p) => p.layer === l)), FALLS.map(([name, list]) => `${[...new Set(list.map((p) => p.layer))].join(' ')} ${name}`).join(', '));
-// His widest screen is 3840 px and the board stops growing at 2400, so a tenth of that screen is 234 units.
-check('the largest piece whole on the screen under the hero is a tenth of the screen\'s width or more, on every screen', Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w)) >= 234, `${Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w))} units`);
+// Under the hero stands the quarry at Work's sides, all of it one stone, which goes by far more slowly than the
+// page (src/config/walls.ts, and scripts/check-walls.mjs holds it). So no piece of the planet's is hung in that
+// fall.
+check('the fall under the hero holds no hung piece: the quarry stands there, and scripts/check-walls.mjs holds it', FALLS[0][1].length === 0, `${FALLS[0][1].map((p) => p.id).join(' ')} under the hero`);
+check('in the fall under Work a near piece hangs whole on the screen beside a far one, at each side of the stream', new Set(pairs[1].map((p) => Math.sign(p.x))).size === 2, `${pairs[1].map((p) => p.id).join(' ') || 'none'} ${FALLS[1][0]}`);
+check('the fall under Work holds the far, the near and the close', ['far', 'near', 'close'].every((l) => FALLS[1][1].some((p) => p.layer === l)), `${[...new Set(FALLS[1][1].map((p) => p.layer))].join(' ')} ${FALLS[1][0]}`);
 // A turned piece is wider than its width: the room is measured from the box round it as it hangs.
 const wide = (p) => { const h = (p.w * ROCKS[p.rock].h) / ROCKS[p.rock].w, a = ((p.turn ?? 0) * Math.PI) / 180; return Math.abs(p.w * Math.cos(a)) + Math.abs(h * Math.sin(a)); };
 const off280 = bad(FALLS[0][1], (p) => Math.abs(p.x) - wide(p) / 2 >= 280);
