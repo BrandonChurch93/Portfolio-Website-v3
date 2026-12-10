@@ -16,6 +16,11 @@
 //   the room's block ends, or begins inside what a window 3840 px wide shows of its sides;
 //   a picture of it is missing, is not the size the plan gives, or the pictures a window is sent weigh more than
 //   280,000 bytes in all;
+//   a picture of it is changed and the address it is asked for by is not: the name in the addresses is not the
+//   one the eight files' own bytes make;
+//   its stone is not the site's copper brown: where the room rests, by how light the stone is, its colour is
+//   stronger or weaker than that brown, or leans to red or to yellow, or the light in the fall is stronger or
+//   redder than a warm light is;
 //   anything of it is in the page, or asked for, before the visitor has scrolled an uncovered page and Skills is
 //   near, in a window under 1100 px wide, on a handheld, with no 3D, where the desk is a picture, or at ?place=0;
 //   one of the desk's two kept pictures, which stand in for the live desk on a narrow screen, is taken with the
@@ -38,17 +43,20 @@
 //   anything of the stream's names it.
 //
 // It opens no browser: how the place looks, what a frame costs with it and how many pictures the browser keeps
-// are measured on a built site.
+// are measured on a built site. The pictures' pixels are read with sharp, which comes with Next (package.json
+// does not name it; scripts/check-walls.mjs reads its pictures the same way).
 //
 //   node scripts/check-room.mjs
 //
 // Prints PASS or FAIL for each rule and exits with 1 on any failure.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 // room.ts and the plans it is held against are TypeScript, and not every Node the site builds on runs TypeScript
 // as it stands. So the repository's own TypeScript first writes them out as plain scripts, into a folder of the
@@ -69,7 +77,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { PICTURE, SHEETS, FILES, DIR, ENDS, MOVED, REACH, FOOT, WIDE, AHEAD, REST, ARRIVE, LAND, GRAIN } = R;
+const { PICTURE, SHEETS, FILES, DIR, VERSION, ENDS, MOVED, REACH, FOOT, WIDE, AHEAD, REST, ARRIVE, LAND, GRAIN } = R;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -184,8 +192,86 @@ check('each sheet has its two pictures, an AVIF and a WebP, of the size the plan
   [...wrong, ...shape.map((name) => `${name} is laid in another shape`)].join(', ') || `public${DIR} holds other files`);
 const weight = Object.fromEntries(KINDS.map((kind) => [kind, wrong.length ? Infinity : names.reduce((n, name) => n + statSync(file(name, kind)).size, 0)]));
 check(`a window is sent no more than ${CAP.toLocaleString('en-US')} bytes for the room, whichever kind it takes (${KINDS.map((kind) => `${kind} ${weight[kind].toLocaleString('en-US')}`).join(', ')})`, KINDS.every((kind) => weight[kind] <= CAP), KINDS.map((kind) => `${kind} ${weight[kind]}`).join(', '));
+// The set's name: the eight files' own bytes, the sheets by name and each as an AVIF and then as a WebP, as one
+// sum, and the first ten marks of it. It is the name every picture is asked for by, so that a browser which has
+// kept a set never draws a sheet of it beside a sheet of another.
+const set = wrong.length ? '' : [...names].sort().flatMap((name) => KINDS.map((kind) => readFileSync(file(name, kind)))).reduce((sum, bytes) => sum.update(bytes), createHash('sha256')).digest('hex').slice(0, 10);
+check(`each picture is asked for by an address that names the set the eight files are (${set}), so a picture that is changed is asked for anew and never drawn beside one a browser has kept`,
+  set !== '' && VERSION === set && count(part, '?v=${VERSION}') === 2 && count(part, 'VERSION') === 3 && !/\.(avif|webp)(?!\?v=\$\{VERSION\})/.test(part),
+  set === '' ? 'a picture is missing' : VERSION === set ? 'a picture is asked for by an address without the name' : `the files make ${set} and the plan (VERSION in src/config/room.ts) says ${VERSION}`);
+
+// ---- its colour
+// The place is the site's copper brown, and dark. Its lights are warm: the torches' stone is not orange and the
+// light in the fall is not red. That is a matter of numbers, and these hold it, in both kinds of picture. The
+// three sheets of the place are laid as they rest, each where the picture has it, and every second pixel of the
+// picture's own frame each way is read as a colour in CIE Lab (D65): how light it is (L, 0 to 100), how strong
+// its colour is (chroma: how far a and b lie from grey) and which way it leans (hue: the angle of a and b, where
+// 0 is red and 90 is yellow). The stone is taken by how light it is, in three bands. What is darker than the
+// first says little of colour, and what is lighter than the last is flame, or stone a flame lights from near by.
+//   stone  all of the frame. In each band the mean chroma lies between two numbers: under the first the stone is
+//          grey, over the second it is orange. The hue of each band's mean colour lies between two angles: under
+//          the first it leans to red, over the second to yellow. A band with next to no stone in it would hold
+//          nothing, so each must have a thousandth of what is read in it.
+//   fall   the light that comes up out of the fall, at the frame's lower right (in the picture's pixels). In each
+//          band its chroma is no more than a number, and its hue no less than one: under it the light reads as
+//          red and hot, which it is not.
+const COLOUR = {
+  bands: [[14, 22], [22, 32], [32, 45]],
+  stone: { least: [17, 22, 32], most: [24, 32, 45], hue: [48.5, 57] },
+  fall: { box: [2490, 845, 2738, 1505], most: [31, 42, 58], hue: 46.5 },
+};
+const LINEAR = Float64Array.from({ length: 256 }, (_, v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+const cube = (t) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+const tone = (r, g, b) => {
+  const R = LINEAR[r], G = LINEAR[g], B = LINEAR[b];
+  const x = cube((0.4124564 * R + 0.3575761 * G + 0.1804375 * B) / 0.95047), y = cube(0.2126729 * R + 0.7151522 * G + 0.072175 * B), z = cube((0.0193339 * R + 0.119192 * G + 0.9503041 * B) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+};
+const pixels = async (name, kind) => { const { data, info } = await sharp(file(name, kind)).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
+// One kind's colours: for the stone and for the fall, each band's count, mean chroma and the hue of its mean.
+const colours = async (kind) => {
+  const laid = [];
+  for (const name of ['abyss', 'far', 'near']) laid.push({ ...(await pixels(name, kind)), x: SHEETS[name].x, y: SHEETS[name].y });
+  const sums = { stone: COLOUR.bands.map(() => [0, 0, 0, 0]), fall: COLOUR.bands.map(() => [0, 0, 0, 0]) };
+  const [fx0, fy0, fx1, fy1] = COLOUR.fall.box;
+  for (let y = 0; y < PICTURE.h; y += 2) for (let x = 0; x < PICTURE.w; x += 2) {
+    let r = 0, g = 0, b = 0, covered = 0;
+    for (const s of laid) {
+      const sx = x - s.x, sy = y - s.y;
+      if (sx < 0 || sy < 0 || sx >= s.w || sy >= s.h) continue;
+      const i = (sy * s.w + sx) * 4, a = s.data[i + 3] / 255;
+      r += (s.data[i] - r) * a; g += (s.data[i + 1] - g) * a; b += (s.data[i + 2] - b) * a; covered += (1 - covered) * a;
+    }
+    if (covered < 0.999) continue;
+    const [L, A, B] = tone(Math.round(r), Math.round(g), Math.round(b));
+    const band = COLOUR.bands.findIndex(([from, to]) => L >= from && L < to);
+    if (band < 0) continue;
+    for (const where of x >= fx0 && x < fx1 && y >= fy0 && y < fy1 ? ['stone', 'fall'] : ['stone']) { const q = sums[where][band]; q[0] += 1; q[1] += Math.hypot(A, B); q[2] += A; q[3] += B; }
+  }
+  const mean = (q) => ({ n: q[0], chroma: q[0] ? q[1] / q[0] : NaN, hue: q[0] ? (Math.atan2(q[3], q[2]) * 180) / Math.PI : NaN });
+  return { stone: sums.stone.map(mean), fall: sums.fall.map(mean) };
+};
+const off = [], seen = [];
+for (const kind of wrong.length ? [] : KINDS) {
+  const c = await colours(kind);
+  seen.push(`${kind}: the stone ${c.stone.map((q) => `${q.chroma.toFixed(1)} at ${q.hue.toFixed(1)}`).join(', ')}; the fall ${c.fall.map((q) => `${q.chroma.toFixed(1)} at ${q.hue.toFixed(1)}`).join(', ')}`);
+  COLOUR.bands.forEach(([from, to], i) => {
+    const s = c.stone[i], f = c.fall[i], band = `L ${from} to ${to}`;
+    if (s.n < (PICTURE.w * PICTURE.h) / 4000) off.push(`${kind}: the stone has ${s.n} px at ${band}`);
+    else {
+      if (!(s.chroma >= COLOUR.stone.least[i] && s.chroma <= COLOUR.stone.most[i])) off.push(`${kind}: the stone's chroma at ${band} is ${s.chroma.toFixed(1)}, not ${COLOUR.stone.least[i]} to ${COLOUR.stone.most[i]}`);
+      if (!(s.hue >= COLOUR.stone.hue[0] && s.hue <= COLOUR.stone.hue[1])) off.push(`${kind}: the stone's hue at ${band} is ${s.hue.toFixed(1)}, not ${COLOUR.stone.hue[0]} to ${COLOUR.stone.hue[1]}`);
+    }
+    if (f.n >= 100) {
+      if (!(f.chroma <= COLOUR.fall.most[i])) off.push(`${kind}: the fall's chroma at ${band} is ${f.chroma.toFixed(1)}, over ${COLOUR.fall.most[i]}`);
+      if (!(f.hue >= COLOUR.fall.hue)) off.push(`${kind}: the fall's hue at ${band} is ${f.hue.toFixed(1)}, under ${COLOUR.fall.hue}`);
+    }
+  });
+}
+check(`the stone is the site's copper brown in both kinds of picture, where the room rests: by how light it is (L ${COLOUR.bands.map((b) => b.join(' to ')).join(', ')}) its chroma is ${COLOUR.stone.least.map((n, i) => `${n} to ${COLOUR.stone.most[i]}`).join(', ')} and its hue ${COLOUR.stone.hue.join(' to ')} degrees; the light in the fall is no stronger than ${COLOUR.fall.most.join(', ')} and no redder than ${COLOUR.fall.hue} degrees`,
+  !wrong.length && !off.length, wrong.length ? 'a picture is missing' : `${off.join('; ')} (${seen.join(' | ')})`);
 check('a browser takes each as an AVIF if it can and as a WebP if not, from markup the page is given: no picture is one React makes, and none is asked for ahead',
-  part.includes('`<picture><source type="image/avif" srcset="${DIR}/${name}.avif"><img src="${DIR}/${name}.webp" alt="" width="${FILES[name].w}" height="${FILES[name].h}" decoding="async"></picture>`')
+  part.includes('`<picture><source type="image/avif" srcset="${DIR}/${name}.avif?v=${VERSION}"><img src="${DIR}/${name}.webp?v=${VERSION}" alt="" width="${FILES[name].w}" height="${FILES[name].h}" decoding="async"></picture>`')
     && !/<img\b[^`]*\/>|<picture>\s*\{|preload|fetchPriority|new Image\(/.test(part.replace(/`[^`]*`/g, '')) && count(part, 'dangerouslySetInnerHTML') === 3,
   'a picture is built another way');
 
