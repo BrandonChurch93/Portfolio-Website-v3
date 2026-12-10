@@ -176,7 +176,10 @@
    box's own way past the window up to which its part of the upper end is that near.
    Where the browser cannot tie a movement to the scroll a listener writes `--pass` (passing.ts), which is the
    150vh part of the same sum, and `--gain` makes it the whole of it; the block carries the listener's mark, and
-   every piece near the window is shown, and both ends are simply there. */
+   every piece near the window is shown, and the lower end's band is simply there. The upper end is thinned
+   there unless the block is marked data-far, which the quarry's one look a frame does (Walls.tsx) while that end
+   is further than CLOSE from the window: the same rule, by the same sum. A window the look has not yet seen
+   thins it. */
 @supports (animation-timeline: view(block -20%)) {
   @media not (prefers-reduced-motion: reduce) {
     .walls[data-arrived] [data-near] > .moved {
@@ -231,6 +234,9 @@
 
 .walls[data-passing] .box[data-thin] {
   animation: none;
+}
+
+.walls[data-passing]:not([data-far]) .box[data-thin] {
   mask-image: var(--thin);
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, ARRIVE, BOARD, CLOSE, CUTS, DIR, ENDS, INNER, LIGHT, PACE, PICTURE, PIER, QUARRY, REACH, SIGHT, STONE, STRIKE, WORD, seenIn, type Seen } from '../config/walls';
+import { AHEAD, ARRIVE, BOARD, CLOSE, CUTS, DIR, ENDS, INNER, LIGHT, OWN, PACE, PICTURE, PIER, QUARRY, REACH, SIGHT, STONE, STRIKE, WORD, seenIn, type Seen } from '../config/walls';
 import type { Told } from '../whole/hub';
 import { clock } from '../world/clock';
 import { webgl } from '../world/device';
@@ -23,7 +23,9 @@ import styles from './Walls.module.css';
 // bar's foot. Each holds the part of the one quarry picture it can ever show, and no more: the browser keeps a
 // moving picture by itself, at the size of what is moved. Where every piece stands is measured from the word, the bar, the cards
 // and the Sun stones when they are built and when the page's or the window's size changes, and at no other
-// time: at the picture's own moment all of it stands to the word as the frame has it.
+// time: at the picture's own moment all of it stands to the word as the frame has it. In a window over 1728 px
+// wide the quarry is laid larger than the page's unit has it, from the frame's foot up (OWN): there it holds the
+// window as the frame has it.
 // The stream's light. The quarry is told where the stream's leading end is (src/whole/hub.ts) and looks, once a
 // frame on the site's own clock and only while a box of it is in the window, how near the end has come to the Sun
 // stone: the lit copies come up over the stone as it nears and go down as it draws back, and while the light is
@@ -119,9 +121,10 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
   const root = useRef<HTMLDivElement>(null);
   // What was last measured, as written out: a measuring that finds the same changes nothing.
   const last = useRef('');
-  // Where the left Sun stone's middle is in the page's box, and a unit of the quarry in px, as last measured; and
-  // how many times they have been measured.
-  const stone = useRef({ x: 0, y: 0, unit: 1, n: 0 });
+  // Where the left Sun stone's middle is in the page's box, and the page's unit in px, as last measured; and
+  // how many times they have been measured. from and till: the scroll between which the quarry's upper end is
+  // within CLOSE of a screen of the window.
+  const stone = useRef({ x: 0, y: 0, unit: 1, from: -Infinity, till: Infinity, n: 0 });
   const [wide, setWide] = useState(false), [calm, setCalm] = useState(true), [shown, setShown] = useState(false);
   const [near, setNear] = useState(false), [plan, setPlan] = useState<Plan | null>(null);
   // Whether every picture is read into memory, on both sides.
@@ -177,8 +180,14 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       const snap = (px: number) => Math.round(px * dense) / dense, under = (px: number) => Math.floor(px * dense) / dense, above = (px: number) => Math.ceil(px * dense) / dense;
       const [word, top, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });
       // A row of the frame, in the page's box: the frame is laid by the middle of the word's letters. k: a pixel of
-      // the frame, and of the pier's cut; kq: a pixel of the quarry's cut.
-      const k = PICTURE.unit * unit, kq = QUARRY.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;
+      // the frame by the page's unit, and of the pier's cut.
+      const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;
+      // The quarry's own unit (OWN): the page's, and in a wide window the window's width over OWN.wide, as far as
+      // the window's height and the cut's pixels allow. With reduced motion it is the page's. kq: a pixel of the
+      // quarry's cut; kf: a pixel of the frame as the quarry has it; rise: how far that puts the frame's first row
+      // up, its foot staying where the page's unit has it.
+      const own = calm ? unit : Math.max(unit, Math.min(box.width / OWN.wide, screen / (PICTURE.foot * PICTURE.unit), OWN.most));
+      const kq = QUARRY.unit * own, kf = PICTURE.unit * own, rise = (PICTURE.foot - QUARRY.top) * (kf - k);
       // The page's own upper end in the document, and the picture's own moment: the scroll at which its foot is at
       // the foot of the window.
       const page0 = box.top + scrollY, rest = Math.round(row(PICTURE.foot) + page0 - screen);
@@ -189,14 +198,15 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       });
       // The quarry's inner side: where the picture has it from the page's middle, and never further in than its
       // own width from the page's edge.
-      const size = snap(QUARRY.wide * kq), inner = snap(Math.min(box.width / 2 - QUARRY.in * k, QUARRY.wide * kq));
+      const size = snap(QUARRY.wide * kq), inner = snap(Math.min(box.width / 2 - QUARRY.in * kf, QUARRY.wide * kq));
       // The quarry: its upper end in the page's box at the picture's own moment, its height, and where its upper
       // end is when the window's upper end is at `s` of the document: it is carried along with the page by all
       // of the page's way but its own pace.
-      const q0 = snap(row(QUARRY.top)), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);
-      // The quarry's upper end, the bar's top and its foot, the cards' top, and the quarry's lower end. With
-      // reduced motion the quarry stands where the picture has it, and its lower end is the picture's own.
-      const lines = [snap(top.top - ENDS.over * unit), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];
+      const q0 = snap(row(QUARRY.top) - rise), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);
+      // The quarry's upper end, the bar's top and its foot, the cards' top, and the quarry's lower end. The upper
+      // end is put up with the quarry's first row. With reduced motion the quarry stands where the picture has
+      // it, and its lower end is the picture's own.
+      const lines = [snap(top.top - ENDS.over * unit - rise), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];
       const over = snap(ENDS.top * unit), low0 = snap(ENDS.foot * unit);
       const boxes = (side: SideName): Box[] => seenIn(inner, lines, under(bar[side] - 1), under(cards[side] - 1)).map(({ id, from, to, near, far }) => {
         // A box that holds only the picture's inmost columns has nothing to show over the row from which those
@@ -235,7 +245,7 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
         return [{ side, top: snap(s.top + s.height / 2 - box.top - PIER.seat[1] * k), left: snap(s.left + s.width / 2 - box.left - seat), wide: across, tall: snap(PIER.tall * k) }];
       });
       const a = stones[0];
-      if (a) stone.current = { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top, unit, n: stone.current.n + 1 };
+      if (a) stone.current = { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top, unit, from: page0 + lines[0] - (1 + CLOSE) * screen, till: page0 + lines[0] + over + CLOSE * screen, n: stone.current.n + 1 };
       keep({ wide: size, tall, out: inner - size, over, under: low0, boxes: { left: boxes('left'), right: boxes('right') }, piers });
     };
     place();
@@ -286,6 +296,16 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
     // how many frames the light has not changed since. first: the next look is the first since the quarry was
     // built, since the route was planned again or since a box came back into the window.
     let much = 0, kept = false, idle = 0, first = true;
+    // Where a listener moves the pieces (passing.ts) no timeline lets the upper end's thinning go, and the sheet
+    // thins it unless the block is marked data-far. scripted: whether a listener moves them here. away: whether
+    // the block is so marked.
+    const scripted = el.dataset.passing !== undefined;
+    let away = false;
+    const far = (on: boolean) => {
+      if (on === away) return;
+      away = on;
+      if (on) el.dataset.far = ''; else delete el.dataset.far;
+    };
     const keep = (on: boolean) => {
       if (on === kept) return;
       kept = on;
@@ -323,6 +343,9 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       if (to !== much) light(to, first);
       else if (kept && ++idle >= LIGHT.rest) keep(false);
       first = false;
+      // The upper end is far when it is further than CLOSE of a screen from the window, by the scroll as the
+      // clock read it at this frame's start: the sum the timeline has (until, above).
+      if (scripted) far(clock.view.y < s.from || clock.view.y > s.till);
     };
     // Only while a box of the quarry is in the window, and after every other listener of the frame, the stream's
     // among them: so what is compared is where the end is in this frame.
@@ -331,7 +354,7 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
     const seen = new IntersectionObserver((all) => {
       for (const e of all) { if (e.isIntersecting) inside.add(e.target); else inside.delete(e.target); }
       if (inside.size && !off) { first = true; off = clock.onFrame(look, true); }
-      else if (!inside.size && off) { off(); off = null; keep(false); }
+      else if (!inside.size && off) { off(); off = null; keep(false); far(false); }
     });
     for (const box of el.querySelectorAll('[data-box]')) seen.observe(box);
     // A strike on a side while all of the light is on: that side's light is lifted from the hold toward the peak
@@ -352,6 +375,7 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       sides.forEach(still);
       for (const copy of copies) { copy.style.opacity = ''; copy.style.willChange = ''; }
       delete el.dataset.light;
+      far(false);
     };
   }, [page, told, up, calm, arrived]);
 
