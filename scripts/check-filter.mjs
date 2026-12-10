@@ -18,6 +18,9 @@
 //   shown at one end of its way alone, and the slide is not for a visitor who asked for less motion;
 //   a finger drawn 24 px or more along the Rail, and further along it than up or down, turns it by one name,
 //   through what an arrow goes through, and a press or a move of the page is neither;
+//   a wheel turned sideways over the Rail turns it by one name for each push, however long a touchpad goes on
+//   sending steps after the fingers have left it, and whatever a busy page was kept from; a wheel turned up or
+//   down is left to the page, and so is every wheel where the row does not turn;
 //   a key's number counts from 01;
 //   the bar is his list: his order, the first a pick with no count, every other with the count of what it holds,
 //   none empty, none an "All", and the home page's bar the same as the Work page's;
@@ -64,7 +67,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { FILTER, coursesOf, loopOf, leanOf, numberOf, slideOf, swipeOf } = rule;
+const { FILTER, WHEEL, coursesOf, loopOf, leanOf, numberOf, restOf, slideOf, swipeOf, wheelOf } = rule;
 const { catalog, categories, placed, PLACES } = work;
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const part = read('src/components/WorkFilter.tsx'), sheet = read('src/components/WorkFilter.module.css');
@@ -180,6 +183,158 @@ check('where the row turns the browser keeps the page\'s way up and down and two
 const tokens = read('src/styles/tokens.css');
 check('the slide moves a key by translate alone, for as long as the site\'s own token says and on its curve, begun on the page\'s own clock, and the sheet sets no translate on a key', part.includes("const slide = keys[index].animate({ translate: [`${from}px 0`, `${to}px 0`] }, { duration: ms, easing: curve });") && part.includes('slide.id = SLIDE;') && part.includes("if (typeof at === 'number') { try { slide.startTime = at; } catch { /* begun by the browser */ } }") && part.includes("getPropertyValue('--dur-2')") && part.includes("getPropertyValue('--ease-settle')") && /--dur-2: [\d.]+m?s;/.test(tokens) && /--ease-settle: cubic-bezier\(/.test(tokens) && !/\.key[^{]*\{[^}]*\btranslate:/.test(sheet), 'WorkFilter.tsx or the sheet moves a key another way');
 check('no slide for a visitor who asked for less motion, on a frozen clock, or for a category the page itself put back', /const still = \(\): boolean => matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches \|\| clock\.isFrozen\(\)/.test(part) && part.includes('if (asked.current === mid && was && now && ms > 0 && !still()) {'), 'WorkFilter.tsx slides without asking');
+
+// ---- The wheel. His words of Dec 9: on a MacBook, in a narrow window, "it would be nice to be able to sideways
+// scroll on it as well". A wheel turned sideways over the Rail turns it as a finger drawn along it does, one name
+// for each push. A touchpad goes on sending steps for a second or so after the fingers have left it, so the
+// pushes below are a touchpad's: a few steps faster and faster, then each slower than the last, down to 1 px.
+const wheels = typeof wheelOf === 'function' && WHEEL !== undefined;
+const noWheel = 'filter.ts has no wheelOf: a wheel turns nothing';
+check('a run of the wheel is over after 200 ms with no step, waited 50 at a time and begun again where a part of the wait ends 25 late or more; a new push comes 300 ms on or later, slowed to half and then twice as fast', wheels && same(WHEEL, { rest: 200, tick: 50, late: 25, hold: 300, fall: 0.5, rise: 2 }), wheels ? JSON.stringify(WHEEL) : noWheel);
+// One push: n steps, every ms apart from begun, the fastest of them top px, sign's way, after up steps of rise.
+const pushOf = (top, n, every, begun = 0, sign = 1, up = 4) => {
+  const slows = Math.pow(1 / top, 1 / Math.max(1, n - up - 1));
+  return upTo(n).map((i) => ({ across: sign * Math.max(1, Math.round(i < up ? (top * (i + 1)) / (up + 1) : top * Math.pow(slows, i - up))), down: 0, at: begun + i * every }));
+};
+// The steps as the filter hands them to the rule: a run is over when no step has come for WHEEL.rest ms, but not
+// for a step the page kept waiting (held), which the wait makes room for.
+const turnsOf = (steps) => {
+  if (!wheels) return { turns: [], taken: -1 };
+  let run = null, last = -Infinity, taken = 0;
+  const turns = [];
+  for (const step of steps) {
+    if (!step.held && step.at - last > WHEEL.rest) run = null;
+    const told = wheelOf(run, step.across, step.down, step.at);
+    run = told.run;
+    if (told.ours) { taken += 1; last = step.at; }
+    if (told.by) turns.push(told.by);
+  }
+  return { turns, taken };
+};
+// A page busy from step `from` for `count` steps: it is handed the first of them late, as it is, and then the
+// rest as one step, added up, made when the last of them was.
+const keptFrom = (steps, from, count) => {
+  const kept = steps.slice(from, from + count);
+  if (kept.length < 2) return steps;
+  const lump = { across: kept.slice(1).reduce((sum, step) => sum + step.across, 0), down: 0, at: kept[kept.length - 1].at, held: true };
+  return [...steps.slice(0, from), { ...kept[0], held: true }, lump, ...steps.slice(from + count)];
+};
+const told = (found) => `${found.turns.length ? found.turns.map((by) => (by > 0 ? 'on' : 'back')).join(', ') : 'no turn'}`;
+const ONE = [[60, 60, 16.7], [60, 60, 8.3], [30, 120, 8.3], [150, 90, 16.7], [12, 40, 16.7], [8, 30, 16.7]];
+const once = ONE.flatMap(([top, n, every]) => [1, -1].map((sign) => ({ top, n, every, sign, found: turnsOf(pushOf(top, n, every, 0, sign)) })));
+const amiss = once.filter(({ n, sign, found }) => !same(found.turns, [sign]) || found.taken !== n).map(({ top, n, every, sign, found }) => `${n} steps ${every} ms apart, the fastest ${top} px ${sign > 0 ? 'on' : 'back'}: ${told(found)}, ${found.taken} taken`);
+check(`one push of a touchpad turns the Rail by one name, its own way, and every step of it is taken from the browser: 30 to 120 steps slowing to 1 px, at 60 and at 120 steps a second, a hard push and a soft one (${once.length} pushes)`, wheels && amiss.length === 0, wheels ? few(amiss) : noWheel);
+// Rough pushes: every step off by up to a seventh, every time by up to 2 ms, the rise from 0 to 7 steps long.
+let seed = 20261209;
+const chance = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rough = (steps) => steps.map((step) => ({ ...step, across: Math.sign(step.across) * Math.max(1, Math.round(Math.abs(step.across) * (1 + (chance() - 0.5) * 0.3))), at: step.at + (chance() - 0.5) * 4 }));
+const ROUGH = 2000;
+const roughs = upTo(ROUGH).map(() => { const every = chance() < 0.5 ? 16.7 : 8.3; return rough(pushOf(8 + chance() * 150, 30 + Math.floor(chance() * 90), every, 0, chance() < 0.5 ? 1 : -1, Math.floor(chance() * 8))); });
+const uneven = roughs.filter((steps) => !same(turnsOf(steps).turns, [Math.sign(steps[0].across)]));
+check(`a push of uneven steps at uneven times turns it by one name all the same (${ROUGH} pushes made up from one seed)`, wheels && uneven.length === 0, wheels ? `${uneven.length} did not turn it once: the first has ${uneven[0]?.length} steps and gives ${told(turnsOf(uneven[0] ?? []))}` : noWheel);
+// A second push while the touchpad is still sending the first: the fingers come down again, the first stops, and
+// they push again. It is a new push from 300 ms after the turn.
+const AGAIN = [400, 500, 700, 900];
+const pairs = AGAIN.flatMap((ms) => [[60, 1], [60, -1], [20, 1]].map(([top, sign]) => {
+  const first = pushOf(60, 60, 16.7), cut = first.findIndex((step) => step.at >= ms);
+  return { ms, top, sign, found: turnsOf([...first.slice(0, cut), ...pushOf(top, 50, 16.7, first[cut].at + 40, sign)]) };
+}));
+const lost = pairs.filter(({ sign, found }) => !same(found.turns, [1, sign])).map(({ ms, top, sign, found }) => `a push of ${top} px ${sign > 0 ? 'on' : 'back'} ${ms} ms after the first began: ${told(found)}`);
+check(`a second push begun before the first has died away turns it one name more, or one name back: ${AGAIN.join(', ')} ms after the first began (${pairs.length} pairs)`, wheels && lost.length === 0, wheels ? few(lost) : noWheel);
+// A busy page: what it was kept from is handed over late and added up, and is no new push.
+const KEPT = [[1, 3], [1, 6], [1, 12], [1, 24], [1, 40], [0, 20], [5, 12], [20, 12], [30, 20]];
+const stalls = [...KEPT.map(([from, count]) => ({ name: `busy from step ${from + 1} for ${count} steps`, steps: keptFrom(pushOf(60, 60, 16.7), from, count) })),
+  { name: 'busy three times over, 10 steps each', steps: keptFrom(keptFrom(keptFrom(pushOf(60, 60, 16.7), 1, 10), 4, 10), 7, 10) },
+  { name: 'busy three times over, 20 steps each, at 120 steps a second', steps: keptFrom(keptFrom(keptFrom(pushOf(60, 120, 8.3), 1, 20), 4, 20), 7, 20) }];
+const jumped = stalls.filter(({ steps }) => !same(turnsOf(steps).turns, [1])).map(({ name, steps }) => `${name}: ${told(turnsOf(steps))}`);
+check(`a page that was busy and is handed its steps late, added up, turns it by one name for one push all the same (${stalls.length} cases)`, wheels && jumped.length === 0, wheels ? few(jumped) : noWheel);
+// The same pushes on a page as a browser runs one. It is handed the wheel's steps at the start of a frame: those
+// made since the frame before added up into one, made when the last of them was (hand 'one'); or the oldest of
+// them as it is and then the rest as one ('alone'); or two at a time, each two as one step, one after another in
+// the same moment ('twos', which is what Chrome's engine 158 was seen to do with a page kept busy, Dec 9). While
+// its thread is busy it is handed nothing and no wait of its own ends: both come when it is free again, the step
+// first or the wait first. The filter's own part is played as WorkFilter.tsx has it: a step of the Rail's begins
+// the wait again, and a part of the wait that is over asks restOf.
+const waits = wheels && typeof restOf === 'function';
+// A mouse's wheel, tilted or turned with Shift: a notch is one step of 100 px.
+const notchesOf = (n, apart, sign = 1) => upTo(n).map((i) => ({ across: sign * 100, down: 0, at: i * apart }));
+const noWait = wheels ? 'filter.ts has no restOf: the wait is not the rule\'s' : noWheel;
+const pageOf = (steps, busy = [], { frame = 16.7, first = 'step', hand = 'one' } = {}) => {
+  if (!waits) return { turns: [], taken: -1 };
+  // The first moment at or after t when the page's thread is free.
+  const free = (t) => { let at = t; for (const [from, to] of busy) if (at >= from && at < to) at = to; return at; };
+  let run = null, waited = 0, due = Infinity, next = 0, taken = 0, frameAt = free(0);
+  const turns = [];
+  const hear = (step, now) => {
+    const found = wheelOf(run, step.across, step.down, step.at);
+    if (!found.ours) return;
+    run = found.run; taken += 1; waited = 0; due = now + WHEEL.tick;
+    if (found.by) turns.push(found.by);
+  };
+  for (let guard = 0; guard < 200000 && (next < steps.length || due < Infinity); guard += 1) {
+    const waitAt = due < Infinity ? free(due) : Infinity;
+    if (waitAt < frameAt || (waitAt === frameAt && first === 'wait')) {
+      const rest = restOf(waited, waitAt - due);
+      waited = rest.waited;
+      due = rest.over ? Infinity : waitAt + WHEEL.tick;
+      if (rest.over) run = null;
+      continue;
+    }
+    const made = [];
+    while (next < steps.length && steps[next].at <= frameAt) { made.push(steps[next]); next += 1; }
+    const lumps = hand === 'twos' ? upTo(Math.ceil(made.length / 2)).map((i) => made.slice(2 * i, 2 * i + 2)) : made.length > 1 && hand === 'alone' ? [[made[0]], made.slice(1)] : made.length ? [made] : [];
+    for (const lump of lumps) hear({ across: lump.reduce((sum, step) => sum + step.across, 0), down: lump.reduce((sum, step) => sum + step.down, 0), at: lump[lump.length - 1].at }, frameAt);
+    frameAt = free(frameAt + frame);
+  }
+  return { turns, taken };
+};
+// Every way the page may be run: 60 and 120 frames a second, the step or the wait first, and the three ways of handing over.
+const WAYS = [16.7, 8.3].flatMap((frame) => ['step', 'wait'].flatMap((first) => ['one', 'alone', 'twos'].map((hand) => ({ frame, first, hand }))));
+const wayOf = (way) => `${Math.round(1000 / way.frame)} frames a second, the ${way.first} first, handed over by '${way.hand}'`;
+const freely = WAYS.flatMap((way) => [
+  ...ONE.flatMap(([top, n, every]) => [1, -1].map((sign) => ({ name: `one push of ${n} steps ${sign > 0 ? 'on' : 'back'}`, want: [sign], found: pageOf(pushOf(top, n, every, 0, sign), [], way) }))),
+  ...AGAIN.flatMap((ms) => [1, -1].map((sign) => { const one = pushOf(60, 60, 16.7), cut = one.findIndex((step) => step.at >= ms); return { name: `a second push ${sign > 0 ? 'on' : 'back'} ${ms} ms after the first began`, want: [1, sign], found: pageOf([...one.slice(0, cut), ...pushOf(60, 50, 16.7, one[cut].at + 40, sign)], [], way) }; })),
+  { name: 'four notches of a mouse with a rest after each', want: [1, 1, 1, 1], found: pageOf(notchesOf(4, 250), [], way) },
+  { name: 'ten notches spun at once', want: [1], found: pageOf(notchesOf(10, 30), [], way) },
+].map((one) => ({ ...one, way })));
+const unfree = freely.filter(({ want, found }) => !same(found.turns, want)).map(({ name, way, found }) => `${name}, ${wayOf(way)}: ${told(found)}`);
+check(`on a page that is free, handed its steps a frame at a time, the wait ends the run as the rule says: one push one name, a second push one more or one back, a mouse's notches one each with a rest between (${freely.length} cases)`, waits && unfree.length === 0, waits ? few(unfree) : noWait);
+// A page busy again and again: busy for so long, free for so long, from some moment on. Nothing it is kept from
+// may be read as a new push, however its busy spells fall across the wait.
+const spells = (busy, rest, from, until = 4000) => { const out = []; for (let at = from; at < until; at += busy + rest) out.push([at, at + busy]); return out; };
+const SPELLS = [20, 30, 45, 60, 80, 100, 130, 160, 185, 200, 215, 230, 245, 260, 300, 400, 550, 700, 1200].flatMap((busy) => [4, 20, 40].flatMap((rest) => [0, 7, 50, 120, 333].map((from) => ({ busy, rest, from }))));
+const PUSHED = [[60, 60, 16.7], [60, 120, 8.3], [150, 90, 16.7], [12, 40, 16.7]];
+const spelled = SPELLS.flatMap(({ busy, rest, from }) => PUSHED.flatMap(([top, n, every]) => [1, -1].flatMap((sign) => WAYS.map((way) => ({ busy, rest, from, n, sign, way, found: pageOf(pushOf(top, n, every, 0, sign), spells(busy, rest, from), way) })))));
+const doubled = spelled.filter(({ sign, found }) => !same(found.turns, [sign])).map(({ busy, rest, from, n, sign, way, found }) => `busy ${busy} ms and free ${rest} ms from ${from} ms on, ${n} steps ${sign > 0 ? 'on' : 'back'}, ${wayOf(way)}: ${told(found)}`);
+check(`on a page busy again and again, from 20 ms to 1200 ms at a time, one push turns the Rail by one name, wherever the busy spells fall across the wait (${spelled.length} cases)`, waits && doubled.length === 0, waits ? `${doubled.length} did not: ${few(doubled, 3)}` : noWait);
+// And busy at any moments at all: up to 8 spells of 10 to 600 ms in the push's first 1.4 s.
+const ANY = 3000;
+const anyhow = upTo(ANY).map(() => {
+  const every = chance() < 0.5 ? 16.7 : 8.3, sign = chance() < 0.5 ? 1 : -1;
+  const steps = rough(pushOf(8 + chance() * 150, 30 + Math.floor(chance() * 90), every, 0, sign, Math.floor(chance() * 8)));
+  const busy = upTo(1 + Math.floor(chance() * 8)).map(() => { const from = chance() * 1400; return [from, from + 10 + chance() * 590]; }).sort((a, b) => a[0] - b[0]);
+  const way = WAYS[Math.floor(chance() * WAYS.length)];
+  return { steps, busy, way, sign, found: pageOf(steps, busy, way) };
+});
+const astray = anyhow.filter(({ sign, found }) => !same(found.turns, [sign]));
+check(`on a page busy at any moments, one push of uneven steps turns it by one name (${ANY} pushes and their busy spells made up from the one seed)`, waits && astray.length === 0, waits ? `${astray.length} did not: the first, busy ${astray[0]?.busy.map(([from, to]) => `${Math.round(from)} to ${Math.round(to)}`).join(', ')}, gives ${told(astray[0]?.found ?? { turns: [] })}` : noWait);
+// Up and down is the page's.
+const down60 = pushOf(60, 60, 16.7).map((step) => ({ ...step, down: step.across, across: 0 }));
+const slant = pushOf(60, 60, 16.7).map((step) => ({ ...step, down: step.across, across: Math.round(step.across / 3) }));
+const level = pushOf(60, 60, 16.7).map((step) => ({ ...step, down: step.across }));
+const pages = [down60, slant, level].map(turnsOf);
+check('a wheel turned up or down is the page\'s own: no step of it is taken and nothing turns, with a third as much sideways in it, and where it goes as far down as across', wheels && pages.every((found) => found.turns.length === 0 && found.taken === 0), wheels ? pages.map((found) => `${told(found)}, ${found.taken} taken`).join('; ') : noWheel);
+const slow = (px) => turnsOf(upTo(px).map((i) => ({ across: 1, down: 0, at: i * 16.7 })));
+check(`a wheel that goes ${FILTER.swipe - 1} px sideways turns nothing and ${FILTER.swipe} px turns it, as a finger does`, wheels && slow(FILTER.swipe - 1).turns.length === 0 && same(slow(FILTER.swipe).turns, [1]), wheels ? `${FILTER.swipe - 1} px: ${told(slow(FILTER.swipe - 1))}; ${FILTER.swipe} px: ${told(slow(FILTER.swipe))}` : noWheel);
+// A mouse's wheel, tilted or turned with Shift (notchesOf).
+const mouse = [turnsOf(notchesOf(1, 0)), turnsOf(notchesOf(1, 0, -1)), turnsOf(notchesOf(10, 30)), turnsOf(notchesOf(4, 250))];
+check('a mouse\'s wheel: one notch turns it one name, ten notches spun at once turn it one name, and four notches with a rest after each turn it four', wheels && same(mouse.map((found) => found.turns), [[1], [-1], [1], [1, 1, 1, 1]]), wheels ? mouse.map(told).join('; ') : noWheel);
+const stray = turnsOf(pushOf(60, 60, 16.7).map((step, i) => (i === 25 ? { ...step, across: -1 } : step)));
+const there = turnsOf([...pushOf(60, 20, 16.7), ...pushOf(60, 40, 16.7, 20 * 16.7, -1)]);
+check('one step back in a push changes nothing, and a push on and then back turns it on and back', wheels && same(stray.turns, [1]) && same(there.turns, [1, -1]), wheels ? `a stray step: ${told(stray)}; on and back: ${told(there)}` : noWheel);
+const listens = /const wheel = \(roll: WheelEvent\) => \{\s+if \(!stood\.current \|\| roll\.ctrlKey \|\| roll\.metaKey \|\| !roll\.cancelable\) return;/.test(does) && /const \{ by, ours, run \} = wheelOf\(wheeled\.current, roll\.deltaX \* unit, roll\.deltaY \* unit, roll\.timeStamp\);\s+if \(!ours\) return;\s+roll\.preventDefault\(\);/.test(does) && (does.match(/roll\.preventDefault\(\)/g) ?? []).length === 1;
+check('the box listens for the wheel itself, as one the page may take from the browser; it takes a step only where the row turns, with no Control or Command held, that the browser has not begun to move the page by, and that the rule says is the Rail\'s', listens && does.includes("el.addEventListener('wheel', wheel, { passive: false });") && does.includes("el.removeEventListener('wheel', wheel);") && !/onWheel/.test(does), 'WorkFilter.tsx does not listen so, or takes a step it should leave');
+check('a wheel\'s turn goes through what an arrow goes through, as that stands now; and the run ends by the filter\'s own wait, a part at a time as the rule says, begun again at every step the Rail takes', does.includes('if (by) turn.current(by);') && /useLayoutEffect\(\(\) => \{ turn\.current = step; \}\);/.test(does) && /window\.clearTimeout\(wait\);\s+waited = 0;\s+due = performance\.now\(\) \+ WHEEL\.tick;\s+wait = window\.setTimeout\(over, WHEEL\.tick\);\s+if \(by\) turn\.current\(by\);/.test(does) && /const rest = restOf\(waited, now - due\);\s+waited = rest\.waited;\s+if \(!rest\.over\) \{ due = now \+ WHEEL\.tick; wait = window\.setTimeout\(over, WHEEL\.tick\); return; \}\s+wait = 0;\s+wheeled\.current = null;/.test(does) && does.includes('window.clearTimeout(wait); };'), 'WorkFilter.tsx turns another way, or does not end the run so');
 
 // ---- A key's number.
 check('a key\'s number counts from 01', same([0, 7, 8, 9, 11].map(numberOf), ['01', '08', '09', '10', '12']), [0, 7, 8, 9, 11].map(numberOf).join(' '));

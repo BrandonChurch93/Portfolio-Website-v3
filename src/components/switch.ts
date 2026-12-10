@@ -108,6 +108,24 @@ export const POSE: Record<Role, { shows: number; down: number; size: number; ms:
   out: { shows: 0, down: SWITCH.drop, size: SWITCH.small, ms: SWITCH.out },
 };
 
+// Where the page goes after a press, so the next category's cards come where the visitor is looking. Where the
+// filter is a column beside the cards it stays on the screen while the cards go by (the Index, AllWork.module.css),
+// and a press from far down a long category showed the next one from wherever the page stood: its first row
+// above the window, and under a short category the foot of the page and no card (his words of Dec 9, in a window
+// of 3840 by 2160: "nothing was coming on screen when switching categories or filtering"). Now a press whose
+// first row has gone up past the top of the Index brings the page back until the count is level with the Index,
+// where it stands when the Index first holds, and the first row is under it. Told as how far the page is to
+// move, in px, where less than 0 is up. first, index, count: where the tops of the first row, of the Index and of
+// the count stand in the window, in px. holds: where the Index holds in the window, in px, or nothing where the
+// filter does not hold. At the foot of a category the end of its column has pushed the Index up from there, and
+// the count is put level with where it holds, which is where the Index stands again once the page has moved.
+// 0: the page stays, which is every press whose first row's top is in sight under the top of the Index, and
+// every press where the filter lies over the cards and not beside them.
+export function landing(first: number, index: number, count: number, holds: number | null = null): number {
+  const at = holds === null || !Number.isFinite(holds) ? index : Math.max(index, holds);
+  return first < at && count < at ? count - at : 0;
+}
+
 // A pose as the browser is told it: how much shows and where, and nothing else. No size and no place in the page
 // is changed for the motion, so nothing is laid out again for it.
 export const frameOf = (shows: number, down = 0, size = 1): { opacity: number; transform: string } => ({ opacity: shows, transform: down || size !== 1 ? `translateY(${down}px) scale(${size})` : 'none' });
