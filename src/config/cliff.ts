@@ -1,10 +1,11 @@
 import { LAYERS } from './hung';
+import { palette } from './palette';
 
 // The far side of Contact (src/components/Cliff.tsx): the rock the pad stands on. A shelf of raw rock juts out of
 // the dark, the pad stands on it, and it falls away under its lip, over the foot of the page. Behind it, at the
 // left, a wall of the same rock goes up. A few loose rocks hang at its right, and a band of dust lies far behind
-// the rocket. It is the picture he chose for this room (Dec 8), its stone alone: no star of that picture is here,
-// and the dark behind the rocket is the page's own ground.
+// the rocket. It is the picture he chose for this room (Dec 8), its stone alone. The sky of that picture stands
+// behind it since Dec 9, in a block of its own (./farsky.ts): it is what shows between the cuts.
 // It is not one flat picture. It is cut in four, and three of the cuts go by at a pace of their own as the page
 // comes down to Contact, by the scale the pieces hung down the page keep (./hung.ts): the dust the slowest, the
 // wall slower than the page, the shelf with the page (the pad stands on it), the loose rocks faster. At the foot of
@@ -30,11 +31,14 @@ export const ROOM = { l: 0, r: 1696, b: 1718 } as const;
 // grains, which is its sharp picture's size in pixels. pace: how fast it goes by against the page (1 is the page's
 // own pace, and such a cut is not moved).
 //   shelf  the shelf, its face and its fall, and the two loose rocks that lie by the foot's rule;
-//   dust   the band of dust, far behind the rocket;
+//   dust   the band of dust, far behind the rocket. It is not drawn while the sky behind it is seen (./farsky.ts,
+//          EDGE): it is soft all over, and over a lit sky it is a blur;
 //   wall   the wall at the left, which stands behind the shelf's far edge;
 //   rocks  the loose rocks at the right of where the stream comes down.
-// The shelf is laid first and is part of the page's own ground: no picture the browser keeps by itself. Under the
-// wall's foot it runs on, out of sight, so that the wall may stand higher on its way in and show stone under it.
+// The shelf is laid first and has no pace of its own. Until Dec 9 it was part of the page's own ground. Since the
+// night is a filter on the block (NIGHT, below), the browser keeps the block, the shelf in it, as one picture near
+// Contact. Under the wall's foot the shelf runs on, out of sight, so that the wall may stand higher on its way in
+// and show stone under it.
 export const CUTS = [
   { name: 'shelf', at: [0, 964], w: 1696, h: 754, pace: 1 },
   { name: 'dust', at: [606, 546], w: 1080, h: 426, pace: LAYERS.deep.pace },
@@ -58,9 +62,20 @@ export const SOFT: readonly CutName[] = ['dust'];
 // pace, and at the foot of the page each is where it rests. A cut comes into sight well inside that.
 export const REACH = 2;
 
-// At rest the night lies over all of it: this much of the page's own ground, laid over the cuts. What is seen is
-// the picture at a little under half its light, dark and warm.
+// At rest the night lies on all of it. What is seen is the picture at a little under half its light, dark and
+// warm: as this much of the page's own ground, laid over the cuts, leaves it. Until Dec 9 the night was that: one
+// sheet of the ground over the block. A sky stands behind the far side since (./farsky.ts), and such a sheet would
+// darken the sky between the cuts as well. So the night is laid on the cuts themselves, as a filter on their block
+// (Cliff.module.css), and what shows between them is left alone.
 export const NIGHT = 0.55;
+// The night as that filter has it. The light is first brought down to `dim` of itself, and then turned `lift` of
+// the way to its opposite, which raises black to `lift`. Together that is the picture at (1 - NIGHT) of its
+// light with NIGHT of the ground in it, but for the ground's own colour: the filter raises red, green and blue
+// alike, by the mean of the ground's three, and the ground is a little red. No colour of a cut is then further
+// than two levels of 255 from what the sheet left of it (scripts/check-far.mjs counts it).
+const GROUND = [1, 3, 5].map((at) => parseInt(palette.bg.slice(at, at + 2), 16) / 255);
+const LIFT = (NIGHT * (GROUND[0] + GROUND[1] + GROUND[2])) / 3;
+export const SHADE = { dim: Math.round(((1 - NIGHT) / (1 - 2 * LIFT)) * 1e4) / 1e4, lift: Math.round(LIFT * 1e4) / 1e4 } as const;
 // The fire. The far side is lit from the moment the engine lights until the rocket has climbed well away, in
 // seconds of the launch (src/pieces/pad/layout.ts, LAUNCH: the rocket leaves its table at 1). `in` and `out`: how
 // long the light takes to come and to go, in ms; it has gone by the launch's end. Lit, it is the picture as it

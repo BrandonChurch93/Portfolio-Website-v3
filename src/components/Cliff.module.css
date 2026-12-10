@@ -15,6 +15,12 @@
   /* Never the box a browser holds the page to when the layout changes: its cuts move as the page scrolls
      (Hung.module.css says what Firefox does then). */
   overflow-anchor: none;
+  /* The night: every cut at a little under half its light with the page's own ground in it, as dark as
+     src/config/cliff.ts says (NIGHT, SHADE). It is laid on the cuts and on nothing between them, so the sky behind
+     the far side is left as it is. For it the browser puts the cuts together as one picture and darkens that,
+     each time it draws the block, from the pictures it already keeps: no cut is drawn again, and none is where
+     it was not in the page's order. Only how deep the night is ever changes. */
+  filter: brightness(var(--dim)) invert(var(--lift));
 }
 
 /* Not shown until every cut's picture is read into memory (data-read): then all of it is there at once. */
@@ -39,26 +45,16 @@
   height: 100%;
 }
 
-/* The night: one plain sheet of the page's own ground over all of it, as dark as src/config/cliff.ts says. Only
-   how clear it is ever changes, which the browser does with the pictures it already keeps: nothing is drawn
-   again. */
-.night {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  opacity: var(--night);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* The night is clear while the fire lights the far side (data-fire, which Contact's board writes), and laid
+  /* The night is lifted while the fire lights the far side (data-fire, which Contact's board writes), and laid
      again after. */
-  .night {
-    transition: opacity var(--out) ease-in-out;
+  .cliff {
+    transition: filter var(--out) ease-in-out;
   }
 
-  .cliff[data-fire] > .night {
-    opacity: 0;
-    transition: opacity var(--in) ease-out;
+  .cliff[data-fire] {
+    filter: brightness(1) invert(0);
+    transition: filter var(--in) ease-out;
   }
 
   /* Passed at the cut's own pace. From `--reach` screens over the foot of the page down to it, a cut gains or
@@ -96,14 +92,14 @@
 }
 
 /* With reduced motion nothing slides and nothing lights: every cut is where it rests, under the night. None of
-   the rules that move a cut or clear the night holds then, and the block is told nothing either (Cliff.tsx). */
+   the rules that move a cut or lift the night holds then, and the block is told nothing either (Cliff.tsx). */
 @media (prefers-reduced-motion: reduce) {
   .cut {
     animation: none;
     translate: none;
   }
 
-  .night {
+  .cliff {
     transition: none;
   }
 }

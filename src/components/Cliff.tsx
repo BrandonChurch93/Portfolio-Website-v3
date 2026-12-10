@@ -1,20 +1,21 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
-import { AHEAD, CUTS, DIR, FIRE, GRAIN, NIGHT, PICTURE, REACH, ROOM, RULE, SIZES, SOFT } from '../config/cliff';
+import { AHEAD, CUTS, DIR, FIRE, GRAIN, PICTURE, REACH, ROOM, RULE, SHADE, SIZES, SOFT } from '../config/cliff';
 import { HOST } from '../pieces/pad/layout';
 import { tied } from './passing';
 import styles from './Cliff.module.css';
 
 // The far side of Contact (src/config/cliff.ts): the rock the pad stands on. Pictures only, laid in the pad's box
-// before the pad's drawing, so the pad is drawn over them. The shelf is part of the page's own ground. The dust,
-// the wall and the loose rocks are passed at a pace of their own as the page comes down to Contact, as the pieces
-// hung down the page are (./Hung.tsx): by the stylesheet where it can tie a movement to the scroll, and by one
-// small listener where it cannot. At the foot of the page each stands where it rests. With reduced motion nothing
-// slides and nothing lights: every cut is where it rests, under the night.
-// The night is one plain sheet of the page's ground over all of it. Contact's board marks this block (data-fire)
-// while the engine burns under the wall's top, and the stylesheet then lets the night go clear, and lays it again
-// after. Nothing here reads the page's layout as that happens, asks for a frame, or runs by the frame.
+// before the pad's drawing, so the pad is drawn over them. The shelf has no pace of its own and is drawn with the
+// block. The dust, the wall and the loose rocks are passed at a pace of their own as the page comes down to
+// Contact, as the pieces hung down the page are (./Hung.tsx): by the stylesheet where it can tie a movement to the
+// scroll, and by one small listener where it cannot. At the foot of the page each stands where it rests. With
+// reduced motion nothing slides and nothing lights: every cut is where it rests, under the night.
+// The night lies on the cuts themselves: a filter on this block, which leaves the sky behind it alone
+// (src/config/cliff.ts, NIGHT; ./FarSky.tsx). Contact's board marks this block (data-fire) while the engine burns
+// under the wall's top, and the stylesheet then lifts the night, and lays it again after. Nothing here reads the
+// page's layout as that happens, asks for a frame, or runs by the frame.
 // Nothing of it is in the page's first HTML, and no picture of it is asked for until Contact is within a screen
 // of the window. Nothing of it is shown until every cut's picture is read into memory: then all of it is there at
 // once. Its board builds it only where the far side stands: on the home page's wide board, for a computer with a
@@ -144,13 +145,12 @@ export function Cliff({ root, contact }: { root: RefObject<HTMLDivElement | null
     };
   }, [root, placed, calm]);
 
-  const vars = { '--in': `${FIRE.in}ms`, '--out': `${FIRE.out}ms`, '--night': NIGHT, '--reach': REACH } as CSSProperties;
+  const vars = { '--in': `${FIRE.in}ms`, '--out': `${FIRE.out}ms`, '--dim': SHADE.dim, '--lift': SHADE.lift, '--reach': REACH } as CSSProperties;
   return (
     <div ref={root} className={styles.cliff} data-part="cliff" aria-hidden="true" style={vars}>
       {placed && CUTS.map((cut, i) => (
         <span key={cut.name} className={styles.cut} data-cut={cut.name} data-pass={cut.pace === 1 || calm ? undefined : ''} style={{ '--x': cut.at[0] - ROOM.l, '--y': ROOM.b - cut.at[1] - cut.h, '--w': cut.w, '--h': cut.h, '--lag': Math.round((cut.pace - 1) * 1000) / 1000 } as CSSProperties} dangerouslySetInnerHTML={PICTURES[i]} />
       ))}
-      {placed && <span className={styles.night} />}
     </div>
   );
 }
