@@ -5,7 +5,8 @@
 // pace of their own as the page comes down to Contact. It was let in on these terms: the stream's way, its landing
 // and the launch stay as they are; no rock stands behind the tower, the rocket or the way the stream comes in;
 // nothing follows the pointer; it is seen at rest, dark and warm, and only the launch's fire lights it; it costs the
-// page three pictures the browser keeps by itself near Contact and nothing by the frame; and it is there only on
+// page the pictures the browser keeps by itself near Contact (one for each cut with a pace of its own and, since the
+// night is a filter on the block, one for the block) and nothing by the frame; and it is there only on
 // the home page's wide board, for a computer with a fine pointer. Nothing in the page turns red when one of these
 // gives way. This turns red then:
 //
@@ -22,9 +23,10 @@
 //   anything of it is in the page's first HTML, a picture of it is asked for before Contact is near or fetched
 //   ahead, or it is shown before every picture is read;
 //   reduced motion lets a cut slide or the night clear;
-//   the fire's light is other than the launch's, or outlasts it;
+//   the fire's light is other than the launch's, or outlasts it, or the night is laid by anything but the one
+//   filter on the block, or leaves a colour more than two levels from what a sheet of the ground left of it;
 //   a cut is moved by more than the stylesheet or one listener that writes one number, a picture is kept by itself
-//   away from Contact, or the sheet blends, blurs, shades or raises anything;
+//   away from Contact, or the sheet blends, blurs or raises anything, or filters anything but the night;
 //   a picture is missing, has other pixels than its cut says, a picture that is no cut's lies in the folder, or a
 //   window is sent more than 110,000 bytes of them;
 //   a picture is not copper and bronze (a blue, a green, a white or a yellow in it), is lighter at rest than the
@@ -69,7 +71,7 @@ try {
   rmSync(plain, { recursive: true, force: true });
 }
 const { HOST, VIEW, STONE, TOWER, LAND, LAUNCH } = pad, { BOARD, CONTACT, PAD, FAR, PAD_FAR } = board, { LAYERS } = hung;
-const { PICTURE, GRAIN, ROOM, CUTS, DIR, SIZES, SOFT, REACH, NIGHT, FIRE, RULE, AHEAD } = cliff;
+const { PICTURE, GRAIN, ROOM, CUTS, DIR, SIZES, SOFT, REACH, NIGHT, SHADE, FIRE, RULE, AHEAD } = cliff;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -180,7 +182,7 @@ check('nothing of it follows the pointer: no listener for one, and nothing in th
 // ---- nothing of it in the first HTML, and no picture before Contact is near
 check('nothing of it is in the page\'s first HTML, and no picture of it is in the page or asked for until Contact is within a screen of the window: built after the live pad, placed only once near, and its cuts made only once placed',
   part.includes('const [calm, setCalm] = useState(true), [near, setNear] = useState(false), [placed, setPlaced] = useState(false);') && part.includes('if (!el || !box || !near) return;')
-    && part.includes('{placed && CUTS.map((cut, i) => (') && part.includes('{placed && <span className={styles.night} />}') && part.includes('rootMargin: `${AHEAD * 100}% 0px`') && count(part, 'setNear(') === 1
+    && part.includes('{placed && CUTS.map((cut, i) => (') && !part.includes('styles.night') && part.includes('rootMargin: `${AHEAD * 100}% 0px`') && count(part, 'setNear(') === 1
     && AHEAD > 0 && AHEAD <= 1 && lab.includes('const [live, setLive] = useState(false);'),
   `AHEAD is ${AHEAD}, or Cliff.tsx builds its cuts by other words`);
 check('no picture of it is fetched ahead or read in the way of the page: no preload, no priority, and each is read off the main work',
@@ -194,9 +196,9 @@ check('it is not shown until every cut\'s picture is read into memory, and a pic
 // ---- reduced motion
 const moving = block(rules, '@media (prefers-reduced-motion: no-preference)'), still2 = block(rules, '@media (prefers-reduced-motion: reduce)');
 const outside = rules.replace(moving, '').replace(still2, '');
-check('with reduced motion nothing slides and nothing lights: every rule that moves a cut or clears the night is inside the block for a visitor who asked for no less motion, and the block for one who did takes them away',
+check('with reduced motion nothing slides and nothing lights: every rule that moves a cut or lifts the night is inside the block for a visitor who asked for no less motion, and the block for one who did takes them away',
   moving.length > 0 && !/animation|transition|translate|transform|will-change|@keyframes|data-fire/.test(outside)
-    && /\.cut \{\s*animation: none;\s*translate: none;\s*\}/.test(still2) && /\.night \{\s*transition: none;\s*\}/.test(still2),
+    && /\.cut \{\s*animation: none;\s*translate: none;\s*\}/.test(still2) && /\.cliff \{\s*transition: none;\s*\}/.test(still2),
   'a rule that moves or lights stands outside the block');
 check('with reduced motion no cut is told to pass, the listener that moves them is never made, and Contact\'s board marks nothing that the sheet would answer',
   part.includes("data-pass={cut.pace === 1 || calm ? undefined : ''}") && part.includes('if (!el || !placed || calm || tied()) return;') && part.includes("const CALM = '(prefers-reduced-motion: reduce)';")
@@ -211,11 +213,17 @@ check(`only the launch's fire lights it: from the moment the engine lights (${FI
     && marks.includes("if (burns !== on || el !== at) { on = burns; at = el; el?.toggleAttribute('data-fire', burns); }") && lab.includes('} else pad.current = own && watched(own);')
     && !/getBoundingClientRect|offset(Top|Left|Width|Height)|getComputedStyle|requestAnimationFrame/.test(marks),
   `FIRE is ${JSON.stringify(FIRE)}, or the board marks the block by other words`);
-check(`the light is the night going clear and laid again, by the stylesheet alone, and at rest the night is ${NIGHT} of the page's own ground over every cut`,
-  NIGHT === 0.55 && /\.night \{\s*position: absolute;\s*inset: 0;\s*background: var\(--bg\);\s*opacity: var\(--night\);\s*\}/.test(rules) && /\.cliff\[data-fire\] > \.night \{\s*opacity: 0;\s*transition: opacity var\(--in\) ease-out;\s*\}/.test(moving)
-    && /\.night \{\s*transition: opacity var\(--out\) ease-in-out;\s*\}/.test(moving) && count(rules, 'opacity:') === 2
-    && part.includes("const vars = { '--in': `${FIRE.in}ms`, '--out': `${FIRE.out}ms`, '--night': NIGHT, '--reach': REACH } as CSSProperties;"),
-  `NIGHT is ${NIGHT}, or the sheet lights it by other words`);
+// How far the filter's night is from the sheet's, at its worst, in levels of 255: the sheet left a colour at
+// (1 - NIGHT) of itself with NIGHT of the ground in it, and the filter leaves it at `dim` of itself, turned `lift`
+// of the way to its opposite.
+const ground = [1, 3, 5].map((at) => parseInt(read('src/config/palette.ts').match(/\bbg: '(#[0-9a-f]{6})'/)[1].slice(at, at + 2), 16) / 255);
+const off = Math.max(...ground.flatMap((g) => [0, 1].map((c) => Math.abs(SHADE.dim * c * (1 - 2 * SHADE.lift) + SHADE.lift - ((1 - NIGHT) * c + NIGHT * g)) * 255)));
+check(`the light is the night lifted and laid again, by the stylesheet alone, and at rest the night is one filter on the block that leaves every cut within two levels of 255 of what ${NIGHT} of the page's own ground, laid over it, left`,
+  NIGHT === 0.55 && off <= 2 && SHADE.dim > 0.45 && SHADE.dim < 0.47 && SHADE.lift > 0 && SHADE.lift < 0.02
+    && block(rules, '\n.cliff {').includes('filter: brightness(var(--dim)) invert(var(--lift));') && /\.cliff\[data-fire\] \{\s*filter: brightness\(1\) invert\(0\);\s*transition: filter var\(--in\) ease-out;\s*\}/.test(moving)
+    && /\.cliff \{\s*transition: filter var\(--out\) ease-in-out;\s*\}/.test(moving) && count(rules, 'filter:') === 2 && !/opacity|\.night/.test(rules)
+    && part.includes("const vars = { '--in': `${FIRE.in}ms`, '--out': `${FIRE.out}ms`, '--dim': SHADE.dim, '--lift': SHADE.lift, '--reach': REACH } as CSSProperties;"),
+  `NIGHT is ${NIGHT}, the filter is ${JSON.stringify(SHADE)} and ${n1(off)} levels off at its worst, or the sheet lights it by other words`);
 
 // ---- what it costs
 const asks = part.slice(part.indexOf('const move = () => {'), part.indexOf('const ask = () =>'));
@@ -232,8 +240,8 @@ check('a cut is a picture the browser keeps by itself only while Contact is near
     && part.includes("el.toggleAttribute('data-near', is);") && REACH > 0 && REACH <= 2 && part.includes('const far = innerHeight * REACH;')
     && part.includes('const gone = Math.round(Math.min(far, Math.max(0, most - scrollY)) * 10) / 10;') && part.includes("'--lag': Math.round((cut.pace - 1) * 1000) / 1000"),
   `REACH is ${REACH}, or a cut is kept by other words`);
-check('the sheet blends, blurs, shades and raises nothing, and the block cuts what is in it to itself so the browser knows where a moving cut can be',
-  !/mix-blend-mode|filter|box-shadow|text-shadow|gradient|mask|z-index|isolation|contain:|perspective|opacity: 0\.\d/.test(rules) && block(rules, '\n.cliff {').includes('overflow: clip;') && block(rules, '\n.cliff {').includes('position: absolute;'),
+check('the sheet blends, blurs and raises nothing, its one filter is the night\'s, and the block cuts what is in it to itself so the browser knows where a moving cut can be',
+  !/mix-blend-mode|backdrop-filter|blur\(|drop-shadow|url\(|box-shadow|text-shadow|gradient|mask|z-index|isolation|contain:|perspective|opacity/.test(rules) && (rules.match(/filter: [^;]+;/g) ?? []).every((f) => /^filter: brightness\([^()]*(\([^()]*\))?\) invert\([^()]*(\([^()]*\))?\);$/.test(f)) && block(rules, '\n.cliff {').includes('overflow: clip;') && block(rules, '\n.cliff {').includes('position: absolute;'),
   'Cliff.module.css has such a rule');
 
 // ---- the pictures
