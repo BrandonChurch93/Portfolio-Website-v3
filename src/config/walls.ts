@@ -10,8 +10,10 @@
 // it lies under the stream's own drawing, is told where the stream's leading end is (src/whole/hub.ts) and hears
 // the event Work's section sends for a strike. This file imports nothing.
 
-// One unit of the quarry is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. So in
-// every window it stands to the stone, to the cards and to the stream's way as it does at 1728.
+// One unit of the page is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. The
+// piers, the quarry's two ends and the light are measured in it, and in a window up to 1728 px wide the quarry
+// is too: so there it stands to the stone, to the cards and to the stream's way as it does at 1728. In a wider
+// window the quarry has a unit of its own (OWN, below).
 export const STONE = 90.25;
 
 // The frame the quarry is laid in: the picture of Work at rest, in its own pixels. unit: how many units one of
@@ -26,12 +28,29 @@ export const WORD = 0.4717;
 
 // A side's quarry, as it is cut. wide and tall: the cut's size, in its own pixels. unit: how many units one of
 // those pixels is laid at: 3/4, so the quarry stands 1.2 times larger than the frame's pixels have it, 612 by 1344
-// units. top: the frame's row its first row is laid at, which is the frame's own first; the frame's foot is 1280
-// rows down the cut, and under that the same painting goes on: it is what comes up beside the cards. in: how far
-// its inner side stands from the frame's middle, in the frame's pixels. The left one's outer side is the frame's
-// left edge, the right one's its right edge: in a window too narrow for all of it the outer part is out past the
-// window's edge, and in a wider one the quarry stands at the window's edge.
+// units; the units are the quarry's own (OWN, below). top: the frame's row its first row is laid at, which is
+// the frame's own first; the frame's foot is 1280 rows down the cut, and under that the same painting goes on:
+// it is what comes up beside the cards. in: how far its inner side stands from the frame's middle, in the
+// frame's pixels. The left one's outer side is the frame's left edge, the right one's its right edge: in a
+// window too narrow for all of it the outer part is out past the window's edge, and in a wider one the quarry
+// stands at the window's edge.
 export const QUARRY = { top: 0, wide: 816, tall: 1792, unit: 0.75, in: 396.8 } as const;
+// The quarry's own unit. The page's unit grows more slowly than the window: it is 1 px in a window 1728 px wide
+// and 1.24 px at 2560. A quarry laid by it holds 35 in 100 of the window's width a side at 1728 and under 30 at
+// 2560, and there its first row stands 250 px under the window's top where the page rests: two blocks low in the
+// corners, where the frame's stone fills the height. So in a window over `wide` px wide the quarry is laid by a
+// unit of its own: the window's width over `wide`, so it holds the share of the width it has at 1728. It is never
+// more than the window's height over the frame's own (PICTURE.foot rows at PICTURE.unit, 960 units): the frame's
+// foot is at the window's foot where the page rests, so its first row is never over the window's top there. It
+// is never more than `most`, at which the full cut is drawn at 1.2 of its own pixels: that is what a window 3840
+// px wide draws it at by the page's unit, and the bytes are held before the pixels. And it is never less than the
+// page's unit: in a window up to `wide` px wide, in a low one and from 3821 px wide up the quarry is laid by the
+// page's unit, as it always was. The frame is put up from its foot, which stays at the window's foot where the
+// page rests, and the quarry's upper end is put up by as much, px for px: so the stone stands to its upper end as
+// it does by the page's unit. A pier is held to its Sun stone and does not grow, and the two ends are as tall as
+// they were. With reduced motion the quarry is laid by the page's unit in every window: what the browser keeps of
+// it there is not to grow (ruled Dec 10).
+export const OWN = { wide: 1728, most: 1.6 } as const;
 // The cut's inner side is no line: the stone ends before it by its own outline, and no stone stands in the cut's
 // last `clear` columns. So where the quarry is seen at its whole width it ends as the painting has it. bare: over
 // row `rows` of a side's cut its inmost `cols` columns hold nothing at all (the left one's inmost 80 hold nothing

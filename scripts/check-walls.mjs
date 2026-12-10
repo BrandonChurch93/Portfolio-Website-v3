@@ -27,8 +27,13 @@
 //   anything of it shows in a window under 1100 px wide, or on a page with no 3D;
 //   a picture of it is asked for before the visitor has scrolled an uncovered page and Work is near; or a window
 //   is sent more than 200,000 bytes for the cut a window under 1440 px wide at scale 1 takes, or more than
-//   300,000 for the larger cut; or a window from 1440 to 2560 px wide at scale 1 draws a picture larger than its
-//   pixels, or a narrower one draws the slim cut at more than 1.11 of them;
+//   300,000 for the larger cut; or a window from 1440 to 2304 px wide at scale 1 draws a picture larger than its
+//   pixels, or a wider one draws the quarry at more than 1.2 of them (1.12 at 2560 by 1440), or a narrower one
+//   draws the slim cut at more than 1.11 of them;
+//   in a window over 1728 px wide, with motion, the quarry holds less of the window's width than it holds at
+//   1728, where the window's height and the cut's pixels allow it that; or its first row is over the window's
+//   top where the page rests; or it is laid by anything but the page's unit in a window up to 1728 px wide, or
+//   with reduced motion;
 //   the piece over the bar is still kept by the browser when the bar has come to the window's top, in a window
 //   that is at least half as tall as it is wide;
 //   anything of it is shown before every picture of it is read into memory, or it comes in other than as one,
@@ -42,7 +47,8 @@
 //   second, or a strike lights a quarry the stream is away from;
 //   a picture is kept by the browser for a light that has stopped changing;
 //   the quarry has a filter, a shadow or a blend, or anything is laid over its upper end, or the browser works
-//   anything out for it but that end, or works that out while the end is not near the window;
+//   anything out for it but that end, or works that out while the end is not near the window (where a listener
+//   moves the pieces: while a box of the quarry is in the window and the end is not near it);
 //   the quarry is told more of the stream than where its leading end is and how far along it a place is, or is
 //   handed anything that can change it; or it looks more than once a frame, looks while no box of it is in the
 //   window, or runs a loop of its own;
@@ -82,7 +88,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { STONE, PICTURE, WORD, QUARRY, INNER, PACE, REACH, SIGHT, CLOSE, PIER, ENDS, seenIn, BOARD, DIR, CUTS, LIGHT, STRIKE, AHEAD, ARRIVE } = W;
+const { STONE, PICTURE, WORD, QUARRY, OWN, INNER, PACE, REACH, SIGHT, CLOSE, PIER, ENDS, seenIn, BOARD, DIR, CUTS, LIGHT, STRIKE, AHEAD, ARRIVE } = W;
 const { LAYERS, WIDE } = hung;
 
 let failed = 0;
@@ -146,7 +152,7 @@ const laidBy = (selector) => work.match(new RegExp(`\\n\\s*${esc(selector)} \\{(
 // the grid's width and the bar's; and down the page the word's height, how far under the word the bar begins, how
 // far under the bar the cards, the gap between the two rows, how far under the cards Work's last block begins,
 // and how far over the word Work's own top is on the home page.
-const laid = (wide) => {
+const lay = (wide) => {
   const rem = lengthAt(said(tokens, '--root'), wide, 16, () => NaN);
   const of = (name) => lengthAt(said(section, name), wide, rem, of);
   const len = (selector, name) => lengthAt(said(laidBy(selector), name), wide, rem, of);
@@ -157,17 +163,26 @@ const laid = (wide) => {
     over: len(".page[data-embed='under'] .section", 'padding-top'),
   };
 };
+// Read once for a width.
+const laidAt = new Map();
+const laid = (wide) => { if (!laidAt.has(wide)) laidAt.set(wide, lay(wide)); return laidAt.get(wide); };
 const WIDTHS = [1100, 1280, 1366, 1440, 1512, 1728, 1920, 2560, 3840];
+// A window's height stands in the check as a share of its width: from NARROW to TALL, and at the shapes of a
+// screen 16 by 9 and of one 1728 by 1117.
+const NARROW = 0.4, TALL = 2, SHAPES = [NARROW, 0.5625, 0.65, 1, TALL];
+// The quarry's own unit in a window `wide` by `screen` px, by Walls.tsx's own sum (held as written below).
+const ownAt = (unit, wide, screen, calm) => (calm ? unit : Math.max(unit, Math.min(wide / OWN.wide, screen / (PICTURE.foot * PICTURE.unit), OWN.most)));
 
 check('the quarry is measured in the Sun stone: one unit is the stone\'s width over 90.25, which is 1 px in a window 1728 px wide', STONE === 90.25 && Math.abs(laid(1728).stone - STONE) < 0.01
     && says('const unit = (stones[0]?.width ?? 0) / STONE;') && says('if (!unit || parts.some((p) => !p)) { keep(null); return; }'),
   `the stone is ${laid(1728).stone.toFixed(2)} px wide at 1728 and STONE is ${STONE}`);
 // The picture of Work at rest is the measure: every place in the plan is in its pixels, and it is laid by the
 // middle of the word's letters, so the quarry stands to the word as the picture has it.
-check('every piece is laid by the word: the picture of Work at rest is laid at 5/8 of a unit a pixel by the middle of the word\'s letters; the quarry\'s cut is laid at 3/4 of a unit a pixel, 1.2 times larger than the picture\'s pixels have it, its first row at the picture\'s own first and its outer side at the picture\'s edge or within it, and it runs on under the picture\'s own last row',
+check('every piece is laid by the word: the picture of Work at rest is laid at 5/8 of a unit a pixel by the middle of the word\'s letters; the quarry\'s cut is laid at 3/4 of a unit of its own a pixel, 1.2 times larger than the picture\'s pixels have it, its first row at the picture\'s own first and its outer side at the picture\'s edge or within it, and it runs on under the picture\'s own last row',
   PICTURE.unit === 0.625 && QUARRY.unit === 0.75 && PICTURE.mid === PICTURE.wide / 2 && PICTURE.word > QUARRY.top && PICTURE.word < PICTURE.foot && WORD > 0 && WORD < 1
     && QUARRY.top === 0 && QUARRY.top * PICTURE.unit + QUARRY.tall * QUARRY.unit > PICTURE.foot * PICTURE.unit && QUARRY.wide * QUARRY.unit + QUARRY.in * PICTURE.unit <= PICTURE.mid * PICTURE.unit
-    && says('const k = PICTURE.unit * unit, kq = QUARRY.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;')
+    && says('const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;')
+    && says('const kq = QUARRY.unit * own, kf = PICTURE.unit * own, rise = (PICTURE.foot - QUARRY.top) * (kf - k);')
     && says('const page0 = box.top + scrollY, rest = Math.round(row(PICTURE.foot) + page0 - screen);')
     && says('const parts = [title, work?.parentElement, title?.nextElementSibling, work?.querySelector(CARDS), work?.lastElementChild];')
     && says('const [word, top, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });'),
@@ -178,9 +193,9 @@ const SIDES = ['left', 'right'];
 const trial = seenIn(510, [100, 900, 1000, 1100, 2400], 471, 339), none = seenIn(300, [100, 900, 1000, 1100, 2400], 700, 600);
 const apart = (list) => list.every((p, i) => list.every((q, j) => j <= i || Math.min(p.to, q.to) <= Math.max(p.from, q.from) || Math.min(p.far, q.far) <= Math.max(p.near, q.near)));
 check('the quarry is seen only where the page is empty: in four boxes a side, at the page\'s edge from the quarry\'s upper end to its lower, over the bar between that box and the quarry\'s inner side, beside the bar and under the bar\'s foot, a pixel short of the bar and of the cards; no two of them share any room, a part with no room in a window has no size, and each box cuts what is in it to itself',
-  says('const lines = [snap(top.top - ENDS.over * unit), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];')
+  says('const lines = [snap(top.top - ENDS.over * unit - rise), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];')
     && says('const boxes = (side: SideName): Box[] => seenIn(inner, lines, under(bar[side] - 1), under(cards[side] - 1)).map(({ id, from, to, near, far }) => {')
-    && says('const size = snap(QUARRY.wide * kq), inner = snap(Math.min(box.width / 2 - QUARRY.in * k, QUARRY.wide * kq));')
+    && says('const size = snap(QUARRY.wide * kq), inner = snap(Math.min(box.width / 2 - QUARRY.in * kf, QUARRY.wide * kq));')
     && says('return { id, top: from, tall: to - from, wide: far - near, near, at: at - from, rows, first, off, from: share(seen), till: share(gone), up, down, until, ...moved, reg: Math.round((moved.reg + off) * 1000) / 1000 };')
     && says("<div key={`${side}-${b.id}`} className={styles.box} data-side={side} data-box={b.id} data-thin={b.up === null ? undefined : ''} style={{ top: b.top, height: b.tall, width: b.wide, '--in': `${b.near}px`, ...(b.up === null ? {} : { '--thin': thin(b.up, plan.over), '--thin-till': `${b.until}%` }) } as CSSProperties}>")
     && ruled('.box', ['overflow: clip;']) && ruled(".box[data-side='left']", ['left: var(--in);']) && ruled(".box[data-side='right']", ['right: var(--in);'])
@@ -241,13 +256,14 @@ check(`the quarry's upper end and its lower are no lines: at the upper the stone
 //   that has no card at that side, the same shade.
 const BAR_TALL = [3.5, 6.1, 9], CARD_TALL = [18, 32, 46];
 const minus = (spans, [lo, hi]) => spans.flatMap(([a, b]) => (hi <= a || lo >= b ? [[a, b]] : [[a, Math.min(b, lo)], [Math.max(a, hi), b]].filter(([p, q]) => q > p)));
-const drawnAt = (wide, calm, barRem, cardRem, second) => {
-  const L = laid(wide), k = PICTURE.unit * L.unit, kq = QUARRY.unit * L.unit, snap = Math.round, floor = Math.floor;
+const drawnAt = (wide, screen, calm, barRem, cardRem, second) => {
+  const L = laid(wide), k = PICTURE.unit * L.unit, snap = Math.round, floor = Math.floor;
+  const own = ownAt(L.unit, wide, screen, calm), kq = QUARRY.unit * own, kf = PICTURE.unit * own, rise = (PICTURE.foot - QUARRY.top) * (kf - k);
   const letters = WORD * L.word, barTop = L.word + L.toBar, barFoot = barTop + Math.max(L.barLeast, barRem * L.rem), cardsTop = barFoot + L.toCards, card = cardRem * L.rem;
   const rows = [[cardsTop, cardsTop + card], [cardsTop + card + L.rows, cardsTop + 2 * card + L.rows]], foot = rows[1][1] + L.toFoot;
-  const q0 = snap(letters + (QUARRY.top - PICTURE.word) * k), tall = snap(QUARRY.tall * kq);
-  const lines = [snap(-L.over - ENDS.over * L.unit), snap(barTop), snap(barFoot), snap(cardsTop), snap(calm ? Math.min(foot - ENDS.short * L.unit, q0 + tall) : foot - ENDS.short * L.unit)];
-  const inner = snap(Math.min(wide / 2 - QUARRY.in * k, QUARRY.wide * kq)), barLeft = (wide - L.bar) / 2, cardsLeft = (wide - L.grid) / 2;
+  const q0 = snap(letters + (QUARRY.top - PICTURE.word) * k - rise), tall = snap(QUARRY.tall * kq);
+  const lines = [snap(-L.over - ENDS.over * L.unit - rise), snap(barTop), snap(barFoot), snap(cardsTop), snap(calm ? Math.min(foot - ENDS.short * L.unit, q0 + tall) : foot - ENDS.short * L.unit)];
+  const inner = snap(Math.min(wide / 2 - QUARRY.in * kf, QUARRY.wide * kq)), barLeft = (wide - L.bar) / 2, cardsLeft = (wide - L.grid) / 2;
   const barAt = floor(barLeft - 1), cardsAt = floor(cardsLeft - 1);
   const boxes = seenIn(inner, lines, barAt, cardsAt).filter((p) => p.to > p.from && p.far > p.near);
   // Every side of a box, less what another box stands against: what is left is where the stone can end.
@@ -283,18 +299,49 @@ const drawnAt = (wide, calm, barRem, cardRem, second) => {
     if ((e.at === lines[1] || e.at === lines[2]) && e.from >= barAt && e.to <= wide - barLeft) return 'the bar';
     return e.at === lines[3] && e.from >= cardsAt && e.to <= cardsLeft + (L.grid - L.gap) / 2 ? 'a card' : null;
   };
-  return { L, k, kq, q0, letters, lines, inner, barAt, cardsAt, boxes, under: lines[4] - rows[1][1], ends: within.map((e) => ({ ...e, why: why(e) })) };
+  // Where the frame's foot is by the page's unit: it is at the window's foot where the page rests.
+  const frameFoot = letters + (PICTURE.foot - PICTURE.word) * k;
+  return { L, k, kq, kf, own, rise, q0, tall, letters, frameFoot, lines, inner, barAt, cardsAt, boxes, under: lines[4] - rows[1][1], ends: within.map((e) => ({ ...e, why: why(e) })) };
 };
-const trials = WIDTHS.flatMap((wide) => [false, true].flatMap((calm) => BAR_TALL.flatMap((bar) => CARD_TALL.flatMap((card) => [true, false].map((second) => ({ wide, calm, second, ...drawnAt(wide, calm, bar, card, second) }))))));
-const straight = trials.flatMap((t) => t.ends.filter((e) => !e.why).map((e) => `at ${t.wide}${t.calm ? ' with reduced motion' : ''}${t.second ? '' : ' with no card in the second row'}: box ${e.id} ends on a line ${e.across ? 'across' : 'down'} the page at ${e.at}, from ${Math.round(e.from)} to ${Math.round(e.to)}`));
+const trials = WIDTHS.flatMap((wide) => SHAPES.flatMap((shape) => [false, true].flatMap((calm) => BAR_TALL.flatMap((bar) => CARD_TALL.flatMap((card) => [true, false].map((second) => ({ wide, shape, screen: Math.round(shape * wide), calm, second, ...drawnAt(wide, Math.round(shape * wide), calm, bar, card, second) })))))));
+// A width's first trial in a window of one shape, with motion or with reduced motion.
+const trialAt = (wide, shape = 0.65, calm = false) => trials.find((x) => x.wide === wide && x.shape === shape && x.calm === calm);
+const straight = trials.flatMap((t) => t.ends.filter((e) => !e.why).map((e) => `at ${t.wide} by ${t.screen}${t.calm ? ' with reduced motion' : ''}${t.second ? '' : ' with no card in the second row'}: box ${e.id} ends on a line ${e.across ? 'across' : 'down'} the page at ${e.at}, from ${Math.round(e.from)} to ${Math.round(e.to)}`));
 const found = (wide) => { const all = trials.filter((t) => t.wide === wide && !t.calm).flatMap((t) => t.ends.map((e) => e.why)); return [...new Set(all)].filter(Boolean).sort().join(', '); };
 // How far under the cards' foot the quarry's lower end is, at the most, in units: over every width.
 const lowest = Math.max(...Array.from({ length: (3840 - 1100) / 4 + 1 }, (_, i) => { const L = laid(1100 + 4 * i); return L.toFoot / L.unit - ENDS.short; }));
-const reach = WIDTHS.map((wide) => { const t = trials.find((x) => x.wide === wide); return `${wide}: ${t.inner > t.cardsAt ? (t.inner > t.barAt ? 'to the bar' : 'to the cards') : 'short of the cards'}`; }).join('; ');
-check(`THE RULE: from 1100 px wide up the quarry's stone ends on no straight line, unless the bar or a card stands before that line. In a window ${WIDTHS.join(', ')} px wide, with motion and with reduced motion, from the word down to the cards' foot, whatever the bar's height and the cards', every side of a box of the quarry is the page's edge, an eased end, the stone's own outline, the bar's rim, a card's rim, or the shade in the gap between the rows; and the quarry's lower end is at the cards' foot or over it, so no stone stands under the cards (${trials.length} trials; how far in the stone comes, ${reach}; the lower end is ${(-lowest).toFixed(1)} units or more over the cards' foot)`,
-  trials.length === WIDTHS.length * 2 * BAR_TALL.length * CARD_TALL.length * 2 && !straight.length && WIDTHS[0] === 1100 && lowest <= 0 && trials.every((t) => t.under <= 0.5) && trials.every((t) => t.ends.length >= 3 && t.L.unit > 0 && t.barAt >= t.cardsAt && t.inner <= t.wide / 2 - t.L.gap / 2)
+const reach = WIDTHS.map((wide) => { const t = trialAt(wide, 0.5625); return `${wide}: ${t.inner > t.cardsAt ? (t.inner > t.barAt ? 'to the bar' : 'to the cards') : 'short of the cards'}`; }).join('; ');
+check(`THE RULE: from 1100 px wide up the quarry's stone ends on no straight line, unless the bar or a card stands before that line. In a window ${WIDTHS.join(', ')} px wide and ${SHAPES.join(', ')} of that tall, with motion and with reduced motion, from the word down to the cards' foot, whatever the bar's height and the cards', every side of a box of the quarry is the page's edge, an eased end, the stone's own outline, the bar's rim, a card's rim, or the shade in the gap between the rows; and the quarry's lower end is at the cards' foot or over it, so no stone stands under the cards (${trials.length} trials; how far in the stone comes in a window 16 by 9, ${reach}; the lower end is ${(-lowest).toFixed(1)} units or more over the cards' foot)`,
+  trials.length === WIDTHS.length * SHAPES.length * 2 * BAR_TALL.length * CARD_TALL.length * 2 && !straight.length && WIDTHS[0] === 1100 && lowest <= 0 && trials.every((t) => t.under <= 0.5) && trials.every((t) => t.ends.length >= 3 && t.L.unit > 0 && t.barAt >= t.cardsAt && t.inner <= t.wide / 2 - t.L.gap / 2)
     && trials.some((t) => t.ends.some((e) => e.why === 'the shade')) && trials.some((t) => t.ends.some((e) => e.why === 'the bar')) && trials.some((t) => t.ends.some((e) => e.why === 'a card')),
   [...new Set(straight)].slice(0, 6).join('; ') || (lowest > 0 ? `the quarry's lower end is as much as ${lowest.toFixed(1)} units under the cards' foot` : `the page is laid out another way than the check reads it; at 1728 the stone ends on: ${found(1728)}`));
+// The quarry's own unit (OWN). The page's unit grows more slowly than the window, so a quarry laid by it holds
+// less of a wide window than the picture of Work at rest has it hold, and begins far under the window's top
+// where the page rests. In a window over OWN.wide px wide the quarry is laid by a unit of its own: the window's
+// width over OWN.wide, as far as the window's height and the cut's pixels allow, and never less than the page's.
+// The frame is put up from its foot, which stays at the window's foot where the page rests, and the quarry's
+// upper end goes up with its first row. With reduced motion it is the page's unit in every window. The unit is
+// read at every px of width from 1100 to 3840 in a window of each shape; the places, in the trials above.
+const EVERY = Array.from({ length: WIDTHS[WIDTHS.length - 1] - WIDTHS[0] + 1 }, (_, i) => WIDTHS[0] + i), FRAME = PICTURE.foot * PICTURE.unit;
+const owns = EVERY.flatMap((wide) => SHAPES.map((shape) => { const unit = laid(wide).unit, screen = Math.round(shape * wide); return { wide, screen, unit, own: ownAt(unit, wide, screen, false) }; }));
+const grown = owns.filter((o) => o.own > o.unit), firstGrown = Math.min(...grown.map((o) => o.wide)), lastGrown = Math.max(...grown.map((o) => o.wide));
+// How far under the window's top a trial's quarry begins where the page rests.
+const begins = (t) => t.q0 - (t.frameFoot - t.screen);
+const big = trialAt(2560, 0.5625), mac = trialAt(1728, 0.65), bigCalm = trialAt(2560, 0.5625, true);
+check(`in a wide window the quarry has a unit of its own, so it holds the window as the picture of Work at rest has it: the page's unit up to ${OWN.wide} px wide and with reduced motion; over that the window's width over ${OWN.wide}, so it holds the share of the width it holds at ${OWN.wide}; never more than the window's height over the frame's own ${FRAME} units, so its first row is not over the window's top where the page rests; never more than ${OWN.most}, at which the full cut is drawn at ${(OWN.most * QUARRY.unit).toFixed(1)} of its pixels; never less than the page's. The frame is put up from its foot, and the quarry's upper end with its first row (read at ${EVERY.length} widths in ${SHAPES.length} shapes: it is over the page's unit from ${firstGrown} to ${lastGrown} px wide; at 2560 by 1440 it is ${big.own.toFixed(4)} px and the page's is ${big.L.unit.toFixed(4)}: the quarry is ${big.inner} px wide, ${((100 * big.inner) / 2560).toFixed(1)} in 100 of the window, ${((100 * mac.inner) / 1728).toFixed(1)} at 1728, and begins ${Math.round(begins(big))} px under the window's top where the page rests; with reduced motion it is ${bigCalm.inner} px wide and begins ${Math.round(begins(bigCalm))} px under it)`,
+  OWN.wide === 1728 && OWN.most >= 1 && OWN.most * QUARRY.unit <= 1.2 + 1e-9
+    && says('const own = calm ? unit : Math.max(unit, Math.min(box.width / OWN.wide, screen / (PICTURE.foot * PICTURE.unit), OWN.most));')
+    && says('const box = host.getBoundingClientRect(), dense = devicePixelRatio || 1, screen = innerHeight;')
+    && says('const kq = QUARRY.unit * own, kf = PICTURE.unit * own, rise = (PICTURE.foot - QUARRY.top) * (kf - k);')
+    && says('const q0 = snap(row(QUARRY.top) - rise), tall = snap(QUARRY.tall * kq)') && says('const lines = [snap(top.top - ENDS.over * unit - rise),') && (part.match(/\bown\b/g) ?? []).length === 3 && (part.match(/\brise\b/g) ?? []).length === 3
+    && owns.every((o) => o.wide > OWN.wide || o.own === o.unit) && firstGrown === OWN.wide + 1
+    && owns.every((o) => o.own >= o.unit && o.own <= Math.max(o.unit, OWN.most) && (o.own === o.unit || o.own * FRAME <= o.screen + 1e-6))
+    && owns.every((o) => o.wide <= OWN.wide || o.screen < Math.min(o.wide / OWN.wide, OWN.most) * FRAME || o.own === Math.max(o.unit, Math.min(o.wide / OWN.wide, OWN.most)))
+    && trials.every((t) => (t.calm ? t.own === t.L.unit && t.rise === 0 : Math.abs(t.q0 + PICTURE.foot * t.kf - t.frameFoot) <= 0.5 + 1e-6))
+    && trials.every((t) => t.calm || t.own === t.L.unit || begins(t) >= -0.5 - 1e-6)
+    && trials.every((t) => { const page = trialAt(t.wide, t.shape, true); return Math.abs((t.lines[0] - t.q0) - (page.lines[0] - page.q0)) <= 1; })
+    && Math.abs(big.inner / 2560 - mac.inner / 1728) <= 1 / 1728 && begins(big) >= 0 && begins(big) <= 0.02 * big.screen && bigCalm.inner < big.inner && begins(bigCalm) > begins(big),
+  `the unit is over the page's from ${firstGrown} to ${lastGrown} px wide; at 2560 by 1440 the quarry is ${big.inner} px wide and begins ${begins(big).toFixed(1)} px under the window's top (own ${big.own.toFixed(4)}, the page's ${big.L.unit.toFixed(4)}); at 1728 it is ${mac.inner} px wide; or Walls.tsx lays it another way`);
 // The shade in the gap. Between two rows of cards no card stands before the stone, so there the stone's last
 // ENDS.gap units are eased into the ground's own colour, from ENDS.past units over the gap to as far under it, by
 // the steps the quarry's own ends are eased by. It hangs on the second row of the cards' own grid, so the page
@@ -320,7 +367,7 @@ check('nothing stands at Work\'s sides that is not the quarry\'s stone: no loose
   !('BLOCKS' in W) && !/block/i.test(part.replace(/view\(block|animation-timeline/g, '')) && !/\.block\b/.test(rules) && WIDE.every((p) => p.at !== 'work') && !/LAYERS|config\/hung/.test(part),
   `a block is still named in Walls.tsx or its sheet, or ${WIDE.filter((p) => p.at === 'work').map((p) => p.id).join(' ') || 'no piece'} hangs from Work's top`);
 check(`the quarry is the deepest thing by Work: it goes by at ${PACE} of the page's pace, more slowly than any hung piece, and so it stays beside Work from the word to its last block`,
-  PACE > 0 && PACE < Math.min(...Object.values(LAYERS).map((l) => l.pace)) && says('const q0 = snap(row(QUARRY.top)), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);')
+  PACE > 0 && PACE < Math.min(...Object.values(LAYERS).map((l) => l.pace)) && says('const q0 = snap(row(QUARRY.top) - rise), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);')
     && says('const moved = pass(PACE - 1, at, rows);'), `PACE is ${PACE} and the slowest hung piece goes at ${Math.min(...Object.values(LAYERS).map((l) => l.pace))}`);
 check('a pier stands under each Sun stone, its round seat\'s middle at the stone\'s, and goes with the page as the stone does: it is never moved. The right pier is the left one\'s picture turned over',
   PIER.seat[0] > 0 && PIER.seat[0] < PIER.wide && PIER.seat[1] > 0 && PIER.seat[1] < PIER.tall
@@ -391,23 +438,32 @@ check(`a window is sent no more than ${CAPS.slim.toLocaleString('en-US')} bytes 
 // (ruled Dec 10): from 1271 to 1439 the quarry is drawn larger than the slim cut's pixels, and by how much is
 // said here; the pier never is. From 1440 up a window takes the full cut. Read at every px of width from the
 // narrowest window that has a quarry to the widest of the nine.
-// The full cut has the pixels for a window up to about 2940 px wide at scale 1: a wider one draws the quarry
-// larger than its pixels, 1.2 times at 3840. Only a larger cut would hold that, and the bytes are held first; so
-// what is held here is that the cut holds its pixels to 2560 px wide and over, and how far past them it is drawn
-// at 3840.
-const FULL_FROM = 1440, MOST = 1.01, SOFT = 1.11, WIDEST = WIDTHS[WIDTHS.length - 1];
-const muchAt = (wide) => { const unit = laid(wide).unit, of = wide >= FULL_FROM ? 1 : SLIM; return { wide, unit, quarry: (unit * QUARRY.unit) / of, pier: (unit * PICTURE.unit) / of }; };
+// The full cut has the pixels for the quarry while the quarry's unit is 4/3 px or under. By the page's unit that
+// is a window up to about 2940 px wide at scale 1, and a wider one draws the quarry larger than its pixels, 1.2
+// times at 3840. The quarry has a unit of its own in a wide window (OWN, held above): the window's width over
+// 1728, so a window from 2305 px wide that is tall enough draws the quarry larger than the full cut's pixels,
+// 1.111 times at 2560 by 1440 and 1.2 times at the most, from 2765 px wide, which is what 3840 draws. Only a
+// larger cut would hold that, and the bytes are held first. So what is held here: the cut holds its pixels to
+// HELD_TO px wide whatever the window's height; and how far past them the quarry is drawn at 2560 by 1440, at
+// the most by its own unit, and at 3840. A dense screen draws every picture larger than its pixels and is not
+// read here.
+const FULL_FROM = 1440, MOST = 1.01, SOFT = 1.11, HELD_TO = 2304, AT_2560 = 1.12, LARGEST = 1.21, WIDEST = WIDTHS[WIDTHS.length - 1];
+// In a window `wide` px across and `screen` tall; with no height, in one tall enough for all of the quarry's own
+// unit, which is the most a window of that width draws it at.
+const muchAt = (wide, screen = Infinity) => { const unit = laid(wide).unit, own = ownAt(unit, wide, screen, false), of = wide >= FULL_FROM ? 1 : SLIM; return { wide, unit, own, quarry: (own * QUARRY.unit) / of, pier: (unit * PICTURE.unit) / of }; };
 const drawn = Array.from({ length: WIDEST - WIDTHS[0] + 1 }, (_, i) => muchAt(WIDTHS[0] + i));
 // The slim cut: the first window that draws it larger than its pixels, and the most any window draws it at.
 const slims = drawn.filter((d) => d.wide < FULL_FROM), outgrown = slims.find((d) => d.quarry > MOST), softest = slims.reduce((m, d) => (d.quarry > m.quarry ? d : m), slims[0]);
 // The full cut: the first window in which a picture is drawn larger than its pixels, or none.
 const past = drawn.find((d) => d.wide >= FULL_FROM && Math.max(d.quarry, d.pier) > MOST), last = drawn[drawn.length - 1];
-check(`a window takes the slim cut up to ${FULL_FROM - 1} px wide at scale 1, and the full cut in a wider window or on a dense screen. The slim cut has the pixels for a window up to ${outgrown ? outgrown.wide - 1 : FULL_FROM - 1} px wide: from ${outgrown ? outgrown.wide : FULL_FROM} to ${FULL_FROM - 1} the quarry is drawn larger than them, ${softest.quarry.toFixed(3)} times at the most (at ${softest.wide}), and the pier never. At scale 1 no window from ${FULL_FROM} to ${past ? past.wide - 1 : WIDEST} px wide draws a picture at more than ${MOST} of its own pixels, read at every px of width; a wider one draws the quarry larger than its pixels, ${last.quarry.toFixed(3)} times at ${WIDEST}, and the pier never`,
+// The first window that draws it at the most its own unit allows, and what a window 2560 by 1440 draws it at.
+const capped = drawn.find((d) => d.own >= OWN.most), monitor = muchAt(2560, 1440);
+check(`a window takes the slim cut up to ${FULL_FROM - 1} px wide at scale 1, and the full cut in a wider window or on a dense screen. The slim cut has the pixels for a window up to ${outgrown ? outgrown.wide - 1 : FULL_FROM - 1} px wide: from ${outgrown ? outgrown.wide : FULL_FROM} to ${FULL_FROM - 1} the quarry is drawn larger than them, ${softest.quarry.toFixed(3)} times at the most (at ${softest.wide}), and the pier never. At scale 1 no window from ${FULL_FROM} to ${past ? past.wide - 1 : WIDEST} px wide draws a picture at more than ${MOST} of its own pixels, whatever its height, read at every px of width; a wider one that is tall enough draws the quarry larger than its pixels, by the quarry's own unit: ${monitor.quarry.toFixed(3)} times at 2560 by 1440 and ${(OWN.most * QUARRY.unit).toFixed(3)} at the most, from ${capped ? capped.wide : WIDEST} px wide; ${last.quarry.toFixed(3)} times at ${WIDEST}, by the page's unit; and the pier never`,
   CUTS.length === 2 && CUTS[0].name === 'full' && CUTS[0].when === `(min-width: ${FULL_FROM}px), (min-resolution: 1.25dppx)` && CUTS[1].name === 'slim' && CUTS[1].when === ''
     && drawn.every((d) => d.quarry > 0 && d.pier > 0 && d.pier <= MOST) && slims.length === FULL_FROM - WIDTHS[0] && outgrown !== undefined && softest.quarry > MOST && softest.quarry <= SOFT
-    && (!past || past.wide > 2560) && last.quarry <= 1.21
+    && past !== undefined && past.wide > HELD_TO && capped !== undefined && monitor.quarry > MOST && monitor.quarry <= AT_2560 && drawn.every((d) => d.quarry <= LARGEST) && last.quarry <= LARGEST
     && says("const last = CUTS[CUTS.length - 1].name;") && /decoding="async"/.test(part) && count(part, '<picture>') === 1,
-  WIDTHS.map((wide) => muchAt(wide)).map((d) => `at ${d.wide} a unit is ${d.unit.toFixed(3)} px, the quarry is drawn at ${d.quarry.toFixed(3)} of its pixels and the pier at ${d.pier.toFixed(3)}`).join('; '));
+  WIDTHS.map((wide) => muchAt(wide)).map((d) => `at ${d.wide} a unit is ${d.unit.toFixed(3)} px and the quarry's own ${d.own.toFixed(3)} at the most, the quarry is drawn at ${d.quarry.toFixed(3)} of its pixels and the pier at ${d.pier.toFixed(3)}`).join('; '));
 
 // A picture's pixels as numbers: red, green, blue and how solid it is, each 0 to 255. Every picture in every cut,
 // as each kind.
@@ -561,25 +617,21 @@ check(`a part of the quarry is shown only while it has something to show: from w
 // page rests at the cards. A box's own way past the window runs from CLOSE of a screen under it to as far over
 // it; the end is thinned up to the share of that way at which its last row is CLOSE of a screen over the window
 // (until, above, by Walls.tsx's own sum). Held at each of the nine widths, in windows from NARROW to TALL of
-// their width tall: that share lets the end go no earlier than that and no more than a pixel later, and it has
-// gone before the bar's top is at the window's top.
-const NARROW = 0.4, TALL = 2;
-const thins = WIDTHS.flatMap((wide) => {
-  const t = trials.find((x) => x.wide === wide && !x.calm), over = Math.round(ENDS.top * t.L.unit);
-  return [NARROW, 0.5625, 0.65, 1, TALL].flatMap((shape) => {
-    const screen = Math.round(shape * wide), way = (1 + 2 * CLOSE) * screen;
-    return t.boxes.filter((b) => b.from < t.lines[0] + over).map((b) => {
-      const up = t.lines[0] - b.from, until = Math.min(100, Math.ceil(((up + over + way) / (b.to - b.from + way)) * 10000) / 100);
-      // Where the window's upper end is, against the page, when the end is let go; and when it is first not near.
-      const gone = b.from - (1 + CLOSE) * screen + (until / 100) * (b.to - b.from + way), far = t.lines[0] + over + CLOSE * screen;
-      return { wide, screen, id: b.id, until, late: gone - far, short: t.lines[1] - gone };
-    });
+// their width tall, each with the quarry as it is laid in a window of that shape: that share lets the end go no
+// earlier than that and no more than a pixel later, and it has gone before the bar's top is at the window's top.
+const thins = WIDTHS.flatMap((wide) => SHAPES.flatMap((shape) => {
+  const t = trialAt(wide, shape), over = Math.round(ENDS.top * t.L.unit), screen = t.screen, way = (1 + 2 * CLOSE) * screen;
+  return t.boxes.filter((b) => b.from < t.lines[0] + over).map((b) => {
+    const up = t.lines[0] - b.from, until = Math.min(100, Math.ceil(((up + over + way) / (b.to - b.from + way)) * 10000) / 100);
+    // Where the window's upper end is, against the page, when the end is let go; and when it is first not near.
+    const gone = b.from - (1 + CLOSE) * screen + (until / 100) * (b.to - b.from + way), far = t.lines[0] + over + CLOSE * screen;
+    return { wide, screen, id: b.id, up, until, late: gone - far, short: t.lines[1] - gone };
   });
-});
+}));
 const worst = thins.reduce((m, o) => (o.short / o.screen < m.short / m.screen ? o : m), thins[0]);
-check(`the quarry's upper end is thinned in the boxes that hold it, and is let go once its last row is ${CLOSE} of a screen over the window, which is before the bar's top has come to the window's top in every window from ${NARROW} to ${TALL} of its width tall: nothing is worked out for the quarry where the page rests at the cards (${thins.length} sums; at 1728 by 1117 it is let go ${Math.round((() => { const t = trials.find((x) => x.wide === 1728 && !x.calm); return t.lines[1] - t.lines[0] - Math.round(ENDS.top * t.L.unit) - CLOSE * 1117; })())} px of scroll before that; the least, ${Math.floor(worst.short)} px in a window ${worst.wide} by ${worst.screen})`,
+check(`the quarry's upper end is thinned in the boxes that hold it, and is let go once its last row is ${CLOSE} of a screen over the window, which is before the bar's top has come to the window's top in every window from ${NARROW} to ${TALL} of its width tall: nothing is worked out for the quarry where the page rests at the cards (${thins.length} sums; at 1728 by 1117 it is let go ${Math.round((() => { const t = trialAt(1728); return t.lines[1] - t.lines[0] - Math.round(ENDS.top * t.L.unit) - CLOSE * 1117; })())} px of scroll before that; the least, ${Math.floor(worst.short)} px in a window ${worst.wide} by ${worst.screen})`,
   thins.every((o) => (o.id === 'a' || o.id === 'c') && o.until > 0 && o.until <= 100 && o.late >= 0 && o.late <= 1 && o.short > 0)
-    && WIDTHS.every((wide) => thins.filter((o) => o.wide === wide && o.id === 'c').length === 5) && thins.some((o) => o.id === 'a'),
+    && WIDTHS.every((wide) => thins.filter((o) => o.wide === wide && o.id === 'c').length === SHAPES.length) && thins.some((o) => o.id === 'a'),
   thins.filter((o) => !(o.late >= 0 && o.late <= 1 && o.short > 0)).slice(0, 4).map((o) => `at ${o.wide} by ${o.screen} box ${o.id} is thinned up to ${o.until} in 100 of its way: ${o.late.toFixed(1)} px past its end, ${o.short.toFixed(1)} px before the bar's top`).join('; ') || 'another box than a and c holds the upper end, or the box at the page\'s edge does not');
 // The piece over the bar (box a) lies further in than any other, and the page rests at the cards with the bar near
 // the window's top: a picture of it kept there is paid for where the cards are drawn. It has nothing to show once
@@ -588,29 +640,53 @@ check(`the quarry's upper end is thinned in the boxes that hold it, and is let g
 // by the quarry's own sums: at the picture's own moment the frame's foot is at the window's foot; from there the
 // page goes on until the bar's top is at the window's top, and the quarry goes by PACE of that. Held at each of
 // the nine widths and at each side, for every window that is at least SHAPE of its width tall; a box holds no
-// row over the plan's own (INNER.bare), so the sum is made with that row.
+// row over the plan's own (INNER.bare), so the sum is made with that row. The quarry is laid by a window's
+// height as well as its width (OWN), so the sum is made in a window of each height: every hundredth of the
+// width from SHAPE to 0.6 of it, where the height tells, and the shapes above.
 const SHAPE = 0.5;
-const overBar = WIDTHS.flatMap((wide) => {
-  const t = trials.find((x) => x.wide === wide && !x.calm), a = t.boxes.find((p) => p.id === 'a');
+const HEIGHTS = [...new Set([...Array.from({ length: 11 }, (_, i) => SHAPE + i / 100), ...SHAPES.filter((shape) => shape >= SHAPE)])].sort((a, b) => a - b);
+// How tall a window `wide` by `screen` px would have to be, at each side; none where no piece is over the bar.
+const needsAt = (wide, screen) => {
+  const t = drawnAt(wide, screen, false, BAR_TALL[1], CARD_TALL[1], true), a = t.boxes.find((p) => p.id === 'a');
   if (!a) return [];
-  const frameFoot = t.letters + (PICTURE.foot - PICTURE.word) * t.k, tall = Math.round(QUARRY.tall * t.kq);
   return SIDES.map((side) => {
     const step = INNER.bare.find((s) => Math.min(QUARRY.wide, (t.inner - a.near) / t.kq) <= s.cols);
-    const bare = step ? Math.min(tall, Math.floor(step.rows[side] * t.kq)) : 0;
-    return { wide, side, needs: frameFoot - a.to + (a.to - t.q0 - bare) / (1 - PACE) };
+    const bare = step ? Math.min(t.tall, Math.floor(step.rows[side] * t.kq)) : 0;
+    return { wide, screen, side, needs: t.frameFoot - a.to + (a.to - t.q0 - bare) / (1 - PACE) };
   });
-});
-const tallest = overBar.reduce((m, o) => (o.needs / o.wide > m.needs / m.wide ? o : m), { wide: 1, needs: 0, side: '' });
-check(`the piece over the bar is let go before the bar has come to the window's top, in every window that is at least ${SHAPE} of its width tall: the first of its rows that hold stone has gone under the bar's top by then (the tallest window it asks for: ${Math.ceil(tallest.needs)} px at ${tallest.wide} wide, at the ${tallest.side}; at 1728: ${overBar.filter((o) => o.wide === 1728).map((o) => `${Math.ceil(o.needs)} px at the ${o.side}`).join(', ')})`,
-  overBar.length > 0 && overBar.some((o) => o.wide === 1728) && overBar.every((o) => o.needs <= SHAPE * o.wide) && says('gone = Math.min(page0 + to + SIGHT * screen, rest + (to - q0 - first) / slow);'),
-  overBar.filter((o) => o.needs > SHAPE * o.wide).map((o) => `at ${o.wide} the ${o.side} one is kept until the window is ${Math.ceil(o.needs)} px tall, and ${SHAPE} of the width is ${Math.floor(SHAPE * o.wide)}`).join('; ') || 'no window has a piece over the bar, or it is let go another way');
-check('where a listener moves them, only a marked piece is kept as a picture of its own, and the two ends are simply there: the lower end\'s bands shown and the upper end thinned',
+};
+const overBar = WIDTHS.flatMap((wide) => HEIGHTS.flatMap((shape) => needsAt(wide, Math.round(shape * wide))));
+// The window with the least to spare, as a share of its height.
+const tallest = overBar.reduce((m, o) => (o.needs / o.screen > m.needs / m.screen ? o : m), { wide: 1, screen: 1, needs: 0, side: '' });
+const needsSaid = (wide, screen) => needsAt(wide, screen).map((o) => `${Math.ceil(o.needs)} px at the ${o.side}`).join(', ');
+check(`the piece over the bar is let go before the bar has come to the window's top, in every window that is at least ${SHAPE} of its width tall: the first of its rows that hold stone has gone under the bar's top by then (${overBar.length} sums, in windows ${HEIGHTS[0]} to ${HEIGHTS[HEIGHTS.length - 1]} of their width tall; the window with the least to spare is ${tallest.wide} by ${tallest.screen}: it would have to be ${Math.ceil(tallest.needs)} px tall, at the ${tallest.side}; a window 1728 by 1117 would have to be ${needsSaid(1728, 1117)}; one 2560 by 1440, ${needsSaid(2560, 1440)})`,
+  overBar.length > 0 && needsAt(1728, 1117).length === 2 && needsAt(2560, 1440).length === 2 && overBar.some((o) => o.wide === WIDTHS[0]) && overBar.every((o) => o.needs <= o.screen) && says('gone = Math.min(page0 + to + SIGHT * screen, rest + (to - q0 - first) / slow);'),
+  overBar.filter((o) => o.needs > o.screen).slice(0, 6).map((o) => `at ${o.wide} by ${o.screen} the ${o.side} one is kept until the window is ${Math.ceil(o.needs)} px tall`).join('; ') || 'no window has a piece over the bar, or it is let go another way');
+// Where a listener moves the pieces no timeline lets the upper end's thinning go. There the sheet thins the end
+// unless the block is marked data-far, and the quarry's one look a frame marks it so while the end is further
+// than CLOSE of a screen from the window: by the scroll the clock read at the frame's start, between the two
+// scrolls the plan gives, which are the ones the timeline goes by (the sums above: every box that holds the end
+// has it at its own upper end, so one pair serves them all). The look runs only while a box is in the window; a
+// window it has not seen, and one that has just been jumped to, thins the end, so no frame shows it as a line.
+check(`where a listener moves them, only a marked piece is kept as a picture of its own, and the lower end's bands are simply shown; the upper end is thinned there unless the block is marked as far from it, and the quarry's one look a frame marks it so while that end is further than ${CLOSE} of a screen from the window, by the scroll's own sum: so there too nothing is worked out for the quarry where the page rests at the cards, and the mark is taken off when the look stops`,
   ruled('.walls[data-passing][data-arrived] [data-near] > .moved', ['animation: none;', 'visibility: visible;', 'translate: 0 calc(var(--pass, 0px) * var(--gain, 1) + var(--reg));', 'will-change: translate;'])
-    && ruled('.walls[data-passing] .band', ['animation: none;', 'visibility: visible;']) && ruled('.walls[data-passing] .box[data-thin]', ['animation: none;', 'mask-image: var(--thin);']) && count(rules, 'will-change') === 1,
-  'will-change is on a piece that is not marked, or the listener\'s sum is another');
+    && ruled('.walls[data-passing] .band', ['animation: none;', 'visibility: visible;']) && ruled('.walls[data-passing] .box[data-thin]', ['animation: none;'])
+    && ruled('.walls[data-passing]:not([data-far]) .box[data-thin]', ['mask-image: var(--thin);']) && count(rules, 'data-far') === 1 && count(rules, 'will-change') === 1
+    && says('const stone = useRef({ x: 0, y: 0, unit: 1, from: -Infinity, till: Infinity, n: 0 });')
+    && says('if (a) stone.current = { x: a.left + a.width / 2 - box.left, y: a.top + a.height / 2 - box.top, unit, from: page0 + lines[0] - (1 + CLOSE) * screen, till: page0 + lines[0] + over + CLOSE * screen, n: stone.current.n + 1 };')
+    && says('const scripted = el.dataset.passing !== undefined;')
+    && says(`let away = false;
+    const far = (on: boolean) => {
+      if (on === away) return;
+      away = on;
+      if (on) el.dataset.far = ''; else delete el.dataset.far;
+    };`)
+    && says('if (scripted) far(clock.view.y < s.from || clock.view.y > s.till);') && count(part, 'far(false)') === 2 && count(part, ' far(') === 3 && count(part, 'dataset.far') === 2 && count(part, 'dataset.passing') === 1
+    && thins.every((o) => o.up === 0),
+  'will-change is on a piece that is not marked, or the listener\'s sum is another, or the upper end is thinned there wherever the page is');
 const writes = [...part.matchAll(/\.style\.(\w+)/g)].map((m) => m[1]);
-check('nothing is laid over the quarry, nothing is worked out for it but its upper end, and no rule asks the page what it holds: the sheet has no filter, no shadow, no blend and no :has(); what thins the upper end is the one mask-image in it, the same in the three rules that have it (near the window, where a listener moves the pieces, and with reduced motion), on a box marked data-thin and on nothing else; and all Walls.tsx writes on a picture is how clear a lit copy is and whether the browser is to keep it',
-  !/filter|box-shadow|mix-blend|:has\(/.test(rules) && count(rules, 'mask') === 3 && count(rules, 'mask-image: var(--thin);') === 3 && count(rules, '.box[data-thin]') === 3 && count(rules, '[data-thin]') === 3
+check('nothing is laid over the quarry, nothing is worked out for it but its upper end, and no rule asks the page what it holds: the sheet has no filter, no shadow, no blend and no :has(); what thins the upper end is the one mask-image in it, the same in the three rules that have it (near the window, where a listener moves the pieces and the end is not far, and with reduced motion), on a box marked data-thin and on nothing else; and all Walls.tsx writes on a picture is how clear a lit copy is and whether the browser is to keep it',
+  !/filter|box-shadow|mix-blend|:has\(/.test(rules) && count(rules, 'mask') === 3 && count(rules, 'mask-image: var(--thin);') === 3 && count(rules, '.box[data-thin]') === 4 && count(rules, '[data-thin]') === 4
     && !/\bfilter:|backdropFilter|boxShadow|mixBlendMode|\bmask/.test(part) && writes.length === 4 && writes.every((w) => w === 'opacity' || w === 'willChange'),
   `the sheet has a filter, a shadow, a blend or :has(), or it thins more than the upper end (mask ${count(rules, 'mask')} times, data-thin ${count(rules, '[data-thin]')}), or Walls.tsx writes: ${writes.join(' ')}`);
 check('no part of the quarry takes the pointer or follows it', /\n\.walls \{[^}]*pointer-events: none;/.test(rules) && !/pointer|mouse|touch|hover/i.test(part) && !/:hover|cursor/.test(rules), 'the quarry takes or follows the pointer');
@@ -630,7 +706,7 @@ check('the quarry is told where the stream is and nothing else: what the hub han
     && says("import type { Told } from '../whole/hub';") && !/from '[^']*stream/.test(part) && !/from '[^']*whole\/(?!hub')/.test(part) && count(part, 'told.') === 2
     && says('export function Walls({ page, told }: { page: () => HTMLElement | null; told: Told }) {') && wholeLab.includes('<Walls page={at} told={hub.told()} />') && count(wholeLab, 'hub.told()') === 1,
   `the quarry is handed: ${handed || 'nothing'}; or the answers do more than read, or the quarry reaches the stream another way`);
-check('the quarry looks once a frame and no more: one sum, on the site\'s own clock, only while a box of it is in the window, with no loop of its own; it asks where its stone is along the route once a plan; and the one scroll listener is the gate that waits for the first scroll, and it is let go',
+check('the quarry looks once a frame and no more: one sum, on the site\'s own clock, only while a box of it is in the window, with no loop of its own; it asks where its stone is along the route once a plan; all it reads of the window is the scroll the clock read at the frame\'s start; and the one scroll listener is the gate that waits for the first scroll, and it is let go',
   says(`const look = () => {
       const s = stone.current;
       if (stale || s.n !== placing) { at = told.nearest(s.x, s.y); placing = s.n; stale = !(at > 0); first = true; }
@@ -639,17 +715,18 @@ check('the quarry looks once a frame and no more: one sum, on the site\'s own cl
       if (to !== much) light(to, first);
       else if (kept && ++idle >= LIGHT.rest) keep(false);
       first = false;
+      if (scripted) far(clock.view.y < s.from || clock.view.y > s.till);
     };`)
     && says(`const seen = new IntersectionObserver((all) => {
       for (const e of all) { if (e.isIntersecting) inside.add(e.target); else inside.delete(e.target); }
       if (inside.size && !off) { first = true; off = clock.onFrame(look, true); }
-      else if (!inside.size && off) { off(); off = null; keep(false); }
+      else if (!inside.size && off) { off(); off = null; keep(false); far(false); }
     });
     for (const box of el.querySelectorAll('[data-box]')) seen.observe(box);`)
     && says(`let at = 0, placing = -1, stale = true, runs = host.dataset.stream === 'on';
     const planned = new MutationObserver(() => { runs = host.dataset.stream === 'on'; stale = true; });
     planned.observe(host, { attributes: true, attributeFilter: ['data-stream'] });`)
-    && says("import { clock } from '../world/clock';") && count(part, 'onFrame(') === 1 && count(part, 'clock.') === 1 && !/requestAnimationFrame|setInterval|setTimeout|while \(/.test(part)
+    && says("import { clock } from '../world/clock';") && count(part, 'onFrame(') === 1 && count(part, 'clock.view.y') === 2 && count(part, 'clock.') === 3 && !/requestAnimationFrame|setInterval|setTimeout|while \(/.test(part)
     && count(part, "addEventListener('scroll'") === 1 && /addEventListener\('scroll', moved, \{ passive: true \}\);\s*return \(\) => \{ heard\(\); removeEventListener\('scroll', moved\); \};/.test(part),
   'the quarry looks more than once a frame, or while no box of it is in the window, or runs a loop, or listens to the scroll for more than its gate');
 
@@ -687,9 +764,9 @@ check(`a lit copy is kept by the browser only while a part of the light is on an
 // ---- the strike
 const struck = part.slice(part.indexOf('const struck = (e: Event) => {'), part.indexOf("work.addEventListener('streamstrike', struck);"));
 const marks = [...part.matchAll(/(\w+)\.dataset\.(\w+) = /g)].map((m) => `${m[1]}.${m[2]}`);
-check("a strike is heard from the event Work's section sends for it, and from nothing else: one listener, taken off again; nothing here writes to the stream or sends it anything, and all that is written on the page is the quarry's own block's mark and its lit copies' own light",
+check("a strike is heard from the event Work's section sends for it, and from nothing else: one listener, taken off again; nothing here writes to the stream or sends it anything, and all that is written on the page is the quarry's own block's two marks (that all of its light is on, and that its upper end is far from the window) and its lit copies' own light",
   /const WORK = 'work';/.test(part) && /work = document\.getElementById\(WORK\)/.test(part) && count(part, "work.addEventListener('streamstrike', struck)") === 1 && count(part, "work.removeEventListener('streamstrike', struck)") === 1
-    && count(part, 'addEventListener(') === 5 && !/dispatchEvent|setAttribute|toggleAttribute|CustomEvent\(/.test(part) && marks.length === 2 && marks.every((m) => m === 'el.light') && count(part, 'delete el.dataset.light') === 3 && count(part, 'delete ') === 3,
+    && count(part, 'addEventListener(') === 5 && !/dispatchEvent|setAttribute|toggleAttribute|CustomEvent\(/.test(part) && marks.length === 3 && marks.filter((m) => m === 'el.light').length === 2 && marks.filter((m) => m === 'el.far').length === 1 && count(part, 'delete el.dataset.light') === 3 && count(part, 'delete el.dataset.far') === 1 && count(part, 'delete ') === 4,
   `the listener is not the one on Work's section, or Walls.tsx writes to the page: ${marks.join(' ')}`);
 check(`a strike on a side while all of the light is on lifts that side's light from the hold toward the peak by its strength, in three steps and no more, at once, and it falls back to the hold over ${STRIKE.ms} ms, never under it; a side is lifted no more than three times a second, and a strike while the light is not whole lights nothing`,
   STRIKE.ms > 0 && STRIKE.ms <= 450 && STRIKE.lifts.length === 3 && STRIKE.hard.length === 2 && STRIKE.lifts.every((p, i) => p > 0 && p <= 1 && (i === 0 || p > STRIKE.lifts[i - 1])) && STRIKE.hard[0] < STRIKE.hard[1] && STRIKE.hard[1] <= 1
