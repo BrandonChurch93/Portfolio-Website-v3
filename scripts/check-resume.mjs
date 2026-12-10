@@ -70,6 +70,12 @@ const off = held.filter((k) => k.real !== k.bytes);
 check('the size a plate prints is its file\'s own', held.length === 2 && off.length === 0, off.map((k) => `${k.name}: ${k.bytes} written, public${k.file} has ${k.real}`).join(', ') || 'a file is missing');
 for (const word of ['kicker', 'title', 'lead', 'get', 'close', 'label', 'type']) check(`the choice has its ${word}`, new RegExp(`\\b${word}: '[^']+'`).test(words), 'not found in src/content/resume.ts');
 
+// 2a. How the word is spelled where a visitor reads or hears it: resume, with no accent (his ask of Dec 9: he
+// finds the accented spelling hard to read). A script is read without its comments, which no visitor meets,
+// and a comment at the end of a line that runs is taken off as well.
+const accented = scripts.flatMap(({ file, text }) => text.split('\n').filter((line) => /r(?:ésum[eé]|esumé)/i.test(line.replace(/\s\/\/ .*$/, ''))).map((line) => `${file}: ${line.trim().slice(0, 60)}`));
+check('wherever a visitor reads or hears the word it is spelled resume, with no accent', accented.length === 0, accented.slice(0, 6).join(' | '));
+
 // 2b. The picture of each kind, which the window of its plate shows. It is kept at a few widths, so that a screen
 // fetches no more of it than its window shows, and at each width in two forms, the first for nearly every
 // browser and the second for one that cannot read the first (scripts/resume-pictures.mjs makes them all from a
