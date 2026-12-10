@@ -344,7 +344,7 @@ export function ContactDraft() {
         <footer className={styles.foot} style={place(150, P.foot + FOOT.words, W - 300)}>
           <p>Designed and built by Brandon Church · © 2026</p>
           <ul>
-            {['LinkedIn', 'GitHub', 'Résumé'].map((name) => <li key={name}>{name}</li>)}
+            {['LinkedIn', 'GitHub', 'Resume'].map((name) => <li key={name}>{name}</li>)}
           </ul>
         </footer>
       </div>

@@ -5,10 +5,10 @@
 // fetched when a visitor reaches for a résumé link. A press that asks the browser for something else stays the
 // browser's. And the choice is the browser's own dialog, each kind a plain link to its file, in the site's own
 // colours, answering the pointer only where a device has one, and still for a visitor who asked for less motion.
-// Each kind is a plate that prints how large its file is and shows a picture of its kind in its window: the size
-// is the file's own, and the picture is the kind's own and no other kind's, there at every width it is kept at
-// and in both its forms, in the shape of a project card's picture, light, fetched with the choice at the one
-// width a screen's window shows, and nowhere white.
+// Each kind is a plate that shows a picture of its kind in its window, over a band that carries no word: the
+// picture is the kind's own and no other kind's, there at every width it is kept at and in both its forms, in
+// the shape of a project card's picture, light, fetched with the choice at the one width a screen's window
+// shows, and nowhere white.
 // It opens struck awake: the panel comes forward with its plates dark, a strike lands on them, its light runs
 // across both and the head's words settle last. That is held to its order and its length, to being made of
 // moves, sizes and fades alone, to standing in nobody's way while it plays, to leaving nothing behind when it is
@@ -56,19 +56,22 @@ for (const file of ['src/content/hero.ts', 'src/content/contact.ts']) {
   check(`${file} takes its résumé link from that address`, /import \{ RESUME \} from '\.\/resume-link';/.test(text) && /href: RESUME\b/.test(text), 'no href: RESUME taken from ./resume-link');
 }
 
-// 2. The two kinds, the file each hands, how large its plate says the file is, and the picture each names.
+// 2. The two kinds, the file each hands, and the picture each names.
 const words = bare(read(WORDS));
-const kinds = [...words.matchAll(/\{\s*name: '([^']+)',\s*about: '([^']+)',\s*file: (RESUME|'[^']+'),\s*bytes: (\d+),\s*picture: '([^']+)'\s*\}/g)].map((m) => ({ name: m[1], about: m[2], file: m[3] === 'RESUME' ? address : m[3].slice(1, -1), bytes: Number(m[4]), picture: m[5] }));
-check('the choice offers two kinds, each with a name, what it is for, a file, the file\'s size and a picture', kinds.length === 2, `${kinds.length} read: ${kinds.map((k) => k.name).join(' | ')}`);
+const kinds = [...words.matchAll(/\{\s*name: '([^']+)',\s*about: '([^']+)',\s*file: (RESUME|'[^']+'),\s*picture: '([^']+)'\s*\}/g)].map((m) => ({ name: m[1], about: m[2], file: m[3] === 'RESUME' ? address : m[3].slice(1, -1), picture: m[4] }));
+check('the choice offers two kinds, each with a name, what it is for, a file and a picture', kinds.length === 2, `${kinds.length} read: ${kinds.map((k) => k.name).join(' | ')}`);
 const alike = [['name', 'name'], ['about', 'account of what it is for']].filter(([part]) => new Set(kinds.map((k) => k[part])).size !== kinds.length).map(([, said]) => said);
 check('the two are told apart by name and by what each is for', kinds.length === 2 && alike.length === 0, alike.length ? `both have the same ${alike.join(' and the same ')}` : 'two kinds were not read');
 check('each kind names a picture of its own: no two kinds show the same one', kinds.length === 2 && new Set(kinds.map((k) => k.picture)).size === kinds.length, kinds.length === 2 ? `both name '${kinds[0].picture}'` : 'two kinds were not read');
 const gone = kinds.filter((k) => !k.file || !there(k.file));
 check('the file of each kind is in public', kinds.length > 0 && gone.length === 0, gone.map((k) => `${k.name}: public${k.file}`).join(', '));
-const held = kinds.filter((k) => k.file && there(k.file)).map((k) => ({ ...k, real: statSync(path.join(root, 'public', k.file)).size }));
-const off = held.filter((k) => k.real !== k.bytes);
-check('the size a plate prints is its file\'s own', held.length === 2 && off.length === 0, off.map((k) => `${k.name}: ${k.bytes} written, public${k.file} has ${k.real}`).join(', ') || 'a file is missing');
-for (const word of ['kicker', 'title', 'lead', 'get', 'close', 'label', 'type']) check(`the choice has its ${word}`, new RegExp(`\\b${word}: '[^']+'`).test(words), 'not found in src/content/resume.ts');
+for (const word of ['kicker', 'title', 'lead', 'get', 'close']) check(`the choice has its ${word}`, new RegExp(`\\b${word}: '[^']+'`).test(words), 'not found in src/content/resume.ts');
+
+// 2a. How the word is spelled where a visitor reads or hears it: resume, with no accent (his ask of Dec 9: he
+// finds the accented spelling hard to read). A script is read without its comments, which no visitor meets,
+// and a comment at the end of a line that runs is taken off as well.
+const accented = scripts.flatMap(({ file, text }) => text.split('\n').filter((line) => /r(?:ésum[eé]|esumé)/i.test(line.replace(/\s\/\/ .*$/, ''))).map((line) => `${file}: ${line.trim().slice(0, 60)}`));
+check('wherever a visitor reads or hears the word it is spelled resume, with no accent', accented.length === 0, accented.slice(0, 6).join(' | '));
 
 // 2b. The picture of each kind, which the window of its plate shows. It is kept at a few widths, so that a screen
 // fetches no more of it than its window shows, and at each width in two forms, the first for nearly every
@@ -176,6 +179,9 @@ check('the choice is the browser\'s own dialog, opened over the page', /<dialog\
 check('it is named by its title and described by its lead', /aria-labelledby=\{TITLE\}/.test(choice) && /aria-describedby=\{LEAD\}/.test(choice) && /<h2 id=\{TITLE\}/.test(choice) && /<p id=\{LEAD\}/.test(choice), 'the title or the lead is not tied to it');
 check('each kind is a plain link that hands its file', /<a href=\{kind\.file\} download\b/.test(choice), 'no <a href={kind.file} download>');
 check('the picture in a plate\'s window is only drawn: it says nothing to a reader, and a browser takes the form of it that it can read', /<span className=\{styles\.window\} aria-hidden="true" data-lit="">\s*<picture>\s*<source srcSet=\{pictureOf\(kind\.picture\)\.avif\} sizes=\{SIZES\} type="image\/avif" \/>\s*<source srcSet=\{pictureOf\(kind\.picture\)\.webp\} sizes=\{SIZES\} type="image\/webp" \/>\s*<img alt=""/.test(choice), 'the window is not hidden from a reader, its picture has words, or one of its two forms is not offered');
+// The band under a window carried the plate's number and its file's type and size until Dec 9, when he asked to
+// see it bare. It is drawn and nothing more: no word on it, nothing for a reader, and no size kept to print.
+check('the band under a plate\'s window is only drawn: it carries no word and says nothing to a reader', /<span className=\{styles\.band\} aria-hidden="true" \/>/.test(choice) && !/\bsize\(|words\.(?:label|type)\b|\.bytes\b/.test(choice) && !/\b(?:label|type|bytes): /.test(words), 'the band has a child, is not hidden from a reader, or a word or a size for it is still kept');
 const list = choice.indexOf('</ul>'), close = choice.indexOf('<button type="button"');
 check('it has a Close button, after the two kinds in the page\'s order', close > -1 && list > -1 && close > list, close < 0 ? 'no button' : 'Close stands before the kinds');
 const settle = Number(/const SETTLE = (\d+);/.exec(choice)?.[1]);

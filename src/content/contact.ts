@@ -33,7 +33,7 @@ export const contact = {
     links: [
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/brandon-church-ms' },
       { label: 'GitHub', href: 'https://github.com/BrandonChurch93' },
-      { label: 'Résumé', href: RESUME },
+      { label: 'Resume', href: RESUME },
     ],
   },
 } as const;
