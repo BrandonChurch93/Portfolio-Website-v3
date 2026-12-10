@@ -32,7 +32,20 @@
 //   through what a scroll asks through: asked only as they came, a card that waited its turn out of sight was
 //   passed over, and one on its way was counted where it did not stand;
 //   the other categories' pictures are fetched ahead only under a mouse on a wide window, one at a time and
-//   behind the rest, and none before the pictures of the wall that shows have come.
+//   behind the rest, and none before the pictures of the wall that shows have come;
+//   a press whose first row has gone up past the top of the Index, the column the filter stands in beside the
+//   cards, brings the page back until the count is level with the Index and the first row is under it; every
+//   other press leaves the page where it is, and none moves it down. Until Dec 9 a press from far down a long
+//   category showed the next one from wherever the page stood: its first row above the window, and under a short
+//   category the foot of the page and no card;
+//   the work the metal of one of this page's cards is made from waits in a line for the one worker
+//   (src/metal/line.ts, used by src/metal/sdf.ts): the worker has one such piece at a time, a piece whose card
+//   is gone by its turn never reaches it, and one whose card is on its way out stands aside until the card is
+//   gone, or is back. Until Dec 9 every piece went to the worker as it was made: as categories were pressed one
+//   after another the worker made the cards of every one that had been left before it came to the one that
+//   showed (his words of Dec 9: "nothing was coming on screen when switching categories or filtering"). The
+//   work of every other plate, the home page's cards among them, still goes to the worker as it is made: no
+//   press takes those away, and with a turn to wait for the home page's first cards came later than they had.
 //
 // It opens no browser: that the cards on a built page go and come so, that a visitor who asked for less motion
 // gets the change at once, that Back shows the kept category with nothing moved and that the card in the middle
@@ -53,19 +66,22 @@ import { fileURLToPath } from 'node:url';
 // taken away again, and the check reads those (as scripts/check-back.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-switch-'));
-let rule, catalog;
+let rule, catalog, lineOf;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work.ts')], { stdio: 'inherit' });
+  // The line to the worker is written out with them where the tree has it: a tree without it is told so below.
+  const line = path.join(root, 'src/metal/line.ts');
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work.ts'), ...(existsSync(line) ? [line] : [])], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
-  const at = (name) => [`./${name}.js`, `./components/${name}.js`, `./content/${name}.js`].find((file) => existsSync(path.join(plain, file)));
+  const at = (name) => [`./${name}.js`, `./components/${name}.js`, `./content/${name}.js`, `./metal/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   rule = load(at('switch'));
   ({ catalog } = load(at('work')));
+  lineOf = at('line') ? load(at('line')).lineOf : null;
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { SWITCH, POSE, REST, shownOn, partsOf, gapsOf, slotsOf, picking, plays, turnedOn, roleOf, frameOf, between } = rule;
+const { SWITCH, POSE, REST, shownOn, partsOf, gapsOf, slotsOf, picking, plays, turnedOn, roleOf, frameOf, between, landing } = rule;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -200,6 +216,146 @@ const ahead = [
   /if \(document\.readyState === 'complete'\) soon\(\);\s+else addEventListener\('load', soon, \{ once: true \}\);/,
 ].filter((line) => !line.test(page)).map(String);
 check('the other categories\' pictures are fetched ahead only under a mouse on a wide window, never for a visitor who saves data or on a slow line, one at a time behind the rest and after the page has loaded, and none before the pictures of the wall that shows have come (AllWork.tsx)', ahead.length === 0 && (page.match(/fetched\(src, true/g) ?? []).length === 1, few(ahead));
+
+// ---- Where the page goes after a press (landing, in switch.ts, used by AllWork.tsx).
+if (typeof landing !== 'function') check('a press whose first row has gone up past the top of the Index brings the page back to it (switch.ts)', false, 'switch.ts has no landing: a press from far down a category shows the next one from wherever the page stood');
+else {
+  // The tops of the first row, of the Index and of the count in the window, in px, and how far the page is to
+  // move. The Index holds 108 px down the window, and at rest the first row stands 60 px under the count.
+  const lands = [
+    ['the page at its top, the count level with the Index', [520, 460, 460], 0],
+    ['the Index holds and the first row\'s top is in sight under the top of it', [109, 108, 49], 0],
+    ['the first row\'s top is level with the top of the Index', [108, 108, 48], 0],
+    ['the first row\'s top has gone a px past the top of the Index', [107, 108, 47], -61],
+    ['far down a long category', [-2940, 108, -3000], -3108],
+    ['the filter lies over the cards, in a narrow window', [300, 120, 240], 0],
+    ['the filter lies over the cards and has left the window', [-500, -700, -560], 0],
+    ['the Index holds where it is found', [-2940, 108, -3000, 108], -3108],
+    ['at the foot of a category the Index is pushed 18 px up from where it holds: the count is put level with where it holds', [-86, 78, -126, 96], -222],
+    ['pushed up, and the first row\'s top is in sight between where the Index is and where it holds', [90, 78, 30, 96], -66],
+    ['the Index has not come to where it holds: it is taken where it is found', [520, 460, 460, 96], 0],
+    ['where the Index holds cannot be read: it is taken where it is found', [107, 108, 47, NaN], -61],
+  ].filter(([, at, by]) => landing(...at) !== by).map(([name, at, by]) => `${name}: ${landing(...at)} for ${by}`);
+  check('a press whose first row has gone up past the top of the Index brings the page back until the count is level with the Index, and every other press leaves the page where it is', lands.length === 0, few(lands));
+  const down = [];
+  for (let first = -4000; first <= 2000; first += 97) for (let index = -200; index <= 600; index += 53) for (const under of [0, 44, 60, 300]) {
+    const by = landing(first, index, first - under);
+    if (by > 0 || (by !== 0 && first - under - by !== index)) down.push(`${first} ${index} ${first - under}: ${by}`);
+  }
+  check('the page is never moved down by a press, and where it is moved the count ends level with the Index', down.length === 0, few(down));
+}
+const lander = [
+  ['the first row is read off the wall that shows, the Index off its own box, the count off its line, and where the Index holds off the sheet, only where it holds', /const by = landing\(wall\.getBoundingClientRect\(\)\.top, bar\.current\.getBoundingClientRect\(\)\.top, line\.getBoundingClientRect\(\)\.top, laid\.position === 'sticky' \? parseFloat\(laid\.top\) : null\);/],
+  ['the page is moved the way the site moves a page, at once for a visitor who asked for less motion', /if \(by\) scrollBy\(\{ top: by, behavior: matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches \? 'auto' : 'smooth' \}\);/],
+  ['a press for another category lands, after it has gone through the rule; a press for the one that shows does not', /change\.after\(index, \(\) => setCategory\(index\)\);\n    if \(index !== category\) land\(\);\n/],
+].filter(([, line]) => !line.test(page)).map(([name]) => name);
+check('the page of all his work lands after a press for another category, and moves the page nowhere else (AllWork.tsx)', lander.length === 0 && (page.match(/scrollBy\(/g) ?? []).length === 1 && (page.match(/\bland\(\)/g) ?? []).length === 1, lander.length ? few(lander) : 'the page is moved more than once, or never');
+
+// ---- The line to the worker (src/metal/line.ts): what reaches the worker, and what never does.
+// A worker that only notes what it is handed, and a clock that only notes that it was asked. A piece is a card's:
+// wanted while the card is on the page, aside while the card is on its way out. A plain piece is any other
+// plate's: nobody can call it off.
+const lined = () => {
+  const got = [], ticks = [], ended = [], off = new Set(), going = new Set();
+  const line = lineOf((id, work) => got.push({ id, work }), (look) => ticks.push(look));
+  const add = (...cards) => { for (const card of cards) line.add({ work: card, wanted: () => !off.has(card), aside: () => going.has(card), done: (made) => ended.push(`${card}:${made === null ? 'nothing' : made}@${got.length}`) }); };
+  const plain = (...plates) => { for (const plate of plates) line.add({ work: plate, done: (made) => ended.push(`${plate}:${made === null ? 'nothing' : made}@${got.length}`) }); };
+  const answer = (card) => line.answer(got.find((piece) => piece.work === card)?.id ?? 0, card.toUpperCase());
+  return { line, got, ticks, ended, off, going, add, plain, answer, handed: () => got.map((piece) => piece.work).join(' ') };
+};
+if (!lineOf) check('the work for a card that is gone never reaches the worker (src/metal/line.ts)', false, 'src/metal/line.ts is not there: every piece of work is handed to the worker as it is made, whatever becomes of its card');
+else {
+  // Four cards of one wall. The worker has the first. A press takes the wall away, and the next wall's three come.
+  const t = lined();
+  t.add('a1', 'a2', 'a3', 'a4');
+  const first = t.handed();
+  for (const card of ['a2', 'a3', 'a4']) t.off.add(card);
+  t.add('b1', 'b2', 'b3');
+  t.answer('a1');
+  t.answer('b1');
+  t.answer('b2');
+  t.answer('b3');
+  check('the worker has one card\'s piece of work at a time, in the order they came', first === 'a1' && t.handed() === 'a1 b1 b2 b3', `handed ${first} at first, then ${t.handed()}`);
+  const reached = t.got.filter((piece) => t.off.has(piece.work)).map((piece) => piece.work);
+  check('the work for a card that is gone never reaches the worker: a press takes a wall away, and none of its pieces that waited is handed over', reached.length === 0, `the worker was handed ${few(reached)}`);
+  check('a piece that is never handed over is told so, once, as soon as the line is next looked at; one that is made is told what was made, after the next was handed over', same(t.ended, ['a2:nothing@1', 'a3:nothing@1', 'a4:nothing@1', 'a1:A1@2', 'b1:B1@3', 'b2:B2@4', 'b3:B3@4']), t.ended.join(' '));
+
+  // A card on its way out: its piece stands aside. The press is taken back, and it is made after all.
+  const back = lined();
+  back.add('a1', 'a2');
+  back.going.add('a2');
+  back.add('b1');
+  back.answer('a1');
+  const passed = back.handed(), early = back.ticks.length;
+  back.answer('b1');
+  const asked = back.ticks.length;
+  back.ticks.shift()();
+  const still = back.handed(), again = back.ticks.length;
+  back.going.delete('a2');
+  back.ticks.shift()();
+  check('a piece whose card is on its way out stands aside: the one behind it is handed over, and it is asked about again only while the worker has nothing', passed === 'a1 b1' && early === 0 && asked === 1 && still === 'a1 b1' && again === 1, `handed ${passed}, asked the clock ${early} times with a piece out and ${asked} with none, then handed ${still} and asked ${again}`);
+  check('where the press is taken back the card\'s piece is handed over the next time it is asked about, and the clock is let go', back.handed() === 'a1 b1 a2' && back.ticks.length === 0, `handed ${back.handed()}, the clock asked ${back.ticks.length} more times`);
+  // The same, and the card is taken away: its piece is never handed over.
+  const away = lined();
+  away.going.add('a1');
+  away.add('a1');
+  const held = away.handed();
+  away.off.add('a1');
+  away.ticks.shift()();
+  check('where the card is taken away its piece is never handed over, and the clock is let go', held === '' && away.handed() === '' && same(away.ended, ['a1:nothing@0']) && away.ticks.length === 0, `handed "${away.handed()}", told ${away.ended.join(' ')}, the clock asked ${away.ticks.length} more times`);
+
+  // Plates nobody can call off, among two cards: they are the worker's as they come, and take no card's turn.
+  const mixed = lined();
+  mixed.add('a1', 'a2');
+  mixed.plain('p1', 'p2');
+  const once = mixed.handed();
+  mixed.answer('p1');
+  const kept = mixed.handed();
+  mixed.answer('a1');
+  mixed.plain('p3');
+  mixed.answer('p2');
+  mixed.answer('a2');
+  mixed.answer('p3');
+  check('a piece nobody can call off does not wait: it is handed over as it comes, whatever the worker has, and neither takes a card\'s turn nor gives one', once === 'a1 p1 p2' && kept === once && mixed.handed() === 'a1 p1 p2 a2 p3' && same(mixed.ended, ['p1:P1@3', 'a1:A1@4', 'p2:P2@5', 'a2:A2@5', 'p3:P3@5']) && mixed.ticks.length === 0, `handed ${once}, then ${kept} after a plain piece was answered, then ${mixed.handed()}; told ${mixed.ended.join(' ')}`);
+  // The home page at its load: nothing there can be called off, and the worker has all of it at once.
+  const home = lined();
+  home.plain('p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11');
+  check('work that nobody can call off is all the worker\'s before any of it is answered: the page is not waited for between pieces', home.got.length === 11 && home.ended.length === 0 && home.ticks.length === 0, `${home.got.length} of 11 handed over with none answered`);
+
+  // A worker that fails: every piece is given back, the worker's own first, and the line is left empty.
+  const lost = lined();
+  lost.add('a1', 'a2', 'a3');
+  const given = lost.line.empty().map((piece) => piece.work).join(' ');
+  lost.answer('a1');
+  lost.add('b1');
+  check('a worker that fails is given nothing more to wait for: every piece comes back, its own first, and the line starts again empty', given === 'a1 a2 a3' && same(lost.ended, []) && lost.handed() === 'a1 b1', `gave back ${given}, told ${lost.ended.join(' ')}, handed ${lost.handed()}`);
+  const both = lined();
+  both.add('a1', 'a2');
+  both.plain('p1');
+  const all = both.line.empty().map((piece) => piece.work).join(' ');
+  check('a worker that fails gives back the pieces nobody can call off with the rest', all === 'a1 p1 a2', `gave back ${all}`);
+}
+// The files that use it: nothing reaches the worker but through the line, there is one worker, and a plate says
+// whether its work can be called off and, where it can, when it is no longer wanted and when it stands aside.
+const exists = (file) => existsSync(path.join(root, file));
+const sdf = read('src/metal/sdf.ts'), metal = read('src/metal/renderer.ts');
+const through = [
+  ['the worker is handed its work by the line alone', /const line = lineOf<Job, Float32Array>\(\(id, \{ a, b, w, h \}\) => \{\s+try \{\s+if \(!worker\) throw new Error\('no worker'\);\s+worker\.postMessage\(\{ id, w, h, a, b, clamp: CLAMP \}\);\s+\} catch \{\s+fail\(\);\s+\}\s+\}, \(look\) => \{ setTimeout\(look, ASIDE\); \}\);/.test(sdf) && (sdf.match(/postMessage\(/g) ?? []).length === 1],
+  ['its answer goes to the line', /worker\.onmessage = \(e: MessageEvent<\{ id: number; rg: Float32Array \}>\) => line\.answer\(e\.data\.id, e\.data\.rg\);/.test(sdf)],
+  ['every piece of work joins the line', /return new Promise\(\(resolve\) => line\.add\(\{ work: \{ a, b, w, h \}, wanted, aside, done: resolve \}\)\);/.test(sdf)],
+  ['a worker that fails leaves no piece waiting: what is still wanted is made on the page', /for \(const \{ work, wanted, done \} of line\.empty\(\)\) done\(!wanted \|\| wanted\(\) \? local\(work\.a, work\.b, work\.w, work\.h\) : null\);/.test(sdf)],
+  ['there is one worker', (sdf.match(/new Worker\(/g) ?? []).length === 1 && !/new Worker\(/.test(metal) && exists('src/metal/sdf.worker.ts')],
+  ['a piece stands aside for less long than a card takes to go', /const ASIDE = 100;/.test(sdf) && SWITCH.out > 100],
+].filter(([, ok]) => !ok).map(([name]) => name);
+check('nothing reaches the worker but through the line, and there is one worker (src/metal/sdf.ts)', through.length === 0, few(through));
+const plate = [
+  ['the work of a card that a press may take away is not wanted once the plate is taken away or measured again, or is put away again before its turn, and it stands aside while its card is inert; every other plate\'s work cannot be called off', /const rg = p\.host\.closest\('\[data-goes\]'\)\n      \? await distanceField\(mask\.glyphs, mask\.panel, mask\.w, mask\.h, \(\) => gen === p\.bakeGen && \(p\.shown \|\| !showing\), \(\) => !!p\.host\.closest\('article\[inert\]'\)\)\n      : await distanceField\(mask\.glyphs, mask\.panel, mask\.w, mask\.h\);\n/.test(metal) && (metal.match(/closest\('\[data-goes\]'\)/g) ?? []).length === 1],
+  ['the page of all his work says that a press takes its cards away, on what they stand in, and the home page says no such thing', /<div className=\{styles\.cell\} aria-busy=\{change\.lit !== category\} data-goes="">\n        \{grids\.map\(/.test(page) && (page.match(/data-goes=/g) ?? []).length === 1 && !read('src/components/lab/WorkLab.tsx').includes('data-goes') && !read('src/components/WorkCard.tsx').includes('data-goes')],
+  ['a plate that is taken away, lost or sent away is given a new number, which is what its work is asked by', (metal.match(/\n    p\.bakeGen\+\+;\n/g) ?? []).length >= 2 && /\n      p\.bakeGen\+\+;\n/.test(metal)],
+  ['one put away before its turn is made when the page is idle, and is not left unmade', /if \(gen !== p\.bakeGen \|\| !this\.gl \|\| this\.broken\) return;\n(?:    \/\/[^\n]*\n)*    if \(!rg\) return this\.rebake\(p, gen\);\n/.test(metal)],
+  ['a card that goes is inert from the press on, and one put back to rest is not (useSwitch.ts)', mover.includes("if (!flat) el.toggleAttribute('inert', role !== 'rest');") && mover.includes("if (role === 'rest' && due.delete(el)) { el.removeAttribute('inert'); return; }")],
+].filter(([, ok]) => !ok).map(([name]) => name);
+check('a plate says when its work can be called off, is no longer wanted and stands aside, and the page says which cards a press takes away and which are on their way out (src/metal/renderer.ts, AllWork.tsx, useSwitch.ts)', plate.length === 0, few(plate));
 
 console.log(failed ? `${failed} FAILED` : 'ALL PASS');
 process.exit(failed ? 1 : 0);

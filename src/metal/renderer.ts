@@ -870,10 +870,22 @@ class PlateRenderer {
     const showing = p.shown;
     if (showing) this.making++;
     const mask = paintMask(p.spec, p.cssW, p.cssH, p.dpr, this.film(p));
-    const rg = await distanceField(mask.glyphs, mask.panel, mask.w, mask.h);
+    // A card that a press may take away (data-goes, on what the cards of the page of all his work stand in:
+    // src/components/AllWork.tsx) has work that can be called off. It waits its turn for the worker, and is asked
+    // about as that comes (./line.ts). It is not wanted when the plate was taken away or measured again by then, or
+    // was put away again before its turn: the worker is never given it. It stands aside while its card is on its
+    // way out, which that page says by leaving the card inert from the press on (pose, in
+    // src/components/useSwitch.ts): the card is taken away a third of a second later, or is back where the press
+    // was taken back. Every other plate's work is the worker's as it is made, as it was: no press on a
+    // category takes those plates away, and a turn to wait for would only make them later (./line.ts).
+    const rg = p.host.closest('[data-goes]')
+      ? await distanceField(mask.glyphs, mask.panel, mask.w, mask.h, () => gen === p.bakeGen && (p.shown || !showing), () => !!p.host.closest('article[inert]'))
+      : await distanceField(mask.glyphs, mask.panel, mask.w, mask.h);
     if (showing) this.making--;
     done();
     if (gen !== p.bakeGen || !this.gl || this.broken) return;
+    // Put away again before its turn: it is made when the page is idle, as every put away plate is.
+    if (!rg) return this.rebake(p, gen);
     const gl = this.gl;
     const made = this.relief(p, mask, rg);
     if (p.b0) gl.deleteTexture(p.b0);

@@ -15,6 +15,7 @@ import { Carried } from './ending';
 import { MetalButton } from './MetalButton';
 import { SiteFoot } from './SiteFoot';
 import { MAIN, SiteNav } from './SiteNav';
+import { landing } from './switch';
 import { useSwitch } from './useSwitch';
 import { WorkCard } from './WorkCard';
 import { atOnce, WorkFilter } from './WorkFilter';
@@ -163,10 +164,23 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // A phone or an iPad makes nothing behind the wall: for the moment of a change the page would hold both sets of
   // cards, and what that costs an iPad's memory cannot be measured on a test machine (scripts/mem.mjs reads
   // Safari's engine on a Mac alone). Asked at the press, never while the page is drawn.
+  // A press for another category brings the page back to the first row where that has gone up past the top of
+  // the Index (landing, in ./switch.ts). The page is moved from the press on, while the cards that show go, the
+  // way the site moves a page (SiteNav.tsx): at once for a visitor who asked for less motion. The first row
+  // stands where the wall does, whichever category's it is, so it is read off the wall that shows.
+  const land = () => {
+    const wall = page.current?.querySelector('section[data-shades]:not([data-waits])'), line = page.current?.querySelector(':scope > [role="status"]');
+    if (!wall || !line || !bar.current) return;
+    // Where the Index holds is the sheet's to say (.bar[data-sticks] in AllWork.module.css): asked of the browser.
+    const laid = getComputedStyle(bar.current);
+    const by = landing(wall.getBoundingClientRect().top, bar.current.getBoundingClientRect().top, line.getBoundingClientRect().top, laid.position === 'sticky' ? parseFloat(laid.top) : null);
+    if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
   const pick = (index: number) => {
     reach(index);
     setDesk(!handheld());
     change.after(index, () => setCategory(index));
+    if (index !== category) land();
   };
   // The other categories' pictures, fetched ahead (AHEAD): one at a time, each when the page is next idle, the
   // nearest category's first, behind everything else the page asks for. Not before the page has loaded, not while
@@ -228,8 +242,10 @@ export function AllWork({ look = null }: { look?: Look | null }) {
       <p className={styles.count} role="status">{now.name} · {n ? [said(n - standIns(shown), allWork.project, allWork.projects), said(standIns(shown), allWork.standIn, allWork.standIns)].filter(Boolean).join(' · ') : `0 ${allWork.projects}`}</p>
       {/* One section for each, written the same way, so the next category's cards are the same cards when they
           take the place: nothing is made twice. data-waits tells the room to throw no shadow for a card that
-          is not yet shown (src/atmosphere/atmosphere.ts). */}
-      <div className={styles.cell} aria-busy={change.lit !== category}>
+          is not yet shown (src/atmosphere/atmosphere.ts). data-goes tells the metal that a press takes the cards
+          here away, so the work for one of them waits its turn for the worker and is dropped where the card is
+          gone by then (rebake, in src/metal/renderer.ts). */}
+      <div className={styles.cell} aria-busy={change.lit !== category} data-goes="">
         {grids.map(({ cat, items, waits }) => (
           <section key={cat.id} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined} data-shades="">
             {!waits && <h2 id="work-shown" className="visually-hidden">{cat.name}</h2>}
