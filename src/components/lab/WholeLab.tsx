@@ -53,7 +53,7 @@ export function WholeLab() {
     <main ref={page} id={MAIN} className={styles.page}>
       {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
       <Hung page={at} part="back" />
-      {/* The rock at Work's sides (src/components/Walls.tsx): before the sections, so its deep wall lies under them. */}
+      {/* The quarry at Work's sides (src/components/Walls.tsx): it lies over the page, where the hung pieces lie. */}
       <Walls page={at} told={hub.told()} />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
