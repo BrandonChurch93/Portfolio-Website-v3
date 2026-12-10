@@ -1,31 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ALL_WORK, categories, standIns } from '../../content/work';
-import { CARD, cardPicture } from '../../metal/mask';
-import { STREAM } from '../../stream/config';
 import { mountStream } from '../../stream/stream';
 import { mountSwap, type Swap } from '../../stream/surge';
 import type { Hub } from '../../whole/hub';
 import { keptIn, keptOut } from './kept';
 import { Shell } from './Shell';
 import { MetalButton } from '../MetalButton';
-import { CARD_LOOK, PICTURE_ASPECT, WorkCard } from '../WorkCard';
+import { WorkCard } from '../WorkCard';
 import { WorkFilter } from '../WorkFilter';
 import styles from './WorkLab.module.css';
 
 const ROWS = [0, 1];
-// What a card's back is told of the card: how many of its own units wide it is, its corners, and how far down it
-// the foot of its picture's glass is. The light that crosses it at a change of category is drawn to them
-// (WorkLab.module.css).
-const HOLD = { '--card-w': CARD.width, '--radius': CARD.radius, '--glass-foot': cardPicture({ aspect: PICTURE_ASPECT, edge: CARD_LOOK.edge }) - CARD.bezel } as CSSProperties;
-// What the cards' grid is told of the band of light (src/stream/config.ts): how many times its landing pace it sets
-// out at, how far across a card it has come when it has slowed to that pace, and how far it goes at that pace in
-// one frame of a screen that draws 60 a second, in the card's units. The light's falloff is drawn out by them
-// (WorkLab.module.css). LANDING is the landing pace, in crossings for the whole of the band's time.
-const [LONG, QUICK, SETTLE, , LATE] = STREAM.change.band;
-const LANDING = 1 / (SETTLE * (QUICK + 1) / 2 + 1 - SETTLE);
-const PACE = { '--quick': QUICK, '--slowed': Number((LANDING * SETTLE * (QUICK + 1) / 2).toFixed(4)), '--step': Number((LANDING / 60 / (LONG - LATE) * CARD.width).toFixed(4)) } as CSSProperties;
 // The category this page's entry in the browser's history holds (./kept.ts), by its place on the bar, and the first
 // where it holds none. And the entry written when another is picked: one that already says so is left as it is. A
 // browser that refuses either keeps nothing, and Back shows the first category as it did.
@@ -44,13 +31,9 @@ const keep = (index: number): void => {
 // on the cards.
 // The category bar works. Every category's cards are on the page, one set over another in each row, and only one
 // set shows. Picking a category knocks the bar and changes every card at once, each in its place: the stream
-// strikes where it stands on the bar, the cards, the stones and the rail, and from the strike a band of light
-// crosses each card and prints the new one (src/stream/surge.ts, which also keeps the surge that ran down the
-// stream before, and says how to send it again).
-// Each card stands in a holder for that: the holder cuts the card at the band, a back keeps the card where it is
-// while the holder moves, and the light is a span beside the card. Which side a band sets out from goes by the
-// card's place in its row, the first from the left and the second from the right, which is the side its stream is
-// on. In one column the cards go by turns.
+// strikes where it stands on the bar, the cards, the stones and the rail, as the cards begin to change
+// (src/stream/surge.ts, which also keeps the surge that ran down the stream before, and says how to send it
+// again).
 // A card the stream is not on is asleep: a blank, an engine turned dial with none of the card on it (src/metal/dial.ts).
 // A band of light crosses it to wake it when the stream strikes it, and runs back when the stream draws back above it
 // (src/metal/wake.ts). A row the stream is not on does nothing when a category is picked. All of that only with the
@@ -120,19 +103,12 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
         <h2 ref={title} id="work-title" className={styles.title}>Work</h2>
         <WorkFilter ref={bar} page="home" box={styles.bar} list={categories} lit={category} pick={pick} />
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
-        <div ref={grid} className={styles.grid} data-shades="" style={PACE}>
+        <div ref={grid} className={styles.grid} data-shades="">
           {ROWS.map((row) => (
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (
                 <div key={cat.id} className={styles.layer} data-part="layer" data-current={index === 0}>
-                  {cat.items.slice(row * 2, row * 2 + 2).map((item, at) => (
-                    <div key={item.slug} className={styles.cut} data-part="cut" data-from={at ? 'right' : 'left'}>
-                      <div className={styles.back} data-part="back" style={HOLD}>
-                        <WorkCard item={item} beside />
-                        <span className={styles.glow} data-part="glow" aria-hidden="true" />
-                      </div>
-                    </div>
-                  ))}
+                  {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} beside />)}
                 </div>
               ))}
               {row === 0 && <span className={styles.stone} data-part="stone" data-side="left" aria-hidden="true" />}
