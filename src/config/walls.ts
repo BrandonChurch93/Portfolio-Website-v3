@@ -14,31 +14,40 @@
 // every window it stands to the stone, to the cards and to the stream's way as it does at 1728.
 export const STONE = 90.25;
 
-// The frame the quarry is laid in, in the pixels of its larger cut. unit: how many units one of those pixels is
-// laid at. wide: the frame's width, and mid its middle column, which is the page's middle. word: the row of the
-// middle of the word's letters. foot: the row that stands at the foot of the window at the picture's own moment,
-// when the page rests with the word in sight. Every place below is in these pixels.
+// The frame the quarry is laid in: the picture of Work at rest, in its own pixels. unit: how many units one of
+// those pixels is laid at. wide: the frame's width, and mid its middle column, which is the page's middle. word:
+// the row of the middle of the word's letters. foot: the row that stands at the foot of the window at the
+// picture's own moment, when the page rests with the word in sight. A place below is in these pixels, and a
+// cut's size in the cut's own.
 export const PICTURE = { unit: 0.625, wide: 2752, mid: 1376, word: 1312.5, foot: 1536 } as const;
 // Where the middle of the word's letters is in the title's own box, as a share of the box's height from its top.
 // The quarry is laid by it: so it stands to the word as the frame has it.
 export const WORD = 0.4717;
 
-// A side's quarry, as it is cut, in the frame's pixels. top: the frame's row its cut begins at. wide and tall: the
-// cut's size; the frame's foot is 1272 rows down the cut, and under that the same painting goes on: it is what
-// comes up beside the cards. in: how far its inner side stands from the frame's middle. The left one's outer side
-// is the frame's left edge, the right one's its right edge: in a window too narrow for all of it the outer part
-// is out past the window's edge, and in a wider one the quarry stands at the window's edge.
-export const QUARRY = { top: 264, wide: 816, tall: 1792, in: 560 } as const;
+// A side's quarry, as it is cut. wide and tall: the cut's size, in its own pixels. unit: how many units one of
+// those pixels is laid at: 3/4, so the quarry stands 1.2 times larger than the frame's pixels have it, 612 by 1344
+// units. top: the frame's row its first row is laid at, which is the frame's own first; the frame's foot is 1280
+// rows down the cut, and under that the same painting goes on: it is what comes up beside the cards. in: how far
+// its inner side stands from the frame's middle, in the frame's pixels. The left one's outer side is the frame's
+// left edge, the right one's its right edge: in a window too narrow for all of it the outer part is out past the
+// window's edge, and in a wider one the quarry stands at the window's edge.
+export const QUARRY = { top: 0, wide: 816, tall: 1792, unit: 0.75, in: 396.8 } as const;
 // The cut's inner side is no line: the stone ends before it by its own outline, and no stone stands in the cut's
 // last `clear` columns. So where the quarry is seen at its whole width it ends as the painting has it. bare: over
 // row `rows` of a side's cut its inmost `cols` columns hold nothing at all (the left one's inmost 80 hold nothing
 // from top to foot). A box of the quarry that holds only those columns has nothing to show over that row, and
-// keeps no picture of it. The narrowest step first.
+// keeps no picture of it. The narrowest step first; the last is the cut's whole width: over that row a side's
+// cut holds nothing in any column.
 export const INNER = {
   clear: 48,
   bare: [
     { cols: 80, rows: { left: 1792, right: 1040 } },
+    { cols: 144, rows: { left: 840, right: 840 } },
+    { cols: 200, rows: { left: 704, right: 728 } },
     { cols: 288, rows: { left: 592, right: 648 } },
+    { cols: 336, rows: { left: 592, right: 504 } },
+    { cols: 372, rows: { left: 504, right: 496 } },
+    { cols: 816, rows: { left: 32, right: 76 } },
   ],
 } as const;
 
@@ -51,26 +60,38 @@ export const PACE = 0.22;
 export const REACH = 1;
 // How far past an edge of the screen a box of the quarry is still counted as in sight, as a share of the screen's
 // height: the quarry's picture in a box is kept by the browser only while the box is this near and the quarry has
-// something to show in it (Walls.module.css has the same number, as view(block -20%)).
+// something to show in it (Walls.tsx turns it into each piece's share of its pass, as --from and --till).
 export const SIGHT = 0.2;
+// An end of the quarry (ENDS) holds nothing to read in: the lower end's band is kept, and the upper end is thinned,
+// only while it is within this much of a screen of the window (Walls.module.css has the same number, as
+// view(block -10%)). On the way to the cards the band of the quarry's lower end is still under the window's foot:
+// at a fifth of a screen it was kept there together with the pieces beside the bar, which are let go just before
+// the cards fill the window.
+export const CLOSE = 0.1;
 
-// The pier under a Sun stone, as it is cut, in the frame's pixels: its size, and where the middle of its round
-// socket is from its upper left corner. The socket is a little smaller than the stone, so the stone covers it and
-// the carved ring shows round the stone. It goes with the page, as the stone does. Its last 60 units thin away
-// into the ground's dark, so it ends on no line. The right pier is the left one's picture turned over.
+// The pier under a Sun stone, as it is cut: its size, and where the middle of its round socket is from its upper
+// left corner. A pixel of its cut is laid as the frame's are, at 5/8 of a unit: the pier is held to the Sun
+// stone's size, and does not grow with the quarry. The socket is a little smaller than the stone, so the stone
+// covers it and the carved ring shows round the stone. It goes with the page, as the stone does. Its last 60
+// units thin away into the ground's dark, so it ends on no line. The right pier is the left one's picture turned
+// over.
 export const PIER = { wide: 256, tall: 416, seat: [152.21, 146.21] } as const;
 
 // Where the quarry may be seen, in units. It lies over the page, where the hung pieces lie, and only where the
-// page is empty (seenIn, below). over: it begins this far over Work's top, which is where the planet's own debris
-// ends. short: it ends this far short of Work's last block, which is at the cards' foot or over it in every
-// window: the last block begins 130 units under the cards at the most (WorkLab.module.css), and under the cards
-// no card stands before the stone, so no stone stands there. top and foot: at its upper end and at its lower the
-// quarry thins into the ground's own colour over this far, so neither end is a line and a later piece can join
-// its foot. ease: how much of the ground's colour lies there at nine even steps of the way from ground to clear,
-// the steps the room behind Skills ends by (./room.ts). gap and past: between two rows of cards the stone has no
-// card before it, and there its last `gap` units are eased into the ground by the same steps, from `past` units
-// over the gap to as far under it. That shade hangs on the cards' own grid (WorkLab.module.css has the same two
-// numbers and the same steps), so the page lays it and nothing here follows the cards.
+// page is empty (seenIn, below). over: it begins this far over Work's top. The planet's own debris hangs lower
+// than that where the page rests (to about 140 units under the upper end in a window 1728 wide), so no colour is
+// laid at the upper end: a band of the ground's colour would dim the debris it met there and cut it on its
+// straight sides. The stone itself thins to nothing there (Walls.tsx, Walls.module.css). short: it ends
+// this far short of Work's last block, which is at the cards' foot or over it in every window: the last block
+// begins 130 units under the cards at the most (WorkLab.module.css), and under the cards no card stands before the
+// stone, so no stone stands there. top and foot: at its upper end the quarry thins to nothing and at its lower
+// into the ground's own colour, each over this far, so neither end is a line and a later piece can join its foot.
+// ease: how much of the ground's colour lies there (at the upper end: how much of the stone is gone) at nine even
+// steps of the way from ground to clear, the steps the room behind Skills ends by (./room.ts). gap and past:
+// between two rows of cards the stone has no card before it, and there its last `gap` units are eased into the
+// ground by the same steps, from `past` units over the gap to as far under it. That shade hangs on the cards' own
+// grid (WorkLab.module.css has the same two numbers and the same steps), so the page lays it and nothing here
+// follows the cards.
 export const ENDS = { over: 160, top: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
 
 // The parts of a side the quarry is seen in: boxes that go with the page and cut the quarry to themselves, px in
@@ -79,10 +100,13 @@ export const ENDS = { over: 160, top: 100, short: 130, foot: 160, gap: 60, past:
 export interface Seen { id: 'a' | 'b' | 'c' | 'd'; from: number; to: number; near: number; far: number }
 // THE RULE: the quarry's stone ends on no straight line, unless the bar or a card stands before that line. So the
 // stone is seen wherever the page is empty, right up to the bar and the cards:
-//   a  over the bar, from the quarry's upper end to the bar's top, at the quarry's whole width;
-//   c  beside the bar and the cards, from the bar's top to the quarry's lower end, a pixel short of the cards;
+//   c  at the page's edge, from the quarry's upper end to its lower, a pixel short of the cards' line;
+//   a  over the bar, between c and the quarry's inner side, from the quarry's upper end to the bar's top;
 //   b  beside the bar, between c and a pixel short of the bar, from the bar's top to the cards' top;
 //   d  under the bar's foot, between b and the quarry's inner side, from the bar's foot to the cards' top.
+// c is the one box that is in the window while the page rests at the cards, and it holds no more of the picture
+// there than it shows from the upper end down: a, further in, has nothing to show once its own first stone has
+// gone under the bar's top (INNER.bare), and is let go before the cards are reached.
 // What ends each: the quarry's upper end and its lower are eased into the ground (ENDS); the quarry's inner side
 // is the stone's own outline (INNER); every other side is the bar's rim or a card's, but for c's inner side in a
 // gap between two rows of cards, which is eased into the ground too (ENDS.gap).
@@ -93,7 +117,7 @@ export const seenIn = (inner: number, lines: readonly number[], bar: number, car
   const [top, over, under, row, foot] = lines;
   const c = Math.max(0, Math.min(inner, cards)), b = Math.max(c, Math.min(inner, bar)), low = Math.min(row, foot);
   const part = (id: Seen['id'], from: number, to: number, near: number, far: number): Seen => ({ id, from, to: Math.max(from, to), near, far: Math.max(near, far) });
-  return [part('a', top, over, 0, inner), part('b', over, low, c, b), part('c', over, foot, 0, c), part('d', under, low, b, inner)];
+  return [part('a', top, over, c, inner), part('b', over, low, c, b), part('c', top, foot, 0, c), part('d', under, low, b, inner)];
 };
 
 // A window wide enough for the two columns and the stones (WorkLab.module.css): a narrower one has no quarry and
@@ -101,12 +125,15 @@ export const seenIn = (inner: number, lines: readonly number[], bar: number, car
 export const BOARD = '(min-width: 1100px)';
 
 // The pictures: at each side the quarry and its lit copy, and the pier with its lit copy, each an AVIF with a
-// WebP beside it for a browser that takes none. Two cuts: `slim` at one pixel a unit, all a window up to 1728 px
-// wide at scale 1 can show, and `full` at the frame's own pixels for a wider window or a dense screen. The first
-// cut whose `when` holds is the one a browser takes, as in a <picture>.
+// WebP beside it for a browser that takes none. Two cuts: `full` at the cut's own pixels, and `slim` at 5/8 of
+// them. The quarry lays a slim pixel at 1.2 units, so the slim cut has the pixels for a window up to 1270 px wide
+// at scale 1, where a unit is 0.84 px. It is sent to every window under 1440 px wide all the same, for its bytes
+// (ruled Dec 10): from 1271 to 1439 it is drawn larger than its pixels, 1.1 times at the most. A window from
+// 1440 px wide or a dense screen takes the full cut. The first cut whose `when` holds is the one a browser takes,
+// as in a <picture>.
 export const DIR = '/media/walls';
 export const CUTS = [
-  { name: 'full', when: '(min-width: 1729px), (min-resolution: 1.25dppx)' },
+  { name: 'full', when: '(min-width: 1440px), (min-resolution: 1.25dppx)' },
   { name: 'slim', when: '' },
 ] as const;
 

@@ -26,8 +26,11 @@
 //   from one row to the next down its foot;
 //   anything of it shows in a window under 1100 px wide, or on a page with no 3D;
 //   a picture of it is asked for before the visitor has scrolled an uncovered page and Work is near; or a window
-//   is sent more than 200,000 bytes for the cut a window up to 1728 px wide at scale 1 takes, or more than
-//   300,000 for the larger cut;
+//   is sent more than 200,000 bytes for the cut a window under 1440 px wide at scale 1 takes, or more than
+//   300,000 for the larger cut; or a window from 1440 to 2560 px wide at scale 1 draws a picture larger than its
+//   pixels, or a narrower one draws the slim cut at more than 1.11 of them;
+//   the piece over the bar is still kept by the browser when the bar has come to the window's top, in a window
+//   that is at least half as tall as it is wide;
 //   anything of it is shown before every picture of it is read into memory, or it comes in other than as one,
 //   eased once over 240 to 400 ms;
 //   anything stands at Work's sides that is not the quarry's stone: a loose block, or a hung piece from Work's top;
@@ -38,7 +41,8 @@
 //   units short of the stone and all of it within 160; or it is lifted by a strike more than three times a
 //   second, or a strike lights a quarry the stream is away from;
 //   a picture is kept by the browser for a light that has stopped changing;
-//   the quarry has a filter, a shadow, a blend or a mask;
+//   the quarry has a filter, a shadow or a blend, or anything is laid over its upper end, or the browser works
+//   anything out for it but that end, or works that out while the end is not near the window;
 //   the quarry is told more of the stream than where its leading end is and how far along it a place is, or is
 //   handed anything that can change it; or it looks more than once a frame, looks while no box of it is in the
 //   window, or runs a loop of its own;
@@ -78,7 +82,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { STONE, PICTURE, WORD, QUARRY, INNER, PACE, REACH, SIGHT, PIER, ENDS, seenIn, BOARD, DIR, CUTS, LIGHT, STRIKE, AHEAD, ARRIVE } = W;
+const { STONE, PICTURE, WORD, QUARRY, INNER, PACE, REACH, SIGHT, CLOSE, PIER, ENDS, seenIn, BOARD, DIR, CUTS, LIGHT, STRIKE, AHEAD, ARRIVE } = W;
 const { LAYERS, WIDE } = hung;
 
 let failed = 0;
@@ -160,10 +164,10 @@ check('the quarry is measured in the Sun stone: one unit is the stone\'s width o
   `the stone is ${laid(1728).stone.toFixed(2)} px wide at 1728 and STONE is ${STONE}`);
 // The picture of Work at rest is the measure: every place in the plan is in its pixels, and it is laid by the
 // middle of the word's letters, so the quarry stands to the word as the picture has it.
-check('every piece is laid by the word: the picture of Work at rest is laid at 5/8 of a unit a pixel by the middle of the word\'s letters, and the quarry runs on under the picture\'s own last row',
-  PICTURE.unit === 0.625 && PICTURE.mid === PICTURE.wide / 2 && PICTURE.word > QUARRY.top && PICTURE.word < PICTURE.foot && WORD > 0 && WORD < 1
-    && QUARRY.top >= 0 && QUARRY.top + QUARRY.tall > PICTURE.foot && QUARRY.wide + QUARRY.in <= PICTURE.mid
-    && says('const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;')
+check('every piece is laid by the word: the picture of Work at rest is laid at 5/8 of a unit a pixel by the middle of the word\'s letters; the quarry\'s cut is laid at 3/4 of a unit a pixel, 1.2 times larger than the picture\'s pixels have it, its first row at the picture\'s own first and its outer side at the picture\'s edge or within it, and it runs on under the picture\'s own last row',
+  PICTURE.unit === 0.625 && QUARRY.unit === 0.75 && PICTURE.mid === PICTURE.wide / 2 && PICTURE.word > QUARRY.top && PICTURE.word < PICTURE.foot && WORD > 0 && WORD < 1
+    && QUARRY.top === 0 && QUARRY.top * PICTURE.unit + QUARRY.tall * QUARRY.unit > PICTURE.foot * PICTURE.unit && QUARRY.wide * QUARRY.unit + QUARRY.in * PICTURE.unit <= PICTURE.mid * PICTURE.unit
+    && says('const k = PICTURE.unit * unit, kq = QUARRY.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;')
     && says('const page0 = box.top + scrollY, rest = Math.round(row(PICTURE.foot) + page0 - screen);')
     && says('const parts = [title, work?.parentElement, title?.nextElementSibling, work?.querySelector(CARDS), work?.lastElementChild];')
     && says('const [word, top, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });'),
@@ -173,17 +177,17 @@ check('every piece is laid by the word: the picture of Work at rest is laid at 5
 const SIDES = ['left', 'right'];
 const trial = seenIn(510, [100, 900, 1000, 1100, 2400], 471, 339), none = seenIn(300, [100, 900, 1000, 1100, 2400], 700, 600);
 const apart = (list) => list.every((p, i) => list.every((q, j) => j <= i || Math.min(p.to, q.to) <= Math.max(p.from, q.from) || Math.min(p.far, q.far) <= Math.max(p.near, q.near)));
-check('the quarry is seen only where the page is empty: in four boxes a side, over the bar at the quarry\'s own width, beside the bar and the cards, between those two beside the bar and under the bar\'s foot, a pixel short of the bar and of the cards; no two of them share any room, a part with no room in a window has no size, and each box cuts what is in it to itself',
+check('the quarry is seen only where the page is empty: in four boxes a side, at the page\'s edge from the quarry\'s upper end to its lower, over the bar between that box and the quarry\'s inner side, beside the bar and under the bar\'s foot, a pixel short of the bar and of the cards; no two of them share any room, a part with no room in a window has no size, and each box cuts what is in it to itself',
   says('const lines = [snap(top.top - ENDS.over * unit), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];')
     && says('const boxes = (side: SideName): Box[] => seenIn(inner, lines, under(bar[side] - 1), under(cards[side] - 1)).map(({ id, from, to, near, far }) => {')
-    && says('const size = snap(QUARRY.wide * k), inner = snap(Math.min(box.width / 2 - QUARRY.in * k, QUARRY.wide * k));')
-    && says('return { id, top: from, tall: to - from, wide: far - near, near, at: at - from, rows, first, off, from: share(seen), till: share(gone), up, down, ...moved, reg: Math.round((moved.reg + off) * 1000) / 1000 };')
-    && says("<div key={`${side}-${b.id}`} className={styles.box} data-side={side} data-box={b.id} style={{ top: b.top, height: b.tall, width: b.wide, '--in': `${b.near}px` } as CSSProperties}>")
+    && says('const size = snap(QUARRY.wide * kq), inner = snap(Math.min(box.width / 2 - QUARRY.in * k, QUARRY.wide * kq));')
+    && says('return { id, top: from, tall: to - from, wide: far - near, near, at: at - from, rows, first, off, from: share(seen), till: share(gone), up, down, until, ...moved, reg: Math.round((moved.reg + off) * 1000) / 1000 };')
+    && says("<div key={`${side}-${b.id}`} className={styles.box} data-side={side} data-box={b.id} data-thin={b.up === null ? undefined : ''} style={{ top: b.top, height: b.tall, width: b.wide, '--in': `${b.near}px`, ...(b.up === null ? {} : { '--thin': thin(b.up, plan.over), '--thin-till': `${b.until}%` }) } as CSSProperties}>")
     && ruled('.box', ['overflow: clip;']) && ruled(".box[data-side='left']", ['left: var(--in);']) && ruled(".box[data-side='right']", ['right: var(--in);'])
     && count(built, 'className={styles.box}') === 1 && count(built, 'className={styles.piece}') === 1 && built.indexOf('className={styles.piece}') > built.indexOf('className={styles.box}')
     && trial.map((p) => p.id).join() === 'a,b,c,d' && apart(trial) && apart(none)
-    && JSON.stringify(trial.map((p) => [p.from, p.to, p.near, p.far])) === '[[100,900,0,510],[900,1100,339,471],[900,2400,0,339],[1000,1100,471,510]]'
-    && JSON.stringify(none.map((p) => [p.from, p.to, p.near, p.far])) === '[[100,900,0,300],[900,1100,300,300],[900,2400,0,300],[1000,1100,300,300]]'
+    && JSON.stringify(trial.map((p) => [p.from, p.to, p.near, p.far])) === '[[100,900,339,510],[900,1100,339,471],[100,2400,0,339],[1000,1100,471,510]]'
+    && JSON.stringify(none.map((p) => [p.from, p.to, p.near, p.far])) === '[[100,900,300,300],[900,1100,300,300],[100,2400,0,300],[1000,1100,300,300]]'
     && ENDS.over > 0 && ENDS.short >= 0,
   `the boxes are measured another way, or a box does not cut its picture: ${JSON.stringify(trial.map((p) => [p.id, p.from, p.to, p.near, p.far]))}`);
 check('the four boxes of a side show one quarry: each holds the one picture at the same place, its outer edge at the page\'s edge or out past it, and its inner side where the picture has it from the page\'s middle',
@@ -197,17 +201,21 @@ check('all of it lies where the hung pieces lie, over the page and under the str
   ruled('.walls', ['position: absolute;', 'inset: 0 0 auto;', 'height: 0;', 'display: none;', 'pointer-events: none;', 'overflow-anchor: none;'])
     && ruled(['.box', '.pier'], ['position: absolute;', 'z-index: 2;', 'transition: opacity var(--arrive) var(--ease-settle);']) && count(rules, 'z-index') === 1 && !/zIndex/.test(part),
   `the block has a height or a level, or a piece has another level than 2: ${levels}`);
-// The quarry's two ends thin into the ground's own colour, so neither is a line and a later piece can join its
-// foot. They lie across all of the quarry's width: every box holds its part of each.
-check(`the quarry's upper end and its lower are no lines: over each lies the ground's own colour, whole at the end and clear toward the quarry, by ${ENDS.ease.length} eased steps over ${ENDS.top} and ${ENDS.foot} units, across every box that reaches it`,
+// The quarry's two ends, so neither is a line and a later piece can join its foot. They lie across all of the
+// quarry's width: every box holds its part of each. Over the lower end lies the ground's own colour. At the upper
+// end the page shows the planet's debris behind the quarry, and a colour laid there dims it and cuts it on the
+// band's straight sides: so nothing is laid there, and the stone itself thins to nothing by the same steps.
+const thinned = "const thin = (from: number, over: number) => `linear-gradient(to bottom, ${ENDS.ease.map((much, i) => `rgb(0 0 0 / ${Number((1 - much).toFixed(3))}) ${Number((from + (i * over) / (ENDS.ease.length - 1)).toFixed(2))}px`).join(', ')})`;";
+check(`the quarry's upper end and its lower are no lines: at the upper the stone itself thins to nothing and nothing is laid over what the page shows behind it; over the lower lies the ground's own colour, whole at the end and clear toward the quarry; each by ${ENDS.ease.length} eased steps, over ${ENDS.top} and ${ENDS.foot} units, across every box that reaches it`,
   ENDS.top > 0 && ENDS.foot > 0 && ENDS.ease.length >= 5 && ENDS.ease[0] === 1 && ENDS.ease[ENDS.ease.length - 1] === 0 && ENDS.ease.every((much, i) => i === 0 || much < ENDS.ease[i - 1])
     && says("const ground = (much: number) => (much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`);")
     && says("const end = (to: 'bottom' | 'top') => `linear-gradient(to ${to}, ${ENDS.ease.map((much, i) => `${ground(much)} ${Number(((i * 100) / (ENDS.ease.length - 1)).toFixed(2))}%`).join(', ')})`;")
-    && says("const BANDS = { top: end('bottom'), foot: end('top') };") && says('const over = snap(ENDS.top * unit), low0 = snap(ENDS.foot * unit);')
+    && says("const BANDS = { foot: end('top') };") && says(thinned) && says('const over = snap(ENDS.top * unit), low0 = snap(ENDS.foot * unit);')
     && says('const up = from < lines[0] + over ? lines[0] - from : null, down = to > lines[4] - low0 ? to - lines[4] : null;')
-    && says('{b.up !== null && <span className={styles.band} data-end="top" style={{ top: b.up, height: plan.over, background: BANDS.top }} />}')
+    && says("data-thin={b.up === null ? undefined : ''}") && says("...(b.up === null ? {} : { '--thin': thin(b.up, plan.over), '--thin-till': `${b.until}%` })")
+    && count(built, 'thin(') === 1 && count(built, 'data-thin') === 1 && !/data-end="top"|BANDS\.top/.test(part)
     && says('{b.down !== null && <span className={styles.band} data-end="foot" style={{ bottom: b.down, height: plan.under, background: BANDS.foot }} />}')
-    && ruled('.band', ['position: absolute;', 'left: 0;', 'right: 0;']) && count(built, 'className={styles.band}') === 2
+    && ruled('.band', ['position: absolute;', 'left: 0;', 'right: 0;']) && count(built, 'className={styles.band}') === 1
     && built.indexOf('className={styles.band}') > built.indexOf('className={styles.piece}') && built.indexOf('className={styles.band}') < built.indexOf('data-pier'),
   `the steps are ${ENDS.ease.join(' ')}, or an end is laid another way`);
 
@@ -223,7 +231,7 @@ check(`the quarry's upper end and its lower are no lines: over each lies the gro
 // the quarry's own sums (Walls.tsx, held as written above and below) and its own seenIn give a side's four boxes.
 // Then every side of a box that is not another box's side is a line the stone can end on, and has to be one of:
 //   the page's edge, where the stone runs out of the window;
-//   an end, where the ground's colour is eased over it (ENDS.top, ENDS.foot);
+//   an end, where the stone thins to nothing (ENDS.top) or the ground's colour is eased over it (ENDS.foot);
 //   the picture's own inner side, where the stone ends by its own outline before it (INNER.clear, read from the
 //   pictures further down);
 //   the bar's rim, a pixel short of it;
@@ -234,12 +242,12 @@ check(`the quarry's upper end and its lower are no lines: over each lies the gro
 const BAR_TALL = [3.5, 6.1, 9], CARD_TALL = [18, 32, 46];
 const minus = (spans, [lo, hi]) => spans.flatMap(([a, b]) => (hi <= a || lo >= b ? [[a, b]] : [[a, Math.min(b, lo)], [Math.max(a, hi), b]].filter(([p, q]) => q > p)));
 const drawnAt = (wide, calm, barRem, cardRem, second) => {
-  const L = laid(wide), k = PICTURE.unit * L.unit, snap = Math.round, floor = Math.floor;
+  const L = laid(wide), k = PICTURE.unit * L.unit, kq = QUARRY.unit * L.unit, snap = Math.round, floor = Math.floor;
   const letters = WORD * L.word, barTop = L.word + L.toBar, barFoot = barTop + Math.max(L.barLeast, barRem * L.rem), cardsTop = barFoot + L.toCards, card = cardRem * L.rem;
   const rows = [[cardsTop, cardsTop + card], [cardsTop + card + L.rows, cardsTop + 2 * card + L.rows]], foot = rows[1][1] + L.toFoot;
-  const q0 = snap(letters + (QUARRY.top - PICTURE.word) * k), tall = snap(QUARRY.tall * k);
+  const q0 = snap(letters + (QUARRY.top - PICTURE.word) * k), tall = snap(QUARRY.tall * kq);
   const lines = [snap(-L.over - ENDS.over * L.unit), snap(barTop), snap(barFoot), snap(cardsTop), snap(calm ? Math.min(foot - ENDS.short * L.unit, q0 + tall) : foot - ENDS.short * L.unit)];
-  const inner = snap(Math.min(wide / 2 - QUARRY.in * k, QUARRY.wide * k)), barLeft = (wide - L.bar) / 2, cardsLeft = (wide - L.grid) / 2;
+  const inner = snap(Math.min(wide / 2 - QUARRY.in * k, QUARRY.wide * kq)), barLeft = (wide - L.bar) / 2, cardsLeft = (wide - L.grid) / 2;
   const barAt = floor(barLeft - 1), cardsAt = floor(cardsLeft - 1);
   const boxes = seenIn(inner, lines, barAt, cardsAt).filter((p) => p.to > p.from && p.far > p.near);
   // Every side of a box, less what another box stands against: what is left is where the stone can end.
@@ -275,7 +283,7 @@ const drawnAt = (wide, calm, barRem, cardRem, second) => {
     if ((e.at === lines[1] || e.at === lines[2]) && e.from >= barAt && e.to <= wide - barLeft) return 'the bar';
     return e.at === lines[3] && e.from >= cardsAt && e.to <= cardsLeft + (L.grid - L.gap) / 2 ? 'a card' : null;
   };
-  return { L, lines, inner, barAt, cardsAt, boxes, under: lines[4] - rows[1][1], ends: within.map((e) => ({ ...e, why: why(e) })) };
+  return { L, k, kq, q0, letters, lines, inner, barAt, cardsAt, boxes, under: lines[4] - rows[1][1], ends: within.map((e) => ({ ...e, why: why(e) })) };
 };
 const trials = WIDTHS.flatMap((wide) => [false, true].flatMap((calm) => BAR_TALL.flatMap((bar) => CARD_TALL.flatMap((card) => [true, false].map((second) => ({ wide, calm, second, ...drawnAt(wide, calm, bar, card, second) }))))));
 const straight = trials.flatMap((t) => t.ends.filter((e) => !e.why).map((e) => `at ${t.wide}${t.calm ? ' with reduced motion' : ''}${t.second ? '' : ' with no card in the second row'}: box ${e.id} ends on a line ${e.across ? 'across' : 'down'} the page at ${e.at}, from ${Math.round(e.from)} to ${Math.round(e.to)}`));
@@ -312,7 +320,7 @@ check('nothing stands at Work\'s sides that is not the quarry\'s stone: no loose
   !('BLOCKS' in W) && !/block/i.test(part.replace(/view\(block|animation-timeline/g, '')) && !/\.block\b/.test(rules) && WIDE.every((p) => p.at !== 'work') && !/LAYERS|config\/hung/.test(part),
   `a block is still named in Walls.tsx or its sheet, or ${WIDE.filter((p) => p.at === 'work').map((p) => p.id).join(' ') || 'no piece'} hangs from Work's top`);
 check(`the quarry is the deepest thing by Work: it goes by at ${PACE} of the page's pace, more slowly than any hung piece, and so it stays beside Work from the word to its last block`,
-  PACE > 0 && PACE < Math.min(...Object.values(LAYERS).map((l) => l.pace)) && says('const q0 = snap(row(QUARRY.top)), tall = snap(QUARRY.tall * k), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);')
+  PACE > 0 && PACE < Math.min(...Object.values(LAYERS).map((l) => l.pace)) && says('const q0 = snap(row(QUARRY.top)), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);')
     && says('const moved = pass(PACE - 1, at, rows);'), `PACE is ${PACE} and the slowest hung piece goes at ${Math.min(...Object.values(LAYERS).map((l) => l.pace))}`);
 check('a pier stands under each Sun stone, its round seat\'s middle at the stone\'s, and goes with the page as the stone does: it is never moved. The right pier is the left one\'s picture turned over',
   PIER.seat[0] > 0 && PIER.seat[0] < PIER.wide && PIER.seat[1] > 0 && PIER.seat[1] < PIER.tall
@@ -346,11 +354,12 @@ const sizeOf = (file) => {
   return at < 0 ? [0, 0] : avif ? [b.readUInt32BE(at + 8), b.readUInt32BE(at + 12)] : [1 + b.readUIntLE(at + 12, 3), 1 + b.readUIntLE(at + 15, 3)];
 };
 // At each side the quarry and its lit copy; the pier and its lit copy, which serve both sides.
-// Each in two cuts: `full` at the picture's own pixels and `slim` at 5/8 of them, which is one pixel a unit.
+// Each in two cuts: `full` at the cut's own pixels and `slim` at 5/8 of them.
+const SLIM = 0.625;
 const QUARRIES = SIDES.flatMap((side) => [`quarry-${side}`, `quarry-${side}-lit`]);
 const PICS = [...QUARRIES.map((name) => ({ name, w: QUARRY.wide, h: QUARRY.tall })), ...['pier', 'pier-lit'].map((name) => ({ name, w: PIER.wide, h: PIER.tall }))];
 const KINDS = ['avif', 'webp'], NAMES = CUTS.map((c) => c.name);
-const pixels = (cut, p) => (cut === 'full' ? [p.w, p.h] : [Math.round(p.w * PICTURE.unit), Math.round(p.h * PICTURE.unit)]);
+const pixels = (cut, p) => (cut === 'full' ? [p.w, p.h] : [Math.round(p.w * SLIM), Math.round(p.h * SLIM)]);
 const file = (p, cut, kind) => path.join(root, 'public', DIR, `${p.name}-${cut}.${kind}`);
 const wanted = NAMES.flatMap((cut) => PICS.flatMap((p) => KINDS.map((kind) => `${p.name}-${cut}.${kind}`)));
 const there = existsSync(path.join(root, 'public', DIR)) ? readdirSync(path.join(root, 'public', DIR)) : [];
@@ -363,25 +372,42 @@ const sized = !all ? ['a picture is missing'] : NAMES.flatMap((cut) => PICS.flat
 })));
 check('each picture has its cut\'s own pixels, and the page gives each its place by the same numbers',
   !sized.length && PICS.every((p) => p.w % 8 === 0 && p.h % 8 === 0)
-    && says("const QUARRIES = { left: picture('quarry-left', QUARRY.wide, QUARRY.tall), right: picture('quarry-right', QUARRY.wide, QUARRY.tall) };")
-    && says("const LIT = { left: picture('quarry-left-lit', QUARRY.wide, QUARRY.tall), right: picture('quarry-right-lit', QUARRY.wide, QUARRY.tall) };")
-    && says("const PIERS = { dim: picture('pier', PIER.wide, PIER.tall), lit: picture('pier-lit', PIER.wide, PIER.tall) };"),
+    && says("const QUARRIES = { left: picture('quarry-left', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right', QUARRY.wide, QUARRY.tall, QUARRY.unit) };")
+    && says("const LIT = { left: picture('quarry-left-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit) };")
+    && says("const PIERS = { dim: picture('pier', PIER.wide, PIER.tall, PICTURE.unit), lit: picture('pier-lit', PIER.wide, PIER.tall, PICTURE.unit) };")
+    && says('width="${Math.round(across * unit)}" height="${Math.round(down * unit)}"'),
   sized.join(', ') || 'a size is not a whole number of units, or the page names a picture another way');
-// What a window is sent for the quarry: all the pictures of one cut, as one kind. A window up to 1728 px wide at
+// What a window is sent for the quarry: all the pictures of one cut, as one kind. A window under 1440 px wide at
 // scale 1 takes the slim cut; a wider window or a dense screen the full one. Both only after the first scroll.
 const CAPS = { slim: 200000, full: 300000 };
 const weight = (cut, kind) => PICS.reduce((sum, p) => sum + statSync(file(p, cut, kind)).size, 0);
 const heavy = !all ? ['a picture is missing'] : NAMES.flatMap((cut) => KINDS.flatMap((kind) => (weight(cut, kind) <= CAPS[cut] ? [] : [`${cut} ${kind} ${weight(cut, kind)} B`])));
 const sent = !all ? 'a picture is missing' : [...NAMES].reverse().map((cut) => `${cut} ${KINDS.map((kind) => `${weight(cut, kind)} B as ${kind.toUpperCase()}`).join(' and ')}`).join('; ');
 check(`a window is sent no more than ${CAPS.slim.toLocaleString('en-US')} bytes for the slim cut and no more than ${CAPS.full.toLocaleString('en-US')} for the full one, as either kind: all ${PICS.length} pictures, both sides (${sent})`, !heavy.length, heavy.join(', '));
-// Which cut a window takes: the first whose rule holds, as the browser reads the <source> lines. A picture's
-// pixel is 5/8 of a unit, so the slim cut has one pixel a unit: all a window up to 1728 px wide can show at scale
-// 1. A wider window is given the picture's own pixels, and at scale 1 never draws them larger than they are.
-const drawn = WIDTHS.map((wide) => ({ wide, unit: laid(wide).unit, much: wide <= 1728 ? laid(wide).unit : laid(wide).unit * PICTURE.unit }));
-check(`a window takes the cut with the pixels for it: the slim cut up to 1728 px wide at scale 1, one pixel a unit, and the picture's own pixels in a wider window or on a dense screen; at scale 1 no window from ${WIDTHS[0]} to ${WIDTHS[WIDTHS.length - 1]} px wide draws a picture at more than 1.01 of its own pixels`,
-  CUTS.length === 2 && CUTS[0].name === 'full' && CUTS[0].when === '(min-width: 1729px), (min-resolution: 1.25dppx)' && CUTS[1].name === 'slim' && CUTS[1].when === '' && drawn.every((d) => d.much > 0 && d.much <= 1.01)
+// Which cut a window takes: the first whose rule holds, as the browser reads the <source> lines. The slim cut
+// has 5/8 of the full cut's pixels. The quarry lays a pixel of its full cut at 3/4 of a unit, and so a slim one
+// at 1.2 units; the pier lays a full pixel at 5/8 of a unit and a slim one at 1. The slim cut has the pixels for
+// a window up to 1270 px wide at scale 1. It is sent to every window under 1440 all the same, for its bytes
+// (ruled Dec 10): from 1271 to 1439 the quarry is drawn larger than the slim cut's pixels, and by how much is
+// said here; the pier never is. From 1440 up a window takes the full cut. Read at every px of width from the
+// narrowest window that has a quarry to the widest of the nine.
+// The full cut has the pixels for a window up to about 2940 px wide at scale 1: a wider one draws the quarry
+// larger than its pixels, 1.2 times at 3840. Only a larger cut would hold that, and the bytes are held first; so
+// what is held here is that the cut holds its pixels to 2560 px wide and over, and how far past them it is drawn
+// at 3840.
+const FULL_FROM = 1440, MOST = 1.01, SOFT = 1.11, WIDEST = WIDTHS[WIDTHS.length - 1];
+const muchAt = (wide) => { const unit = laid(wide).unit, of = wide >= FULL_FROM ? 1 : SLIM; return { wide, unit, quarry: (unit * QUARRY.unit) / of, pier: (unit * PICTURE.unit) / of }; };
+const drawn = Array.from({ length: WIDEST - WIDTHS[0] + 1 }, (_, i) => muchAt(WIDTHS[0] + i));
+// The slim cut: the first window that draws it larger than its pixels, and the most any window draws it at.
+const slims = drawn.filter((d) => d.wide < FULL_FROM), outgrown = slims.find((d) => d.quarry > MOST), softest = slims.reduce((m, d) => (d.quarry > m.quarry ? d : m), slims[0]);
+// The full cut: the first window in which a picture is drawn larger than its pixels, or none.
+const past = drawn.find((d) => d.wide >= FULL_FROM && Math.max(d.quarry, d.pier) > MOST), last = drawn[drawn.length - 1];
+check(`a window takes the slim cut up to ${FULL_FROM - 1} px wide at scale 1, and the full cut in a wider window or on a dense screen. The slim cut has the pixels for a window up to ${outgrown ? outgrown.wide - 1 : FULL_FROM - 1} px wide: from ${outgrown ? outgrown.wide : FULL_FROM} to ${FULL_FROM - 1} the quarry is drawn larger than them, ${softest.quarry.toFixed(3)} times at the most (at ${softest.wide}), and the pier never. At scale 1 no window from ${FULL_FROM} to ${past ? past.wide - 1 : WIDEST} px wide draws a picture at more than ${MOST} of its own pixels, read at every px of width; a wider one draws the quarry larger than its pixels, ${last.quarry.toFixed(3)} times at ${WIDEST}, and the pier never`,
+  CUTS.length === 2 && CUTS[0].name === 'full' && CUTS[0].when === `(min-width: ${FULL_FROM}px), (min-resolution: 1.25dppx)` && CUTS[1].name === 'slim' && CUTS[1].when === ''
+    && drawn.every((d) => d.quarry > 0 && d.pier > 0 && d.pier <= MOST) && slims.length === FULL_FROM - WIDTHS[0] && outgrown !== undefined && softest.quarry > MOST && softest.quarry <= SOFT
+    && (!past || past.wide > 2560) && last.quarry <= 1.21
     && says("const last = CUTS[CUTS.length - 1].name;") && /decoding="async"/.test(part) && count(part, '<picture>') === 1,
-  drawn.map((d) => `at ${d.wide} a unit is ${d.unit.toFixed(3)} px and a picture is drawn at ${d.much.toFixed(3)} of its pixels`).join('; '));
+  WIDTHS.map((wide) => muchAt(wide)).map((d) => `at ${d.wide} a unit is ${d.unit.toFixed(3)} px, the quarry is drawn at ${d.quarry.toFixed(3)} of its pixels and the pier at ${d.pier.toFixed(3)}`).join('; '));
 
 // A picture's pixels as numbers: red, green, blue and how solid it is, each 0 to 255. Every picture in every cut,
 // as each kind.
@@ -458,10 +484,11 @@ check(`the lit copy lights the stone beside the stream's way, and nothing at the
 // inner side or from its first row shows no straight line there. And INNER.bare is true of the pictures: over the
 // row it names for a side the inmost columns it names hold nothing, so a box that holds only those columns keeps
 // no picture of the rows over it and loses nothing by it. All read back from the files: the dim and the lit, in
-// both cuts, as AVIF and as WebP. A slim cut has 5/8 of the pixels, and is read a pixel further.
+// both cuts, as AVIF and as WebP. A slim cut has 5/8 of the pixels, and is read a pixel further. The plan's last
+// step is the cut's whole width: over its row a side's cut holds nothing in any column.
 const TOP = 32;
 const outlines = !seen ? [] : Object.keys(pics).filter((name) => name.startsWith('quarry-')).map((name) => {
-  const { data, w, h, cut } = pics[name], side = name.startsWith('quarry-left') ? 'left' : 'right', scale = cut === 'full' ? 1 : PICTURE.unit;
+  const { data, w, h, cut } = pics[name], side = name.startsWith('quarry-left') ? 'left' : 'right', scale = cut === 'full' ? 1 : SLIM;
   // The most that is laid on the page in the picture's inmost `cols` columns over row `rows`.
   const most = (cols, rows) => { let m = 0; for (let y = 0; y < Math.min(h, rows); y++) for (let x = 0; x < Math.min(w, cols); x++) m = Math.max(m, lays(data, (y * w + (side === 'left' ? w - 1 - x : x)) * 4)); return m; };
   const steps = INNER.bare.map((s) => most(Math.ceil(s.cols * scale), Math.ceil(s.rows[side] * scale)));
@@ -469,8 +496,8 @@ const outlines = !seen ? [] : Object.keys(pics).filter((name) => name.startsWith
 });
 const outlined = (f) => f.inner < 1 && f.top < 1 && f.steps.every((m) => m < 1);
 check(`the stone ends by its own outline at a quarry's inner side and at its upper end: in every cut, dim and lit, as AVIF and as WebP, nothing is laid in the picture's inmost ${INNER.clear} columns or in its first ${TOP} rows; and a box that holds only its inmost columns has nothing to show over the row the plan names: ${INNER.bare.map((s) => `the inmost ${s.cols} over row ${s.rows.left} at the left and ${s.rows.right} at the right`).join(', ')}`,
-  outlines.length === 16 && outlines.every(outlined) && INNER.clear > 0 && INNER.clear < QUARRY.wide && INNER.bare.length > 0
-    && INNER.bare.every((s, i) => s.cols >= INNER.clear && (i === 0 || s.cols > INNER.bare[i - 1].cols) && SIDES.every((side) => s.rows[side] > 0 && s.rows[side] <= QUARRY.tall)),
+  outlines.length === 16 && outlines.every(outlined) && INNER.clear > 0 && INNER.clear < QUARRY.wide && INNER.bare.length > 0 && INNER.bare[INNER.bare.length - 1].cols === QUARRY.wide
+    && INNER.bare.every((s, i) => s.cols >= INNER.clear && (i === 0 || s.cols > INNER.bare[i - 1].cols) && SIDES.every((side) => s.rows[side] > 0 && s.rows[side] <= QUARRY.tall && (i === 0 || s.rows[side] <= INNER.bare[i - 1].rows[side]))),
   outlines.filter((f) => !outlined(f)).map((f) => `${f.name}: ${f.inner.toFixed(1)} levels in its inmost columns, ${f.top.toFixed(1)} in its first rows, ${f.steps.map((m) => m.toFixed(1)).join(' and ')} over the plan's rows`).join('; ') || 'a picture is missing, or the plan\'s steps are out of order');
 // The pier's foot. A pier that ends in a straight cut stands on nothing: its last part thins away into the
 // ground's dark. How solid a row is, over the middle half of the pier's width: the last rows are clear, the row
@@ -506,7 +533,7 @@ check('the light is watched for only once the quarry has arrived, so no light is
   'the light is watched for before the quarry has arrived, or the lit copies do not come in with it');
 
 // ---- what it costs. A piece that moves is a picture the browser keeps by itself.
-const pct = Math.round(REACH * 100), vh = Math.round((0.5 + REACH) * 100), sight = Math.round(SIGHT * 100);
+const pct = Math.round(REACH * 100), vh = Math.round((0.5 + REACH) * 100), close = Math.round(CLOSE * 100);
 check(`a piece is passed all the way through a pass that runs ${REACH} of a screen past each edge of the window: view(block -${pct}%), and half its height and ${vh}vh either way; all of the pass is put up or down, so every piece is where the picture has it when the picture's foot is at the foot of the window`,
   ruled('.walls[data-arrived] [data-near] > .moved', ['animation: quarry-pass linear both, quarry-seen linear none;', `animation-timeline: view(block -${pct}%), view(block -${pct}%);`, 'animation-range: cover 0% cover 100%, cover var(--from, 0%) cover var(--till, 100%);'], '    ')
     && new RegExp(`@keyframes quarry-pass \\{\\s*from \\{\\s*translate: 0 calc\\(var\\(--lag\\) \\* \\(50% \\+ ${vh}vh\\) \\+ var\\(--reg\\)\\);\\s*\\}\\s*to \\{\\s*translate: 0 calc\\(var\\(--lag\\) \\* \\(-50% - ${vh}vh\\) \\+ var\\(--reg\\)\\);\\s*\\}\\s*\\}`).test(rules)
@@ -516,25 +543,76 @@ check(`a piece is passed all the way through a pass that runs ${REACH} of a scre
   'the sheet has another reach than REACH, or the pass is not put where the picture has the pieces');
 check('a piece is hidden, and not moved, until it is marked as near the window; and a box keeps no more of the quarry\'s picture than it can ever show, cut to itself: the rows that can come into it as the page scrolls (with reduced motion the rows in it where the picture stands), and none over the row from which its columns hold stone',
   ruled('.moved', ['position: absolute;', 'inset: 0;', 'visibility: hidden;']) && ruled('.piece > .moved', ['overflow: clip;']) && ruled('.piece', ['position: absolute;', 'left: 0;', 'right: 0;'])
-    && says('const step = INNER.bare.find((s) => (inner - near) / k <= s.cols);') && says('const bare = step ? Math.min(tall, under(step.rows[side] * k)) : 0;')
+    && says('const step = INNER.bare.find((s) => Math.min(QUARRY.wide, (inner - near) / kq) <= s.cols);') && says('const bare = step ? Math.min(tall, under(step.rows[side] * kq)) : 0;')
     && says('const first = Math.min(tall, Math.max(bare, under(calm ? from - q0 : from - topAt(page0 + from))));')
     && says('const low = Math.max(first, Math.min(tall, above(calm ? to - q0 : to - topAt(page0 + to - screen))));') && says('const rows = low - first;')
     && [...rules.matchAll(/visibility: visible;/g)].length === 4 && !/\.moved \{[^}]*visibility: visible/.test(rule('.moved')),
   'a piece is shown or moved without the mark, or a box holds the whole picture');
-check(`a part of the quarry is shown only while it has something to show: from when the box that cuts it is within ${SIGHT} of a screen of the window to when that box is out of sight or the first of its rows has gone under the box's foot; and an end's band only while it is that near`,
+check(`a part of the quarry is shown only while it has something to show: from when the box that cuts it is within ${SIGHT} of a screen of the window to when that box is out of sight or the first of its rows has gone under the box's foot; and the lower end's band is shown, and the upper end is thinned, only while it is within ${CLOSE} of a screen of it`,
   says('const seen = page0 + from - (1 + SIGHT) * screen, gone = Math.min(page0 + to + SIGHT * screen, rest + (to - q0 - first) / slow);')
     && says('const begin = page0 + at - (1 + REACH) * screen, whole = rows + (1 + 2 * REACH) * screen;')
-    && ruled('.walls[data-arrived] .band', ['visibility: hidden;', 'animation: quarry-seen linear none;', `animation-timeline: view(block -${sight}%);`, 'animation-range: cover 0% cover 100%;'], '    ')
-    && /@keyframes quarry-seen \{\s*from,\s*to \{\s*visibility: visible;\s*\}\s*\}/.test(rules) && SIGHT > 0 && SIGHT <= REACH,
-  'a part of the quarry is kept while it has nothing to show');
-check('where a listener moves them, only a marked piece is kept as a picture of its own, and the bands are simply there',
+    && ruled('.walls[data-arrived] .band', ['visibility: hidden;', 'animation: quarry-seen linear none;', `animation-timeline: view(block -${close}%);`, 'animation-range: cover 0% cover 100%;'], '    ')
+    && /@keyframes quarry-seen \{\s*from,\s*to \{\s*visibility: visible;\s*\}\s*\}/.test(rules) && SIGHT > 0 && SIGHT <= REACH && CLOSE > 0 && CLOSE <= SIGHT
+    && ruled('.walls[data-arrived] .box[data-thin]', ['animation: quarry-thin linear none;', `animation-timeline: view(block -${close}%);`, 'animation-range: cover 0% cover var(--thin-till, 100%);'], '    ')
+    && /@keyframes quarry-thin \{\s*from,\s*to \{\s*mask-image: var\(--thin\);\s*\}\s*\}/.test(rules)
+    && says('const way = (1 + 2 * CLOSE) * screen, until = up === null ? 0 : Math.min(100, Math.ceil(((up + over + way) / (to - from + way)) * 10000) / 100);'),
+  'a part of the quarry is kept, or its upper end is thinned, while it has nothing to show');
+// The upper end is the one thing the browser works out for the quarry, and it is not to be worked out where the
+// page rests at the cards. A box's own way past the window runs from CLOSE of a screen under it to as far over
+// it; the end is thinned up to the share of that way at which its last row is CLOSE of a screen over the window
+// (until, above, by Walls.tsx's own sum). Held at each of the nine widths, in windows from NARROW to TALL of
+// their width tall: that share lets the end go no earlier than that and no more than a pixel later, and it has
+// gone before the bar's top is at the window's top.
+const NARROW = 0.4, TALL = 2;
+const thins = WIDTHS.flatMap((wide) => {
+  const t = trials.find((x) => x.wide === wide && !x.calm), over = Math.round(ENDS.top * t.L.unit);
+  return [NARROW, 0.5625, 0.65, 1, TALL].flatMap((shape) => {
+    const screen = Math.round(shape * wide), way = (1 + 2 * CLOSE) * screen;
+    return t.boxes.filter((b) => b.from < t.lines[0] + over).map((b) => {
+      const up = t.lines[0] - b.from, until = Math.min(100, Math.ceil(((up + over + way) / (b.to - b.from + way)) * 10000) / 100);
+      // Where the window's upper end is, against the page, when the end is let go; and when it is first not near.
+      const gone = b.from - (1 + CLOSE) * screen + (until / 100) * (b.to - b.from + way), far = t.lines[0] + over + CLOSE * screen;
+      return { wide, screen, id: b.id, until, late: gone - far, short: t.lines[1] - gone };
+    });
+  });
+});
+const worst = thins.reduce((m, o) => (o.short / o.screen < m.short / m.screen ? o : m), thins[0]);
+check(`the quarry's upper end is thinned in the boxes that hold it, and is let go once its last row is ${CLOSE} of a screen over the window, which is before the bar's top has come to the window's top in every window from ${NARROW} to ${TALL} of its width tall: nothing is worked out for the quarry where the page rests at the cards (${thins.length} sums; at 1728 by 1117 it is let go ${Math.round((() => { const t = trials.find((x) => x.wide === 1728 && !x.calm); return t.lines[1] - t.lines[0] - Math.round(ENDS.top * t.L.unit) - CLOSE * 1117; })())} px of scroll before that; the least, ${Math.floor(worst.short)} px in a window ${worst.wide} by ${worst.screen})`,
+  thins.every((o) => (o.id === 'a' || o.id === 'c') && o.until > 0 && o.until <= 100 && o.late >= 0 && o.late <= 1 && o.short > 0)
+    && WIDTHS.every((wide) => thins.filter((o) => o.wide === wide && o.id === 'c').length === 5) && thins.some((o) => o.id === 'a'),
+  thins.filter((o) => !(o.late >= 0 && o.late <= 1 && o.short > 0)).slice(0, 4).map((o) => `at ${o.wide} by ${o.screen} box ${o.id} is thinned up to ${o.until} in 100 of its way: ${o.late.toFixed(1)} px past its end, ${o.short.toFixed(1)} px before the bar's top`).join('; ') || 'another box than a and c holds the upper end, or the box at the page\'s edge does not');
+// The piece over the bar (box a) lies further in than any other, and the page rests at the cards with the bar near
+// the window's top: a picture of it kept there is paid for where the cards are drawn. It has nothing to show once
+// the first of its rows that hold stone has gone under the bar's top, which is its box's foot, and it is let go
+// then (gone, above). How tall a window has to be for that to come before the bar's top is at the window's top,
+// by the quarry's own sums: at the picture's own moment the frame's foot is at the window's foot; from there the
+// page goes on until the bar's top is at the window's top, and the quarry goes by PACE of that. Held at each of
+// the nine widths and at each side, for every window that is at least SHAPE of its width tall; a box holds no
+// row over the plan's own (INNER.bare), so the sum is made with that row.
+const SHAPE = 0.5;
+const overBar = WIDTHS.flatMap((wide) => {
+  const t = trials.find((x) => x.wide === wide && !x.calm), a = t.boxes.find((p) => p.id === 'a');
+  if (!a) return [];
+  const frameFoot = t.letters + (PICTURE.foot - PICTURE.word) * t.k, tall = Math.round(QUARRY.tall * t.kq);
+  return SIDES.map((side) => {
+    const step = INNER.bare.find((s) => Math.min(QUARRY.wide, (t.inner - a.near) / t.kq) <= s.cols);
+    const bare = step ? Math.min(tall, Math.floor(step.rows[side] * t.kq)) : 0;
+    return { wide, side, needs: frameFoot - a.to + (a.to - t.q0 - bare) / (1 - PACE) };
+  });
+});
+const tallest = overBar.reduce((m, o) => (o.needs / o.wide > m.needs / m.wide ? o : m), { wide: 1, needs: 0, side: '' });
+check(`the piece over the bar is let go before the bar has come to the window's top, in every window that is at least ${SHAPE} of its width tall: the first of its rows that hold stone has gone under the bar's top by then (the tallest window it asks for: ${Math.ceil(tallest.needs)} px at ${tallest.wide} wide, at the ${tallest.side}; at 1728: ${overBar.filter((o) => o.wide === 1728).map((o) => `${Math.ceil(o.needs)} px at the ${o.side}`).join(', ')})`,
+  overBar.length > 0 && overBar.some((o) => o.wide === 1728) && overBar.every((o) => o.needs <= SHAPE * o.wide) && says('gone = Math.min(page0 + to + SIGHT * screen, rest + (to - q0 - first) / slow);'),
+  overBar.filter((o) => o.needs > SHAPE * o.wide).map((o) => `at ${o.wide} the ${o.side} one is kept until the window is ${Math.ceil(o.needs)} px tall, and ${SHAPE} of the width is ${Math.floor(SHAPE * o.wide)}`).join('; ') || 'no window has a piece over the bar, or it is let go another way');
+check('where a listener moves them, only a marked piece is kept as a picture of its own, and the two ends are simply there: the lower end\'s bands shown and the upper end thinned',
   ruled('.walls[data-passing][data-arrived] [data-near] > .moved', ['animation: none;', 'visibility: visible;', 'translate: 0 calc(var(--pass, 0px) * var(--gain, 1) + var(--reg));', 'will-change: translate;'])
-    && ruled('.walls[data-passing] .band', ['animation: none;', 'visibility: visible;']) && count(rules, 'will-change') === 1,
+    && ruled('.walls[data-passing] .band', ['animation: none;', 'visibility: visible;']) && ruled('.walls[data-passing] .box[data-thin]', ['animation: none;', 'mask-image: var(--thin);']) && count(rules, 'will-change') === 1,
   'will-change is on a piece that is not marked, or the listener\'s sum is another');
 const writes = [...part.matchAll(/\.style\.(\w+)/g)].map((m) => m[1]);
-check('nothing is laid over the quarry or worked out for it, and no rule asks the page what it holds: the sheet has no filter, no shadow, no blend, no mask and no :has(), and all Walls.tsx writes on a picture is how clear a lit copy is and whether the browser is to keep it',
-  !/filter|box-shadow|mix-blend|mask|:has\(/.test(rules) && !/\bfilter:|backdropFilter|boxShadow|mixBlendMode|\bmask/.test(part) && writes.length === 4 && writes.every((w) => w === 'opacity' || w === 'willChange'),
-  `the sheet has a filter, a shadow, a blend, a mask or :has(), or Walls.tsx writes: ${writes.join(' ')}`);
+check('nothing is laid over the quarry, nothing is worked out for it but its upper end, and no rule asks the page what it holds: the sheet has no filter, no shadow, no blend and no :has(); what thins the upper end is the one mask-image in it, the same in the three rules that have it (near the window, where a listener moves the pieces, and with reduced motion), on a box marked data-thin and on nothing else; and all Walls.tsx writes on a picture is how clear a lit copy is and whether the browser is to keep it',
+  !/filter|box-shadow|mix-blend|:has\(/.test(rules) && count(rules, 'mask') === 3 && count(rules, 'mask-image: var(--thin);') === 3 && count(rules, '.box[data-thin]') === 3 && count(rules, '[data-thin]') === 3
+    && !/\bfilter:|backdropFilter|boxShadow|mixBlendMode|\bmask/.test(part) && writes.length === 4 && writes.every((w) => w === 'opacity' || w === 'willChange'),
+  `the sheet has a filter, a shadow, a blend or :has(), or it thins more than the upper end (mask ${count(rules, 'mask')} times, data-thin ${count(rules, '[data-thin]')}), or Walls.tsx writes: ${writes.join(' ')}`);
 check('no part of the quarry takes the pointer or follows it', /\n\.walls \{[^}]*pointer-events: none;/.test(rules) && !/pointer|mouse|touch|hover/i.test(part) && !/:hover|cursor/.test(rules), 'the quarry takes or follows the pointer');
 
 // ---- what the quarry is told of the stream
@@ -628,8 +706,8 @@ check('the listener reads nothing of the layout and looks for nothing in the pag
   'the listener measures or searches the page');
 
 // ---- reduced motion
-check('with reduced motion nothing slides, nothing is watched for and nothing fades: the quarry is there at once when its pictures are read, every piece where the picture has it beside the word, dim as it is at rest, and the piers lit from their first paint and never changing',
-  /@media \(prefers-reduced-motion: reduce\) \{\s*\.walls \.moved \{\s*visibility: visible;\s*translate: 0 var\(--off, 0px\);\s*\}\s*\.walls \.box \.lit \{\s*opacity: 0;\s*\}\s*\.box,\s*\.pier \{\s*transition: none;\s*\}\s*\}/.test(rules)
+check('with reduced motion nothing slides, nothing is watched for and nothing fades: the quarry is there at once when its pictures are read, every piece where the picture has it beside the word, its upper end thinned where it stands, dim as it is at rest, and the piers lit from their first paint and never changing',
+  /@media \(prefers-reduced-motion: reduce\) \{\s*\.walls \.moved \{\s*visibility: visible;\s*translate: 0 var\(--off, 0px\);\s*\}\s*\.walls \.box\[data-thin\] \{\s*mask-image: var\(--thin\);\s*\}\s*\.walls \.box \.lit \{\s*opacity: 0;\s*\}\s*\.box,\s*\.pier \{\s*transition: none;\s*\}\s*\}/.test(rules)
     && /const CALM = '\(prefers-reduced-motion: reduce\)';/.test(part) && /less = matchMedia\(CALM\)/.test(part) && /setCalm\(less\.matches\)/.test(part) && /less\.addEventListener\('change', is\)/.test(part)
     && says('up && !calm && root.current ? follow(')
     && says(`if (!up || !el) return;
