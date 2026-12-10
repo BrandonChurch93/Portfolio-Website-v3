@@ -110,6 +110,12 @@ const starred = () => (made ??= { __html: stars() });
 // How a layer is told to go by: how much slower than the page it is, and from how far over the foot of the page it
 // holds against the page (the foot's height, which is where Contact rests, or nothing).
 const way = (layer: { pace: number; stays: boolean }) => ({ '--lag': Math.round((layer.pace - 1) * 1000) / 1000, '--hold': layer.stays ? 'var(--foot)' : '0px' }) as CSSProperties;
+// The ground's uneven side at the left of the sky (src/config/farsky.ts, EDGE.lumps): each lump is one soft round
+// of the ground, laid by the sheet where the config has it, counted from where the ground stops being whole. They
+// are told to the side's own sheet and drawn once: nothing of them moves.
+const LUMPS = {
+  '--lumps': EDGE.lumps.map(([x, y, wide, tall]) => `radial-gradient(closest-side, var(--shade)) calc(var(--unit) * ${x - wide - EDGE.side[0]}) calc(var(--oy) + var(--unit) * ${y - tall}) / calc(var(--unit) * ${2 * wide}) calc(var(--unit) * ${2 * tall}) no-repeat`).join(', '),
+} as CSSProperties;
 // A picture's box. One that follows the window is laid where the block is told for it, and as large (below).
 const told = (plate: Plate, side: 'x' | 'y' | 'w' | 'h', own: number) => (plate.follows ? `var(--${side}-${plate.name})` : own);
 const box = (plate: Plate) => ({ '--x': told(plate, 'x', plate.at[0]), '--y': told(plate, 'y', plate.at[1]), '--w': told(plate, 'w', plate.w), '--h': told(plate, 'h', plate.h) }) as CSSProperties;
@@ -222,7 +228,7 @@ export function FarSky({ contact }: { contact: RefObject<HTMLElement | null> }) 
 
   if (look === '0') return null;
   const vars = {
-    '--reach': REACH, '--edge-top': EDGE.top, '--edge-foot': EDGE.foot, '--edge-side': EDGE.side[0], '--edge-side-to': EDGE.side[1],
+    '--reach': REACH, '--edge-top': EDGE.top, '--edge-foot': EDGE.foot, '--edge-side': EDGE.side[0], '--edge-side-to': EDGE.side[1], '--edge-side-end': EDGE.reach,
     '--thin-end': NEBULA.at[0] + NEBULA.w, '--thin-from': THIN.from, '--thin-rate': THIN.rate, '--thin-most': THIN.most,
   } as CSSProperties;
   const pass = calm ? undefined : '';
@@ -238,7 +244,7 @@ export function FarSky({ contact }: { contact: RefObject<HTMLElement | null> }) 
           {BODIES.map((body) => body.on && look !== 'bare' && (
             <span key={body.name} className={styles.plate} data-layer={body.name} data-plate={body.name} data-pass={pass} style={{ ...box(body), ...way(body) }} dangerouslySetInnerHTML={PICTURE[body.name]} />
           ))}
-          <span className={styles.side} />
+          <span className={styles.side} style={LUMPS} />
           <span className={styles.top} />
           <span className={styles.foot} />
         </>

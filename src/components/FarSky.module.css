@@ -89,15 +89,17 @@
 }
 
 /* The ground whole as far as its left border is wide, from the block's left side to so many units past the
-   section's corner, and from there the same shade over its own width. */
+   section's corner, and from there the same shade as far as --edge-side-to. That side is not straight: soft rounds
+   of the ground lie along it (--lumps, which FarSky.tsx tells this sheet from src/config/farsky.ts), each the same
+   shade from its middle to its rim, none past --edge-side-end. */
 .side {
   top: 0;
   bottom: 0;
   left: 0;
   box-sizing: content-box;
-  width: calc(var(--unit) * (var(--edge-side-to) - var(--edge-side)));
+  width: calc(var(--unit) * (var(--edge-side-end) - var(--edge-side)));
   border-left: max(0px, var(--ox) + var(--unit) * var(--edge-side)) solid var(--bg);
-  background: linear-gradient(to right, var(--shade));
+  background: var(--lumps), linear-gradient(to right, var(--shade)) 0 0 / calc(var(--unit) * (var(--edge-side-to) - var(--edge-side))) 100% no-repeat;
 }
 
 /* The nebula's right end, in a window wide enough to show it (src/config/farsky.ts, THIN): the ground once more,
