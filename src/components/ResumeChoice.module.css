@@ -468,26 +468,14 @@
   background-origin: border-box;
 }
 
-/* The band of brushed bronze under the window: the plate's number at its left, and at its right the type of the
-   file and how large it is. A line of copper along its top and a dark one along its foot; and its fine lines are
-   two small tiles laid again and again, and not a gradient that says itself again: one engine draws that flat
-   where its colours are mixed ones. */
+/* The band of brushed bronze under the window, with nothing written on it (his ask of Dec 9: it carried the
+   plate's number, and the type of the file and how large it is). A line of copper along its top and a dark one
+   along its foot; and its fine lines are two small tiles laid again and again, and not a gradient that says
+   itself again: one engine draws that flat where its colours are mixed ones. */
 .band {
   order: -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
   min-height: var(--strip);
   margin-top: var(--bezel);
-  padding: 0 var(--in);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  line-height: 1.4;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--copper-light);
   background:
     linear-gradient(color-mix(in srgb, var(--copper) 62%, transparent), color-mix(in srgb, var(--copper) 62%, transparent)) 0 0 / 100% 1px no-repeat,
     linear-gradient(color-mix(in srgb, var(--bg) 70%, transparent), color-mix(in srgb, var(--bg) 70%, transparent)) 0 100% / 100% 1px no-repeat,

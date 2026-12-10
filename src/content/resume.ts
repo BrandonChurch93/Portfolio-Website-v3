@@ -9,8 +9,6 @@ import { RESUME } from './resume-link';
 // holds the site to it). Close is a stand in. The two files are his to send: until they arrive, both kinds hand
 // the one résumé the site has (./resume-link.ts). A kind's file is an address under public/downloads.
 //
-// bytes is how large a kind's file is, which its plate prints beside the file's type: scripts/check-resume.mjs
-// holds it true to the file.
 // picture is what the window of a kind's plate shows: a picture of its kind, and not the résumé's own page. It
 // is the name of one picture under public/media/resume, twice as wide as it is tall as a project card's picture
 // is, kept there at the widths below and in two forms (pictureOf). A window covers itself with it, held a little
@@ -24,14 +22,11 @@ export const resume = {
   // What the foot of each kind says, before its arrow.
   get: 'Download PDF',
   close: 'Close',
-  // On the band of each plate: this word after the plate's number, and the file's type before its size.
-  label: 'Resume',
-  type: 'PDF',
   kinds: [
     // Its picture: a headset, a controller, and a tablet with its stylus.
-    { name: 'The creative side', about: 'Full stack and AI, leaning toward design, 3D, VR and games.', file: RESUME, bytes: 252683, picture: 'design' },
+    { name: 'The creative side', about: 'Full stack and AI, leaning toward design, 3D, VR and games.', file: RESUME, picture: 'design' },
     // Its picture: a stack of servers, copper cables and a keyboard.
-    { name: 'The engineering side', about: 'Full stack and AI, leaning toward back end and forward deployed work.', file: RESUME, bytes: 252683, picture: 'engineering' },
+    { name: 'The engineering side', about: 'Full stack and AI, leaning toward back end and forward deployed work.', file: RESUME, picture: 'engineering' },
   ],
 } as const;
 
