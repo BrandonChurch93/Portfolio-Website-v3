@@ -20,14 +20,17 @@
 //   as the page moves, or a layer is kept as a picture of its own away from Contact;
 //   the sheet blends, blurs, filters or raises anything, or lays a colour that is not the page's own ground;
 //   the sky does not end in the page's ground at its left, before the soft sides of the far side's wall and
-//   shelf, or that ground reaches the middle of the moon; or the far side's dust is drawn while the sky is seen;
+//   shelf, that side is straight or is made uneven by anything but soft rounds of the ground, or that ground
+//   lies whole at the middle of the moon; or the far side's dust is drawn while the sky is seen;
 //   a star is not one of the site's colours, is lighter over the ground than a star may be, is drawn with a halo,
-//   or is dealt where the title stands; more than a handful have a glint, or one of those stands where the title
-//   or the form passes, behind the moon or where the planet rests;
+//   or is dealt where the title stands; fewer than fourteen or more than sixteen have a glint, or one of those
+//   stands where the title or the form passes, behind the moon or where the planet rests;
 //   the planet or the moon comes nearer the title or the form than 95 units as Contact rests, or than 72 on the
 //   way to the foot of the page;
-//   the top or the right side of a window cuts the planet as Contact rests or at the foot of the page: in any
-//   window the board is drawn in it is whole or wholly out, and on his three screens it is whole at both;
+//   the top or the right side of a window cuts the planet as Contact rests or at the foot of the page, or the
+//   planet stands nearer the right side of a window than 34 units: in any window the board is drawn in it is
+//   whole or wholly out, and on his three screens it rests whole, 1.3 times as large as it was first drawn or
+//   more: whole at the foot of the page too on the largest, and wholly out of the window there on the two smaller;
 //   a picture is missing, has other pixels than the config says, a picture that is no layer's lies in the folder,
 //   or a window is sent more of them than it may be;
 //   a picture is not copper, bronze and gold (a grey, a white, a rose, a green or a blue in it), is lighter than
@@ -204,7 +207,8 @@ const shade = block(rules, '\n.top,\n.foot,\n.side,\n.thin {');
 check('the sheet blends, blurs, filters and raises nothing, the only colour it lays is the page\'s own ground, where the sky ends at its top, at its foot and at its left and where the nebula thins out at its right, and the block cuts what is in it to itself so the browser knows where a moving layer can be',
   !/mix-blend-mode|backdrop-filter|filter:|blur\(|drop-shadow|url\(|box-shadow|text-shadow|mask|z-index|isolation|contain:|perspective|opacity:|#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|radial-gradient|conic-gradient/i.test(rules)
     && count(rules, 'gradient(') === 4 && rules.includes('background: linear-gradient(to left, var(--shade));') && rules.includes('background: linear-gradient(to bottom, var(--shade));') && rules.includes('background: linear-gradient(to top, var(--shade));')
-    && rules.includes('background: linear-gradient(to right, var(--shade));')
+    && rules.includes('background: var(--lumps), linear-gradient(to right, var(--shade)) 0 0 / calc(var(--unit) * (var(--edge-side-to) - var(--edge-side))) 100% no-repeat;')
+    && count(part, 'radial-gradient') === 1 && part.includes('`radial-gradient(closest-side, var(--shade)) calc(')
     && /--shade: var\(--bg\), (color-mix\(in srgb, var\(--bg\) \d+%, transparent\) [\d.]+%, )+transparent;/.test(shade) && block(rules, '\n.sky {').includes('overflow: clip;')
     && EDGE.top > 0 && EDGE.top <= 1 && EDGE.foot > 0 && EDGE.foot <= 140,
   `FarSky.module.css has such a rule, or the sky ends by other numbers: ${JSON.stringify(EDGE)}`);
@@ -212,12 +216,23 @@ check('the sheet blends, blurs, filters and raises nothing, the only colour it l
 // side is a blur. On the board the wall's soft side ends within 150 units of the section's corner (MEASURED on a
 // built site, Dec 9). The moon is lit from the right, and its lit half is to be seen.
 const moon = BODIES.find((b) => b.name === 'moon'), side = block(rules, '\n\n.side {');
-check('at its left the sky ends in the page\'s ground before the soft sides of the far side\'s wall and shelf: the ground is whole from the left of the block to 150 units or more past the section\'s corner, the sky has come out of it within 140 units more, and that is before the middle of the moon',
-  Array.isArray(EDGE.side) && EDGE.side.length === 2 && EDGE.side[0] >= 150 && EDGE.side[1] >= EDGE.side[0] + 60 && EDGE.side[1] <= EDGE.side[0] + 140 && Boolean(moon) && EDGE.side[1] <= moon.at[0] + moon.w / 2
-    && /^\s*top: 0;\s*bottom: 0;\s*left: 0;\s*box-sizing: content-box;\s*width: calc\(var\(--unit\) \* \(var\(--edge-side-to\) - var\(--edge-side\)\)\);\s*border-left: max\(0px, var\(--ox\) \+ var\(--unit\) \* var\(--edge-side\)\) solid var\(--bg\);\s*background: linear-gradient\(to right, var\(--shade\)\);\s*$/.test(side)
-    && part.includes("'--edge-side': EDGE.side[0], '--edge-side-to': EDGE.side[1]") && count(part, '<span className={styles.side} />') === 1
-    && part.indexOf('<span className={styles.side} />') > part.indexOf('{BODIES.map('),
-  `the sky ends at its left by ${JSON.stringify(EDGE.side)}, the moon stands at ${moon ? moon.at[0] : '?'} and is ${moon ? moon.w : '?'} wide, or FarSky.tsx or its sheet lays the ground by other words`);
+// The side is not straight: soft rounds of the ground lie along it (EDGE.lumps: the middle of each across and
+// down, and how far it reaches either way and up and down). Each is the sheet's own shade from its middle to its
+// rim, so it lays nothing but the ground. None has its middle left of where the ground stops being whole, none
+// reaches past EDGE.reach, and at the middle of the moon each is on the last three tenths of its reach, where
+// less than a quarter of the ground is left of it. They are of unlike sizes, and they stand all the way from over
+// the top of his tallest screen to the section's foot.
+const lumps = Array.isArray(EDGE.lumps) ? EDGE.lumps : [], moonMid = moon ? moon.at[0] + moon.w / 2 : 0;
+const lumpy = lumps.length >= 6 && lumps.every((l) => Array.isArray(l) && l.length === 4 && l[0] >= EDGE.side[0] && l[2] >= 60 && l[3] >= 60 && l[0] + l[2] <= EDGE.reach && (moonMid - l[0]) / l[2] >= 0.7)
+  && new Set(lumps.map((l) => l[2])).size >= 4 && Math.min(...lumps.map((l) => l[1] - l[3])) <= CONTACT.h - 2160 * BOARD.w / 2400 && Math.max(...lumps.map((l) => l[1] + l[3])) >= CONTACT.h
+  && Math.max(...lumps.map((l) => l[0] + l[2])) >= EDGE.side[1] + 60;
+check('at its left the sky ends in the page\'s ground before the soft sides of the far side\'s wall and shelf: the ground is whole from the left of the block to 150 units or more past the section\'s corner, between two lumps the sky has come out of it within 140 units more, which is before the middle of the moon, and the side is uneven: six or more soft rounds of the ground of unlike sizes lie along it, each thin by the middle of the moon',
+  Array.isArray(EDGE.side) && EDGE.side.length === 2 && EDGE.side[0] >= 150 && EDGE.side[1] >= EDGE.side[0] + 60 && EDGE.side[1] <= EDGE.side[0] + 140 && Boolean(moon) && EDGE.side[1] <= moonMid && lumpy
+    && /^\s*top: 0;\s*bottom: 0;\s*left: 0;\s*box-sizing: content-box;\s*width: calc\(var\(--unit\) \* \(var\(--edge-side-end\) - var\(--edge-side\)\)\);\s*border-left: max\(0px, var\(--ox\) \+ var\(--unit\) \* var\(--edge-side\)\) solid var\(--bg\);\s*background: var\(--lumps\), linear-gradient\(to right, var\(--shade\)\) 0 0 \/ calc\(var\(--unit\) \* \(var\(--edge-side-to\) - var\(--edge-side\)\)\) 100% no-repeat;\s*$/.test(side)
+    && part.includes("'--edge-side': EDGE.side[0], '--edge-side-to': EDGE.side[1], '--edge-side-end': EDGE.reach") && count(part, '<span className={styles.side} style={LUMPS} />') === 1
+    && part.includes("'--lumps': EDGE.lumps.map(([x, y, wide, tall]) => `radial-gradient(closest-side, var(--shade)) calc(var(--unit) * ${x - wide - EDGE.side[0]}) calc(var(--oy) + var(--unit) * ${y - tall}) / calc(var(--unit) * ${2 * wide}) calc(var(--unit) * ${2 * tall}) no-repeat`).join(', '),")
+    && part.indexOf('<span className={styles.side} style={LUMPS} />') > part.indexOf('{BODIES.map('),
+  `the sky ends at its left by ${JSON.stringify(EDGE.side)} with ${lumps.length} lumps that reach ${EDGE.reach}, the moon stands at ${moon ? moon.at[0] : '?'} and is ${moon ? moon.w : '?'} wide, or FarSky.tsx or its sheet lays the ground by other words`);
 check('the far side\'s dust, which is soft all over, is not drawn while the sky is seen, and is there as before without the sky: one rule of the sheet, which holds only once the sky is read',
   /\.sky\[data-read\] ~ \* \[data-cut='dust'\] \{\s*display: none;\s*\}/.test(rules) && count(rules, 'display: none') === 1 && count(rules, 'data-cut') === 1 && cliff.SOFT.join(' ') === 'dust'
     && CUTS.some((c) => c.name === 'dust') && read('src/components/Cliff.tsx').includes('data-cut={cut.name}'),
@@ -271,16 +286,16 @@ const glints = Array.isArray(STARS.glints) ? STARS.glints : [];
 const amiss = glints.flatMap((g, n) => {
   const [x, y] = g.at, said = [];
   if (!['copper', 'copper-light'].includes(g.hue) || lightOf(g.hue) > LIGHT.star) said.push('its colour');
-  if (!(g.r > STARS.few.r[1] && g.r <= 3 && g.reach >= 3 * g.r && g.reach <= 14)) said.push('its size');
+  if (!(g.r > STARS.few.r[1] && g.r <= 4.5 && g.reach >= 3 * g.r && g.reach <= 21)) said.push('its size');
   if (!(x + g.reach < STARS.words[0] || x - g.reach > STARS.words[1])) said.push('it stands where the title and the form pass');
-  if (x - g.reach < EDGE.side[1]) said.push('it stands where the sky has gone into the ground');
+  if (x - g.reach < EDGE.reach) said.push('it stands where the sky has gone into the ground');
   if (moonAt && x - g.reach < moonAt.at[0] + moonAt.w && x + g.reach > moonAt.at[0]) said.push('it stands where the moon passes');
-  if (planetAt && x - g.reach < planetAt.at[0] + planetAt.w && x + g.reach > planetAt.at[0] && y - g.reach < planetAt.at[1] + planetAt.h + 200) said.push('it stands where the planet rests');
+  if (planetAt && x - g.reach < planetAt.at[0] + planetAt.w && x + g.reach > BOARD.w - SEAT.side - planetAt.w && y - g.reach < planetAt.at[1] + planetAt.h + 200) said.push('it stands where the planet rests');
   return said.length ? [`glint ${n + 1}: ${said.join(', ')}`] : [];
 });
 const inSight = (w, h) => { const [l, t, r, b] = shows(w, h); return glints.filter((g) => g.at[0] > l && g.at[0] < r && g.at[1] > t && g.at[1] < b).length; };
-check('six to ten of the largest stars have a glint: four thin points drawn with the disc as one plain shape of its one colour, copper or the lighter copper, with no blur and no halo; none stands where the title or the form passes, behind the moon, where the planet rests or in the ground at the left, and six or more are in sight as Contact rests on each of his screens',
-  glints.length >= 6 && glints.length <= 10 && !amiss.length && STARS.thin > 0 && STARS.thin <= 0.5 && [[1728, 1117], [2560, 1440], [3840, 2160]].every(([w, h]) => inSight(w, h) >= 6)
+check('fourteen to sixteen of the largest stars have a glint: four thin points drawn with the disc as one plain shape of its one colour, copper or the lighter copper, with no blur and no halo; none stands where the title or the form passes, behind the moon, where the planet rests or in the ground at the left, and ten or more are in sight as Contact rests on each of his screens',
+  glints.length >= 14 && glints.length <= 16 && !amiss.length && STARS.thin > 0 && STARS.thin <= 0.5 && [[1728, 1117], [2560, 1440], [3840, 2160]].every(([w, h]) => inSight(w, h) >= 10)
     && part.includes('return `${disc(x, y, r)}M${n(x - reach)} ${n(y)}L${n(x)} ${n(y + thin)}L${n(x + reach)} ${n(y)}L${n(x)} ${n(y - thin)}zM${n(x - thin)} ${n(y)}L${n(x)} ${n(y + reach)}L${n(x + thin)} ${n(y)}L${n(x)} ${n(y - reach)}z`;')
     && part.includes('const thin = r * STARS.thin, n = (v: number): string => v.toFixed(2);')
     && part.includes("for (const star of STARS.glints) lit[star.hue] = (lit[star.hue] ?? '') + glint(star.at[0], star.at[1], star.r, star.reach);") && count(part, 'glint(') === 1
@@ -311,15 +326,16 @@ check(`the planet and the moon stand clear of the title and of the form, by ${SE
 // ---- where the planet rests, window by window (src/config/farsky.ts, seat)
 // How the planet stands in a window: whole, wholly out, or cut by the window's top, as Contact rests and at the
 // foot of the page, and how near the title and the form it comes. `foot`: the height of the site's foot in px.
-// fair: it has kept its column or stands past it, inside the right side of the window, no smaller than SEAT.least
-// and no larger than it is set, in its own shape, and has not come down beside the form.
+// fair: it has kept its column or stands past it, or as far left of it as keeps SEAT.side units from the right side
+// of the window, which it keeps in every window; it is no smaller than SEAT.least and no larger than it is set, in
+// its own shape, and has not come down beside the form.
 const stands = (w, h, foot, pace) => {
   const k = Math.min(w, WIDEST) / BOARD.w, over = h / k - CONTACT.h, far = foot / k, right = BOARD.w + (w - Math.min(w, WIDEST)) / 2 / k;
   const it = seat(planetAt, over, far, right, pace);
   const how = (top) => (it.y >= top + SEAT.edge - 1e-6 ? 'whole' : it.y + it.h <= top - SEAT.edge + 1e-6 ? 'out' : 'cut');
   const fall = (1 - pace) * far, at = (step) => [it.x, it.y + step * fall, it.x + it.w, it.y + it.h + step * fall];
   const room = (step) => Math.min(apart(at(step), title), apart(at(step), form));
-  const fair = it.x >= planetAt.at[0] - 1e-6 && it.x + it.w <= right - SEAT.edge + 1e-6 && it.w >= SEAT.least - 1e-6 && it.w <= planetAt.w + 1e-6
+  const fair = it.x >= Math.min(planetAt.at[0], right - SEAT.side - it.w) - 1e-6 && it.x + it.w <= right - SEAT.side + 1e-6 && it.w >= SEAT.least - 1e-6 && it.w <= planetAt.w + 1e-6
     && Math.abs(it.h * planetAt.w - it.w * planetAt.h) < 1e-6 && it.y + it.h + fall <= form[1] + 1e-6;
   return { ...it, box: at(0), rest: how(-over), end: how(-over + pace * far), room: room(0), way: Math.min(...STEPS.map(room)), head: it.y + over - SEAT.head, fair };
 };
@@ -332,34 +348,35 @@ if (planetAt && typeof seat === 'function') {
     if (it.rest === 'cut' || it.end === 'cut' || it.way < SEAT.way - 1e-6 || !it.fair) { cut.push(`${w} by ${h} with a foot of ${f} units at pace ${pace}: ${n1(it.w)} units wide, ${n1(it.x)} across, ${it.rest} as Contact rests, ${it.end} at the foot of the page, ${n1(it.way)} units from the words`); break; }
   }
 }
-check(`neither the top nor the right side of a window cuts the planet as Contact rests or at the foot of the page: in every window the board is drawn in it is whole or wholly out of sight at both, with or without reduced motion, never nearer the title or the form than ${SEAT.way} units, never beside the form, and never smaller than ${SEAT.least} units wide`,
-  Boolean(planetAt) && planetAt.follows === true && moonAt.follows === false && !cut.length && SEAT.least >= 85 && SEAT.least <= planetAt.w
+check(`neither the top nor the right side of a window cuts the planet as Contact rests or at the foot of the page: in every window the board is drawn in it is whole or wholly out of sight at both, with or without reduced motion, never nearer the title or the form than ${SEAT.way} units, never beside the form, never nearer the right side of the window than ${SEAT.side} units, and never smaller than ${SEAT.least} units wide`,
+  Boolean(planetAt) && planetAt.follows === true && moonAt.follows === false && !cut.length && SEAT.least >= 110 && SEAT.least <= planetAt.w && SEAT.side >= 34
     && part.includes('const it = seat(body, (innerHeight - at.height) / unit, foot / unit, (document.documentElement.clientWidth - at.left) / unit, calm ? 1 : body.pace);')
     && part.includes("for (const side of ['x', 'y', 'w', 'h'] as const) el.style.setProperty(`--${side}-${body.name}`, it[side].toFixed(2));")
     && part.includes("const told = (plate: Plate, side: 'x' | 'y' | 'w' | 'h', own: number) => (plate.follows ? `var(--${side}-${plate.name})` : own);")
     && part.includes("({ '--x': told(plate, 'x', plate.at[0]), '--y': told(plate, 'y', plate.at[1]), '--w': told(plate, 'w', plate.w), '--h': told(plate, 'h', plate.h) })")
     && part.includes("addEventListener('resize', place, { passive: true });")
     && part.includes('const foot = Math.max(0, document.documentElement.scrollHeight - scrollY - at.bottom);') && part.includes('}, [contact, near, calm]);'),
-  cut.join('; ') || 'FarSky.tsx places the planet by other words, or SEAT.least is under 85');
+  cut.join('; ') || 'FarSky.tsx places the planet by other words, SEAT.least is under 110 or SEAT.side under 34');
 // His three screens, and how tall the site's foot is on each (MEASURED on a built site, Dec 9). On each the planet
-// rests whole, clear of the band the head of the page stands on when it comes back, and is whole at the foot of
-// the page: as large as it is set on the tallest, and on the two shorter as large as its room at the foot of the
-// page allows, which is `wide` units or more. With reduced motion it goes with the page, so whole at the foot of
-// the page would be nearer the form as Contact rests: there it is whole or wholly out, as `calm` says.
+// rests whole, clear of the band the head of the page stands on when it comes back, `wide` units wide or more and
+// SEAT.side units or more from the right side of the window. On the tallest it is as large as it is set and whole
+// at the foot of the page. The two shorter have no room for one so large to be whole there, between the top of the
+// window, the title and the form: on them it is wholly out of the window by then, as `end` says, and as `calm` says
+// with reduced motion.
 const SCREENS = [
-  { w: 1728, h: 1117, foot: 280.11, wide: 94, calm: 'out' },
-  { w: 2560, h: 1440, foot: 335.94, wide: 106, calm: 'whole' },
-  { w: 3840, h: 2160, foot: 434.2, wide: planetAt?.w, calm: 'whole' },
+  { w: 1728, h: 1117, foot: 280.11, wide: 110, end: 'out', calm: 'out' },
+  { w: 2560, h: 1440, foot: 335.94, wide: 110, end: 'out', calm: 'out' },
+  { w: 3840, h: 2160, foot: 434.2, wide: planetAt?.w, end: 'whole', calm: 'whole' },
 ];
 const behind = (box) => glints.filter((g) => apart([g.at[0] - g.reach, g.at[1] - g.reach, g.at[0] + g.reach, g.at[1] + g.reach], box) === 0).length;
 const seen = SCREENS.map((screen) => {
   const it = stands(screen.w, screen.h, screen.foot, planetAt.pace), calm = stands(screen.w, screen.h, screen.foot, 1);
-  const ok = it.rest === 'whole' && it.end === 'whole' && it.fair && it.room >= SEAT.rest - 1e-6 && it.way >= SEAT.way - 1e-6 && it.head >= 0 && it.w >= screen.wide - 1e-6
+  const ok = it.rest === 'whole' && it.end === screen.end && it.fair && it.room >= SEAT.rest - 1e-6 && it.way >= SEAT.way - 1e-6 && it.head >= 0 && it.w >= screen.wide - 1e-6
     && calm.rest === 'whole' && calm.end === screen.calm && calm.fair && calm.room >= SEAT.rest - 1e-6 && calm.head >= 0 && !behind(it.box) && !behind(calm.box)
     && (screen.w !== 3840 || it.x === planetAt.at[0] && it.y === planetAt.at[1] && it.w === planetAt.w);
   return [ok, `${screen.w} by ${screen.h}: ${n1(it.w)} units wide, ${n1(it.x)} across and ${n1(it.y)} down, ${it.rest} as Contact rests and ${it.end} at the foot of the page, ${n1(it.room)} units from the words as Contact rests and ${n1(it.way)} at the nearest, ${n1(it.head)} under the head's band; with reduced motion ${n1(calm.w)} wide, ${n1(calm.x)} across and ${n1(calm.y)} down, ${calm.rest} and ${calm.end}, ${n1(calm.room)} from the words`];
 });
-check('on his three screens the planet rests whole, clear of the head\'s band and of the words, and is whole at the foot of the page: 94 units wide or more on the smallest, 106 or more on the middle one, as large as it is set on the largest; with reduced motion it rests whole and is whole or wholly out at the foot of the page; no glint stands behind it as Contact rests',
+check('on his three screens the planet rests whole, clear of the head\'s band and of the words and 34 units or more from the right side of the window: 110 units wide or more on the two smaller, where it is wholly out of the window at the foot of the page, and as large as it is set on the largest, where it is whole there; with reduced motion it rests whole and is whole or wholly out at the foot of the page; no glint stands behind it as Contact rests',
   seen.every(([ok]) => ok) && read('src/components/SiteNav.module.css').includes(`--h: max(var(--nav), calc(var(--k) * ${SEAT.head}));`), seen.map(([, said]) => said).join('; '));
 
 // ---- the pictures
