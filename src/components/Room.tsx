@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, ARRIVE, DIR, ENDS, FILES, FOOT, GRAIN, LAND, MOVED, PICTURE, REACH, SHEETS, WIDE, type Sheet } from '../config/room';
+import { AHEAD, ARRIVE, DIR, ENDS, FILES, FOOT, GRAIN, LAND, MOVED, PICTURE, REACH, SHEETS, VERSION, WIDE, type Sheet } from '../config/room';
 import { BOARD } from '../skills/plan';
 import { handheld, webgl } from '../world/device';
 import { loading } from '../world/loading';
@@ -43,8 +43,9 @@ const box = (name: Sheet): CSSProperties => {
 };
 // A sheet's picture, written into its box as markup: React hangs two listeners on every <img> it makes itself
 // (Hung.tsx says so), and nothing here waits on one of them. The browser takes it as an AVIF if it can and as a
-// WebP if not.
-const picture = (name: Sheet) => ({ __html: `<picture><source type="image/avif" srcset="${DIR}/${name}.avif"><img src="${DIR}/${name}.webp" alt="" width="${FILES[name].w}" height="${FILES[name].h}" decoding="async"></picture>` });
+// WebP if not, by an address that names the set the pictures are (VERSION in src/config/room.ts): a set that is
+// changed is asked for anew, whatever the browser has kept.
+const picture = (name: Sheet) => ({ __html: `<picture><source type="image/avif" srcset="${DIR}/${name}.avif?v=${VERSION}"><img src="${DIR}/${name}.webp?v=${VERSION}" alt="" width="${FILES[name].w}" height="${FILES[name].h}" decoding="async"></picture>` });
 const PICTURES = { abyss: picture('abyss'), far: picture('far'), near: picture('near'), land: picture('land') };
 // Where the grain lies: the box of the sheet that stands with the page, cut from its left edge to the stone's own
 // outline against the drop, in shares of that box.

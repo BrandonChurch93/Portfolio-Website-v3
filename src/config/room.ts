@@ -2,7 +2,7 @@ import { LAYERS, REACH as HUNG_REACH } from './hung';
 
 // The place Skills' desk stands in (src/components/Room.tsx): a floor of slabs with a kerb, a wall of rock at its
 // left that the stream comes down along, the ledge's own face falling away at the lower right, and across the drop
-// a far carved wall in the dark, picked out by a few torches, over a fall that a warm light comes up out of from
+// a far carved wall in the dark, picked out by its torches, over a fall that a warm light comes up out of from
 // far below. It is one picture of the place, cut into sheets by how far away each thing in it is, and laid behind
 // the desk's own picture. The desk, its things, the word on the floor and the stream are not in the sheets: they
 // are drawn where they always were, over them.
@@ -10,7 +10,7 @@ import { LAYERS, REACH as HUNG_REACH } from './hung';
 // the ledge the slowest, the far wall a little faster, and the floor, the kerb and the left wall with the page, as
 // the desk that stands on them does. The paces are the hung pieces' own (./hung.ts), so the rooms and the pieces
 // agree. The place is dark. Its own lights are the torches on the far wall and the light in the fall, and they
-// are in the picture as it is painted: dim, warm and still. Nothing here makes them, moves them or works them out,
+// are in the picture as it is painted: warm and still. Nothing here makes them, moves them or works them out,
 // and the stream stays the brightest thing in the window. Nothing here follows the pointer, and the room reads
 // nothing of the stream: the stage brings it out of the dark with the desk, and says when the stream's end lights
 // the slab it comes down onto (src/skills/stage.ts).
@@ -21,11 +21,11 @@ import { LAYERS, REACH as HUNG_REACH } from './hung';
 export const PICTURE = { w: 2752, h: 1536, x: 0.14, y: 3.587, unit: 0.531176 } as const;
 
 // The sheets, each in the picture's own pixels: where its top left corner lies from the picture's, and its size,
-// which is its file's. They reach past the picture where a window shows more than the picture has: the stone is
-// carried on at the left, as far as a window 3840 px wide shows it, and at the right the lit rock goes on a way and
-// dies into the dark by itself. pace: how fast it goes by against the page (1 is the page's own pace).
-//   abyss  the fall under the ledge: the dark behind the kerb, the cliff under the far wall's lip with its one
-//          torch, and the light that comes up from below. It is whole behind the two sheets before it, by more
+// which is its file's. They reach past the picture where a window shows more than the picture has: the wall goes
+// on into the dark at the left, as far as a window 3840 px wide shows it, and at the right the lit rock goes on a
+// way and dies into the dark by itself. pace: how fast it goes by against the page (1 is the page's own pace).
+//   abyss  the fall under the ledge: the dark behind the kerb, the cliff under the far wall's lip with its four
+//          torches, and the light that comes up from below. It is whole behind the two sheets before it, by more
 //          than they ever slide over it, and its own four ends are the ground's colour.
 //   far    the far wall above its lip, with its torches, and the dark column at its right.
 //   near   the left wall, the floor, the kerb and the ledge's own face. It stands with the page and is not moved.
@@ -49,6 +49,12 @@ export const FILES: Record<Sheet, { w: number; h: number }> = {
 };
 // Each is an AVIF with a WebP beside it for a browser that takes none.
 export const DIR = '/media/room';
+// The name of the set the pictures are, made from the eight files' own bytes, which each of them is asked for by
+// (scripts/check-room.mjs works it out, and says it when this is not it). A browser keeps a picture for an hour and
+// may show the copy it kept for a week more, while it fetches a fresh one behind (next.config.ts). Were the
+// pictures changed under the addresses they had, a visitor who came back could be shown some sheets of the room
+// as it was and some as it is, once. By a new name every sheet is asked for anew, and all of them together.
+export const VERSION = 'f4236ceda9';
 
 // The room's four ends. The picture is not dark at its sides, and a carved place does not stop at a line: so the
 // room goes into the page's ground at each end over a long way, evenly. The ends are no picture. They are the
@@ -111,11 +117,13 @@ export const LAND = { y: 626, ahead: 110, ease: 420 } as const;
 // far wall or in the fall.
 export const GRAIN = {
   outline: [
-    [1189, -360], [1189, 3], [1203, 64], [1187, 107], [1187, 137], [1216, 312], [1216, 363], [1207, 395],
-    [1234, 478], [1225, 619], [1247, 713], [1260, 719], [1379, 693], [1396, 702], [1411, 694], [1425, 697],
-    [1517, 664], [1652, 643], [1852, 592], [1884, 624], [2027, 722], [2061, 758], [2064, 775], [2154, 821],
-    [2266, 904], [2275, 922], [2306, 934], [2428, 1024], [2467, 1063], [2480, 1121], [2526, 1158], [2536, 1299],
-    [2519, 1342], [2480, 1395], [2465, 1449], [2471, 1463], [2451, 1525], [2451, 1634],
+    [1195, -360], [1195, -235], [1214, -183], [1196, -147], [1198, -115], [1183, -79], [1189, 75], [1174, 111],
+    [1176, 143], [1158, 178], [1177, 239], [1172, 342], [1162, 387], [1166, 418], [1179, 443], [1187, 509],
+    [1169, 567], [1167, 632], [1205, 644], [1309, 604], [1439, 578], [1482, 580], [1521, 560], [1679, 534],
+    [1711, 555], [1762, 539], [1868, 609], [1893, 641], [1947, 663], [2028, 724], [2072, 781], [2144, 815],
+    [2268, 909], [2283, 935], [2304, 936], [2349, 966], [2469, 1072], [2479, 1096], [2482, 1142], [2536, 1178],
+    [2535, 1219], [2552, 1238], [2543, 1266], [2525, 1288], [2533, 1325], [2506, 1359], [2509, 1399], [2475, 1485],
+    [2475, 1634],
   ],
 } as const;
 
