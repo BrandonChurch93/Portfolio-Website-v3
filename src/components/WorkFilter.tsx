@@ -1,8 +1,8 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
 import { clock } from '../world/clock';
-import { FILTER, coursesOf, leanOf, loopOf, numberOf, slideOf, swipeOf, type FilterPage, type Span } from './filter';
+import { FILTER, WHEEL, coursesOf, leanOf, loopOf, numberOf, restOf, slideOf, swipeOf, wheelOf, type FilterPage, type Run, type Span } from './filter';
 import styles from './WorkFilter.module.css';
 
 // The Rail's slide is known by this name among a key's motions, so a new turn stops it and nothing else.
@@ -51,10 +51,10 @@ const adrift = (key: Element): number => parseFloat(getComputedStyle(key).transl
 // says how many there are and which is lit. Both are for the eye and the finger alone: every category is a key
 // in the group, and a reader's or a keyboard's way is through the keys. A key the keyboard's focus comes to is
 // brought to the middle while the focus is on it, so it is never out of sight.
-// A turn the visitor made slides: a press on a name or an arrow, a finger drawn along the row (swipeOf), the
-// keyboard's focus. Each key is moved from where it was drawn to where it stands (slideOf), by translate alone,
-// which the sheet leaves free. A category the page itself put back stands at once, and so does every turn for a
-// visitor who asked for less motion.
+// A turn the visitor made slides: a press on a name or an arrow, a finger drawn along the row (swipeOf), a wheel
+// turned sideways over it (wheelOf), the keyboard's focus. Each key is moved from where it was drawn to where it
+// stands (slideOf), by translate alone, which the sheet leaves free. A category the page itself put back stands
+// at once, and so does every turn for a visitor who asked for less motion.
 export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: {
   page: FilterPage;
   list: readonly { id: string; name: string; count?: number }[];
@@ -84,6 +84,10 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
   const drawn = useRef<{ id: number; x: number; y: number } | null>(null);
   // It turned the row: the press that ends it picks nothing.
   const swiped = useRef(false);
+  // A wheel turned sideways over the Rail: the run of its steps so far (wheelOf).
+  const wheeled = useRef<Run | null>(null);
+  // What an arrow's press does as it now stands (step), for the wheel's listener, which is set once.
+  const turn = useRef<(by: number) => void>(() => {});
 
   useLayoutEffect(() => {
     const el = row.current;
@@ -145,6 +149,45 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
     reach?.(to);
     pick(to);
   };
+  useLayoutEffect(() => { turn.current = step; });
+  // A wheel turned sideways over the Rail turns it one name for each push (wheelOf), through what an arrow goes
+  // through: two fingers on a touchpad, a mouse's wheel tilted. React hands a wheel's step over as one the page
+  // may not take from the browser, so the box listens for itself. A step the Rail takes moves nothing else, and
+  // the browser does not go back or on a page by it. The wheel is left alone where the row does not turn, with
+  // Control or Command held (the browser's zoom, and two fingers' pinch), and for a step the browser is already
+  // moving the page by. So is every step further up or down than sideways: that is the page's own.
+  useEffect(() => {
+    const el = row.current?.parentElement;
+    if (!el) return;
+    let wait = 0, due = 0, waited = 0;
+    // The run is over when no step has come for WHEEL.rest ms with the page free. The wait is taken WHEEL.tick ms
+    // at a time: a part of it that ends late was a busy page's, which may be holding steps it has not yet been
+    // handed, and the wait begins again (restOf).
+    const over = () => {
+      const now = performance.now();
+      const rest = restOf(waited, now - due);
+      waited = rest.waited;
+      if (!rest.over) { due = now + WHEEL.tick; wait = window.setTimeout(over, WHEEL.tick); return; }
+      wait = 0;
+      wheeled.current = null;
+    };
+    const wheel = (roll: WheelEvent) => {
+      if (!stood.current || roll.ctrlKey || roll.metaKey || !roll.cancelable) return;
+      // A wheel may count in lines or in pages, and not in px.
+      const unit = roll.deltaMode === 1 ? 16 : roll.deltaMode === 2 ? el.clientWidth : 1;
+      const { by, ours, run } = wheelOf(wheeled.current, roll.deltaX * unit, roll.deltaY * unit, roll.timeStamp);
+      if (!ours) return;
+      roll.preventDefault();
+      wheeled.current = run;
+      window.clearTimeout(wait);
+      waited = 0;
+      due = performance.now() + WHEEL.tick;
+      wait = window.setTimeout(over, WHEEL.tick);
+      if (by) turn.current(by);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { el.removeEventListener('wheel', wheel); window.clearTimeout(wait); };
+  }, []);
   // A finger drawn along the Rail turns it one name, once (swipeOf). Where the row does not turn it is no swipe.
   const down = (press: PointerEvent) => {
     swiped.current = false;

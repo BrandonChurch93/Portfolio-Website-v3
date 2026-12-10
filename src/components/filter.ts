@@ -7,7 +7,8 @@
 // go by how many there are. One thing is counted from the names, whatever they are: how many letters stand each
 // side of the Rail's middle name (leanOf), so the sheet can stand that name in the middle before the page's
 // script has run. How the Rail's row slides, and what a finger drawn along it does, are worked out here too
-// (slideOf, swipeOf), from where the names' boxes stand and how far the finger went.
+// (slideOf, swipeOf), from where the names' boxes stand and how far the finger went. A wheel turned sideways over
+// the Rail turns it too, and how its steps are read is here as well (wheelOf).
 // Nothing here reads the page or the browser, so a check can hold it (scripts/check-filter.mjs).
 
 export const FILTER = {
@@ -66,6 +67,80 @@ export function leanOf(letters: readonly number[], mid: number): { lean: number;
 export function swipeOf(across: number, down: number): -1 | 0 | 1 {
   if (Math.abs(across) < FILTER.swipe || Math.abs(across) <= Math.abs(down)) return 0;
   return across < 0 ? 1 : -1;
+}
+
+// A wheel turned sideways over the Rail turns the row as a finger drawn along it does: two fingers on a touchpad,
+// a mouse's wheel tilted, or turned with Shift held. What would bring on what stands to the right brings the name
+// after the lit one. A touchpad goes on sending steps for a second or so after the fingers have left it, each
+// slower than the last, so the steps are read as pushes, and one push turns the row by one name:
+//   a run of steps is over when none has come for WHEEL.rest ms with the page free to be handed one, and the
+//   next step begins a new run. A page that was busy may be holding steps it has not yet been handed, so the
+//   wait is taken WHEEL.tick ms at a time, and it begins again at a part that ends WHEEL.late ms late or more
+//   (restOf; the wait itself is the filter's own, ./WorkFilter.tsx);
+//   a run turns the row when it has gone FILTER.swipe px one way, as a finger does;
+//   after that the same run turns it again only at a new push: WHEEL.hold ms on or later, once the wheel has
+//   slowed to WHEEL.fall of its fastest or under and then goes WHEEL.rise times as fast as its slowest, for
+//   FILTER.swipe px more. What it does sooner than that is all one push. Or it turns the row again when it has
+//   come FILTER.swipe px back the other way.
+// How fast it goes is px a ms from one step to the next, and two steps running have to agree: one slow step is
+// no slowing, and one fast step is no push.
+export const WHEEL = { rest: 200, tick: 50, late: 25, hold: 300, fall: 0.5, rise: 2 } as const;
+
+// The wait for a run's end, one part of it over. waited: the ms of it so far with the page free. late: how many
+// ms after it was due this part ended. A part that ends WHEEL.late ms late or more was a busy page's: steps may
+// have been kept from it all that while, and the wait begins again. Says the ms waited now, and whether the run
+// is over. A run that is not ended costs little: its next push is read as a new push all the same (wheelOf).
+export function restOf(waited: number, late: number): { waited: number; over: boolean } {
+  const now = late >= WHEEL.late ? 0 : waited + WHEEL.tick;
+  return { waited: now, over: now >= WHEEL.rest };
+}
+
+// A run of the wheel's steps over the Rail, as wheelOf left it.
+export interface Run {
+  // When its last step was made, in ms, and how fast that step went, in px a ms.
+  at: number;
+  pace: number;
+  // Which way the run last turned the row (0: it has not yet), and when.
+  way: -1 | 0 | 1;
+  turned: number;
+  // How far the push now being read has gone, in px.
+  sum: number;
+  // Since it turned the row: the fastest it has gone, and the slowest it has gone since it went that fast.
+  peak: number;
+  least: number;
+}
+
+// One step of the wheel over the Rail. run: the run so far, or null where this step begins one. across, down: how
+// far the step would move a page, in px. at: when the step was made, in ms. A page that was busy is handed the
+// steps it kept waiting late, and some of them added up into one: such a step went no faster than its px over
+// the ms since the step before it was made, which is how it is read.
+// Says which way the lit name steps (by), or 0; whether the step is the Rail's to take from the browser (ours);
+// and the run to hand back with the next step. A step further up or down than sideways is the page's own: it is
+// not ours and the run is as it was.
+export function wheelOf(run: Run | null, across: number, down: number, at: number): { by: -1 | 0 | 1; ours: boolean; run: Run | null } {
+  if (Math.abs(across) <= Math.abs(down)) return { by: 0, ours: false, run };
+  const dir = across > 0 ? 1 : -1;
+  // A run's first step has no step before it to be timed from: it is taken to have come a frame after one.
+  const pace = Math.abs(across) / (run ? Math.max(at - run.at, 4) : 16);
+  // Two steps running: how fast both went at the least, and how fast either went at the most.
+  const both = run ? Math.min(pace, run.pace) : pace, either = run ? Math.max(pace, run.pace) : pace;
+  let way = run ? run.way : 0, turned = run ? run.turned : at, sum = run ? run.sum : 0;
+  let peak = run ? run.peak : 0, least = run ? run.least : pace;
+  // Before the run has turned the row every step is read, and after it every step back the other way. A step on
+  // the way it turned is read only as part of a new push.
+  let read = true;
+  if (way === dir) {
+    least = Math.min(least, either);
+    const pushed = least <= WHEEL.fall * peak && both >= WHEEL.rise * least;
+    read = pushed && at - turned >= WHEEL.hold;
+    // A push that comes before the hold is over is the same push still. So is the wheel going faster than it has
+    // yet gone. Its slowest is counted from there.
+    if (!read && (pushed || both > peak)) { peak = Math.max(peak, both); least = either; }
+  }
+  sum = read ? (sum * dir > 0 ? sum + across : across) : 0;
+  let by: -1 | 0 | 1 = 0;
+  if (Math.abs(sum) >= FILTER.swipe) { by = dir; way = dir; turned = at; sum = 0; peak = both; least = either; }
+  return { by, ours: true, run: { at, pace, way, turned, sum, peak, least } };
 }
 
 // Where a name's box stands in the Rail's row: its two edges, in px from the row's left edge.
