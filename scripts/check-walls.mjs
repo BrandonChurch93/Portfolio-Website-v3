@@ -24,6 +24,11 @@
 //   stream's end (the lower 38 hundredths of the quarry's picture);
 //   the pier ends on a line: its last rows are not clear, or how solid it is changes by more than a twelfth
 //   from one row to the next down its foot;
+//   the pier's two pairs of pictures (src/config/front.ts: the plain pair, and the front pair that stands before
+//   the ruins): the page names a picture of the pier by anything but the one pair FRONT picks, so that a window
+//   could be sent both; or a file of the front pair is not the plain file of its own cut and kind under the tone
+//   (scripts/piers.mjs), or is toned over the pier's top course, or is heavier than the plain file it is made of;
+//   or the tone lies whole on a pixel that is partly clear, so that a torch behind the pier's foot is dimmed;
 //   anything of it shows in a window under 1100 px wide, or on a page with no 3D;
 //   a picture of it is asked for before the visitor has scrolled an uncovered page and Work is near; or a window
 //   is sent more than 200,000 bytes for the cut a window under 1440 px wide at scale 1 takes, or more than
@@ -81,26 +86,29 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { light, toned } from './piers.mjs';
 
-// walls.ts and hung.ts are TypeScript, and not every Node the site builds on runs TypeScript as it stands. So the
+// walls.ts, hung.ts and front.ts are TypeScript, and not every Node the site builds on runs TypeScript as it stands. So the
 // repository's own TypeScript first writes them out as plain scripts, into a folder of the machine's own that is
 // taken away again, and the check reads those (as scripts/check-hung.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-walls-'));
-let W, hung;
+let W, hung, front;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  const sources = ['src/config/walls.ts', 'src/config/hung.ts'].map((file) => path.join(root, file));
+  const sources = ['src/config/walls.ts', 'src/config/hung.ts', 'src/config/front.ts'].map((file) => path.join(root, file));
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, ...sources], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(plain, 'check.cjs'));
   W = need('./walls.js');
   hung = need('./hung.js');
+  front = need('./front.js');
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
 const { STONE, PICTURE, WORD, QUARRY, OWN, INNER, PACE, REACH, SIGHT, CLOSE, PIER, ENDS, TURN, seenIn, BOARD, DIR, CUTS, LIGHT, STRIKE, AHEAD, ARRIVE } = W;
 const { LAYERS, WIDE } = hung;
+const { FRONT, PAIRS, PAIR, TONE } = front;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -532,22 +540,33 @@ check(`the stylesheet has every piece where that puts it: a piece marked data-ri
 // the steps the quarry's own ends are eased by. It hangs on the second row of the cards' own grid, so the page
 // lays it where the cards are and no script follows them; it lies where the quarry lies, over it (it comes after
 // the quarry in the page) and under the stream's drawing; and it is there only once the quarry has arrived.
+// It is ONE sheet down its height: the ground's colour eased in from its outer side, cut to its height by one
+// mask that has the same steps at each end. Three sheets stood there, one over the gap, one beside it and one
+// under it, and where two of them met on a part of a pixel a row of the stone was left unshaded: a faint level
+// line at the second row's top. So the sheet is laid by no background-size and no background-position.
 const SHADE = ":global([data-hung='walls'][data-arrived]) ~ .page .row + .row", EMPTY = ":has(> .layer[data-current='true']:empty)", ALONE = ":has(> .layer[data-current='true'] > :only-child)";
 const eased = ENDS.ease.map((much, i) => `${much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`} ${Number(((i * 100) / (ENDS.ease.length - 1)).toFixed(2))}%`).join(', ');
+const shadeSeen = (much) => (much >= 1 ? '#000' : much <= 0 ? 'transparent' : `rgb(0 0 0 / ${Number((much * 100).toFixed(1))}%)`);
+const shadeLast = ENDS.ease.length - 1, shadeShare = (i) => Number((i / shadeLast).toFixed(4));
+const shadeTall = [
+  ...ENDS.ease.map((_, i) => `${shadeSeen(ENDS.ease[shadeLast - i])} ${i === 0 ? '0' : i === shadeLast ? 'var(--past)' : `calc(var(--past) * ${shadeShare(i)})`}`),
+  ...ENDS.ease.map((much, i) => `${shadeSeen(much)} ${i === 0 ? 'calc(100% - var(--past))' : i === shadeLast ? '100%' : `calc(100% - var(--past) * ${shadeShare(shadeLast - i)})`}`),
+].join(', ');
 const ruledWork = (selectors, lines, indent = '') => new RegExp(`\\n${indent}${[].concat(selectors).map(esc).join(',\\s*')} \\{\\s*${lines.map(esc).join('\\s*')}\\s*\\}`).test(work);
 const shadeAt = work.indexOf(`\n  ${SHADE}::before,`), boardAt = work.lastIndexOf('@media', shadeAt);
-check(`in a gap between two rows of cards the stone's last ${ENDS.gap} units are eased into the ground, from ${ENDS.past} units over the gap to ${ENDS.past} under it, by the quarry's own ${ENDS.ease.length} steps: the shade hangs on the second row of the cards' own grid, a pixel short of the cards as the quarry's box is, at the quarry's own level and only once the quarry has arrived; and down a second row with no card at a side it runs the row's whole height`,
+check(`in a gap between two rows of cards the stone's last ${ENDS.gap} units are eased into the ground, from ${ENDS.past} units over the gap to ${ENDS.past} under it, by the quarry's own ${ENDS.ease.length} steps: the shade hangs on the second row of the cards' own grid, a pixel short of the cards as the quarry's box is, at the quarry's own level and only once the quarry has arrived; it is one sheet, cut to its height by one mask with the same steps at each end, so no two sheets meet on a part of a pixel and leave a row of the stone unshaded; and down a second row with no card at a side it runs the row's whole height`,
   ENDS.gap > 0 && ENDS.past > 0 && ENDS.gap <= ENDS.foot
-    && ruledWork([`${SHADE}::before`, `${SHADE}::after`], [`--rows: ${said(laidBy('.grid'), 'gap')};`, `--reach: calc(var(--stone) * ${ENDS.gap} / ${STONE});`, `--past: calc(var(--stone) * ${ENDS.past} / ${STONE});`, `--end: ${eased};`,
-      "content: '';", 'position: absolute;', 'z-index: 2;', 'top: calc(-1 * (var(--rows) + var(--past)));', 'width: var(--reach);', 'height: calc(var(--rows) + 2 * var(--past));', 'pointer-events: none;', 'background-repeat: no-repeat;',
-      'background-position: 0 0, 0 var(--past), 0 100%;', 'background-size: 100% var(--past), 100% var(--rows), 100% var(--past);'], '  ')
-    && ruledWork(`${SHADE}::before`, ['right: calc(100% + 1px);', 'background-image: radial-gradient(ellipse var(--reach) var(--past) at 100% 100%, var(--end)), linear-gradient(to left, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 100% 0%, var(--end));'], '  ')
-    && ruledWork(`${SHADE}::after`, ['left: calc(100% + 1px);', 'background-image: radial-gradient(ellipse var(--reach) var(--past) at 0% 100%, var(--end)), linear-gradient(to right, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 0% 0%, var(--end));'], '  ')
-    && ruledWork([`${SHADE}${EMPTY}::before`, `${SHADE}${EMPTY}::after`, `${SHADE}${ALONE}::after`], ['height: calc(100% + var(--rows) + 2 * var(--past));', 'background-size: 100% var(--past), 100% calc(100% - 2 * var(--past)), 100% var(--past);'], '  ')
+    && ruledWork([`${SHADE}::before`, `${SHADE}::after`], [`--rows: ${said(laidBy('.grid'), 'gap')};`, `--reach: calc(var(--stone) * ${ENDS.gap} / ${STONE});`, `--past: calc(var(--stone) * ${ENDS.past} / ${STONE});`, `--end: ${eased};`, `--tall: ${shadeTall};`,
+      "content: '';", 'position: absolute;', 'z-index: 2;', 'top: calc(-1 * (var(--rows) + var(--past)));', 'width: var(--reach);', 'height: calc(var(--rows) + 2 * var(--past));', 'pointer-events: none;',
+      '-webkit-mask-image: linear-gradient(to bottom, var(--tall));', 'mask-image: linear-gradient(to bottom, var(--tall));'], '  ')
+    && ruledWork(`${SHADE}::before`, ['right: calc(100% + 1px);', 'background-image: linear-gradient(to left, var(--end));'], '  ')
+    && ruledWork(`${SHADE}::after`, ['left: calc(100% + 1px);', 'background-image: linear-gradient(to right, var(--end));'], '  ')
+    && ruledWork([`${SHADE}${EMPTY}::before`, `${SHADE}${EMPTY}::after`, `${SHADE}${ALONE}::after`], ['height: calc(100% + var(--rows) + 2 * var(--past));'], '  ')
+    && count(work.slice(shadeAt, work.indexOf('\n}\n', shadeAt)), 'background-size') === 0 && count(work.slice(shadeAt, work.indexOf('\n}\n', shadeAt)), 'background-position') === 0
     && shadeAt > 0 && /^@media \(min-width: 1100px\) \{/.test(work.slice(boardAt)) && count(work, "[data-hung='walls']") === 7 && count(work, 'z-index') === 1
     && /\n\.row \{\s*position: relative;\s*\}/.test(work) && said(laidBy('.grid'), 'gap') !== '' && says('under(cards[side] - 1)')
     && /className=\{styles\.walls\} data-hung="walls" data-arrived=\{arrived \? '' : undefined\}/.test(built),
-  `the shade's numbers are not the plan's (${ENDS.gap} units, ${ENDS.past} past, the steps ${ENDS.ease.join(' ')}), or it hangs elsewhere`);
+  `the shade's numbers are not the plan's (${ENDS.gap} units, ${ENDS.past} past, the steps ${ENDS.ease.join(' ')}), or it hangs elsewhere, or it is more than one sheet`);
 check('nothing stands at Work\'s sides that is not the quarry\'s stone: no loose block is built or named, and every hung piece that hangs from Work\'s top rests over the quarry\'s upper end (scripts/check-hung.mjs holds its pass)',
   !('BLOCKS' in W) && !/block/i.test(part.replace(/view\(block|animation-timeline/g, '')) && !/\.block\b/.test(rules) && WIDE.every((p) => p.at !== 'work' || p.y < highest) && !/LAYERS|config\/hung/.test(part),
   `a block is still named in Walls.tsx or its sheet, or ${WIDE.filter((p) => p.at === 'work' && p.y >= highest).map((p) => p.id).join(' ') || 'no piece'} rests under the quarry's upper end`);
@@ -585,18 +604,21 @@ const sizeOf = (file) => {
   const b = readFileSync(file), avif = file.endsWith('.avif'), at = b.indexOf(avif ? 'ispe' : 'VP8X');
   return at < 0 ? [0, 0] : avif ? [b.readUInt32BE(at + 8), b.readUInt32BE(at + 12)] : [1 + b.readUIntLE(at + 12, 3), 1 + b.readUIntLE(at + 15, 3)];
 };
-// At each side the quarry and its lit copy; the pier and its lit copy, which serve both sides.
+// At each side the quarry and its lit copy; the pier and its lit copy, which serve both sides. The pier has two
+// pairs of them (src/config/front.ts): the plain pair, and the front pair, which is the plain one toned. Both
+// pairs are in public, and a window is sent one of them.
 // Each in two cuts: `full` at the cut's own pixels and `slim` at 5/8 of them.
 const SLIM = 0.625;
 const QUARRIES = SIDES.flatMap((side) => [`quarry-${side}`, `quarry-${side}-lit`]);
-const PICS = [...QUARRIES.map((name) => ({ name, w: QUARRY.wide, h: QUARRY.tall })), ...['pier', 'pier-lit'].map((name) => ({ name, w: PIER.wide, h: PIER.tall }))];
+const PIER_NAMES = [PAIRS.plain, PAIRS.front].flatMap((pair) => [pair.dim, pair.lit]);
+const PICS = [...QUARRIES.map((name) => ({ name, w: QUARRY.wide, h: QUARRY.tall })), ...PIER_NAMES.map((name) => ({ name, w: PIER.wide, h: PIER.tall }))];
 const KINDS = ['avif', 'webp'], NAMES = CUTS.map((c) => c.name);
 const pixels = (cut, p) => (cut === 'full' ? [p.w, p.h] : [Math.round(p.w * SLIM), Math.round(p.h * SLIM)]);
 const file = (p, cut, kind) => path.join(root, 'public', DIR, `${p.name}-${cut}.${kind}`);
 const wanted = NAMES.flatMap((cut) => PICS.flatMap((p) => KINDS.map((kind) => `${p.name}-${cut}.${kind}`)));
 const there = existsSync(path.join(root, 'public', DIR)) ? readdirSync(path.join(root, 'public', DIR)) : [];
 const all = wanted.every((name) => there.includes(name));
-check(`every cut of every picture is in public as an AVIF with a WebP beside it, and nothing else is there: ${PICS.length} pictures in ${NAMES.length} cuts`, all && there.length === wanted.length && NAMES.join() === 'full,slim' && PICS.length === 6 && wanted.length === 24,
+check(`every cut of every picture is in public as an AVIF with a WebP beside it, and nothing else is there: ${PICS.length} pictures in ${NAMES.length} cuts`, all && there.length === wanted.length && NAMES.join() === 'full,slim' && PICS.length === 8 && new Set(PICS.map((p) => p.name)).size === 8 && wanted.length === 32,
   `missing: ${wanted.filter((name) => !there.includes(name)).join(' ') || 'none'}; not named: ${there.filter((name) => !wanted.includes(name)).join(' ') || 'none'}`);
 const sized = !all ? ['a picture is missing'] : NAMES.flatMap((cut) => PICS.flatMap((p) => KINDS.flatMap((kind) => {
   const [w, h] = sizeOf(file(p, cut, kind)), [cw, ch] = pixels(cut, p);
@@ -606,16 +628,21 @@ check('each picture has its cut\'s own pixels, and the page gives each its place
   !sized.length && PICS.every((p) => p.w % 8 === 0 && p.h % 8 === 0)
     && says("const QUARRIES = { left: picture('quarry-left', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right', QUARRY.wide, QUARRY.tall, QUARRY.unit) };")
     && says("const LIT = { left: picture('quarry-left-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit) };")
-    && says("const PIERS = { dim: picture('pier', PIER.wide, PIER.tall, PICTURE.unit), lit: picture('pier-lit', PIER.wide, PIER.tall, PICTURE.unit) };")
+    && says("const PIERS = { dim: picture(PAIR.dim, PIER.wide, PIER.tall, PICTURE.unit), lit: picture(PAIR.lit, PIER.wide, PIER.tall, PICTURE.unit) };")
     && says('width="${Math.round(across * unit)}" height="${Math.round(down * unit)}"'),
   sized.join(', ') || 'a size is not a whole number of units, or the page names a picture another way');
-// What a window is sent for the quarry: all the pictures of one cut, as one kind. A window under 1440 px wide at
-// scale 1 takes the slim cut; a wider window or a dense screen the full one. Both only after the first scroll.
+// What a window is sent for the quarry: the quarry's four pictures and one pair of the pier's, in one cut, as
+// one kind. A window under 1440 px wide at scale 1 takes the slim cut; a wider window or a dense screen the full
+// one. Both only after the first scroll. Held for the pair FRONT picks and for the other pair alike, so FRONT
+// can be turned either way and no window is sent more than it may be.
 const CAPS = { slim: 200000, full: 300000 };
-const weight = (cut, kind) => PICS.reduce((sum, p) => sum + statSync(file(p, cut, kind)).size, 0);
-const heavy = !all ? ['a picture is missing'] : NAMES.flatMap((cut) => KINDS.flatMap((kind) => (weight(cut, kind) <= CAPS[cut] ? [] : [`${cut} ${kind} ${weight(cut, kind)} B`])));
-const sent = !all ? 'a picture is missing' : [...NAMES].reverse().map((cut) => `${cut} ${KINDS.map((kind) => `${weight(cut, kind)} B as ${kind.toUpperCase()}`).join(' and ')}`).join('; ');
-check(`a window is sent no more than ${CAPS.slim.toLocaleString('en-US')} bytes for the slim cut and no more than ${CAPS.full.toLocaleString('en-US')} for the full one, as either kind: all ${PICS.length} pictures, both sides (${sent})`, !heavy.length, heavy.join(', '));
+const WAYS = [['the front pair', PAIRS.front], ['the plain pair', PAIRS.plain]];
+const sentOf = (pair) => PICS.filter((p) => !PIER_NAMES.includes(p.name) || p.name === pair.dim || p.name === pair.lit);
+const weight = (cut, kind, pair) => sentOf(pair).reduce((sum, p) => sum + statSync(file(p, cut, kind)).size, 0);
+const heavy = !all ? ['a picture is missing'] : WAYS.flatMap(([way, pair]) => NAMES.flatMap((cut) => KINDS.flatMap((kind) => (weight(cut, kind, pair) <= CAPS[cut] ? [] : [`with ${way} ${cut} ${kind} ${weight(cut, kind, pair)} B`]))));
+const sent = (pair) => (!all ? 'a picture is missing' : [...NAMES].reverse().map((cut) => `${cut} ${KINDS.map((kind) => `${weight(cut, kind, pair)} B as ${kind.toUpperCase()}`).join(' and ')}`).join('; '));
+check(`a window is sent no more than ${CAPS.slim.toLocaleString('en-US')} bytes for the slim cut and no more than ${CAPS.full.toLocaleString('en-US')} for the full one, as either kind: ${sentOf(PAIR).length} pictures, the quarry's four on both sides and one pair of the pier's. With ${WAYS.map(([way, pair]) => `${way}${pair === PAIR ? ', which is the one the page names' : ''}: ${sent(pair)}`).join('. With ')}`,
+  !heavy.length && WAYS.every(([, pair]) => sentOf(pair).length === 6), heavy.join(', ') || 'a window is not sent six pictures');
 // Which cut a window takes: the first whose rule holds, as the browser reads the <source> lines. The slim cut
 // has 5/8 of the full cut's pixels. The quarry lays a pixel of its full cut at 3/4 of a unit, and so a slim one
 // at 1.2 units; the pier lays a full pixel at 5/8 of a unit and a slim one at 1. The slim cut has the pixels for
@@ -741,16 +768,70 @@ check(`the stone ends by its own outline at a quarry's inner side and at its upp
 // The pier's foot. A pier that ends in a straight cut stands on nothing: its last part thins away into the
 // ground's dark. How solid a row is, over the middle half of the pier's width: the last rows are clear, the row
 // at two thirds of its height is solid, and from one row to the next it changes by no more than a twelfth.
-const feet = !seen ? [] : Object.keys(pics).filter((name) => name.startsWith('pier-')).map((name) => {
+const feet = !seen ? [] : Object.keys(pics).filter((name) => PIER_NAMES.includes(pics[name].pic)).map((name) => {
   const { data, w, h } = pics[name], a = Math.floor(w / 4), b = Math.ceil((3 * w) / 4);
   const solid = (y) => { let sum = 0; for (let x = a; x < b; x++) sum += data[(y * w + x) * 4 + 3]; return sum / (b - a) / 255; };
   let step = 0;
   for (let y = Math.floor((2 * h) / 3); y < h - 1; y++) step = Math.max(step, Math.abs(solid(y + 1) - solid(y)));
   return { name, last: Math.max(solid(h - 1), solid(h - 2), solid(h - 3)), body: solid(Math.floor((2 * h) / 3)), step };
 });
-check(`the pier ends on no line: in every cut, dim and lit, as AVIF and as WebP, its last rows are clear, it is solid at two thirds of its height, and from there down no row is more than a twelfth more or less solid than the row over it (the largest step: ${Math.max(0, ...feet.map((f) => f.step)).toFixed(3)})`,
-  feet.length === 8 && feet.every((f) => f.last < 0.01 && f.body > 0.98 && f.step <= 1 / 12),
+check(`the pier ends on no line: in every cut, dim and lit, of the plain pair and of the front pair, as AVIF and as WebP, its last rows are clear, it is solid at two thirds of its height, and from there down no row is more than a twelfth more or less solid than the row over it (the largest step: ${Math.max(0, ...feet.map((f) => f.step)).toFixed(3)})`,
+  feet.length === 16 && feet.every((f) => f.last < 0.01 && f.body > 0.98 && f.step <= 1 / 12),
   feet.filter((f) => !(f.last < 0.01 && f.body > 0.98 && f.step <= 1 / 12)).map((f) => `${f.name}: its last rows are ${f.last.toFixed(2)} solid, it is ${f.body.toFixed(2)} solid at two thirds, its largest step is ${f.step.toFixed(3)}`).join('; ') || 'a picture is missing');
+
+// The pier's two pairs. The front pair is the plain pair toned (TONE in src/config/front.ts; scripts/piers.mjs
+// makes it), and a window is sent one pair and never both: the page names a picture of the pier by PAIR alone,
+// which is the front pair while FRONT is over 0 and the plain pair at 0. With FRONT at 0 nothing of the plain
+// pair has changed: its eight files are the ones every rule above reads.
+const frontPlan = read('src/config/front.ts').replace(/^\s*\/\/.*$/gm, '');
+check(`a window is sent one pair of the pier's two pictures and never the other: the page names a picture of the pier by PAIR alone, which is the front pair while FRONT is over 0 and the plain pair at 0 (FRONT is ${FRONT}: ${PAIR.dim} and ${PAIR.lit}); no name is in both pairs; and the plan of it reads nothing`,
+  FRONT >= 0 && PAIR === (FRONT > 0 ? PAIRS.front : PAIRS.plain) && new Set(PIER_NAMES).size === 4 && PIER_NAMES.every((name) => /^pier(-[a-z]+)*$/.test(name))
+    && frontPlan.includes('export const PAIR = FRONT > 0 ? PAIRS.front : PAIRS.plain;') && !/^import /m.test(frontPlan)
+    && says("import { PAIR } from '../config/front';") && count(part, 'PAIR') === 3 && count(part, 'picture(') === 6 && !/['"`]pier(-[a-z]+)*['"`]/.test(part),
+  `FRONT is ${FRONT} and the page would name ${PAIR.dim} and ${PAIR.lit}; or the page names a picture of the pier by itself, or by more than PAIR`);
+// Held by the files. Each plain file is toned again here, by the script's own sum, and the front file of the
+// same cut and kind is read against that as both lie on the page: each colour by how solid its pixel is. A front
+// file is packed once more than the plain one, so it is not the toned pixels to the last value: a colour is
+// within NEAR.far levels of them on average, the whole picture's light within NEAR.light of theirs (a tone with
+// other numbers moves the light of a picture; packing it does not), and a pixel within NEAR.clear of as clear
+// as the plain one's. Over the tone's first row a front file is the plain one, as near: the top course is left
+// as it is cut. From the tone's second row down it has between DEEP[0] and DEEP[1] of the plain one's light: it
+// is the darker of the two, and not a black block. And no front file is heavier than the plain file it is made
+// of, so the front pair costs a window no more than the plain one.
+const NEAR = { far: 4, light: 0.5, clear: 0.5 }, DEEP = [0.5, 0.85];
+const toneOf = !seen ? [] : NAMES.flatMap((cut) => KINDS.flatMap((kind) => ['dim', 'lit'].map((copy) => {
+  const name = `${PAIRS.front[copy]}-${cut}.${kind}`, was = pics[`${PAIRS.plain[copy]}-${cut}.${kind}`], now = pics[name];
+  const over = statSync(file({ name: PAIRS.front[copy] }, cut, kind)).size - statSync(file({ name: PAIRS.plain[copy] }, cut, kind)).size;
+  if (was.w !== now.w || was.h !== now.h) return { name, far: Infinity, light: Infinity, clear: Infinity, top: Infinity, deep: 0, over };
+  const want = toned(was.data, was.w, was.h, TONE, PIER.tall, ENDS.ease), px = was.w * was.h;
+  let far = 0, lightWant = 0, lightNow = 0, clear = 0, top = 0, tops = 0, under = 0, underWas = 0;
+  for (let y = 0; y < was.h; y++) {
+    const row = ((y + 0.5) * PIER.tall) / was.h;
+    for (let x = 0; x < was.w; x++) {
+      const i = (y * was.w + x) * 4, a = was.data[i + 3] / 255, b = now.data[i + 3] / 255;
+      for (let c = 0; c < 3; c++) far += Math.abs(want[i + c] * a - now.data[i + c] * b);
+      lightWant += light(want[i], want[i + 1], want[i + 2]) * a;
+      lightNow += light(now.data[i], now.data[i + 1], now.data[i + 2]) * b;
+      clear += Math.abs(was.data[i + 3] - now.data[i + 3]);
+      if (row <= TONE.top[0]) { for (let c = 0; c < 3; c++) top += Math.abs(was.data[i + c] * a - now.data[i + c] * b); tops += 3; }
+      if (row >= TONE.top[1]) { underWas += light(was.data[i], was.data[i + 1], was.data[i + 2]) * a; under += light(now.data[i], now.data[i + 1], now.data[i + 2]) * b; }
+    }
+  }
+  return { name, far: far / (px * 3), light: Math.abs(lightNow - lightWant) / px, clear: clear / px, top: tops ? top / tops : Infinity, deep: underWas ? under / underWas : 0, over };
+})));
+const tonedSo = (f) => f.far <= NEAR.far && f.light <= NEAR.light && f.clear <= NEAR.clear && f.top <= NEAR.far && f.deep >= DEEP[0] && f.deep <= DEEP[1] && f.over <= 0;
+const furthest = (key) => toneOf.reduce((m, f) => (f[key] > m[key] ? f : m), toneOf[0] ?? { name: 'no picture', far: 0, light: 0, clear: 0, top: 0, deep: 0, over: 0 });
+check(`the pier's front pair is its plain pair toned, and nothing else: in every cut, the stone and its lit copy, as AVIF and as WebP, the front file lies within ${NEAR.far} levels of 255 on average of the plain file of its own cut and kind toned again (the furthest: ${furthest('far').far.toFixed(2)}, in ${furthest('far').name}), the whole picture's light within ${NEAR.light} of a level (${furthest('light').light.toFixed(2)}, in ${furthest('light').name}), and a pixel within ${NEAR.clear} of 255 of as clear on average (${furthest('clear').clear.toFixed(2)}, in ${furthest('clear').name}); over row ${TONE.top[0]} of ${PIER.tall}, its top course, it is the plain file as near (${furthest('top').top.toFixed(2)}, in ${furthest('top').name}); from row ${TONE.top[1]} down it has ${Math.min(...toneOf.map((f) => f.deep), 1).toFixed(2)} to ${Math.max(...toneOf.map((f) => f.deep), 0).toFixed(2)} of the plain file's light; and no front file is heavier than the plain file it is made of (the nearest is ${Math.max(...toneOf.map((f) => f.over), -Infinity) <= 0 ? `${-Math.max(...toneOf.map((f) => f.over))} bytes lighter` : `${Math.max(...toneOf.map((f) => f.over))} bytes heavier`})`,
+  toneOf.length === 8 && toneOf.every(tonedSo) && TONE.pivot > 0 && TONE.pivot <= 255 && TONE.power >= 1 && TONE.top[0] >= 0 && TONE.top[0] < TONE.top[1] && TONE.top[1] < PIER.tall / 4 && TONE.hue.every((h) => h >= 1 && h <= 1.5),
+  toneOf.filter((f) => !tonedSo(f)).map((f) => `${f.name}: ${f.far.toFixed(2)} levels from the plain file toned, its light ${f.light.toFixed(2)} off, ${f.clear.toFixed(2)} more or less clear, ${f.top.toFixed(2)} from the plain file over the tone, ${f.deep.toFixed(2)} of its light under it, ${f.over} bytes heavier`).join('; ') || 'a picture is missing, or the tone\'s numbers are out of their bounds. The pair is made again by: node scripts/piers.mjs');
+// The pier's foot goes clear, and a torch of the ruins stands behind it for part of the way. So the tone lies on
+// a pixel by how solid it is (TONE.solid): the script's own sum is asked of two pixels of one colour under the
+// tone's rows, one solid and one half clear. The half clear one may fall half as far as the solid one at the most.
+const two = toned(Buffer.from([120, 80, 40, 255, 120, 80, 40, 128]), 2, 1, { ...TONE, top: [-2, -1] }, 1, ENDS.ease);
+const fall = (i) => light(120, 80, 40) - light(two[i], two[i + 1], two[i + 2]);
+check(`what stands behind the pier's foot is seen through it as it was: the tone lies on a pixel by how solid it is, to the power ${TONE.solid}; of two pixels of one colour the solid one goes down ${fall(0).toFixed(1)} levels of light and the half clear one ${fall(4).toFixed(1)}; and how clear each is is left as it was`,
+  TONE.solid >= 1 && TONE.solid <= 4 && fall(0) > 4 && fall(4) >= 0 && fall(4) <= fall(0) / 2 && two[3] === 255 && two[7] === 128,
+  `the solid pixel goes down ${fall(0).toFixed(1)} levels and the half clear one ${fall(4).toFixed(1)}, which is more than half as far; or TONE.solid (${TONE.solid}) is not between 1 and 4`);
 
 // ---- how it arrives
 check('nothing of the quarry is shown until every picture of it is read into memory, on both sides, the lit ones among them: it is clear until the block is marked, and it is marked by that alone',

@@ -1,3 +1,5 @@
+import { DISC } from '../config/front';
+import { BRONZE, BRONZE_DEEP } from '../metal/finishes';
 import { ROOM, SPEC } from '../metal/shaders';
 import { STREAM } from './config';
 import { STONE, STONE_BAKE_WALL, STONE_SEAT, STONE_TALL, STONE_WALL } from './stone';
@@ -566,6 +568,25 @@ export const STONE_BAKE_FRAG = `${HEAD}${STONE_BAKE_WALL}`;
 // behind the face the hollow is taken to be, in radii of the stone.
 const OPENING = { see: 0.7, wall: 0.02, behind: 0.05 };
 
+// The stone stands in front of the ruins (DISC in src/config/front.ts): its metal is a polished bronze, deep in
+// the channels and bright where it is rubbed, and the room's light catches its rim on the side it comes from.
+// How much of that a stone keeps once the stream has lit it is DISC.struck: with none, by the time the stone is
+// half lit from inside its metal is the copper it was.
+// With no bronze none of this is written, and the stone's shader is what it was to the letter.
+const v3 = (c: readonly number[]) => `vec3(${c.map((x) => x.toFixed(4)).join(', ')})`;
+// The palette's four metals in a row, darkest first: bronze-deep at 0, bronze at 1, copper at 2, copper-light at 3.
+const METALS = DISC.bronze > 0 ? `vec3 metalAt(float t){ return t < 1.0 ? mix(${v3(BRONZE_DEEP)}, ${v3(BRONZE)}, max(t, 0.0)) : t < 2.0 ? mix(${v3(BRONZE)}, uCopper, t - 1.0) : mix(uCopper, uF0, min(t - 2.0, 1.0)); }
+` : '';
+const RESTING = DISC.bronze > 0 ? `  // How much of the bronze the stone has now.
+  float rest = ${DISC.bronze.toFixed(3)} * (1.0 - ${(1 - DISC.struck).toFixed(3)} * smoothstep(0.0, 0.5, uLit));
+  F0 = mix(F0, metalAt(${DISC.tone[0].toFixed(3)} + ${DISC.tone[1].toFixed(3)} * wear) * (1.0 + 0.4 * wear) * (1.0 - grime * 0.72), rest);
+  rough = mix(rough, clamp(${DISC.polish[0].toFixed(3)} + ${DISC.polish[1].toFixed(3)} * grime - ${DISC.polish[2].toFixed(3)} * wear, 0.07, 0.9), rest);
+` : '';
+const CATCH = DISC.bronze > 0 && DISC.catch.much > 0 ? `  // The room's light on the rim: a thin bright line on the side the light comes from, on the rim's own metal and
+  // no wider than the rim.
+  col += uF0 * (${DISC.catch.much.toFixed(3)} * rest * smoothstep(${DISC.catch.band[0].toFixed(3)}, ${DISC.catch.band[1].toFixed(3)}, d / R) * (1.0 - smoothstep(${DISC.catch.band[2].toFixed(3)}, ${DISC.catch.band[3].toFixed(3)}, d / R)) * pow(max(dot(er, normalize(vec2(${DISC.catch.from[0].toFixed(3)}, ${DISC.catch.from[1].toFixed(3)}))), 0.0), ${DISC.catch.keen.toFixed(1)}));
+` : '';
+
 // The sun stone, lit from its carving (stone.ts). The carving says which way each point faces, how high it stands,
 // how shut in it is, how rubbed and how tarnished. Here it is lit by the room, the cursor and the stream, and each
 // of the two moving lights throws real shadows across the carving, found by walking toward the light over the heights.
@@ -581,7 +602,7 @@ uniform float uLit;        // how far its face is lit from inside, 0 to 1
 uniform vec3 uEmber;
 out vec4 frag;
 uniform float uSoft, uBand;   // read by the buttons' room
-${CLIP}${LIT}${NOISE}${ROOM}${SPEC}${fittingOf(true)}${RAMP_OF}
+${CLIP}${LIT}${NOISE}${ROOM}${SPEC}${fittingOf(true)}${RAMP_OF}${METALS}
 const float FILL = ${(STONE.fill * 0.5).toFixed(3)}, TALL = ${STONE_TALL.toFixed(2)};
 vec2 where(vec2 r){ return vec2(r.x, -r.y) * FILL + 0.5; }
 // How much of a light reaches a point, the light being Ld away with y down the page. Each point starts its walk
@@ -621,7 +642,7 @@ void main(){
   // Raised tops and edges are rubbed to bright, polished copper. The channels hold a dark patina.
   vec3 F0 = mix(uCopper, uF0, 0.25 + 0.75 * wear) * (1.0 + 0.4 * wear) * (1.0 - grime * 0.72);
   float rough = clamp(0.3 + 0.24 * grime - 0.21 * wear, 0.07, 0.9);
-  vec3 col = fitting(vP, N, vec3(-er.y, er.x, 0.0), F0, rough, 0.2, shade);
+${RESTING}  vec3 col = fitting(vP, N, vec3(-er.y, er.x, 0.0), F0, rough, 0.2, shade);
   // The stream's light lands on the stone: the side toward it is flooded warm, most on what stands proud, and the
   // light dies away across the carving with the shadows it throws.
   float lit = amount.y * 6.0 + amount.x * 8.0;
@@ -629,7 +650,7 @@ void main(){
   // The wall stands square to a stream that lies against it and takes all of its light. It keeps its hue as it
   // gets bright: cut off channel by channel, it went yellow.
   col /= mix(1.0, max(1.0, max(col.r, max(col.g, col.b))), smoothstep(${(0.953 * STONE_WALL.inset - 0.006).toFixed(3)}, ${(0.953 * STONE_WALL.inset + 0.004).toFixed(3)}, d / R));
-  // The hollow behind the eyes and the mouth, seen past the edge of each: the eye stands over the middle of the screen.
+${CATCH}  // The hollow behind the eyes and the mouth, seen past the edge of each: the eye stands over the middle of the screen.
   vec3 eye = vec3(uView.xy + uView.zw * 0.5 - vP, max(uView.z, uView.w) * 1.25);
   vec2 back = r - eye.xy / eye.z * vec2(uPost.w, 1.0) * ${OPENING.behind.toFixed(3)};
   float through = smoothstep(0.3, 0.7, texture(uT1, where(back)).b);

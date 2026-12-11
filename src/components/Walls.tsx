@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { PAIR } from '../config/front';
 import { AHEAD, ARRIVE, BOARD, CUTS, DIR, ENDS, INNER, LIGHT, OWN, PACE, PICTURE, PIER, QUARRY, REACH, SIGHT, STONE, STRIKE, TURN, WORD, seenIn, type Seen } from '../config/walls';
 import type { Told } from '../whole/hub';
 import { clock } from '../world/clock';
@@ -64,7 +65,9 @@ const picture = (name: string, across: number, down: number, unit: number) => {
 };
 const QUARRIES = { left: picture('quarry-left', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right', QUARRY.wide, QUARRY.tall, QUARRY.unit) };
 const LIT = { left: picture('quarry-left-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit), right: picture('quarry-right-lit', QUARRY.wide, QUARRY.tall, QUARRY.unit) };
-const PIERS = { dim: picture('pier', PIER.wide, PIER.tall, PICTURE.unit), lit: picture('pier-lit', PIER.wide, PIER.tall, PICTURE.unit) };
+// The pier's pair is the one that stands in front of the ruins, or the plain one (src/config/front.ts): one
+// pair is named here and so one is sent, never both.
+const PIERS = { dim: picture(PAIR.dim, PIER.wide, PIER.tall, PICTURE.unit), lit: picture(PAIR.lit, PIER.wide, PIER.tall, PICTURE.unit) };
 // The pictures the quarry is not shown without: all of them, on both sides.
 const FIRST = 'picture > img';
 // A picture read into memory, ready to be drawn. The browser lets an asking go when the picture changes under it
