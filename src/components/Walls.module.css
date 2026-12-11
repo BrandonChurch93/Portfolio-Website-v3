@@ -42,12 +42,13 @@
   transition: opacity var(--arrive) var(--ease-settle);
 }
 
-/* A side's four boxes, from over Work's word to short of its last block: at the page's edge beside all of Work,
-   over the bar further in, beside the bar, and under the bar's foot (seenIn in src/config/walls.ts). They go
-   with the page, and each cuts what is in it to itself: so the quarry is seen only in them, right up to the bar
-   and the cards, the browser knows where the moving picture can be, and the picture is never over the bar or a
-   card. Without the cut a browser takes a moving picture to be anywhere on the page, and keeps what the page
-   draws after it as pictures of their own. A box has nothing of its own to show. */
+/* A side's five boxes, from over Work's word to short of its last block: at the page's edge down to the cards,
+   over the bar further in, beside the bar, under the bar's foot, and at the page's edge beside the cards
+   (seenIn in src/config/walls.ts). They go with the page, and each cuts what is in it to itself: so the quarry
+   is seen only in them, right up to the bar and short of the cards (BACK), the browser knows where the moving
+   picture can be, and the picture is never over the bar or a card. Without the cut a browser takes a moving
+   picture to be anywhere on the page, and keeps what the page draws after it as pictures of their own. A box
+   has nothing of its own to show. */
 .box {
   overflow: clip;
 }
@@ -96,7 +97,7 @@
   inset: 0;
 }
 
-/* Each of a side's pieces holds the one quarry picture at the same place of the quarry, so the four show one
+/* Each of a side's pieces holds the one quarry picture at the same place of the quarry, so the five show one
    quarry. Its outer edge is the page's, or out past it, wherever its box begins. */
 .piece img {
   top: var(--first);
@@ -141,11 +142,26 @@
    ground's own colour over the picture, whole at the quarry's lower end and clear toward the quarry: a band.
    The upper end has nothing laid on it and nothing worked out for it: the quarry's first row is never over it
    (the pass, below), so the stone ends there by the towers' own outline, and whatever the page shows behind it
-   is neither dimmed nor cut. */
+   is neither dimmed nor cut.
+   The rim over the first row of cards (BACK) is a band too, in every box that reaches down to it: there the
+   stone is eased into the ground down to the rim, round the cards' upper outer corner. */
 .band {
   position: absolute;
   left: 0;
   right: 0;
+}
+
+/* The ground's own colour laid in the moving picture itself, where what it eases or dims goes with the picture
+   or runs all the way down it: the picture's own last rows; the inner side of the box beside the cards; and,
+   over all of that box's picture, what dims it (BACK in src/config/walls.ts): the box beside the cards ends
+   short of them, and what it shows is dimmed, torches and lit copy with it. It is part of what is moved, so the
+   browser keeps nothing more for it and works nothing out for it. The picture is not made part clear to dim
+   it: a browser may draw a part clear picture a level off the ground's own colour, and the box's inner side
+   would then show as a line on the ground. The stream's drawing, which lies over the quarry, is as it was. The
+   band over the rim eases the same dimming in, so the stone goes dim by degrees. Walls.tsx writes where each
+   lies. */
+.eased {
+  position: absolute;
 }
 
 /* The arrival. As it is built the quarry is clear and nothing of it is drawn: the block is marked data-arrived
@@ -173,11 +189,11 @@
    What is seen. A moving picture is one the browser keeps, so a piece is shown only for the part of its pass in
    which it has anything to show, from `--from` of the pass to `--till`: a part of the quarry is cut to a box that
    goes with the page, and has nothing to show while that box is out of sight or the first of its rows has gone
-   under the box's foot. The lower end holds nothing to read in: its band is shown only while it is within a
-   tenth of a screen of the window (CLOSE).
+   under the box's foot. A band holds nothing to read in, at the lower end or over the rim: it is shown only
+   while it is within a tenth of a screen of the window (CLOSE).
    Where the browser cannot tie a movement to the scroll a listener writes `--pass` (passing.ts), which is the
    150vh part of the same sum, and `--gain` makes it the whole of it; the block carries the listener's mark, and
-   every piece near the window is shown, and the lower end's band is simply there. A piece marked data-ride is
+   every piece near the window is shown, and a band is simply there. A piece marked data-ride is
    there at the lowest of five lines: where it stays, where its pass has it, and three between them that touch
    the rounding at a quarter, a half and three quarters of its way. That is the stylesheet's own rounding to
    within a 64th of `--turn`, under a pixel. */
