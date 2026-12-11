@@ -29,12 +29,13 @@ const part = (at: number) => Math.round(Math.min(1, Math.max(0, FRONT)) * at * 1
 // It is a catch and not a glow: it lies on the rim's own metal, is no wider than the rim, and lights nothing.
 // struck: how much of the bronze a stone keeps once the stream has lit it. 0: lit, its metal is the copper it
 // was, and it lights as it did to the letter. 1: lit, it is the same bronze, with the stream's light on it.
+// It is 1 since Dec 11, as a trial: 0 puts the copper back.
 export const DISC = {
   bronze: part(1),
   tone: [0.5, 1.4],
   polish: [0.1, 0.25, 0.03],
   catch: { much: part(0.85), band: [0.9, 0.922, 0.95, 0.985], from: [-0.6, -0.8], keen: 3 },
-  struck: 0,
+  struck: 1,
 } as const;
 
 // The pier's two pictures, the stone and its lit copy, by the names of their files (the cut and the kind come
