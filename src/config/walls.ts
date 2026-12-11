@@ -4,12 +4,12 @@
 // from three painted plates of one stone, one for each side and one for the pier: so the stone at Work's sides is
 // one piece and nothing stands there that is not that stone.
 // The quarry is there, dim and readable, from the moment Work's word comes into the window, and no sooner
-// (ENDS): its torches are part of the picture, lit and still, and dimmer than the stream. As the page scrolls
-// it goes by far more slowly than the page, so it stays beside Work from the word to its last block. While the
-// stream is by the Sun stones its light lies on the stone beside it. Nothing here follows the pointer, and
-// nothing here can change the stream: all of it lies under the stream's own drawing, is told where the stream's
-// leading end is (src/whole/hub.ts) and hears the event Work's section sends for a strike. This file imports
-// nothing.
+// (ENDS): its torches are part of the picture, lit and still, and dimmer than the stream. It comes up with the
+// word, whole (TURN), and from there it goes by far more slowly than the page, so it stays beside Work from the
+// word to its last block. While the stream is by the Sun stones its light lies on the stone beside it. Nothing
+// here follows the pointer, and nothing here can change the stream: all of it lies under the stream's own
+// drawing, is told where the stream's leading end is (src/whole/hub.ts) and hears the event Work's section
+// sends for a strike. This file imports nothing.
 
 // One unit of the page is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. The
 // piers, the quarry's two ends and the light are measured in it, and in a window up to 1728 px wide the quarry
@@ -49,10 +49,10 @@ export const QUARRY = { top: 0, wide: 816, tall: 1792, unit: 0.75, in: 396.8 } a
 // window 3840 px wide draws it at by the page's unit, and the bytes are held before the pixels. And it is never
 // less than the page's unit: in a window up to `wide` px wide and from 3821 px wide up the quarry is laid by the
 // page's unit, as it always was. The frame is put up from its foot, which stays at the window's foot where the
-// page rests. The quarry's upper end is not put up with it: it stays by the word (ENDS), so in a window that
-// grows the quarry the towers' first rows are over that end and are not seen. A pier is held to its Sun stone
-// and does not grow, and the two ends are as tall as they were. With reduced motion the quarry is laid by the
-// page's unit in every window: what the browser keeps of it there is not to grow (ruled Dec 10).
+// page rests. The quarry's upper end is not put up with it: it stays by the word (ENDS), and the quarry's first
+// row is never over it (TURN). A pier is held to its Sun stone and does not grow, and the lower end is as tall
+// as it was. With reduced motion the quarry is laid by the page's unit in every window: what the browser keeps
+// of it there is not to grow (ruled Dec 10).
 export const OWN = { wide: 1728, most: 1.6 } as const;
 // The cut's inner side is no line: the stone ends before it by its own outline, and no stone stands in the cut's
 // last `clear` columns. So where the quarry is seen at its whole width it ends as the painting has it. bare: over
@@ -84,11 +84,10 @@ export const REACH = 1;
 // height: the quarry's picture in a box is kept by the browser only while the box is this near and the quarry has
 // something to show in it (Walls.tsx turns it into each piece's share of its pass, as --from and --till).
 export const SIGHT = 0.2;
-// An end of the quarry (ENDS) holds nothing to read in: the lower end's band is kept, and the upper end is thinned,
-// only while it is within this much of a screen of the window (Walls.module.css has the same number, as
-// view(block -10%)). On the way to the cards the band of the quarry's lower end is still under the window's foot:
-// at a fifth of a screen it was kept there together with the pieces beside the bar, which are let go just before
-// the cards fill the window.
+// The quarry's lower end (ENDS) holds nothing to read in: its band is kept only while it is within this much of a
+// screen of the window (Walls.module.css has the same number, as view(block -10%)). On the way to the cards the
+// band is still under the window's foot: at a fifth of a screen it was kept there together with the pieces
+// beside the bar, which are let go just before the cards fill the window.
 export const CLOSE = 0.1;
 
 // The pier under a Sun stone, as it is cut: its size, and where the middle of its round socket is from its upper
@@ -102,22 +101,28 @@ export const PIER = { wide: 256, tall: 416, seat: [152.21, 146.21] } as const;
 // Where the quarry may be seen, in units. It lies over the page, where the hung pieces lie, and only where the
 // page is empty (seenIn, below). over: it begins this far over the top of Work's word, in every window (ruled
 // Dec 10: the quarry comes in at Work's own word, and none of it is seen in the fall under the first screen,
-// which is the planet's debris' and the hung pieces'). It is `top`, the depth of the thinned end: so the stone
-// is whole from the word's top down, and before the word comes up into the window nothing of the quarry is in
-// sight but its thinning. The hung pieces over Work go by over that end and never on it (./hung.ts). No colour
-// is laid at the upper end, so nothing the page shows there is dimmed or cut on a band's straight sides: the
-// stone itself thins to nothing (Walls.tsx, Walls.module.css). short: it ends
-// this far short of Work's last block, which is at the cards' foot or over it in every window: the last block
-// begins 130 units under the cards at the most (WorkLab.module.css), and under the cards no card stands before the
-// stone, so no stone stands there. top and foot: at its upper end the quarry thins to nothing and at its lower
-// into the ground's own colour, each over this far, so neither end is a line and a later piece can join its foot.
-// ease: how much of the ground's colour lies there (at the upper end: how much of the stone is gone) at nine even
-// steps of the way from ground to clear, the steps the room behind Skills ends by (./room.ts). gap and past:
-// between two rows of cards the stone has no card before it, and there its last `gap` units are eased into the
-// ground by the same steps, from `past` units over the gap to as far under it. That shade hangs on the cards' own
-// grid (WorkLab.module.css has the same two numbers and the same steps), so the page lays it and nothing here
-// follows the cards.
-export const ENDS = { over: 100, top: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
+// which is the planet's debris' and the hung pieces'). Nothing is laid at that end and nothing is thinned there:
+// the quarry's first row is never over it (TURN, below), so what ends the stone there is the towers' own
+// outline, as the painting has it. The hung pieces over Work go by over that end and never on it (./hung.ts).
+// short: the quarry ends this far short of Work's last block, which is at the cards' foot or over it in every
+// window: the last block begins 130 units under the cards at the most (WorkLab.module.css), and under the cards
+// no card stands before the stone, so no stone stands there. foot: at its lower end the quarry goes into the
+// ground's own colour over this far, so that end is no line and a later piece can join it. ease: how much of
+// the ground's colour lies there at nine even steps of the way from ground to clear, the steps the room behind
+// Skills ends by (./room.ts). gap and past: between two rows of cards the stone has no card before it, and
+// there its last `gap` units are eased into the ground by the same steps, from `past` units over the gap to as
+// far under it. That shade hangs on the cards' own grid (WorkLab.module.css has the same two numbers and the
+// same steps), so the page lays it and nothing here follows the cards.
+export const ENDS = { over: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
+// How the quarry comes in (ruled Dec 11). It stands whole, its first row on its upper end, and comes up into the
+// window with the word, at the page's pace. Its own pace (PACE) has a line of its own: the quarry as the picture
+// of Work at rest has it at the picture's own moment, and going by at PACE from there both ways. Where that line
+// has brought the first row down to the upper end, the quarry goes on at its own pace. So its first row is at
+// the lower of the two at every scroll, is never over the upper end, and no row of the towers is ever cut
+// there. TURN: the change of pace is rounded over this many units of scroll before the two lines meet and as
+// many after, so the quarry slows to its own pace and does not stop short: over 100 px of scroll in a window
+// 1728 px wide, and where the two lines meet its first row is 10 px under both.
+export const TURN = 50;
 
 // The parts of a side the quarry is seen in: boxes that go with the page and cut the quarry to themselves, px in
 // the page's box. from and to: a box's upper end and its lower. near and far: its outer side and its inner, from
@@ -132,9 +137,10 @@ export interface Seen { id: 'a' | 'b' | 'c' | 'd'; from: number; to: number; nea
 // c is the one box that is in the window while the page rests at the cards, and it holds no more of the picture
 // there than it shows from the upper end down: a, further in, has nothing to show once its own first stone has
 // gone under the bar's top (INNER.bare), and is let go before the cards are reached.
-// What ends each: the quarry's upper end and its lower are eased into the ground (ENDS); the quarry's inner side
-// is the stone's own outline (INNER); every other side is the bar's rim or a card's, but for c's inner side in a
-// gap between two rows of cards, which is eased into the ground too (ENDS.gap).
+// What ends each: at the quarry's upper end the stone ends by its own outline, as it does at the quarry's inner
+// side (INNER, TURN); its lower end is eased into the ground (ENDS); every other side is the bar's rim or a
+// card's, but for c's inner side in a gap between two rows of cards, which is eased into the ground too
+// (ENDS.gap).
 // inner: the quarry's inner side. lines: the quarry's upper end, the bar's top, the bar's foot, the cards' top and
 // the quarry's lower end. bar and cards: a pixel short of the bar and of the cards. A part that has no room in a
 // window is given no size, and all four are always there.
