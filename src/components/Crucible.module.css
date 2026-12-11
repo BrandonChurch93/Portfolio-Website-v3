@@ -1,0 +1,159 @@
+/* The Crucible at Work's foot (Crucible.tsx, src/config/crucible.ts). Nothing here takes the pointer.
+   The block has no level of its own and no height: its pieces hang from its top edge, down the page. The stone
+   lies where the hung pieces and the quarry lie (Hung.module.css, Walls.module.css), over the page and under the
+   stream's drawing (3): the stream runs in it and is never behind it. Only the bowl's front lies over the
+   stream's drawing (4), from the bowl's surface down. Every piece goes with the page: nothing here is moved as
+   the page scrolls. */
+.crucible {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  display: none;
+  pointer-events: none;
+  /* Never the box a browser holds the page to when the layout changes (Hung.module.css). */
+  overflow-anchor: none;
+}
+
+/* A window wide enough for Work's two columns and its rail. A narrower one has no Crucible. */
+@media (min-width: 1100px) {
+  .crucible {
+    display: block;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no stream, and is given no Crucible: Crucible.tsx builds none
+   there and asks for none of its pictures. This keeps it out of such a page should the mark ever come after it
+   was built. */
+:global(html[data-plain]) .crucible {
+  display: none;
+}
+
+/* Where each piece stands is measured by Crucible.tsx and written on it, in px on whole pixels of the screen.
+   The bowl, then the two sides over it, then the bowl's front: the bowl's chains come out from under the
+   channels' inner ends. */
+.bowl,
+.side,
+.front {
+  position: absolute;
+  z-index: 2;
+  transition: opacity var(--arrive) var(--ease-settle);
+}
+
+/* A side: its two piers, its block over them and its channel over all three, each where the left side has it. The
+   right side is the left turned over about the middle line under the button, which Crucible.tsx writes on it. */
+.side {
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.pier,
+.block,
+.channel {
+  position: absolute;
+}
+
+.crucible img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* A picture and its lit copy lie in the same box, the copy over the picture. */
+.stone,
+.lit {
+  position: absolute;
+  inset: 0;
+}
+
+/* A pier's box ends where the pier has thinned to nothing, short of the room behind Skills (FOOT in
+   src/config/crucible.ts): its picture is taller than its box and is cut to it. No colour is laid over the
+   pier's lower end: the stone itself thins away by --thin, whole above and clear at the box's foot, so the pier
+   ends on no line and what the page shows behind it is neither dimmed nor cut. The pier stands still, so the
+   browser works that out once. */
+.pier {
+  overflow: clip;
+  mask-image: var(--thin);
+}
+
+.pier > .stone,
+.pier > .lit {
+  inset: 0 0 auto;
+}
+
+/* The stream's light (LIGHT in src/config/crucible.ts). A lit copy is clear at rest. While all of the bowl's
+   light is on the block is marked data-light and the copies lie on their pictures at the hold, steady; on the way
+   between the two Crucible.tsx writes on a copy how much of it is on. */
+.lit {
+  overflow: clip;
+  opacity: 0;
+}
+
+.crucible[data-light='on'] .lit {
+  opacity: var(--hold);
+}
+
+/* A channel's light. The lit copy (.run) lies in a box (.wipe) that reaches --soft past the channel's inner end.
+   At rest the box is not seen. As the stream's leading end runs down the channel Crucible.tsx moves the box back
+   along the channel and the copy forward in it by as much: the copy stays on its stone and is seen as far as the
+   box reaches. The box's last --soft are eased to clear, so the light falls away before the leading end and is
+   cut on no line. While all of the channel is lit the block is marked data-run: the box stands where it rests,
+   nothing is written on it, and all of the copy is seen. */
+.wipe {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% + var(--soft));
+  overflow: clip;
+  visibility: hidden;
+}
+
+.run {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% - var(--soft));
+  opacity: var(--hold);
+}
+
+.wipe[data-open] {
+  visibility: visible;
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--soft)), transparent);
+  will-change: transform;
+}
+
+.wipe[data-open] > .run {
+  will-change: transform;
+}
+
+.crucible[data-run='on'] .wipe {
+  visibility: visible;
+}
+
+/* The bowl's front: the bowl's own picture again, in the same box, over the stream's drawing. It is seen from
+   the bowl's surface down (--from, eased in over --edge each way): above that the stream is seen falling into
+   the bowl, and from there to the bowl's foot it is behind the bronze. */
+.front {
+  z-index: 4;
+  mask-image: linear-gradient(to bottom, transparent calc(var(--from) - var(--edge)), #000 calc(var(--from) + var(--edge)));
+}
+
+/* The arrival. As it is built the Crucible is clear and nothing of it is drawn: the block is marked data-arrived
+   (Crucible.tsx) only when every picture of it is read into memory. Then all of it comes in as one, by how clear
+   it is and by nothing else, over --arrive on the site's own curve. It comes once, when the mark comes. */
+.crucible:not([data-arrived]) > * {
+  opacity: 0;
+}
+
+/* With reduced motion nothing comes in by degrees: it is there at once when its pictures are read. Its light goes
+   by where the scroll puts the stream's leading end, and is written at once (Crucible.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  .bowl,
+  .side,
+  .front {
+    transition: none;
+  }
+}

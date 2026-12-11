@@ -23,13 +23,13 @@ import { fileURLToPath } from 'node:url';
 // again, and the check reads that (as scripts/check-sides.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-hung-'));
-let LAYERS, REACH, WIDE, ROOMED, ROCKS;
+let LAYERS, REACH, WIDE, ROOMED, STONED, ROCKS;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/config/hung.ts'), path.join(root, 'src/config/debris.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(plain, 'check.cjs'));
-  ({ LAYERS, REACH, WIDE, ROOMED } = need('./hung.js'));
+  ({ LAYERS, REACH, WIDE, ROOMED, STONED } = need('./hung.js'));
   ({ ROCKS } = need('./debris.js'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
@@ -149,6 +149,14 @@ const strays = ROOMED.filter((id) => !WIDE.some((p) => p.id === id && p.at !== '
 check('the pieces a room stands in for are pieces of the list below Work, and they are left out only where a room may stand: never on a handheld, and not before the page knows', !strays.length && new Set(ROOMED).size === ROOMED.length
   && /setRooms\(handheld\(\) \? \[\] : /.test(hung) && /ROOMED\.includes\(p\.id\) && \(!rooms \|\| rooms\.includes\(p\.at\)\)/.test(hung) && /p\.layer === layer && !roomed\(p\)/.test(hung),
   strays.length ? `not in the list below Work: ${strays.join(' ')}` : 'Hung.tsx leaves them out by another rule');
+
+// The Crucible at Work's foot stands in for the four pieces that rest where its piers end, while it stands.
+const between = WIDE.filter((p) => p.at === 'skills' && p.y <= 300 && p.layer !== 'close').map((p) => p.id);
+const lost = STONED.filter((id) => !between.includes(id));
+check('the pieces the Crucible stands in for are the far and the near ones between Work and Skills, hung and marked as ever, and only the stone\'s mark on the page hides them: the close one at the edge stays',
+  !lost.length && new Set(STONED).size === STONED.length && STONED.length === between.length && /data-yields=\{STONED\.includes\(p\.id\) \? '' : undefined\}/.test(hung)
+    && /\n\[data-crucible\] > \.hung \.piece\[data-yields\] img \{\s*visibility: hidden;\s*\}/.test(rules) && (rules.match(/data-crucible/g) ?? []).length === 1 && (rules.match(/data-yields/g) ?? []).length === 1,
+  lost.length ? `not between Work and Skills, or close: ${lost.join(' ')}` : 'Hung.tsx does not mark them, the list is not the four, or the stylesheet hides them by another rule');
 
 // What they cost. A piece that moves is a picture the browser keeps by itself.
 check('both halves lie over the page and under the stream\'s drawing: nothing of the page is pushed into a picture of its own', /\.hung \{\s*z-index: 2;\s*\}/.test(rules) && !/data-hung/.test(rules), 'the two halves are not both at z-index 2');

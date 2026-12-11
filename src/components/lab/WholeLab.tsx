@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BOARD } from '../../hero/board';
 import { createHub, type Whole } from '../../whole/hub';
+import { Crucible } from '../Crucible';
 import { Hung } from '../Hung';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
@@ -59,6 +60,8 @@ export function WholeLab() {
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />
       <ContactLab hub={hub} />
+      {/* The Crucible at Work's foot (src/components/Crucible.tsx): over the page and under the two nearer depths of the hung pieces. */}
+      <Crucible page={at} hub={hub} />
       <Hung page={at} part="front" />
     </main>
     <SiteFoot here="home" />

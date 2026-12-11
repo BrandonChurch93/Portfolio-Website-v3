@@ -5,16 +5,22 @@
 // let in on these terms: it is held to the site's colours, copper, bronze and gold, with no white in it; all of it
 // is dimmer than the stream, and darkest where words stand; the planet stands clear of the title and of the form;
 // the moon and the planet can each be taken out by one switch; nothing of it is asked for before Contact is near;
-// it is there only where the far side is; and it costs the page nothing by the frame. Nothing in the page turns red
-// when one of these gives way. This turns red then:
+// it is there only where the far side is; and it costs the page nothing by the frame. On Dec 10 he found it too
+// bright, too tall (it stood over the section before Contact) and its stars poor beside the rest of the site. So
+// it is Contact's own now, as the room behind Skills is that section's: nothing of it is drawn over Contact's top
+// edge; it is as dark as that room at rest; and its stars are dealt by the law the hero's sky deals its own by.
+// Nothing in the page turns red when one of these gives way. This turns red then:
 //
 //   the sky is not the slowest thing passed on the page, a layer of it shares its pace with another or with a cut
 //   of the far side, or a body is faster than the page;
 //   the sky is built anywhere but on Contact's board, by other marks than the far side's, or after the board, so
 //   that something of Contact would be drawn under it;
+//   its block begins anywhere but at the top of Contact's section, or does not cut what is in it to itself; it
+//   comes out of the page's ground there by other steps than the room's behind Skills, or over another length;
+//   or a sheet of an end lies under a layer;
 //   the moon or the planet has no switch, or its picture is in the page while it is off;
 //   anything of it is in the page's first HTML, a picture of it is asked for before Contact is near or fetched
-//   ahead, or it is shown before every picture is read;
+//   ahead, or it is shown before the stars are dealt and every picture is read;
 //   reduced motion lets a layer slide;
 //   a layer is moved by more than the stylesheet or one listener that writes one number on each, the layout is read
 //   as the page moves, or a layer is kept as a picture of its own away from Contact;
@@ -22,19 +28,23 @@
 //   the sky does not end in the page's ground at its left, before the soft sides of the far side's wall and
 //   shelf, that side is straight or is made uneven by anything but soft rounds of the ground, or that ground
 //   lies whole at the middle of the moon; or the far side's dust is drawn while the sky is seen;
-//   a star is not one of the site's colours, is lighter over the ground than a star may be, is drawn with a halo,
-//   or is dealt where the title stands; fewer than fourteen or more than sixteen have a glint, or one of those
-//   stands where the title or the form passes, behind the moon or where the planet rests;
-//   the planet or the moon comes nearer the title or the form than 95 units as Contact rests, or than 72 on the
-//   way to the foot of the page;
-//   the top or the right side of a window cuts the planet as Contact rests or at the foot of the page, or the
-//   planet stands nearer the right side of a window than 34 units: in any window the board is drawn in it is
-//   whole or wholly out, and on his three screens it rests whole, 1.3 times as large as it was first drawn or
-//   more: whole at the foot of the page too on the largest, and wholly out of the window there on the two smaller;
+//   a star is not one of the site's colours, is lighter over the ground than a star may be, is dealt where the
+//   title stands, or is lighter than copper or has a core where the title and the form stand; the stars are not
+//   dealt by the hero's law, are fewer than the hero's on his MacBook's screen, are evenly spread, or are not the
+//   same every time; a star has a point or a ray, or lays anything past its own rim; more than a few have a core;
+//   or the page is held for longer than a few milliseconds while they are dealt;
+//   the moon or the planet does not hold against the page once Contact rests, or stands anywhere but wholly
+//   inside Contact there; the moon's disc is not whole inside Contact;
+//   the top or the right side of a window cuts the planet as Contact rests or at the foot of the page, the planet
+//   stands nearer the right side of a window than 30 units, nearer the form than 28 or the title than 90, or is
+//   smaller than 72 units wide: in any window the board is drawn in it is whole or wholly out, and on his three
+//   screens it is whole as Contact rests and whole at the foot of the page, 30 units or more under the top of the
+//   window there;
 //   a picture is missing, has other pixels than the config says, a picture that is no layer's lies in the folder,
 //   or a window is sent more of them than it may be;
 //   a picture is not copper, bronze and gold (a grey, a white, a rose, a green or a blue in it), is lighter than
-//   it may be, or is lighter where words stand than words can bear;
+//   it may be (the nebula 30 of 100, the planet 38, the moon 45), or is lighter where words stand than words can
+//   bear;
 //   the nebula's picture ends in a straight line, or a body is cut by its box; or a window wide enough to show
 //   the nebula's right end shows it other than thinned out over a long way, or that is laid in a window that
 //   shows nothing of the end;
@@ -61,7 +71,7 @@ import sharp from 'sharp';
 // taken away again, and the check reads those (as scripts/check-far.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-sky-'));
-let board, cliff, sky, hung, colours;
+let board, cliff, sky, hung, colours, room;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   const sources = ['src/contact/board.ts', 'src/config/cliff.ts', 'src/config/farsky.ts'].map((file) => path.join(root, file));
@@ -73,11 +83,12 @@ try {
   sky = need('./config/farsky.js');
   hung = need('./config/hung.js');
   colours = need('./config/palette.js');
+  room = need('./config/room.js');
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
 const { BOARD, CONTACT } = board, { CUTS, SIZES, REACH, AHEAD } = cliff, { LAYERS } = hung, { palette } = colours;
-const { DIR, FIELD, NEBULA, BODIES, STARS, WORDS, LIGHT, EDGE, SEAT, THIN, seat } = sky;
+const { DIR, FIELD, NEBULA, BODIES, STARS, STAR_HUES, WORDS, LIGHT, EDGE, SEAT, THIN, seat, dealt } = sky;
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -133,6 +144,9 @@ check('the sky is the slowest of all that is passed on the page: slower than the
 check('the sky, the planet, the moon and the far side\'s cuts each go by at a pace of their own, and neither body goes faster than the page',
   new Set(paces.map(([, p]) => p)).size === paces.length && BODIES.every((b) => b.pace > FIELD.pace && b.pace <= 1 && typeof b.stays === 'boolean'),
   paces.map(([n, p]) => `${n} ${p}`).join(', '));
+check('the planet and the moon each hold against the page once Contact rests: each has one place in Contact from there to the foot of the page, and the sky itself goes on at its pace',
+  BODIES.every((b) => b.stays === true) && FIELD.stays === false && numbers.includes("'--lag'") === false && part.includes("'--hold': layer.stays ? 'var(--foot)' : '0px'"),
+  BODIES.map((b) => `the ${b.name} ${b.stays ? 'holds' : 'does not hold'}`).join(', '));
 check('the sky has two bodies, the planet and the moon, laid in that order over the nebula and its stars, and each has its switch in the config',
   BODIES.map((b) => b.name).join(' ') === 'planet moon' && BODIES.every((b) => new RegExp(`\\{ name: '${b.name}', on: (true|false), at: \\[`).test(numbers)) && NEBULA.name === 'nebula',
   `the bodies are ${BODIES.map((b) => b.name).join(', ')}`);
@@ -145,10 +159,23 @@ check('one place builds it, Contact\'s board, by the marks the far side is built
     && lab.includes("import { FarSky } from '../FarSky';"),
   `built in ${builds.join(', ') || 'no file'}`);
 const labRules = bare('src/components/lab/ContactLab.module.css');
-check('it is laid before the board, in a block as large as Contact\'s own with no level of its own, so everything of Contact is drawn over it',
-  lab.indexOf('<FarSky') > 0 && lab.indexOf('<FarSky') < lab.indexOf('<div ref={board}') && block(rules, '\n.sky {').includes('position: absolute;') && block(rules, '\n.sky {').includes('inset: 0;')
+check('it is laid before the board, in a block of Contact\'s own with no level of its own, so everything of Contact is drawn over it',
+  lab.indexOf('<FarSky') > 0 && lab.indexOf('<FarSky') < lab.indexOf('<div ref={board}') && block(rules, '\n.sky {').includes('position: absolute;')
     && block(labRules, '.page {').includes('position: relative;') && !/z-index/.test(rules),
   'ContactLab.tsx lays it elsewhere, or the sheet places it by other words');
+// Contact's own, as the room behind Skills is that section's (Dec 10: it stood over the section before, and he
+// found that it looked bad there). The block begins at the top of Contact's section, on the first whole pixel of
+// the screen at or under it, and ends at the foot of Contact's block; it cuts what is in it to itself; and every
+// layer and every sheet of it is inside it. So nothing of the sky can be drawn over Contact's top edge, at any
+// step of a layer's way.
+const sky0 = block(rules, '\n.sky {'), kids = part.slice(part.indexOf('<div ref={root} className={styles.sky}'));
+check('nothing of the sky is drawn over Contact\'s top edge: its block begins at the top of Contact\'s section, on the first whole pixel at or under it, ends at the foot of Contact\'s block and cuts what is in it to itself, and every layer and every sheet is inside it',
+  /\n\s*top: var\(--top, 0px\);\s*right: 0;\s*bottom: 0;\s*left: 0;\s*overflow: clip;/.test(sky0) && !/inset|margin|transform|translate|clip-path/.test(sky0) && count(rules, 'overflow:') === 1
+    && part.includes('const at = here.getBoundingClientRect(), shell = (el.offsetParent ?? el.parentElement)?.getBoundingClientRect();')
+    && part.includes('const top = Math.max(0, Math.ceil((at.top + scrollY) * dense - 0.001) / dense - (shell.top + scrollY));')
+    && part.includes("el.style.setProperty('--top', `${top}px`);") && part.includes("put('--oy', at.top - shell.top - top);") && part.includes("put('--ox', at.left - shell.left);")
+    && count(kids, '<div ref={root} className={styles.sky}') === 1 && kids.trimEnd().endsWith('</div>\n  );\n}') && !/createPortal|position: fixed|position: sticky/.test(part + rules),
+  'FarSky.tsx or its sheet places the block by other words');
 check('the moon and the planet are each taken out by one switch, and a body that is off is not in the page: ?farsky=bare looks at the page without them and ?farsky=0 without any of it (the hero keeps ?sky for itself)',
   part.includes("{BODIES.map((body) => body.on && look !== 'bare' && (") && part.includes("if (look === '0') return null;") && part.includes('const [look] = useState(asked);')
     && part.includes("const asked = (): string | null => new URLSearchParams(location.search).get('farsky');") && count(part, 'dangerouslySetInnerHTML={PICTURE') === 2,
@@ -160,14 +187,16 @@ check('nothing of it follows the pointer: no listener for one, and nothing in th
 // ---- nothing of it in the first HTML, and no picture before Contact is near
 check('nothing of it is in the page\'s first HTML, and no picture of it is in the page or asked for until its block is within a screen of the window: built after the live pad, placed only once near, and its layers made only once placed',
   part.includes('const [calm, setCalm] = useState(true), [near, setNear] = useState(false), [placed, setPlaced] = useState(false);') && part.includes('if (!el || !here || !near) return;')
-    && part.includes('{placed && (') && part.indexOf('{placed && (') < part.indexOf('data-layer="field"') && part.includes('rootMargin: `${AHEAD * 100}% 0px`') && count(part, 'setNear(') === 1
+    && part.includes('{built && (') && part.indexOf('{built && (') < part.indexOf('data-layer="field"') && part.includes('rootMargin: `${AHEAD * 100}% 0px`') && count(part, 'setNear(') === 1
     && AHEAD > 0 && AHEAD <= 1 && lab.includes('const [live, setLive] = useState(false);'),
   `AHEAD is ${AHEAD}, or FarSky.tsx builds its layers by other words`);
 check('no picture of it is fetched ahead or read in the way of the page: no preload, no priority, and each is read off the main work',
   !/preload|fetchpriority|fetchPriority|loading="eager"|new Image\(/.test(part) && count(part, 'decoding="async"') === 1 && !/media\/sky|FarSky/.test(read('src/app/layout.tsx')),
   'FarSky.tsx or the layout asks for a picture early');
-check('it is not shown until every picture is read into memory, and a picture that will not come leaves it unseen',
+check('it is not shown until the stars are dealt and every picture is read into memory, and a picture that will not come leaves it unseen',
   part.includes("void Promise.all([...el.querySelectorAll('img')].map(read)).then(() => { if (live) el.dataset.read = ''; }, () => undefined);") && block(rules, '\n.sky {').includes('visibility: hidden;')
+    && part.includes('const built = placed && field !== null;') && part.includes('if (!el || !built) return;') && part.includes('void starred().then((dealt) => { if (live) setField(dealt); });')
+    && part.includes('const [field, setField] = useState<{ __html: string } | null>(null);') && count(part, 'setField(') === 1
     && block(rules, '\n.sky[data-read] {').includes('visibility: visible;') && count(rules, 'visibility:') === 2,
   'FarSky.tsx or its sheet shows it by other words');
 
@@ -179,7 +208,7 @@ check('with reduced motion nothing slides: every rule that moves a layer, or lay
     && /\.sky > \[data-pass\] \{\s*--drop: calc\(max\(0px, var\(--foot\) - var\(--hold\)\) \* -1 \* var\(--lag\)\);\s*\}/.test(moving),
   'a rule that moves a layer stands outside the block');
 check('with reduced motion no layer is told to pass and the listener that moves them is never made',
-  part.includes("const pass = calm ? undefined : '';") && count(part, 'data-pass={pass}') === 2 && part.includes('if (!el || !placed || calm || tied()) return;') && part.includes("const CALM = '(prefers-reduced-motion: reduce)';")
+  part.includes("const pass = calm ? undefined : '';") && count(part, 'data-pass={pass}') === 2 && part.includes('if (!el || !built || calm || tied()) return;') && part.includes("const CALM = '(prefers-reduced-motion: reduce)';")
     && part.includes('const less = matchMedia(CALM), is = () => setCalm(less.matches);') && count(rules, '[data-pass]') === 4 && count(moving, '[data-pass]') === 4,
   'FarSky.tsx tells a layer to pass, or makes its listener, by other words');
 
@@ -188,7 +217,7 @@ const asks = part.slice(part.indexOf('const move = () => {'), part.indexOf('cons
 check('nothing is worked out by the frame: the stylesheet ties each layer to the scroll, and where it cannot one listener asks for one frame at a time, only while the sky is near, and writes one number on each layer; nothing reads the layout as the page moves',
   count(part, 'requestAnimationFrame(') === 1 && part.includes("const ask = () => { if (!frame && el.hasAttribute('data-near')) frame = requestAnimationFrame(move); };") && count(asks, 'setProperty(') === 1
     && asks.includes("for (const layer of layers) layer.style.setProperty('--sky-gone', `${gone}px`);") && !/getBoundingClientRect|getComputedStyle|scrollHeight|offset(Top|Height)/.test(asks) && asks.includes('if (gone === was) return;')
-    && part.includes("addEventListener('scroll', ask, { passive: true });") && count(part, 'getBoundingClientRect(') === 2 && !/setInterval|setTimeout|new Float32Array|bufferData|bufferSubData|getContext|<canvas/.test(part)
+    && part.includes("addEventListener('scroll', ask, { passive: true });") && count(part, 'getBoundingClientRect(') === 2 && !/setInterval|new Float32Array|bufferData|bufferSubData|getContext|<canvas/.test(part) && count(part, 'setTimeout(') === 1
     && /animation: sky-pass linear both;\s*animation-timeline: scroll\(root block\);\s*animation-range: calc\(100% - var\(--reach\) \* 100vh\) calc\(100% - var\(--hold\)\);/.test(moving)
     && /from \{\s*translate: 0 calc\(var\(--lag\) \* \(var\(--reach\) \* 100vh - var\(--hold\)\)\);\s*\}\s*to \{\s*translate: 0 0;\s*\}/.test(moving)
     && /translate: 0 calc\(max\(0px, var\(--sky-gone\) - var\(--hold\)\) \* var\(--lag\)\);/.test(moving),
@@ -203,15 +232,25 @@ check('a layer is a picture the browser keeps by itself only while the sky is ne
 check('the number the listener writes is each layer\'s own, and is handed down to nothing in it: no star is looked at again when it changes',
   /@property --sky-gone \{\s*syntax: '<length>';\s*inherits: false;\s*initial-value: 0px;\s*\}/.test(rules) && part.includes("const layers = [...el.querySelectorAll<HTMLElement>(':scope > [data-pass]')];"),
   'the sheet or FarSky.tsx hands it down');
-const shade = block(rules, '\n.top,\n.foot,\n.side,\n.thin {');
-check('the sheet blends, blurs, filters and raises nothing, the only colour it lays is the page\'s own ground, where the sky ends at its top, at its foot and at its left and where the nebula thins out at its right, and the block cuts what is in it to itself so the browser knows where a moving layer can be',
-  !/mix-blend-mode|backdrop-filter|filter:|blur\(|drop-shadow|url\(|box-shadow|text-shadow|mask|z-index|isolation|contain:|perspective|opacity:|#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|radial-gradient|conic-gradient/i.test(rules)
+// How the sky ends: the ground's own colour, whole at an end and clear at its inner side, by the steps the room
+// behind Skills ends by (src/config/room.ts, ENDS.ease), which FarSky.tsx tells the block as the stops of a
+// gradient. At the top it comes out of the ground over as long a way as that room's own top end is on its board.
+const eased = Array.isArray(EDGE.ease) ? [...EDGE.ease] : [], roomTop = Math.round((room.ENDS.top.clear - room.ENDS.top.ground) * room.PICTURE.unit);
+check(`the sheet blends, blurs, filters and raises nothing, the only colour it lays is the page's own ground, where the sky ends at its top, at its foot and at its left and where the nebula thins out at its right; at each end the ground is whole and goes by the steps the room behind Skills ends by, and at the top over the ${roomTop} units that room's own top end is long`,
+  !/mix-blend-mode|backdrop-filter|filter:|blur\(|drop-shadow|url\(|box-shadow|text-shadow|mask|z-index|isolation|contain:|perspective|opacity:|#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|radial-gradient|conic-gradient|color-mix|--shade:/i.test(rules)
     && count(rules, 'gradient(') === 4 && rules.includes('background: linear-gradient(to left, var(--shade));') && rules.includes('background: linear-gradient(to bottom, var(--shade));') && rules.includes('background: linear-gradient(to top, var(--shade));')
     && rules.includes('background: var(--lumps), linear-gradient(to right, var(--shade)) 0 0 / calc(var(--unit) * (var(--edge-side-to) - var(--edge-side))) 100% no-repeat;')
     && count(part, 'radial-gradient') === 1 && part.includes('`radial-gradient(closest-side, var(--shade)) calc(')
-    && /--shade: var\(--bg\), (color-mix\(in srgb, var\(--bg\) \d+%, transparent\) [\d.]+%, )+transparent;/.test(shade) && block(rules, '\n.sky {').includes('overflow: clip;')
-    && EDGE.top > 0 && EDGE.top <= 1 && EDGE.foot > 0 && EDGE.foot <= 140,
-  `FarSky.module.css has such a rule, or the sky ends by other numbers: ${JSON.stringify(EDGE)}`);
+    && part.includes("const ground = (much: number) => (much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`);")
+    && part.includes("const SHADE = EDGE.ease.map((much, i) => (i && i < EDGE.ease.length - 1 ? `${ground(much)} ${Number(((i * 100) / (EDGE.ease.length - 1)).toFixed(2))}%` : ground(much))).join(', ');")
+    && part.includes("'--reach': REACH, '--shade': SHADE, '--edge-top': EDGE.top, '--edge-foot': EDGE.foot,") && count(part, 'color-mix') === 1 && count(part, 'var(--bg)') === 2
+    && eased.length >= 5 && eased[0] === 1 && eased[eased.length - 1] === 0 && eased.every((much, i) => !i || much < eased[i - 1]) && JSON.stringify(eased) === JSON.stringify(room.ENDS.ease)
+    && numbers.includes("import { ENDS, PICTURE as ROOM } from './room';") && numbers.includes('top: Math.round((ENDS.top.clear - ENDS.top.ground) * ROOM.unit), ease: ENDS.ease,')
+    && EDGE.top === roomTop && EDGE.top >= 200 && EDGE.top <= CONTACT.plate.t + 40 && EDGE.foot > 0 && EDGE.foot <= 140
+    && /^\s*top: 0;\s*right: 0;\s*left: 0;\s*height: calc\(var\(--unit\) \* var\(--edge-top\)\);\s*background: linear-gradient\(to bottom, var\(--shade\)\);\s*$/.test(block(rules, '\n\n.top {'))
+    && /<span className=\{styles\.side\} style=\{LUMPS\} \/>\s*<span className=\{styles\.top\} \/>\s*<span className=\{styles\.foot\} \/>\s*<\/>/.test(part)
+    && part.indexOf('<span className={styles.top} />') > part.indexOf('{BODIES.map('),
+  `FarSky.module.css has such a rule, or the sky ends by other numbers: ${JSON.stringify({ top: EDGE.top, ease: eased, foot: EDGE.foot })} for the room's ${roomTop} and ${JSON.stringify(room.ENDS.ease)}`);
 // The far side's wall and shelf were cut for a dark page, and their left sides are soft: a lit sky under a soft
 // side is a blur. On the board the wall's soft side ends within 150 units of the section's corner (MEASURED on a
 // built site, Dec 9). The moon is lit from the right, and its lit half is to be seen.
@@ -220,11 +259,11 @@ const moon = BODIES.find((b) => b.name === 'moon'), side = block(rules, '\n\n.si
 // down, and how far it reaches either way and up and down). Each is the sheet's own shade from its middle to its
 // rim, so it lays nothing but the ground. None has its middle left of where the ground stops being whole, none
 // reaches past EDGE.reach, and at the middle of the moon each is on the last three tenths of its reach, where
-// less than a quarter of the ground is left of it. They are of unlike sizes, and they stand all the way from over
-// the top of his tallest screen to the section's foot.
+// less than a quarter of the ground is left of it. They are of unlike sizes, and they stand all the way from
+// Contact's top, where the block begins, to the section's foot.
 const lumps = Array.isArray(EDGE.lumps) ? EDGE.lumps : [], moonMid = moon ? moon.at[0] + moon.w / 2 : 0;
 const lumpy = lumps.length >= 6 && lumps.every((l) => Array.isArray(l) && l.length === 4 && l[0] >= EDGE.side[0] && l[2] >= 60 && l[3] >= 60 && l[0] + l[2] <= EDGE.reach && (moonMid - l[0]) / l[2] >= 0.7)
-  && new Set(lumps.map((l) => l[2])).size >= 4 && Math.min(...lumps.map((l) => l[1] - l[3])) <= CONTACT.h - 2160 * BOARD.w / 2400 && Math.max(...lumps.map((l) => l[1] + l[3])) >= CONTACT.h
+  && new Set(lumps.map((l) => l[2])).size >= 4 && Math.min(...lumps.map((l) => l[1] - l[3])) <= 0 && Math.max(...lumps.map((l) => l[1] + l[3])) >= CONTACT.h
   && Math.max(...lumps.map((l) => l[0] + l[2])) >= EDGE.side[1] + 60;
 check('at its left the sky ends in the page\'s ground before the soft sides of the far side\'s wall and shelf: the ground is whole from the left of the block to 150 units or more past the section\'s corner, between two lumps the sky has come out of it within 140 units more, which is before the middle of the moon, and the side is uneven: six or more soft rounds of the ground of unlike sizes lie along it, each thin by the middle of the moon',
   Array.isArray(EDGE.side) && EDGE.side.length === 2 && EDGE.side[0] >= 150 && EDGE.side[1] >= EDGE.side[0] + 60 && EDGE.side[1] <= EDGE.side[0] + 140 && Boolean(moon) && EDGE.side[1] <= moonMid && lumpy
@@ -243,141 +282,211 @@ check('the far side\'s dust, which is soft all over, is not drawn while the sky 
 // no wider than five and a half times its size.
 const title = [CONTACT.title.l, CONTACT.title.t, CONTACT.title.l + 5.5 * CONTACT.title.size, CONTACT.title.t + CONTACT.title.size];
 const form = [CONTACT.plate.l, CONTACT.plate.t, CONTACT.plate.l + CONTACT.plate.w, CONTACT.plate.t + CONTACT.plate.h];
-const holds = (outer, inner, room = 0) => outer[0] <= inner[0] - room && outer[1] <= inner[1] - room && outer[2] >= inner[2] + room && outer[3] >= inner[3];
-// The colours a star is drawn in, as FarSky.tsx names them: the many small ones bronze and copper, the few large
-// ones copper and the lighter copper. A star is drawn whole, so the middle of one a pixel wide or more is as light
-// as its colour.
-const starry = ['bronze', 'copper', 'copper-light'].map((name) => {
+const holds = (outer, inner, spare = 0) => outer[0] <= inner[0] - spare && outer[1] <= inner[1] - spare && outer[2] >= inner[2] + spare && outer[3] >= inner[3];
+// His three screens, and how tall the site's foot is on each, in px (MEASURED on a built site, Dec 9).
+const SCREENS = [{ w: 1728, h: 1117, foot: 280.11 }, { w: 2560, h: 1440, foot: 335.94 }, { w: 3840, h: 2160, foot: 434.2 }];
+// The board is as wide as the window up to 2400 px (lab/ContactLab.module.css) and stands in the middle of a wider
+// one: how many px one unit of it is in a window, and how far the window's sides stand out from the board's.
+const WIDEST = 2400;
+const unitIn = (w) => Math.min(w, WIDEST) / BOARD.w, asideIn = (w) => (w - Math.min(w, WIDEST)) / 2 / unitIn(w);
+// What a window shows of the sky, as a test of a place in the field, as Contact rests and at the foot of the
+// page. The sky's block begins at Contact's top and ends at its foot. At the foot of the page the window has come
+// down Contact by the site's foot, and the field, which goes on at its own pace, has come down with it by all but
+// that pace of it.
+const inSight = ({ w, h, foot }, end) => {
+  const k = unitIn(w), far = end ? foot / k : 0, drop = (1 - FIELD.pace) * far;
+  const l = -asideIn(w), r = BOARD.w + asideIn(w), t = Math.max(0, CONTACT.h - h / k + far);
+  return (star) => star.x > l && star.x < r && star.y + drop > t && star.y + drop < CONTACT.h;
+};
+// The colours a star may be, as the config names them, from the darkest: how each leans, how strong it is for how
+// light it is, and how light. A dot is laid with part of its colour or with all of it, and a core is whole only at
+// its middle: so over the ground and over the nebula, which are darker, no star is lighter than its colour.
+const starry = (Array.isArray(STAR_HUES) ? STAR_HUES : []).map((name) => {
   if (!palette[name]) return [name, NaN, NaN, NaN];
   const [L, a2, b2] = lab3(...rgbOf(palette[name]));
   return [name, hueOf(a2, b2), Math.hypot(a2, b2) / L, L];
 });
-const lightOf = (name) => starry.find(([n]) => n === name)[3];
-check(`every star is one of the site's own colours, bronze, copper or the lighter copper, and none of them white; none is lighter than ${LIGHT.star} of 100, and between the title's and the form's sides none is lighter than ${WORDS.star}`,
-  starry.every(([, hue, strong, light]) => hue >= WARM[0] && hue <= WARM[1] && strong >= STRONG && light <= LIGHT.star) && lightOf('copper') <= WORDS.star && WORDS.star < LIGHT.star
-    && part.includes("hue = deal() < STARS.copper ? 'copper' : 'bronze';") && part.includes("discs[light && (x < from - size || x > to + size) ? 'copper-light' : 'copper'] += disc(x, y, size);")
-    && part.includes("const deal = dealer(field.seed), [w, h] = field.tile, discs = { bronze: '', copper: '' };") && part.includes("const deal = dealer(STARS.few.seed), discs = { copper: '', 'copper-light': '' };")
-    && part.includes('`<path fill="${palette[hue as PaletteName]}" d="${d}"/>`') && count(part, 'fill=') === 2 && !/#[0-9a-f]{3,8}\b|rgba?\(|opacity/i.test(part)
-    && STARS.copper > 0 && STARS.copper < 1 && STARS.few.light > 0 && STARS.few.light < 1 && STARS.words[0] <= title[0] && STARS.words[1] >= form[2] + 10,
-  starry.map(([name, hue, strong, light]) => `${name}: hue ${n1(hue)}, strength ${strong.toFixed(2)}, lightness ${n1(light)}`).join('; '));
-check('a star is a plain disc dealt by numbers that are the same every time: no halo, no picture, drawn once and not by the frame; the larger a star the rarer, and the few large ones are all larger than the many',
-  part.includes('const disc = (x: number, y: number, r: number): string => `M${(x - r).toFixed(2)} ${y.toFixed(2)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0z`;')
-    && !/radialGradient|linearGradient|feGaussianBlur|<filter|<line|<polygon|<rect|<circle|<image|stroke|Math\.random|Date\.now|performance\.now/.test(part)
-    && part.includes('return least * (low + (1 - low) * dealt) ** (-1 / rare);') && part.includes('const starred = () => (made ??= { __html: stars() });') && count(part, 'starred()') === 1 && count(part, 'dealer(') === 2
-    && STARS.r[0] > 0 && STARS.r[0] < STARS.r[1] && STARS.r[1] <= STARS.few.r[0] && STARS.few.r[0] < STARS.few.r[1] && STARS.few.r[1] <= 2 && STARS.rare > 1 && STARS.few.rare > 1
-    && STARS.many.every((f) => f.count > 0 && f.count <= 1250) && STARS.few.count > 0 && STARS.few.count <= 400,
-  `STARS is ${JSON.stringify(STARS)}, or FarSky.tsx draws a star by other words`);
-const lcm = (a, b) => { let [x, y] = [a, b]; while (y) [x, y] = [y, x % y]; return (a * b) / x; };
-const [one, two] = STARS.many.map((f) => f.tile);
-check('no star is dealt where the title stands as Contact rests, with room round it; the many are two small fields of unlike sizes that the browser lays again and again by itself, so the two fall together the same way no nearer than twice the board; the few are one field as wide as the board, laid again at each side and above',
-  holds(STARS.clear, title, 10) && part.includes('(x > l - size && x < r + size && y > t - size && y < b + size)) continue;')
-    && part.includes('const sheet = `M${-wide} ${-tall}H${2 * wide}V${tall}H${-wide}ZM${l} ${t}V${b}H${r}V${t}Z`;')
-    && part.includes('return `<pattern id="${STAR_ID}-${n}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${drawn(discs)}</pattern>`;')
-    && part.includes("const many = STARS.many.map((_, n) => `<path fill=\"url(#${STAR_ID}-${n})\" d=\"${sheet}\"/>`).join('');")
-    && STARS.many.length === 2 && lcm(one[0], two[0]) >= 2 * BOARD.w && lcm(one[1], two[1]) >= 2 * CONTACT.h && STARS.few.tile[0] === BOARD.w && STARS.few.tile[1] >= CONTACT.h + 200
-    && part.includes('const again = [-1, 0, 1].flatMap((i) => [-1, 0].map((j) => (i || j ? `<use href="#${STAR_ID}-few" x="${i * wide}" y="${j * tall}"/>` : \'\'))).join(\'\');'),
-  `no star is dealt in ${JSON.stringify(STARS.clear)}, and the title stands in ${JSON.stringify(title)}; the small fields are ${JSON.stringify(STARS.many.map((f) => f.tile))}`);
-// The handful with a glint. Where a window shows the sky as Contact rests, in units from the section's corner: the
-// board is as wide as the window up to 2400 px (lab/ContactLab.module.css) and stands in the middle of a wider one.
-const WIDEST = 2400;
-const shows = (w, h) => { const k = Math.min(w, WIDEST) / BOARD.w, side = (w - Math.min(w, WIDEST)) / 2 / k; return [-side, CONTACT.h - h / k, BOARD.w + side, CONTACT.h]; };
-const moonAt = BODIES.find((b) => b.name === 'moon'), planetAt = BODIES.find((b) => b.name === 'planet');
-const glints = Array.isArray(STARS.glints) ? STARS.glints : [];
-const amiss = glints.flatMap((g, n) => {
-  const [x, y] = g.at, said = [];
-  if (!['copper', 'copper-light'].includes(g.hue) || lightOf(g.hue) > LIGHT.star) said.push('its colour');
-  if (!(g.r > STARS.few.r[1] && g.r <= 4.5 && g.reach >= 3 * g.r && g.reach <= 21)) said.push('its size');
-  if (!(x + g.reach < STARS.words[0] || x - g.reach > STARS.words[1])) said.push('it stands where the title and the form pass');
-  if (x - g.reach < EDGE.reach) said.push('it stands where the sky has gone into the ground');
-  if (moonAt && x - g.reach < moonAt.at[0] + moonAt.w && x + g.reach > moonAt.at[0]) said.push('it stands where the moon passes');
-  if (planetAt && x - g.reach < planetAt.at[0] + planetAt.w && x + g.reach > BOARD.w - SEAT.side - planetAt.w && y - g.reach < planetAt.at[1] + planetAt.h + 200) said.push('it stands where the planet rests');
-  return said.length ? [`glint ${n + 1}: ${said.join(', ')}`] : [];
-});
-const inSight = (w, h) => { const [l, t, r, b] = shows(w, h); return glints.filter((g) => g.at[0] > l && g.at[0] < r && g.at[1] > t && g.at[1] < b).length; };
-check('fourteen to sixteen of the largest stars have a glint: four thin points drawn with the disc as one plain shape of its one colour, copper or the lighter copper, with no blur and no halo; none stands where the title or the form passes, behind the moon, where the planet rests or in the ground at the left, and ten or more are in sight as Contact rests on each of his screens',
-  glints.length >= 14 && glints.length <= 16 && !amiss.length && STARS.thin > 0 && STARS.thin <= 0.5 && [[1728, 1117], [2560, 1440], [3840, 2160]].every(([w, h]) => inSight(w, h) >= 10)
-    && part.includes('return `${disc(x, y, r)}M${n(x - reach)} ${n(y)}L${n(x)} ${n(y + thin)}L${n(x + reach)} ${n(y)}L${n(x)} ${n(y - thin)}zM${n(x - thin)} ${n(y)}L${n(x)} ${n(y + reach)}L${n(x + thin)} ${n(y)}L${n(x)} ${n(y - reach)}z`;')
-    && part.includes('const thin = r * STARS.thin, n = (v: number): string => v.toFixed(2);')
-    && part.includes("for (const star of STARS.glints) lit[star.hue] = (lit[star.hue] ?? '') + glint(star.at[0], star.at[1], star.r, star.reach);") && count(part, 'glint(') === 1
-    && part.includes('${again}${drawn(lit)}</g>`;') && read('src/components/lab/ContactLab.module.css').includes(`--u: calc(min(100vw, ${WIDEST}px) / ${BOARD.w});`),
-  amiss.join('; ') || `${glints.length} glints, ${[[1728, 1117], [2560, 1440], [3840, 2160]].map(([w, h]) => `${inSight(w, h)} in sight at ${w} by ${h}`).join(', ')}, or FarSky.tsx draws a glint by other words`);
+const lightOf = (name) => starry.find(([n]) => n === name)?.[3] ?? NaN;
+// The stars as they are dealt (src/config/farsky.ts, dealt): every dot's place read back from the drawing, with
+// its look and its colour, and the few with a core.
+const DOT = /M(-?\d+(?:\.\d)?) ?(-?\d+(?:\.\d)?)h\.01/g;
+const stars1 = typeof dealt === 'function' ? dealt() : { dots: [], cores: [] };
+const dots = stars1.dots.flatMap((piece) => [...piece.d.matchAll(DOT)].map((m) => ({ x: Number(m[1]), y: Number(m[2]), look: piece.look, hue: piece.hue })));
+const cores = stars1.cores, lastLook = STARS.looks.length - 1;
+const between = (star) => star.x > STARS.words[0] && star.x < STARS.words[1];
+check(`every star is one of the site's own colours, bronze, copper or the lighter copper, and none of them white; none is lighter than ${LIGHT.star} of 100, and between the title's and the form's sides none is lighter than ${WORDS.star} and none has a core`,
+  starry.map(([name]) => name).join(' ') === 'bronze copper copper-light' && starry.every(([, hue, strong, light], i) => hue >= WARM[0] && hue <= WARM[1] && strong >= STRONG && light <= LIGHT.star && (!i || light > starry[i - 1][3]))
+    && lightOf('copper') <= WORDS.star && WORDS.star < LIGHT.star && STARS.looks.every((look) => STAR_HUES.includes(look.hue)) && dots.length > 0
+    && dots.every((dot) => STAR_HUES.includes(dot.hue)) && cores.every((core) => core.hue === STARS.looks[lastLook].hue)
+    && !dots.some((dot) => between(dot) && lightOf(dot.hue) > WORDS.star) && !cores.some(between) && STARS.words[0] <= title[0] - 10 && STARS.words[1] >= form[2] + 10
+    && part.includes('<g stroke="${palette[dot.hue]}" stroke-width="${look.w}" stroke-opacity="${look.much}" stroke-linecap="${look.w < CORE.square ? \'square\' : \'round\'}">')
+    && part.includes('<stop offset="${at}" stop-color="${palette[hue]}" stop-opacity="${much}"/>') && count(part, 'palette[') === 2 && !/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(part),
+  `${starry.map(([name, hue, strong, light]) => `${name}: hue ${n1(hue)}, strength ${strong.toFixed(2)}, lightness ${n1(light)}`).join('; ')}; ${dots.filter((dot) => between(dot) && lightOf(dot.hue) > WORDS.star).length} light dots and ${cores.filter(between).length} cores between the title's and the form's sides`);
+// The hero's law (src/hero/sky/field.ts): the sky is laid out in cells and each cell deals its own stars from
+// where it lies; a star's light is drawn by a real sky's counts and rounded off at the brightest; the field is
+// thick or thin by soft clumps of two sizes and by one soft band across it; and of every sixteen tried ten are
+// kept where it is as thick as it gets. Contact's field is dealt by the same words, with the board's units for
+// the hero's pixels. If the hero's law is written anew, this says so, and Contact's follows it or says why not.
+const hero = read('src/hero/sky/field.ts'), mine = read(NUMBERS);
+const heroField = /export const FIELD = \{ cell: \d+, density: ([\d.]+), faint: [\d.]+, slope: ([\d.]+), most: (\d+),/.exec(hero);
+const BOTH = [
+  '(Math.imul(i + 4099, 73856093) ^ Math.imul(j + 7919, 19349663) ^ Math.imul(k, 83492791)) >>> 0;',
+  'let h = cellSeed(i, j, 7);',
+  'h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;',
+  'return (h >>> 0) / 4294967296;',
+  'const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);',
+  'const a = lattice(i, j), b = lattice(i + 1, j), c = lattice(i, j + 1), d = lattice(i + 1, j + 1);',
+  'return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;',
+];
+const HERO = [
+  'const r = seeded(cellSeed(i, j, 1)), n = Math.round(FIELD.density * C * C * (0.85 + 0.3 * r()));',
+  'const x = mid + (i + r()) * C, y = (j + r()) * C, f = power(r, FIELD.faint, FIELD.slope, FIELD.most), keep = r(), col = tint(r);',
+  'const f = faint * Math.max(1e-6, r()) ** (-1 / slope), m = most * faint;',
+  'return m * (1 - Math.exp(-f / m));',
+  'const thick = (0.45 + 1.1 * clump(x / 210, y / 210) * clump(x / 90 + 40, y / 90)) * (0.75 + 0.9 * Math.exp(-((bf.b / 4.5) ** 2)));',
+  'if (keep * 1.6 > w.dens * thick || f < FIELD.faint * w.limit) continue;',
+];
+const MINE = [
+  'const deal = dealer(cellSeed(i, j, 1)), count = Math.round(tries * cell * cell * (0.85 + 0.3 * deal()));',
+  'const x = (i + deal()) * cell, y = (j + deal()) * cell, raw = Math.max(1e-6, deal()) ** (-1 / slope), kept = deal(), tint = deal();',
+  'const light = most * (1 - Math.exp(-raw / most)), plain = x > words[0] && x < words[1];',
+  'return (0.45 + 1.1 * clump(x / big, y / big) * clump(x / small + 40, y / small)) * (0.75 + 0.9 * Math.exp(-((across / wide) ** 2)));',
+  'if (room <= 0 || kept * keep > thick(x, y) * room) continue;',
+];
+// The hero tries for so many stars to a pixel. In a window 1728 px wide that is so many to a square unit.
+const tried = heroField ? Number(heroField[1]) * unitIn(1728) ** 2 : NaN;
+check('the stars are dealt by the law the hero\'s sky deals its fine stars by: a cell at a time from where the cell lies, a star\'s light by the same counts and rounded off at the same light, the same clumps of two sizes and one soft band across, the same share kept; and as many are tried for to a pixel as the hero tries for, in a window 1728 px wide',
+  Boolean(heroField) && BOTH.every((line) => hero.includes(line) && mine.includes(line)) && HERO.every((line) => hero.includes(line)) && MINE.every((line) => mine.includes(line))
+    && STARS.slope === Number(heroField[2]) && STARS.most === Number(heroField[3]) && STARS.keep === 1.6 && STARS.clumps.join(' ') === '210 90' && STARS.drift.wide > 0
+    && STARS.tries >= tried && STARS.tries <= tried * 1.05 && read('src/components/lab/ContactLab.module.css').includes(`--u: calc(min(100vw, ${WIDEST}px) / ${BOARD.w});`),
+  `the hero's field is ${heroField ? heroField[0] : 'written by other words'}, which is ${tried.toFixed(5)} tried to a square unit at 1728; Contact's tries ${STARS.tries}, with a slope of ${STARS.slope} up to ${STARS.most}; or one of the two deals by other words: ${[...BOTH.filter((line) => !hero.includes(line) || !mine.includes(line)), ...HERO.filter((line) => !hero.includes(line)), ...MINE.filter((line) => !mine.includes(line))].map((line) => line.slice(0, 48)).join(' | ')}`);
+check('the stars are the same every time: dealt by numbers from where each cell lies, with nothing drawn by lot or by the clock, and each is dealt all of its numbers whatever becomes of it, so one that is left out moves none of the others',
+  typeof dealt === 'function' && JSON.stringify(stars1) === JSON.stringify(dealt()) && !/Math\.random|Date\.now|crypto\./.test(numbers + part) && count(part, 'performance.now()') === 2 && count(numbers, 'dealer(') === 1
+    && numbers.indexOf(MINE[1]) > 0 && numbers.indexOf(MINE[1]) < numbers.indexOf('if (x < from[0] || x > to[0] || y < from[1] || y > to[1]) continue;'),
+  'two deals differ, or something in farsky.ts or FarSky.tsx is drawn by lot or by the clock');
+// Where no star is: the title's box as Contact rests and all it passes over on the way to the foot of the page.
+// The field thins out toward it. How far a place is from that box, and how many stars lie within half the
+// field's room of it, to a square unit, against the field in sight in a window 1728 px wide as Contact rests.
+const clearOf = (star) => Math.hypot(Math.max(0, STARS.clear[0] - star.x, star.x - STARS.clear[2]), Math.max(0, STARS.clear[1] - star.y, star.y - STARS.clear[3]));
+const ringWide = STARS.room / 2, ringArea = 2 * ringWide * (STARS.clear[2] - STARS.clear[0] + STARS.clear[3] - STARS.clear[1]) + Math.PI * ringWide ** 2;
+const ringed = dots.filter((dot) => clearOf(dot) <= ringWide).length / ringArea;
+const seen0 = dots.filter(inSight(SCREENS[0], false));
+const open = seen0.length / ((BOARD.w - STARS.from[0]) * CONTACT.h - (STARS.clear[2] - STARS.clear[0]) * (STARS.clear[3] - Math.max(0, STARS.clear[1])));
+check('no star is dealt where the title stands as Contact rests or where it passes on the way to the foot of the page, with room round it, and the field thins out toward that box: within half its room of it the field is under half as thick as it is in sight',
+  JSON.stringify(STARS.clear) === JSON.stringify(WORDS.box) && holds(STARS.clear, title, 10) && !dots.some((dot) => clearOf(dot) === 0) && !cores.some((core) => clearOf(core) <= core.r) && STARS.room >= 20 && ringed < open / 2
+    && mine.includes('return smooth(0, STARS.room, away) * smooth(STARS.to[0], STARS.thin, x);'),
+  `no star is dealt in ${JSON.stringify(STARS.clear)}, the title stands in ${JSON.stringify(title)}; ${dots.filter((dot) => clearOf(dot) === 0).length} dots and ${cores.filter((core) => clearOf(core) <= core.r).length} cores stand in it; ${ringed.toFixed(4)} to a square unit near it for ${open.toFixed(4)} in sight`);
+// Its counts and its sizes.
+const byLook = STARS.looks.map((_, n) => dots.filter((dot) => dot.look === n).length);
+const coresSeen = SCREENS.flatMap((screen) => [false, true].map((end) => cores.filter(inSight(screen, end)).length));
+check(`the field is of many fine stars of uneven size and light: ${STARS.looks.length} looks from the faintest, each larger and lit more than the one before and each rarer, nearly half of all of the faintest; no dot is wider than 1.8 units; and a few have a soft core, no more than 40 in all, 3.2 units or less from middle to rim, with five to twenty six of them in sight on each of his screens as Contact rests and at the foot of the page`,
+  STARS.looks.length >= 6 && STARS.looks[0].from === 1 && STARS.looks.every((look, n) => look.w >= 0.4 && look.w <= 1.8 && look.much > 0 && look.much <= 1 && (!n || (look.w > STARS.looks[n - 1].w && look.much >= STARS.looks[n - 1].much && look.from > STARS.looks[n - 1].from)))
+    && byLook.every((n, at) => (at === lastLook ? n === 0 : n > 0 && (!at || n < byLook[at - 1]))) && byLook[0] >= 0.4 * dots.length && dots.length === stars1.dots.reduce((sum, piece) => sum + piece.count, 0)
+    && cores.length >= 12 && cores.length <= 40 && STARS.core[0] >= STARS.looks[lastLook].w && STARS.core[0] < STARS.core[1] && STARS.core[1] <= 3.2 && cores.every((core) => core.r >= STARS.core[0] - 1e-9 && core.r <= STARS.core[1] + 1e-9)
+    && coresSeen.every((n) => n >= 5 && n <= 26) && STARS.warm > 0 && STARS.warm <= 0.5,
+  `${dots.length} dots, by look ${byLook.join(', ')}; ${cores.length} cores, in sight ${coresSeen.join(', ')} (each screen as Contact rests and at the foot of the page)`);
+// How uneven it is, in a window 1728 px wide as Contact rests: the stars in squares of 100 units, but for those
+// that touch where the field is thinned for the title. An even field's squares differ by as much as their mean
+// (the variance over the mean is 1).
+const SQUARE = 100, squares = [];
+for (let y = 0; y + SQUARE <= CONTACT.h; y += SQUARE) for (let x = STARS.from[0] + 50; x + SQUARE <= BOARD.w; x += SQUARE) {
+  if (x < STARS.clear[2] + STARS.room && x + SQUARE > STARS.clear[0] - STARS.room && y < STARS.clear[3] + STARS.room && y + SQUARE > STARS.clear[1] - STARS.room) continue;
+  squares.push(dots.filter((dot) => dot.x >= x && dot.x < x + SQUARE && dot.y >= y && dot.y < y + SQUARE).length);
+}
+const mean = squares.reduce((sum, n) => sum + n, 0) / squares.length, spread = squares.reduce((sum, n) => sum + (n - mean) ** 2, 0) / squares.length / mean;
+check('the field is uneven, thin in one place and thick in the next: of the squares of 100 units in sight in a window 1728 px wide the thickest holds three times the thinnest or more, and they differ ten times as much as an even field\'s would',
+  squares.length >= 60 && Math.min(...squares) > 0 && Math.max(...squares) >= 3 * Math.min(...squares) && spread >= 10,
+  `${squares.length} squares hold ${Math.min(...squares)} to ${Math.max(...squares)} stars, ${n1(mean)} at the mean, and differ ${n1(spread)} times as much as an even field's`);
+const starsSeen = SCREENS.map((screen) => [false, true].map((end) => dots.filter(inSight(screen, end)).length));
+check('the field is rich: twelve thousand stars or more are in sight as Contact rests on each of his screens, and ten thousand or more at the foot of the page',
+  starsSeen.every(([rest, end]) => rest >= 12000 && end >= 10000), starsSeen.map(([rest, end], n) => `${SCREENS[n].w} by ${SCREENS[n].h}: ${rest} as Contact rests, ${end} at the foot of the page`).join('; '));
+// How a star is drawn. A dot is the shortest of lines, drawn with a line's own end: nothing but a place. A core
+// is a round with a fill that is whole at its middle and gone at its rim.
+const soft = /const CORE = \{ square: ([\d.]+), soft: (\[\[[\d., \[\]]+\]\]) \} as const;/.exec(part), stops = soft ? JSON.parse(soft[2]) : [];
+check('a star is a dot of its colour and the few with a core are rounds of their colour, whole at the middle and gone at the rim: no point, no ray, nothing laid past a star\'s own rim, no picture, no blur, and nothing drawn by the frame; the dots of one look and one colour in one row of cells are one piece of the drawing',
+  !/glint|spark|\bray|<pattern|<use\b|<polygon|<polyline|<line\b|<rect|<image|<filter|feGaussianBlur|blur\(|drop-shadow|<animate|<canvas/i.test(part) && !/glint|spark|\bray\b|pattern/i.test(numbers)
+    && stars1.dots.every((piece) => /^(?:M-?\d+(?:\.\d)? ?-?\d+(?:\.\d)?h\.01)+$/.test(piece.d) && [...piece.d.matchAll(DOT)].length === piece.count)
+    && new Set(stars1.dots.map((piece) => `${piece.row} ${piece.look} ${piece.hue}`)).size === stars1.dots.length && stars1.dots.length <= 160
+    && part.includes('groups.set(open, `${groups.get(open) ?? \'\'}<path d="${dot.d}"/>`);')
+    && part.includes('const few = cores.map((core) => `<circle cx="${core.x.toFixed(1)}" cy="${core.y.toFixed(1)}" r="${core.r.toFixed(2)}" fill="url(#${STAR_ID}-${core.hue})"/>`).join(\'\');')
+    && part.includes('return `<defs>${fills}</defs><g class="${styles.cells}" fill="none">${fine}${few}</g>`;') && count(part, '<radialGradient') === 1 && count(part, '<circle') === 1 && count(part, '<path') === 1
+    && stops.length >= 3 && stops[0][0] === 0 && stops[0][1] === 1 && stops[stops.length - 1][0] === 1 && stops[stops.length - 1][1] === 0 && stops.every(([at, much], n) => !n || (at > stops[n - 1][0] && much < stops[n - 1][1]))
+    && Number(soft[1]) <= 1 && count(part, 'dangerouslySetInnerHTML={field}') === 1
+    && /^\s*transform: translate\(var\(--ox\), calc\(var\(--oy\) \+ var\(--drop, 0px\)\)\) scale\(var\(--k\)\);\s*$/.test(block(rules, '\n.cells {')),
+  `FarSky.tsx draws a star by other words, a core's fill is ${JSON.stringify(stops)}, or the dots are ${stars1.dots.length} pieces`);
+// They are many, so they are not dealt in one go: the page would be held for as long as that takes.
+const dealMs = /const DEAL_MS = (\d+);/.exec(part);
+check('the stars are dealt a cell at a time and never in the way of the page: after a cell the clock is looked at, and after a few milliseconds at the most the page has its turn before the next; they are dealt once for the page, and only once Contact is near',
+  Boolean(dealMs) && Number(dealMs[1]) > 0 && Number(dealMs[1]) <= 8 && part.includes('const until = performance.now() + DEAL_MS;') && part.includes('if (performance.now() >= until) break;') && part.includes('setTimeout(some, 0);')
+    && part.includes('if (step.done) { done({ __html: drawn(step.value) }); return; }') && part.includes('const starred = (): Promise<{ __html: string }> => (made ??= new Promise((done) => {')
+    && count(part, 'starred()') === 1 && count(part, 'drawn(') === 1 && count(part, 'stars()') === 1 && part.indexOf('if (!near) return;') > 0 && part.indexOf('if (!near) return;') < part.indexOf('void starred()')
+    && numbers.includes('export function* stars(): Generator<undefined, Dealt, undefined> {') && count(numbers, 'yield') === 1 && /\n {6}yield;\n {4}\}\n {2}\}\n {2}return \{ dots: \[\.\.\.dots\.values\(\)\], cores \};/.test(numbers)
+    && STARS.cell <= 256,
+  `FarSky.tsx deals for ${dealMs ? dealMs[1] : '?'} ms at a go, or deals by other words`);
 
 // ---- where the bodies stand
 // How far two boxes are apart, in units: nothing if they meet.
 const apart = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
-// From where Contact rests to the foot of the page the page has still to go by the height of the site's foot. It is
-// no taller than this many units on the screens the board is drawn for (237 on a screen 1728 px wide and 1117
-// tall). A body that does not hold against the page falls behind it on that way, by what it is slower. As Contact
-// rests a body keeps `rest` units from the title and from the form, and on that way `way` (src/config/farsky.ts,
-// SEAT).
-const FOOT = 260;
-const STEPS = [0, 0.25, 0.5, 0.75, 1];
-const near = BODIES.flatMap((b) => {
-  const fall = b.stays ? 0 : (1 - b.pace) * FOOT;
-  return STEPS.flatMap((step) => {
-    const at = [b.at[0], b.at[1] + step * fall, b.at[0] + b.w, b.at[1] + b.h + step * fall], room = step ? SEAT.way : SEAT.rest;
-    return [[`the ${b.name} and the title`, apart(at, title)], [`the ${b.name} and the form`, apart(at, form)]].filter(([, d]) => d < room).map(([what, d]) => `${what} ${n1(d)} units apart ${step ? `${step} of the way to the foot of the page` : 'as Contact rests'}`);
-  });
-});
-const boxes = BODIES.map((b) => [b.at[0], b.at[1], b.at[0] + b.w, b.at[1] + b.h]);
-check(`the planet and the moon stand clear of the title and of the form, by ${SEAT.rest} units or more as Contact rests and by ${SEAT.way} or more all the way to the foot of the page, and clear of each other`,
-  !near.length && apart(boxes[0], boxes[1]) > 0 && SEAT.rest >= 95 && SEAT.way >= 72 && SEAT.way <= SEAT.rest && SEAT.title === 5.5, near.join('; ') || 'the planet and the moon meet, or SEAT gives them less room');
+// From where Contact rests to the foot of the page the page has still to go by the height of the site's foot,
+// which is no taller than this many units on his screens (237 on the smallest, 264 on the largest).
+const FOOT = 265;
+const planetAt = BODIES.find((b) => b.name === 'planet');
+// Both bodies hold against the page once Contact rests, so each has one place in Contact from there to the foot
+// of the page. The moon's is the same in every window: left of the title, its box inside Contact but for the
+// clear rim over its disc, which may stand over Contact's top (the pictures, below, hold its disc to Contact).
+const moonBox = moon ? [moon.at[0], moon.at[1], moon.at[0] + moon.w, moon.at[1] + moon.h] : [0, 0, 0, 0];
+const planetBox = planetAt ? [planetAt.at[0], planetAt.at[1], planetAt.at[0] + planetAt.w, planetAt.at[1] + planetAt.h] : [0, 0, 0, 0];
+check('the moon rests in one place in every window, wholly left of the title and over the form\'s foot, and no further over Contact\'s top than the clear rim of its box; the planet and the moon never meet',
+  Boolean(moon) && Boolean(planetAt) && moon.follows === false && moon.stays === true && moonBox[2] <= title[0] - 100 && moonBox[3] <= form[3] && moonBox[1] <= 0 && moonBox[1] >= -0.05 * moon.h && apart(moonBox, planetBox) >= 300,
+  `the moon's box is ${JSON.stringify(moonBox)} and the planet's ${JSON.stringify(planetBox)}`);
 
 // ---- where the planet rests, window by window (src/config/farsky.ts, seat)
 // How the planet stands in a window: whole, wholly out, or cut by the window's top, as Contact rests and at the
-// foot of the page, and how near the title and the form it comes. `foot`: the height of the site's foot in px.
-// fair: it has kept its column or stands past it, or as far left of it as keeps SEAT.side units from the right side
-// of the window, which it keeps in every window; it is no smaller than SEAT.least and no larger than it is set, in
-// its own shape, and has not come down beside the form.
-const stands = (w, h, foot, pace) => {
-  const k = Math.min(w, WIDEST) / BOARD.w, over = h / k - CONTACT.h, far = foot / k, right = BOARD.w + (w - Math.min(w, WIDEST)) / 2 / k;
-  const it = seat(planetAt, over, far, right, pace);
+// foot of the page; how far under the top of the window it is at the foot of the page; and how near the title
+// and the form it comes. `foot`: the height of the site's foot in px.
+// fair: it is wholly inside Contact; it has kept its column or stands as far left of it as keeps SEAT.side units
+// from the right side of the window, or further right where it rests beside the form; it is no smaller than
+// SEAT.least and no larger than it is set, in its own shape.
+const stands = (w, h, foot) => {
+  const k = unitIn(w), over = h / k - CONTACT.h, far = foot / k, right = BOARD.w + asideIn(w);
+  const it = seat(planetAt, over, far, right), box = [it.x, it.y, it.x + it.w, it.y + it.h];
   const how = (top) => (it.y >= top + SEAT.edge - 1e-6 ? 'whole' : it.y + it.h <= top - SEAT.edge + 1e-6 ? 'out' : 'cut');
-  const fall = (1 - pace) * far, at = (step) => [it.x, it.y + step * fall, it.x + it.w, it.y + it.h + step * fall];
-  const room = (step) => Math.min(apart(at(step), title), apart(at(step), form));
-  const fair = it.x >= Math.min(planetAt.at[0], right - SEAT.side - it.w) - 1e-6 && it.x + it.w <= right - SEAT.side + 1e-6 && it.w >= SEAT.least - 1e-6 && it.w <= planetAt.w + 1e-6
-    && Math.abs(it.h * planetAt.w - it.w * planetAt.h) < 1e-6 && it.y + it.h + fall <= form[1] + 1e-6;
-  return { ...it, box: at(0), rest: how(-over), end: how(-over + pace * far), room: room(0), way: Math.min(...STEPS.map(room)), head: it.y + over - SEAT.head, fair };
+  const fair = it.y >= -1e-6 && it.y + it.h <= CONTACT.h && it.x >= Math.min(planetAt.at[0], right - SEAT.side - it.w) - 1e-6 && it.x + it.w <= right - SEAT.side + 1e-6
+    && it.w >= SEAT.least - 1e-6 && it.w <= planetAt.w + 1e-6 && Math.abs(it.h * planetAt.w - it.w * planetAt.h) < 1e-6;
+  return { ...it, box, over, rest: how(-over), end: how(-over + far), lead: it.y - (far - over), form: apart(box, form), title: apart(box, title), fair };
 };
 // Every window the board is drawn in, from the narrowest to 3840 px wide and from 560 px tall to 2200, with a
-// foot from 180 to 300 units tall, for a visitor who lets the page move and for one who asked for less motion.
-const cut = [];
+// foot from 180 to 300 units tall. It holds against the page, so reduced motion changes nothing of this.
+const TITLE_ROOM = 90, cut = [];
 if (planetAt && typeof seat === 'function') {
-  for (const pace of [planetAt.pace, 1]) for (let w = BOARD.least; w <= 3840 && cut.length < 4; w += 20) for (let h = 560; h <= 2200; h += 8) for (let f = 180; f <= 300; f += 20) {
-    const k = Math.min(w, WIDEST) / BOARD.w, it = stands(w, h, f * k, pace);
-    if (it.rest === 'cut' || it.end === 'cut' || it.way < SEAT.way - 1e-6 || !it.fair) { cut.push(`${w} by ${h} with a foot of ${f} units at pace ${pace}: ${n1(it.w)} units wide, ${n1(it.x)} across, ${it.rest} as Contact rests, ${it.end} at the foot of the page, ${n1(it.way)} units from the words`); break; }
+  for (let w = BOARD.least; w <= 3840 && cut.length < 4; w += 20) for (let h = 560; h <= 2200; h += 8) for (let f = 180; f <= 300; f += 20) {
+    const it = stands(w, h, f * unitIn(w));
+    const amiss = it.rest === 'cut' || it.end === 'cut' || !it.fair || it.form < SEAT.clear - 1e-6 || it.title < TITLE_ROOM - 1e-6 || (it.end === 'whole' && it.lead < SEAT.lead - 1e-6 && it.y > 1e-6) || (it.over >= 0 && it.rest !== 'whole');
+    if (amiss) { cut.push(`${w} by ${h} with a foot of ${f} units: ${n1(it.w)} units wide, ${n1(it.x)} across and ${n1(it.y)} down, ${it.rest} as Contact rests, ${it.end} at the foot of the page with ${n1(it.lead)} over it, ${n1(it.form)} from the form and ${n1(it.title)} from the title`); break; }
   }
 }
-check(`neither the top nor the right side of a window cuts the planet as Contact rests or at the foot of the page: in every window the board is drawn in it is whole or wholly out of sight at both, with or without reduced motion, never nearer the title or the form than ${SEAT.way} units, never beside the form, never nearer the right side of the window than ${SEAT.side} units, and never smaller than ${SEAT.least} units wide`,
-  Boolean(planetAt) && planetAt.follows === true && moonAt.follows === false && !cut.length && SEAT.least >= 110 && SEAT.least <= planetAt.w && SEAT.side >= 34
-    && part.includes('const it = seat(body, (innerHeight - at.height) / unit, foot / unit, (document.documentElement.clientWidth - at.left) / unit, calm ? 1 : body.pace);')
+check(`neither the top nor the right side of a window cuts the planet as Contact rests or at the foot of the page: in every window the board is drawn in it stands wholly inside Contact, whole or wholly out of sight at both, whole as Contact rests wherever the window shows Contact's top then, never nearer the form than ${SEAT.clear} units or the title than ${TITLE_ROOM}, never nearer the right side of the window than ${SEAT.side}, and never smaller than ${SEAT.least} units wide`,
+  Boolean(planetAt) && planetAt.follows === true && planetAt.stays === true && !cut.length && SEAT.least >= 72 && SEAT.least <= planetAt.w && SEAT.side >= 30 && SEAT.clear >= 28 && SEAT.lead >= 30 && SEAT.edge >= 4
+    && part.includes('const it = seat(body, (innerHeight - at.height) / unit, foot / unit, (document.documentElement.clientWidth - at.left) / unit);')
     && part.includes("for (const side of ['x', 'y', 'w', 'h'] as const) el.style.setProperty(`--${side}-${body.name}`, it[side].toFixed(2));")
     && part.includes("const told = (plate: Plate, side: 'x' | 'y' | 'w' | 'h', own: number) => (plate.follows ? `var(--${side}-${plate.name})` : own);")
     && part.includes("({ '--x': told(plate, 'x', plate.at[0]), '--y': told(plate, 'y', plate.at[1]), '--w': told(plate, 'w', plate.w), '--h': told(plate, 'h', plate.h) })")
     && part.includes("addEventListener('resize', place, { passive: true });")
-    && part.includes('const foot = Math.max(0, document.documentElement.scrollHeight - scrollY - at.bottom);') && part.includes('}, [contact, near, calm]);'),
-  cut.join('; ') || 'FarSky.tsx places the planet by other words, SEAT.least is under 110 or SEAT.side under 34');
-// His three screens, and how tall the site's foot is on each (MEASURED on a built site, Dec 9). On each the planet
-// rests whole, clear of the band the head of the page stands on when it comes back, `wide` units wide or more and
-// SEAT.side units or more from the right side of the window. On the tallest it is as large as it is set and whole
-// at the foot of the page. The two shorter have no room for one so large to be whole there, between the top of the
-// window, the title and the form: on them it is wholly out of the window by then, as `end` says, and as `calm` says
-// with reduced motion.
-const SCREENS = [
-  { w: 1728, h: 1117, foot: 280.11, wide: 110, end: 'out', calm: 'out' },
-  { w: 2560, h: 1440, foot: 335.94, wide: 110, end: 'out', calm: 'out' },
-  { w: 3840, h: 2160, foot: 434.2, wide: planetAt?.w, end: 'whole', calm: 'whole' },
-];
-const behind = (box) => glints.filter((g) => apart([g.at[0] - g.reach, g.at[1] - g.reach, g.at[0] + g.reach, g.at[1] + g.reach], box) === 0).length;
+    && part.includes('const foot = Math.max(0, document.documentElement.scrollHeight - scrollY - at.bottom);') && part.includes('}, [contact, near]);')
+    && numbers.includes('export const seat = (body: Body, over: number, foot: number, right: number): Seat => {'),
+  cut.join('; ') || 'FarSky.tsx places the planet by other words, or SEAT gives it less room');
+// On his three screens the planet is in sight all the way: whole as Contact rests and whole at the foot of the
+// page, SEAT.lead units or more under the top of the window there, as large as it is set. On the largest and on
+// the smallest it rests over the form's right corner, where it is set; on his monitor at 1440p, where the top of
+// the window comes lower at the foot of the page, beside the form's top corner.
 const seen = SCREENS.map((screen) => {
-  const it = stands(screen.w, screen.h, screen.foot, planetAt.pace), calm = stands(screen.w, screen.h, screen.foot, 1);
-  const ok = it.rest === 'whole' && it.end === screen.end && it.fair && it.room >= SEAT.rest - 1e-6 && it.way >= SEAT.way - 1e-6 && it.head >= 0 && it.w >= screen.wide - 1e-6
-    && calm.rest === 'whole' && calm.end === screen.calm && calm.fair && calm.room >= SEAT.rest - 1e-6 && calm.head >= 0 && !behind(it.box) && !behind(calm.box)
-    && (screen.w !== 3840 || it.x === planetAt.at[0] && it.y === planetAt.at[1] && it.w === planetAt.w);
-  return [ok, `${screen.w} by ${screen.h}: ${n1(it.w)} units wide, ${n1(it.x)} across and ${n1(it.y)} down, ${it.rest} as Contact rests and ${it.end} at the foot of the page, ${n1(it.room)} units from the words as Contact rests and ${n1(it.way)} at the nearest, ${n1(it.head)} under the head's band; with reduced motion ${n1(calm.w)} wide, ${n1(calm.x)} across and ${n1(calm.y)} down, ${calm.rest} and ${calm.end}, ${n1(calm.room)} from the words`];
+  const it = stands(screen.w, screen.h, screen.foot);
+  const ok = it.rest === 'whole' && it.end === 'whole' && it.lead >= SEAT.lead - 1e-6 && it.fair && it.form >= SEAT.clear - 1e-6 && it.title >= TITLE_ROOM - 1e-6 && it.w === planetAt.w
+    && (screen.w === 2560 ? it.x === form[2] + SEAT.beside : it.x === planetAt.at[0] && it.y === planetAt.at[1]);
+  return [ok, `${screen.w} by ${screen.h}: ${n1(it.w)} units wide, ${n1(it.x)} across and ${n1(it.y)} down, ${it.rest} as Contact rests and ${it.end} at the foot of the page with ${n1(it.lead)} units over it, ${n1(it.form)} from the form and ${n1(it.title)} from the title`];
 });
-check('on his three screens the planet rests whole, clear of the head\'s band and of the words and 34 units or more from the right side of the window: 110 units wide or more on the two smaller, where it is wholly out of the window at the foot of the page, and as large as it is set on the largest, where it is whole there; with reduced motion it rests whole and is whole or wholly out at the foot of the page; no glint stands behind it as Contact rests',
-  seen.every(([ok]) => ok) && read('src/components/SiteNav.module.css').includes(`--h: max(var(--nav), calc(var(--k) * ${SEAT.head}));`), seen.map(([, said]) => said).join('; '));
+check(`on his three screens the planet is in sight all the way from where Contact rests to the foot of the page: whole at both, ${SEAT.lead} units or more under the top of the window at the foot of the page, as large as it is set, ${SEAT.clear} units or more from the form, ${TITLE_ROOM} or more from the title and ${SEAT.side} or more from the right side of the window`,
+  seen.every(([ok]) => ok), seen.map(([, said]) => said).join('; '));
 
 // ---- the pictures
 const dir = path.join(root, 'public', DIR), kinds = ['avif', 'webp'];
@@ -470,12 +579,21 @@ for (const [file, im] of Object.entries(pictures)) {
   }
 }
 const all = Object.keys(pictures).length === wanted.length;
+// The moon's disc, from its pictures: the first and the last row of each that hold anything of it, as places down
+// Contact where it rests. The clear rim of its box may stand over Contact's top; the disc does not.
+const discs = Object.entries(pictures).filter(([file]) => file.startsWith('moon-')).map(([file, { data, w, h }]) => {
+  let first = h, last = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (data[(j * w + i) * 4 + 3] > 8) { first = Math.min(first, j); last = j; break; }
+  return [file, moon.at[1] + (first / h) * moon.h, moon.at[1] + ((last + 1) / h) * moon.h];
+});
+check('the moon\'s disc is wholly inside Contact where it rests: nothing of it stands over Contact\'s top edge there, in any of its pictures, and the block cuts nothing of it',
+  discs.length === 4 && discs.every(([, top, foot]) => top >= 0 && foot <= CONTACT.h), discs.map(([file, top, foot]) => `${file}: its disc stands from ${n1(top)} to ${n1(foot)} units down`).join('; ') || 'a picture of the moon is missing');
 check('every picture is copper, bronze and gold on the dark: no rose, no purple, no blue, no green, and no grey or white for how light it is', all && !looks.length, looks.join('; ') || 'a picture is missing');
 check(`all of it is dimmer than the stream: the nebula no lighter than ${LIGHT.nebula} of 100, the planet than ${LIGHT.planet} and the moon than ${LIGHT.moon}, anywhere but in one pixel of a thousand (the stream's core is 92)`,
-  all && !lights.length && Math.max(LIGHT.nebula, LIGHT.planet, LIGHT.moon) <= 70 && LIGHT.star <= 75, lights.join('; ') || 'a picture is missing');
+  all && !lights.length && LIGHT.nebula <= 30 && LIGHT.planet <= 38 && LIGHT.moon <= 45 && LIGHT.star <= 75, lights.join('; ') || `a picture is missing, or the config lets the sky be lighter than it may: ${JSON.stringify(LIGHT)}`);
 const nebulaFoot = NEBULA.at[1] + NEBULA.h;
 check(`where words stand the nebula is dark: no lighter than ${WORDS.light} of 100 where the title stands and passes on to the foot of the page, nor than ${WORDS.soft} just under it`,
-  all && !words.length && holds(WORDS.box, title, 10) && WORDS.box[1] <= title[1] - (1 - FIELD.pace) * FOOT && WORDS.light <= 20 && WORDS.soft <= 36 && WORDS.under >= 40,
+  all && !words.length && holds(WORDS.box, title, 10) && WORDS.box[1] <= title[1] - (1 - FIELD.pace) * FOOT && WORDS.light <= 12 && WORDS.soft <= 22 && WORDS.under >= 40,
   words.join('; ') || `the dark part is ${JSON.stringify(WORDS.box)} and the title stands in ${JSON.stringify(title)}`);
 check('no picture ends in a straight line: the nebula has died into the page\'s ground at its top and at both sides and ends at its foot inside the sheet that takes the sky back into the ground, and a body is whole inside its box',
   all && !ends.length && nebulaFoot <= CONTACT.h && nebulaFoot >= CONTACT.h - EDGE.foot * 0.5 && NEBULA.at[0] < 0 && NEBULA.at[0] + NEBULA.w > BOARD.w,

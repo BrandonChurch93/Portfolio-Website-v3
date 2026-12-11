@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ROCKS } from '../config/debris';
-import { LAYERS, REACH, ROOMED, WIDE, type Anchor, type Hung as Piece, type LayerName } from '../config/hung';
+import { LAYERS, REACH, ROOMED, STONED, WIDE, type Anchor, type Hung as Piece, type LayerName } from '../config/hung';
 import { handheld, webgl } from '../world/device';
 import { loading } from '../world/loading';
 import { follow } from './passing';
@@ -89,11 +89,13 @@ export function Hung({ page, part }: { page: () => HTMLElement | null; part: 'ba
   const roomed = (p: Piece) => ROOMED.includes(p.id) && (!rooms || rooms.includes(p.at));
   useEffect(() => (hang && root.current ? follow(root.current, { reach: REACH, mark: true }) : undefined), [hang]);
 
+  // A piece the stone at Work's foot stands in for carries a mark, and the stylesheet does not show it while that
+  // stone stands (STONED in src/config/hung.ts).
   const hung = (p: Piece) => {
     const pic = ROCKS[p.rock], h = (p.w * pic.h) / pic.w, L = LAYERS[p.layer];
     const vars = { '--x': p.x - p.w / 2, '--y': p.y - h / 2, '--w': p.w, '--h': h, '--lag': Math.round((L.pace - 1) * 1000) / 1000, '--dim': L.dim, '--turn': `${p.turn ?? 0}deg`, '--flip': p.flip ? -1 : 1 } as CSSProperties;
     return (
-      <span key={p.id} className={styles.piece} data-rock={p.id} data-layer={p.layer} data-at={p.at} data-side={p.side || undefined} data-pass="" style={vars} dangerouslySetInnerHTML={picture(pic.file, pic.w, pic.h)} />
+      <span key={p.id} className={styles.piece} data-rock={p.id} data-layer={p.layer} data-at={p.at} data-side={p.side || undefined} data-yields={STONED.includes(p.id) ? '' : undefined} data-pass="" style={vars} dangerouslySetInnerHTML={picture(pic.file, pic.w, pic.h)} />
     );
   };
   return (
