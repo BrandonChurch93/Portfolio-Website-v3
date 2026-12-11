@@ -1,14 +1,17 @@
 /* The far side of Contact (Cliff.tsx, src/config/cliff.ts): the rock the pad stands on. Nothing here takes the
    pointer. It lies in the pad's box, before the pad's drawing, so the pad is drawn over it. It has no level of its
-   own. The block cuts what is in it to itself, so the browser knows where a moving cut can be: without that it
-   takes a moving picture to be anywhere on the page, and keeps what the page draws after it as pictures of their
-   own, wherever they stand (Walls.module.css found it so). */
+   own. The pad's box reaches far over Contact's top, for the rocket's climb. The block does not: it begins at the
+   top of Contact's section (--top, how far that is down the box) and ends at the room's foot (--tall, down the
+   box too), and it cuts what is in it to itself. So nothing of the far side is drawn over Contact's top edge, at
+   any step of a cut's way, and the browser knows where a moving cut can be: without that it takes a moving
+   picture to be anywhere on the page, and keeps what the page draws after it as pictures of their own, wherever
+   they stand (Walls.module.css found it so). */
 .cliff {
   position: absolute;
-  top: 0;
+  top: var(--top, 0px);
   left: var(--left, 0px);
   width: var(--wide, 0px);
-  height: var(--tall, 0px);
+  height: calc(var(--tall, 0px) - var(--top, 0px));
   overflow: clip;
   pointer-events: none;
   visibility: hidden;

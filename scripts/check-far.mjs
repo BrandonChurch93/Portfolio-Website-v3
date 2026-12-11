@@ -1,20 +1,26 @@
 // The far side of Contact, held to what it was bound to. On Dec 8 the pad was given rock to stand on, from the
-// picture he chose for this room: a shelf that falls away under it, a wall going up behind the shelf at the left, a
-// band of dust far behind the rocket and a few loose rocks at the right (src/config/cliff.ts,
-// src/components/Cliff.tsx). They are pictures laid under the pad's drawing, cut so that three of them go by at a
-// pace of their own as the page comes down to Contact. It was let in on these terms: the stream's way, its landing
-// and the launch stay as they are; no rock stands behind the tower, the rocket or the way the stream comes in;
-// nothing follows the pointer; it is seen at rest, dark and warm, and only the launch's fire lights it; it costs the
-// page the pictures the browser keeps by itself near Contact (one for each cut with a pace of its own and, since the
-// night is a filter on the block, one for the block) and nothing by the frame; and it is there only on
-// the home page's wide board, for a computer with a fine pointer. Nothing in the page turns red when one of these
-// gives way. This turns red then:
+// picture he chose for this room: a shelf that falls away under it, a wall going up behind the shelf at the left and
+// a band of dust far behind the rocket (src/config/cliff.ts, src/components/Cliff.tsx). They are pictures laid
+// under the pad's drawing, cut so that two of them go by at a pace of their own as the page comes down to Contact.
+// It was let in on these terms: the stream's way, its landing and the launch stay as they are; no rock stands
+// behind the tower, the rocket or the way the stream comes in; nothing follows the pointer; it is seen at rest,
+// dark and warm, and only the launch's fire lights it; it costs the page the pictures the browser keeps by itself
+// near Contact (one for each cut with a pace of its own and, since the night is a filter on the block, one for the
+// block) and nothing by the frame; and it is there only on the home page's wide board, for a computer with a fine
+// pointer. On Dec 10 two more were set: nothing floats beside the pad (a fourth cut hung loose rocks at its right
+// until then, and the pad hung its own round it), and nothing of the far side is drawn over the top of Contact's
+// section. Nothing in the page turns red when one of these gives way. This turns red then:
 //
-//   the cuts are other than the shelf, the dust, the wall and the loose rocks in that order, a pace is not taken
-//   from the scale the hung pieces keep, the shelf is given a pace, a cut stands outside the room, the room reaches
-//   past where the title and the form begin by more than a hair, or rock shows there beside them;
-//   the wall reaches right of the line the far side keeps left of the tower, the loose rocks stand over the stone,
-//   or the shelf's picture rises over the stone's far rim right of the wall;
+//   the cuts are other than the shelf, the dust and the wall in that order, a pace is not taken from the scale the
+//   hung pieces keep, the shelf is given a pace, a cut stands outside the room, the room reaches past where the
+//   title and the form begin by more than a hair, or rock shows there beside them;
+//   a cut or a picture of loose rocks is back, or the pad makes or draws what broke away from its stone where the
+//   far side stands;
+//   the block begins anywhere but at the top of Contact's section, on the first whole pixel at or under it, ends
+//   anywhere but at the room's foot, does not cut what is in it to itself, or a cut is laid from anything but the
+//   block's foot (so that it would move with the block's top);
+//   the wall reaches right of the line the far side keeps left of the tower, or the shelf's picture rises over the
+//   stone's far rim right of the wall;
 //   the pad's host, its view, the stone, the board, the pad's old box or its kept picture are other than they were,
 //   or the pad's place where the far side stands is other than the one he was shown;
 //   the far side is built anywhere but on the home page's wide board for a computer with a fine pointer, the pad's
@@ -70,7 +76,7 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { HOST, VIEW, STONE, TOWER, LAND, LAUNCH } = pad, { BOARD, CONTACT, PAD, FAR, PAD_FAR } = board, { LAYERS } = hung;
+const { HOST, VIEW, STONE, TOWER, LAUNCH } = pad, { BOARD, CONTACT, PAD, FAR, PAD_FAR } = board, { LAYERS } = hung;
 const { PICTURE, GRAIN, ROOM, CUTS, DIR, SIZES, SOFT, REACH, NIGHT, SHADE, FIRE, RULE, AHEAD } = cliff;
 
 let failed = 0;
@@ -111,14 +117,14 @@ const mid = [PICTURE.stone[0] * PICTURE.unit * GRAIN.dense, PICTURE.stone[1] * P
 const across = (g) => (g - mid[0]) * grain;
 const boardX = (g) => CONTACT.pad.x + (g - mid[0]) * onBoard, boardY = (g) => FAR.y + (g - mid[1]) * onBoard;
 const cut = Object.fromEntries(CUTS.map((c) => [c.name, c]));
-const paced = { shelf: 'pace: 1 }', dust: 'pace: LAYERS.deep.pace }', wall: 'pace: LAYERS.far.pace }', rocks: 'pace: LAYERS.near.pace }' };
+const paced = { shelf: 'pace: 1 }', dust: 'pace: LAYERS.deep.pace }', wall: 'pace: LAYERS.far.pace }' };
 const written = Object.entries(paced).filter(([name, pace]) => !new RegExp(`\\{ name: '${name}', at: \\[[\\d., ]+\\], w: \\d+, h: \\d+, ${pace.replace(/[.}]/g, '\\$&')}`).test(numbers)).map(([name]) => name);
-check('the cuts are the shelf, the dust, the wall and the loose rocks, laid in that order, and each pace is taken from the scale the hung pieces keep: the dust the deepest, the wall far, the rocks near',
-  CUTS.map((c) => c.name).join(' ') === 'shelf dust wall rocks' && !written.length && numbers.includes("import { LAYERS } from './hung';")
-    && cut.dust.pace === LAYERS.deep.pace && cut.wall.pace === LAYERS.far.pace && cut.rocks.pace === LAYERS.near.pace && cut.dust.pace < cut.wall.pace && cut.wall.pace < 1 && cut.rocks.pace > 1,
+check('the cuts are the shelf, the dust and the wall, laid in that order, and each pace is taken from the scale the hung pieces keep: the dust the deepest, the wall far',
+  CUTS.map((c) => c.name).join(' ') === 'shelf dust wall' && !written.length && numbers.includes("import { LAYERS } from './hung';")
+    && cut.dust.pace === LAYERS.deep.pace && cut.wall.pace === LAYERS.far.pace && cut.dust.pace < cut.wall.pace && cut.wall.pace < 1,
   `the cuts are ${CUTS.map((c) => `${c.name} at ${c.pace}`).join(', ')}; not written from the scale: ${written.join(', ') || 'none'}`);
-check('the shelf goes with the page (the pad stands on it), and three cuts and no more have a pace of their own',
-  cut.shelf.pace === 1 && CUTS[0].name === 'shelf' && CUTS.filter((c) => c.pace !== 1).length === 3, CUTS.map((c) => `${c.name} ${c.pace}`).join(', '));
+check('the shelf goes with the page (the pad stands on it), two cuts and no more have a pace of their own, and neither goes faster than the page: nothing is passed in front of the pad',
+  cut.shelf.pace === 1 && CUTS[0].name === 'shelf' && CUTS.filter((c) => c.pace !== 1).length === 2 && CUTS.every((c) => c.pace <= 1), CUTS.map((c) => `${c.name} ${c.pace}`).join(', '));
 const out = CUTS.filter((c) => c.at[0] < ROOM.l || c.at[0] + c.w > ROOM.r || c.at[1] < 0 || c.at[1] + c.h > ROOM.b || !Number.isInteger(c.w) || !Number.isInteger(c.h) || c.w % 2 || c.h % 2);
 check('every cut stands inside the room where it rests, on whole grains, and the room begins at the picture\'s left edge', !out.length && ROOM.l === 0 && ROOM.b > mid[1], out.map((c) => c.name).join(', ') || JSON.stringify(ROOM));
 check(`the room ends where the title and the form begin: no more than 2 units past them (the plate at ${CONTACT.plate.l})`,
@@ -127,8 +133,12 @@ check(`the room ends where the title and the form begin: no more than 2 units pa
 const CLEAR = -186;
 check(`the wall ends left of the tower: at or left of ${CLEAR} in the pad's units, as the far side always has (the tower begins at ${TOWER.l})`,
   across(cut.wall.at[0] + cut.wall.w) <= CLEAR && CLEAR <= TOWER.l - 30, `its right edge is at ${n1(across(cut.wall.at[0] + cut.wall.w))}`);
-check(`the loose rocks hang right of the stone (${STONE.r} from its middle), so right of where the stream comes down (${LAND[0]})`,
-  across(cut.rocks.at[0]) >= STONE.r && STONE.r > LAND[0] + 60, `their cut begins at ${n1(across(cut.rocks.at[0]))}`);
+// Nothing floats beside the pad (Dec 10). The fourth cut, a few loose rocks hung right of the stone and passed
+// faster than the page, is gone with its pictures, and no cut is passed in front of the pad.
+const loose = existsSync(path.join(root, 'public', DIR)) ? readdirSync(path.join(root, 'public', DIR)).filter((f) => /rock/i.test(f)) : ['no folder'];
+check('nothing floats beside the pad: no cut of loose rocks, no picture of one in the folder, and no pace taken from the near side of the scale',
+  !CUTS.some((c) => /rock/i.test(c.name)) && !loose.length && !/name: 'rocks'|LAYERS\.(near|close)/.test(numbers) && CUTS.length === 3,
+  `the cuts are ${CUTS.map((c) => c.name).join(', ')}; in the folder: ${loose.join(', ') || 'none'}`);
 
 // ---- the pad as it was, and where it stands with the far side
 const still = createHash('sha256').update(readFileSync(path.join(root, 'public/media/pad-still.webp'))).digest('hex');
@@ -165,6 +175,13 @@ check('where the far side stands the pad draws no floor of its own, and is told 
   pads.includes("const ground = () => { floor.visible = !asked && box?.dataset.far !== 'on'; stale = true; };") && pads.includes("const box = h.closest<HTMLElement>('[data-far]'), asked = q.get('far') === '1';")
     && pads.includes("marked.observe(box, { attributes: true, attributeFilter: ['data-far'] });") && count(pads, 'floor.visible') === 1 && /marked\?\.disconnect\(\)|marked\.disconnect\(\)/.test(pads),
   'src/pieces/pad/index.ts shows or hides its floor by other words');
+check('where the far side stands the pad neither makes nor draws what broke away from its stone, told by the same mark on its box; pulled narrower, where it stands on its own floor again, it is given it; and unseen it asks for no frame',
+  pads.includes('let shelved = (): boolean => false;') && pads.includes("shelved = () => asked || box?.dataset.far === 'on';") && count(pads, 'shelved = ') === 3
+    && pads.includes("const names = only ? [only] : PARTS.filter((name) => name !== 'debris' || !shelved());") && pads.includes('if (there) { there.part.group.visible = !shelved(); stale = true; return; }')
+    && pads.includes('if (only || shelved() || making) return;') && count(pads, 'part.group.visible = !shelved();') === 2 && count(pads, 'loaders.debris()') === 1
+    && pads.includes('marked = new MutationObserver(() => { ground(); strew(); frame(); });') && count(pads, 'strew();') === 2 && pads.includes("if (name === 'debris' && !part.group.visible) continue;")
+    && pads.indexOf("if (name === 'debris' && !part.group.visible) continue;") < pads.indexOf("if (name === 'rocket') {"),
+  'src/pieces/pad/index.ts makes or draws its debris by other words');
 check('the stage places the stream\'s landing, the seat and the engine\'s light by the pad\'s own box where the far side stands, as it does in one column, and reads nothing else of it',
   stage.includes("const own = narrow || host.dataset.far === 'on';") && stage.includes('kp = own ? (H.r - H.l) / HOST.wide : k;') && stage.includes('mid = own ? { x: (H.l + H.r) / 2, y: H.b - HOST.up * kp } : { x: B.l + CONTACT.pad.x * k, y: top + CONTACT.pad.y * k };')
     && count(stage, 'dataset.far') === 1 && !/cliff|Cliff/.test(stage),
@@ -181,7 +198,7 @@ check('nothing of it follows the pointer: no listener for one, and nothing in th
 
 // ---- nothing of it in the first HTML, and no picture before Contact is near
 check('nothing of it is in the page\'s first HTML, and no picture of it is in the page or asked for until Contact is within a screen of the window: built after the live pad, placed only once near, and its cuts made only once placed',
-  part.includes('const [calm, setCalm] = useState(true), [near, setNear] = useState(false), [placed, setPlaced] = useState(false);') && part.includes('if (!el || !box || !near) return;')
+  part.includes('const [calm, setCalm] = useState(true), [near, setNear] = useState(false), [placed, setPlaced] = useState(false);') && part.includes('if (!el || !box || !here || !near) return;')
     && part.includes('{placed && CUTS.map((cut, i) => (') && !part.includes('styles.night') && part.includes('rootMargin: `${AHEAD * 100}% 0px`') && count(part, 'setNear(') === 1
     && AHEAD > 0 && AHEAD <= 1 && lab.includes('const [live, setLive] = useState(false);'),
   `AHEAD is ${AHEAD}, or Cliff.tsx builds its cuts by other words`);
@@ -192,6 +209,21 @@ check('it is not shown until every cut\'s picture is read into memory, and a pic
   part.includes("void Promise.all([...el.querySelectorAll('img')].map(read)).then(() => {") && part.includes("el.dataset.read = '';") && block(rules, '\n.cliff {').includes('visibility: hidden;')
     && block(rules, '\n.cliff[data-read] {').includes('visibility: visible;') && count(rules, 'visibility:') === 2,
   'Cliff.tsx or its sheet shows it by other words');
+
+// ---- the block ends at Contact's top (Dec 10)
+// The pad's box reaches far over the top of Contact's section, for the rocket's climb, and until Dec 10 the block
+// began at the box's top: the wall, which stands higher on its way in, was drawn over Contact's top edge, on About.
+// The block begins at that edge now and cuts what is in it to itself. A cut is laid from the block's foot, so it
+// stands where it stood. The edge is put on the first whole pixel of the screen at or under it: never a part of a
+// pixel over it.
+const body = block(rules, '\n.cliff {'), laid = block(rules, '\n.cut {');
+check('nothing of the far side is drawn over the top of Contact\'s section: the block begins there, on the first whole pixel at or under it, ends at the room\'s foot, and cuts what is in it to itself; a cut is laid from the block\'s foot, so it does not move with the block\'s top',
+  body.includes('top: var(--top, 0px);') && body.includes('height: calc(var(--tall, 0px) - var(--top, 0px));') && body.includes('overflow: clip;') && !/overflow: (visible|hidden|auto|scroll)|overflow-clip-margin|inset:|bottom:|margin|translate|transform/.test(body)
+    && count(rules, '--top') === 2 && laid.includes('bottom: calc(var(--grain) * var(--y));') && !/\btop:|inset:/.test(laid) && count(rules, 'top:') === 1
+    && part.includes("put('--top', Math.max(0, Math.ceil((here.getBoundingClientRect().top + scrollY) * dense - 0.001) / dense - (r.top + scrollY)));") && count(part, "'--top'") === 1
+    && part.includes('const el = root.current, box = el?.parentElement, here = contact.current;') && part.includes('}, [root, contact, near]);')
+    && part.includes("'--y': ROOM.b - cut.at[1] - cut.h"),
+  'Cliff.tsx or its sheet lays the block or a cut by other words');
 
 // ---- reduced motion
 const moving = block(rules, '@media (prefers-reduced-motion: no-preference)'), still2 = block(rules, '@media (prefers-reduced-motion: reduce)');
@@ -230,7 +262,7 @@ const asks = part.slice(part.indexOf('const move = () => {'), part.indexOf('cons
 check('nothing is worked out by the frame: the stylesheet ties each cut to the scroll, and where it cannot one listener asks for one frame at a time, only while Contact is near, and writes one number; nothing reads the layout as the page moves',
   count(part, 'requestAnimationFrame(') === 1 && part.includes("const ask = () => { if (!frame && el.hasAttribute('data-near')) frame = requestAnimationFrame(move); };") && count(asks, 'setProperty(') === 1 && asks.includes("el.style.setProperty('--gone', `${gone}px`);")
     && !/getBoundingClientRect|getComputedStyle|scrollHeight|offset(Top|Height)/.test(asks) && asks.includes('if (gone === was) return;') && part.includes("addEventListener('scroll', ask, { passive: true });")
-    && count(part, 'getBoundingClientRect(') === 2 && !/setInterval|setTimeout|new Float32Array|bufferData|bufferSubData|getContext/.test(part)
+    && count(part, 'getBoundingClientRect(') === 3 && !/setInterval|setTimeout|new Float32Array|bufferData|bufferSubData|getContext/.test(part)
     && /animation: far-pass linear both;\s*animation-timeline: scroll\(root block\);\s*animation-range: calc\(100% - var\(--reach\) \* 100vh\) 100%;/.test(moving)
     && /from \{\s*translate: 0 calc\(var\(--lag\) \* var\(--reach\) \* 100vh\);\s*\}\s*to \{\s*translate: 0 0;\s*\}/.test(moving) && /translate: 0 calc\(var\(--gone, 0px\) \* var\(--lag\)\);/.test(moving),
   'Cliff.tsx or its sheet moves a cut by other words');
@@ -272,7 +304,7 @@ check(`a window is sent no more than ${LIMIT.toLocaleString('en-US')} bytes of i
 const looks = [], ends = [];
 // How much of each edge of a cut's box may show, in 255. The shelf and the wall die into the dark at the left, the
 // shelf's fall into the dark under it; the last loose rock lies in the shelf's last grains at the right.
-const EDGE = { shelf: { left: 12, top: 3, right: 28, foot: 3 }, wall: { left: 12, top: 3, right: 3, foot: 3 }, rocks: { left: 2, top: 2, right: 2, foot: 2 }, dust: { left: 2, top: 2, right: 2, foot: 2 } };
+const EDGE = { shelf: { left: 12, top: 3, right: 28, foot: 3 }, wall: { left: 12, top: 3, right: 3, foot: 3 }, dust: { left: 2, top: 2, right: 2, foot: 2 } };
 const rests = {};
 for (const [file, im] of Object.entries(pictures)) {
   const name = file.split('-')[0], { data, w, h } = im;

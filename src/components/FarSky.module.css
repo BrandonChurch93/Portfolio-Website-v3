@@ -1,14 +1,19 @@
 /* The sky behind the far side of Contact (FarSky.tsx, src/config/farsky.ts): a nebula and stars, a ringed planet
-   and a moon. Nothing here takes the pointer. The block is as large as Contact's own block and is laid before
-   Contact's board, with no level of its own: so the rock, the pad, the stream, the title and the form are all
-   drawn over it. It cuts what is in it to itself, so the browser knows where a moving layer can be (Cliff.module.css
-   says what it does without that), and so the sky ends where Contact does: at its top, and at the site's foot. */
+   and a moon. Nothing here takes the pointer. The block is laid before Contact's board, with no level of its
+   own: so the rock, the pad, the stream, the title and the form are all drawn over it. It is Contact's own: it
+   begins at the top of Contact's section (--top, which FarSky.tsx measures) and ends at the foot of Contact's
+   block, which is the site's foot. It cuts what is in it to itself, so nothing of the sky is drawn over Contact's
+   top edge, at any step of a layer's way, and the browser knows where a moving layer can be (Cliff.module.css
+   says what it does without that). */
 .sky {
   /* One unit of the board, as a length. FarSky.tsx writes how many pixels it is, and where the section's corner
      stands in the block (--ox, --oy), and how far the page has still to go as Contact rests (--foot). */
   --unit: calc(var(--k) * 1px);
   position: absolute;
-  inset: 0;
+  top: var(--top, 0px);
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: clip;
   pointer-events: none;
   visibility: hidden;
@@ -17,7 +22,8 @@
   overflow-anchor: none;
 }
 
-/* Not shown until every picture is read into memory (data-read): then all of it is there at once. */
+/* Not shown until the stars are dealt and every picture is read into memory (data-read): then all of it is there
+   at once. */
 .sky[data-read] {
   visibility: visible;
 }
@@ -60,15 +66,17 @@
   transform: translate(var(--ox), calc(var(--oy) + var(--drop, 0px))) scale(var(--k));
 }
 
-/* Where the sky ends. At the block's top it comes out of the page's ground, and at its foot it goes back into it:
-   two plain sheets of the ground over every layer, each clear at its inner side. A third stands at the left,
-   where the far side's wall and shelf have their soft sides (src/config/farsky.ts, EDGE). They are part of the
-   block and go with the page. A fourth is the nebula's own and goes with it (.thin, below). */
+/* Where the sky ends. At the block's top, which is Contact's own, it comes out of the page's ground, and at its
+   foot it goes back into it: two plain sheets of the ground over every layer, each clear at its inner side. So
+   a layer that is passed slower than the page, and stands higher than its place on the way in, is under the
+   ground's own colour where the block cuts it, and no cut is seen. A third sheet stands at the left, where the
+   far side's wall and shelf have their soft sides (src/config/farsky.ts, EDGE). They are part of the block and
+   go with the page. A fourth is the nebula's own and goes with it (.thin, below). --shade is what each is laid
+   by: the ground's colour by the steps the room behind Skills ends by, which FarSky.tsx tells the block. */
 .top,
 .foot,
 .side,
 .thin {
-  --shade: var(--bg), color-mix(in srgb, var(--bg) 96%, transparent) 12.5%, color-mix(in srgb, var(--bg) 84%, transparent) 25%, color-mix(in srgb, var(--bg) 68%, transparent) 37.5%, color-mix(in srgb, var(--bg) 50%, transparent) 50%, color-mix(in srgb, var(--bg) 32%, transparent) 62.5%, color-mix(in srgb, var(--bg) 16%, transparent) 75%, color-mix(in srgb, var(--bg) 4%, transparent) 87.5%, transparent;
   position: absolute;
 }
 
@@ -76,7 +84,7 @@
   top: 0;
   right: 0;
   left: 0;
-  height: calc(var(--oy) * var(--edge-top));
+  height: calc(var(--unit) * var(--edge-top));
   background: linear-gradient(to bottom, var(--shade));
 }
 

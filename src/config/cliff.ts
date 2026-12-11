@@ -3,13 +3,17 @@ import { palette } from './palette';
 
 // The far side of Contact (src/components/Cliff.tsx): the rock the pad stands on. A shelf of raw rock juts out of
 // the dark, the pad stands on it, and it falls away under its lip, over the foot of the page. Behind it, at the
-// left, a wall of the same rock goes up. A few loose rocks hang at its right, and a band of dust lies far behind
-// the rocket. It is the picture he chose for this room (Dec 8), its stone alone. The sky of that picture stands
-// behind it since Dec 9, in a block of its own (./farsky.ts): it is what shows between the cuts.
-// It is not one flat picture. It is cut in four, and three of the cuts go by at a pace of their own as the page
+// left, a wall of the same rock goes up, and a band of dust lies far behind the rocket. It is the picture he chose
+// for this room (Dec 8), its stone alone. The sky of that picture stands behind it since Dec 9, in a block of its
+// own (./farsky.ts): it is what shows between the cuts.
+// It is not one flat picture. It is cut in three, and two of the cuts go by at a pace of their own as the page
 // comes down to Contact, by the scale the pieces hung down the page keep (./hung.ts): the dust the slowest, the
-// wall slower than the page, the shelf with the page (the pad stands on it), the loose rocks faster. At the foot of
-// the page every cut stands where the picture has it: the sliding is all on the way in.
+// wall slower than the page, the shelf with the page (the pad stands on it). At the foot of the page every cut
+// stands where the picture has it: the sliding is all on the way in.
+// Nothing floats beside the pad. Until Dec 10 a fourth cut hung a few loose rocks at the right of where the stream
+// comes down: he found that they took away from the pad, and they are gone, with the rocks the pad itself hung
+// round it here (src/pieces/pad/index.ts). Two small ones are left, low at the right end of the shelf's fall and
+// part of its picture: the foot's rule comes out from behind the lower of them (RULE, below).
 // It is seen at rest, dark and warm, and nothing of it glows. The launch's fire lights it for its moment, and it
 // is dark again. Nothing here follows the pointer, and nothing is read from the stream.
 
@@ -22,19 +26,20 @@ export const PICTURE = { unit: 1.139, stone: [427.5, 625] } as const;
 // drawn at three quarters there, FAR in src/contact/board.ts).
 export const GRAIN = { dense: ((2 * 1728) / 1460) * 0.75 } as const;
 // The room the cuts stand in, in grains from the picture's top left corner: its left and right edges and its
-// foot. Its top is the top of the pad's own box. Nothing of the far side is drawn outside it, at any step of a
-// cut's way. Its right edge is where the title and the form begin: all that is drawn in its last ten grains is the
-// last loose rock, by the foot's rule, well under them both.
+// foot. Its top is the top of Contact's own section, wherever that stands over the picture (Cliff.tsx measures
+// it): the far side is Contact's, and nothing of it is drawn over Contact's top edge, at any step of a cut's way.
+// A cut that goes slower than the page stands higher on the way in, and the room cuts what of it would stand over
+// that edge. Nothing of the far side is drawn outside the room. Its right edge is where the title and the form
+// begin: all that is drawn in its last ten grains is the last loose rock, by the foot's rule, well under them both.
 export const ROOM = { l: 0, r: 1696, b: 1718 } as const;
 
 // The cuts, from the back to the front as they are laid. at: a cut's left and top in grains. w, h: its size in
 // grains, which is its sharp picture's size in pixels. pace: how fast it goes by against the page (1 is the page's
 // own pace, and such a cut is not moved).
-//   shelf  the shelf, its face and its fall, and the two loose rocks that lie by the foot's rule;
+//   shelf  the shelf, its face and its fall, and the two small rocks at the fall's right end, by the foot's rule;
 //   dust   the band of dust, far behind the rocket. It is not drawn while the sky behind it is seen (./farsky.ts,
 //          EDGE): it is soft all over, and over a lit sky it is a blur;
-//   wall   the wall at the left, which stands behind the shelf's far edge;
-//   rocks  the loose rocks at the right of where the stream comes down.
+//   wall   the wall at the left, which stands behind the shelf's far edge.
 // The shelf is laid first and has no pace of its own. Until Dec 9 it was part of the page's own ground. Since the
 // night is a filter on the block (NIGHT, below), the browser keeps the block, the shelf in it, as one picture near
 // Contact. Under the wall's foot the shelf runs on, out of sight, so that the wall may stand higher on its way in
@@ -43,7 +48,6 @@ export const CUTS = [
   { name: 'shelf', at: [0, 964], w: 1696, h: 754, pace: 1 },
   { name: 'dust', at: [606, 546], w: 1080, h: 426, pace: LAYERS.deep.pace },
   { name: 'wall', at: [0, 88], w: 518, h: 1208, pace: LAYERS.far.pace },
-  { name: 'rocks', at: [1448, 456], w: 232, h: 1074, pace: LAYERS.near.pace },
 ] as const;
 export type CutName = (typeof CUTS)[number]['name'];
 

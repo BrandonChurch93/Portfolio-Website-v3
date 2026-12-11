@@ -8,10 +8,12 @@ import styles from './Cliff.module.css';
 
 // The far side of Contact (src/config/cliff.ts): the rock the pad stands on. Pictures only, laid in the pad's box
 // before the pad's drawing, so the pad is drawn over them. The shelf has no pace of its own and is drawn with the
-// block. The dust, the wall and the loose rocks are passed at a pace of their own as the page comes down to
-// Contact, as the pieces hung down the page are (./Hung.tsx): by the stylesheet where it can tie a movement to the
-// scroll, and by one small listener where it cannot. At the foot of the page each stands where it rests. With
-// reduced motion nothing slides and nothing lights: every cut is where it rests, under the night.
+// block. The dust and the wall are passed at a pace of their own as the page comes down to Contact, as the pieces
+// hung down the page are (./Hung.tsx): by the stylesheet where it can tie a movement to the scroll, and by one
+// small listener where it cannot. At the foot of the page each stands where it rests. With reduced motion nothing
+// slides and nothing lights: every cut is where it rests, under the night. The block begins at the top of
+// Contact's section and cuts what is in it to itself: a cut that stands higher on its way in is never drawn over
+// that edge.
 // The night lies on the cuts themselves: a filter on this block, which leaves the sky behind it alone
 // (src/config/cliff.ts, NIGHT; ./FarSky.tsx). Contact's board marks this block (data-fire) while the engine burns
 // under the wall's top, and the stylesheet then lifts the night, and lays it again after. Nothing here reads the
@@ -70,11 +72,13 @@ export function Cliff({ root, contact }: { root: RefObject<HTMLDivElement | null
 
   // Where it stands: measured from the pad's box when it is built and when that box's size changes, and at no
   // other time. One grain of a cut is so many pixels there. The room's left edge and its foot are put on whole
-  // pixels of the screen, so a screen that draws a grain on a pixel draws every cut on its own pixels. The foot is
-  // told where its rule comes out from behind the fall, counted from the foot's own left edge.
+  // pixels of the screen, so a screen that draws a grain on a pixel draws every cut on its own pixels. Its top is
+  // the top of Contact's section, on the first whole pixel at or under it: how far down the box that is changes
+  // only with the box's own height. The foot is told where its rule comes out from behind the fall, counted from
+  // the foot's own left edge.
   useEffect(() => {
-    const el = root.current, box = el?.parentElement;
-    if (!el || !box || !near) return;
+    const el = root.current, box = el?.parentElement, here = contact.current;
+    if (!el || !box || !here || !near) return;
     const place = () => {
       const r = box.getBoundingClientRect(), under = foot();
       if (!r.width) { setPlaced(false); return; }
@@ -88,6 +92,7 @@ export function Cliff({ root, contact }: { root: RefObject<HTMLDivElement | null
       put('--left', left);
       put('--wide', snap((ROOM.r - ROOM.l) * grain));
       put('--tall', snap(r.top + scrollY + y + ROOM.b * grain) - (r.top + scrollY));
+      put('--top', Math.max(0, Math.ceil((here.getBoundingClientRect().top + scrollY) * dense - 0.001) / dense - (r.top + scrollY)));
       under?.style.setProperty('--shelf', `${Math.round((r.left + left + (RULE - ROOM.l) * grain - under.getBoundingClientRect().left) * 100) / 100}px`);
       setPlaced(true);
     };
@@ -95,7 +100,7 @@ export function Cliff({ root, contact }: { root: RefObject<HTMLDivElement | null
     const seen = new ResizeObserver(place);
     seen.observe(box);
     return () => { seen.disconnect(); foot()?.style.removeProperty('--shelf'); };
-  }, [root, near]);
+  }, [root, contact, near]);
 
   // Nothing of it is shown until every cut's picture is read into memory. One that will not come leaves it unseen.
   // The foot is marked for as long as it is shown (data-shelf), here and nowhere else: its rule then passes
