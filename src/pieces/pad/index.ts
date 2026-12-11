@@ -162,6 +162,8 @@ export function createPad(): PadPiece {
   // this drawing. The box this is drawn in says so (data-far, 'on'), and the floor is not drawn there: watched, so
   // a window pulled narrower or wider is told at once.
   let marked: MutationObserver | null = null;
+  // Whether the far side stands where this is drawn.
+  let shelved = (): boolean => false;
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
   // How far the pad's time stands from the page's clock, in seconds: nothing, unless a page asks (fromStill).
@@ -257,6 +259,8 @@ export function createPad(): PadPiece {
     }
     moving = false;
     for (const { name, part } of parts) {
+      // What broke away is not drawn where the far side stands (mount, below), and asks for no frame there.
+      if (name === 'debris' && !part.group.visible) continue;
       if (name === 'rocket') {
         part.group.position.y = climb;
         // Once it is over the top of what the host shows, with its fire, it is not drawn. Its fire reaches 316 units
@@ -279,6 +283,7 @@ export function createPad(): PadPiece {
       h.prepend(canvas);
       const q = new URLSearchParams(location.search), asked = q.get('only') as PartName | null;
       only = asked && PARTS.includes(asked) ? asked : null;
+      shelved = () => false;
       if (q.get('fill')) fill = Math.min(1, Math.max(0, Number(q.get('fill'))));
       if (q.get('launch')) { launch = Number(q.get('launch')); fill = 1; }
       stage = new Stage(h, canvas, { tier: opts.tier, fov: ALONE.fov, near: 0.3, far: 40, bloom: { strength: 0.22, threshold: 2.2, radius: 0.3 }, ao: 0.02, aoIntensity: 1, aoSamples: 8, aoScale: 0.5, aoKeep: true, bloomScale: 0.5, envIntensity: ROOM.env, env: room, lampAngle: 0.9 });
@@ -288,6 +293,28 @@ export function createPad(): PadPiece {
       const root = new THREE.Group();
       root.scale.setScalar(M);
       s.add(root);
+      // What broke away from the stone hangs round the pad. Where the far side stands nothing floats beside the
+      // pad (src/config/cliff.ts says why), so there it is not made. A window pulled narrower, where the pad
+      // stands on its own floor again, is given it then, and it is not drawn while the far side stands.
+      let making = false;
+      const strew = (): void => {
+        const there = parts.find(({ name }) => name === 'debris');
+        if (there) { there.part.group.visible = !shelved(); stale = true; return; }
+        if (only || shelved() || making) return;
+        making = true;
+        void loaders.debris().then(async (make) => {
+          if (!stage) return;
+          const from = performance.now(), part = await make({ tier: opts.tier, renderer: stage.renderer });
+          built.debris = Math.round(performance.now() - from);
+          if (!stage) { part.dispose?.(); return; }
+          part.group.visible = !shelved();
+          parts.push({ name: 'debris', part });
+          root.add(part.group);
+          cast = true;
+          stale = true;
+          frame();
+        }).catch(() => { making = false; });
+      };
       if (!only) {
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * FLOOR.reach[0], 2 * FLOOR.reach[1]).rotateX(-Math.PI / 2), floorMaterial());
         floor.position.y = -STONE.edge;
@@ -299,12 +326,13 @@ export function createPad(): PadPiece {
         const box = h.closest<HTMLElement>('[data-far]'), asked = q.get('far') === '1';
         const ground = () => { floor.visible = !asked && box?.dataset.far !== 'on'; stale = true; };
         ground();
+        shelved = () => asked || box?.dataset.far === 'on';
         if (box) {
-          marked = new MutationObserver(() => { ground(); frame(); });
+          marked = new MutationObserver(() => { ground(); strew(); frame(); });
           marked.observe(box, { attributes: true, attributeFilter: ['data-far'] });
         }
       }
-      const names = only ? [only] : [...PARTS];
+      const names = only ? [only] : PARTS.filter((name) => name !== 'debris' || !shelved());
       parts = [];
       const kept = !only && handheld() && matchMedia(`(max-width: ${STILLS_UNDER - 0.02}px)`).matches;
       if (!kept) {
@@ -364,6 +392,9 @@ export function createPad(): PadPiece {
           root.add(part.group);
         }
       }
+
+      // The window may have been pulled across the board's least width while the parts were made.
+      strew();
 
       // The stone's light on what stands on it, and the engine's. Then the room. A light is turned down by its
       // strength and never hidden: hiding one makes every material compile again.
