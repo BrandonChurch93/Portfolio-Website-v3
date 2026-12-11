@@ -785,8 +785,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // A card that is waiting keeps its relief, so it is there the moment the card comes in.
     for (const c of cards) if (c.bake) keep.add(c.bake);
     if (cards.length) renderer!.keepBakes(keep);
-    // The bar stands where its knock has put it.
-    if (base) { const under = planned?.rails?.(sinceOf) ?? []; renderer!.place(base.reliefs.map((r, i) => (i ? r : { ...r, y: r.y + Z!.knock })), base.posts, under.length ? [...base.rails, ...under] : base.rails, stood, under.length ? [...base.bars, ...under] : base.bars); }
+    // The bar stands where its knock has put it. While the page says the Crucible's stone channels stand under the
+    // rail's line (data-crucible, written by src/components/Crucible.tsx once its stone is whole), the rail, its
+    // finials and its brackets are not drawn: the page draws stone there. They are solids as they were (bars), so
+    // the route, the strikes and the shadows are the same. With no mark the rail is drawn as it always was.
+    if (base) { const under = planned?.rails?.(sinceOf) ?? [], stone = host.hasAttribute('data-crucible'); renderer!.place(base.reliefs.map((r, i) => (i ? r : { ...r, y: r.y + Z!.knock })), base.posts, stone ? under : under.length ? [...base.rails, ...under] : base.rails, stood, under.length ? [...base.bars, ...under] : base.bars); }
     return out;
   };
 

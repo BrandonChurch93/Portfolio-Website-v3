@@ -86,6 +86,14 @@
   visibility: visible;
 }
 
+/* At Work's foot a piece of stone stands on a computer, the Crucible, and its piers end where the four pieces
+   between Work and Skills rest (STONED in src/config/hung.ts, marked data-yields): each would go by over a pier's
+   foot. While the page carries the stone's mark, which is written once the stone is whole and taken off with it,
+   the four are not shown. Where no stone stands they hang as they always did. */
+[data-crucible] > .hung .piece[data-yields] img {
+  visibility: hidden;
+}
+
 /* Passed at the depth's own pace. The piece is where it rests when it is in the middle of the screen, and from one
    edge of the screen to the other it gains or loses `--lag` of the way the page has gone. Its pass runs from three
    tenths of a screen before its box comes in to three tenths after it has gone, so the slowest piece is already at

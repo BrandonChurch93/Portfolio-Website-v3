@@ -118,3 +118,10 @@ export const WIDE: readonly Hung[] = [
 // Hung.tsx). A room stands only on a computer: a handheld laid out wide has none, and there these hang as they
 // always did. `at` says whose room: the one behind Skills (./room.ts) or the far side of Contact (./cliff.ts).
 export const ROOMED: readonly string[] = ['d1', 'g5', 'd2', 'g7', 'g8', 'd3', 'm5', 'g9', 'm4'];
+
+// The pieces the Crucible stands in for (./crucible.ts). The four that hang between Work and Skills rest where
+// its piers end, and each would go by over a pier's foot. They are hung as ever and carry a mark (data-yields,
+// src/components/Hung.tsx): while the page carries the stone's own mark they are not shown (Hung.module.css), and
+// where no stone stands, or while it is down, they hang as they always did. The close piece at the right edge
+// hangs clear of the stone's outer block and stays.
+export const STONED: readonly string[] = ['g1', 'm3', 'g2', 'm1'];
