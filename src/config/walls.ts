@@ -3,12 +3,13 @@
 // Sun stone stands a pier of the same stone, with a round socket the stone sits in. All of it is cut by a script
 // from three painted plates of one stone, one for each side and one for the pier: so the stone at Work's sides is
 // one piece and nothing stands there that is not that stone.
-// The quarry is there, dim and readable, from the moment Work comes into the window: its torches are part of the
-// picture, lit and still, and dimmer than the stream. As the page scrolls it goes by far more slowly than the
-// page, so it stays beside Work from the word to its last block. While the stream is by the Sun stones its light
-// lies on the stone beside it. Nothing here follows the pointer, and nothing here can change the stream: all of
-// it lies under the stream's own drawing, is told where the stream's leading end is (src/whole/hub.ts) and hears
-// the event Work's section sends for a strike. This file imports nothing.
+// The quarry is there, dim and readable, from the moment Work's word comes into the window, and no sooner
+// (ENDS): its torches are part of the picture, lit and still, and dimmer than the stream. As the page scrolls
+// it goes by far more slowly than the page, so it stays beside Work from the word to its last block. While the
+// stream is by the Sun stones its light lies on the stone beside it. Nothing here follows the pointer, and
+// nothing here can change the stream: all of it lies under the stream's own drawing, is told where the stream's
+// leading end is (src/whole/hub.ts) and hears the event Work's section sends for a strike. This file imports
+// nothing.
 
 // One unit of the page is the sun stone's width over this: 1 px in a window 1728 px wide, 1.24 px at 2560. The
 // piers, the quarry's two ends and the light are measured in it, and in a window up to 1728 px wide the quarry
@@ -48,10 +49,10 @@ export const QUARRY = { top: 0, wide: 816, tall: 1792, unit: 0.75, in: 396.8 } a
 // window 3840 px wide draws it at by the page's unit, and the bytes are held before the pixels. And it is never
 // less than the page's unit: in a window up to `wide` px wide and from 3821 px wide up the quarry is laid by the
 // page's unit, as it always was. The frame is put up from its foot, which stays at the window's foot where the
-// page rests, and the quarry's upper end is put up by as much, px for px: so the stone stands to its upper end as
-// it does by the page's unit. A pier is held to its Sun stone and does not grow, and the two ends are as tall as
-// they were. With reduced motion the quarry is laid by the page's unit in every window: what the browser keeps of
-// it there is not to grow (ruled Dec 10).
+// page rests. The quarry's upper end is not put up with it: it stays by the word (ENDS), so in a window that
+// grows the quarry the towers' first rows are over that end and are not seen. A pier is held to its Sun stone
+// and does not grow, and the two ends are as tall as they were. With reduced motion the quarry is laid by the
+// page's unit in every window: what the browser keeps of it there is not to grow (ruled Dec 10).
 export const OWN = { wide: 1728, most: 1.6 } as const;
 // The cut's inner side is no line: the stone ends before it by its own outline, and no stone stands in the cut's
 // last `clear` columns. So where the quarry is seen at its whole width it ends as the painting has it. bare: over
@@ -99,10 +100,13 @@ export const CLOSE = 0.1;
 export const PIER = { wide: 256, tall: 416, seat: [152.21, 146.21] } as const;
 
 // Where the quarry may be seen, in units. It lies over the page, where the hung pieces lie, and only where the
-// page is empty (seenIn, below). over: it begins this far over Work's top. The planet's own debris hangs lower
-// than that where the page rests (to about 140 units under the upper end in a window 1728 wide), so no colour is
-// laid at the upper end: a band of the ground's colour would dim the debris it met there and cut it on its
-// straight sides. The stone itself thins to nothing there (Walls.tsx, Walls.module.css). short: it ends
+// page is empty (seenIn, below). over: it begins this far over the top of Work's word, in every window (ruled
+// Dec 10: the quarry comes in at Work's own word, and none of it is seen in the fall under the first screen,
+// which is the planet's debris' and the hung pieces'). It is `top`, the depth of the thinned end: so the stone
+// is whole from the word's top down, and before the word comes up into the window nothing of the quarry is in
+// sight but its thinning. The hung pieces over Work go by over that end and never on it (./hung.ts). No colour
+// is laid at the upper end, so nothing the page shows there is dimmed or cut on a band's straight sides: the
+// stone itself thins to nothing (Walls.tsx, Walls.module.css). short: it ends
 // this far short of Work's last block, which is at the cards' foot or over it in every window: the last block
 // begins 130 units under the cards at the most (WorkLab.module.css), and under the cards no card stands before the
 // stone, so no stone stands there. top and foot: at its upper end the quarry thins to nothing and at its lower
@@ -113,7 +117,7 @@ export const PIER = { wide: 256, tall: 416, seat: [152.21, 146.21] } as const;
 // ground by the same steps, from `past` units over the gap to as far under it. That shade hangs on the cards' own
 // grid (WorkLab.module.css has the same two numbers and the same steps), so the page lays it and nothing here
 // follows the cards.
-export const ENDS = { over: 160, top: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
+export const ENDS = { over: 100, top: 100, short: 130, foot: 160, gap: 60, past: 30, ease: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
 
 // The parts of a side the quarry is seen in: boxes that go with the page and cut the quarry to themselves, px in
 // the page's box. from and to: a box's upper end and its lower. near and far: its outer side and its inner, from

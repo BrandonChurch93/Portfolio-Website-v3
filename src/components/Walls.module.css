@@ -42,7 +42,7 @@
   transition: opacity var(--arrive) var(--ease-settle);
 }
 
-/* A side's four boxes, from over Work's top to short of its last block: at the page's edge beside all of Work,
+/* A side's four boxes, from over Work's word to short of its last block: at the page's edge beside all of Work,
    over the bar further in, beside the bar, and under the bar's foot (seenIn in src/config/walls.ts). They go
    with the page, and each cuts what is in it to itself: so the quarry is seen only in them, right up to the bar
    and the cards, the browser knows where the moving picture can be, and the picture is never over the bar or a
@@ -140,11 +140,11 @@
    all of the quarry's width: a box holds its part of each, and Walls.tsx writes where.
    The lower end is the ground's own colour over the picture, whole at the quarry's lower end and clear toward the
    quarry: a band.
-   The upper end has no band. The page shows the planet's debris behind it, and a colour laid there would dim that
-   debris and cut it on the band's straight sides. So the stone itself thins to nothing there: a box that holds a
-   part of the upper end is marked data-thin, and what is in it is let through by --thin, clear at the end and
-   whole toward the quarry by the lower end's own steps. Over the plain ground the two look the same. It is the
-   one thing here the browser works out, and it is asked for only where the rules below say. */
+   The upper end has no band: a colour laid there would dim whatever the page shows behind it and cut it on the
+   band's straight sides. So the stone itself thins to nothing there: a box that holds a part of the upper end
+   is marked data-thin, and what is in it is let through by --thin, clear at the end and whole toward the quarry
+   by the lower end's own steps. Over the plain ground the two look the same. It is the one thing here the
+   browser works out, and it is asked for only where the rules below say. */
 .band {
   position: absolute;
   left: 0;

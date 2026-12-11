@@ -15,7 +15,8 @@ import styles from './Walls.module.css';
 // its transform as the page scrolls, as the hung pieces are (./Hung.tsx): by the stylesheet where it can tie a
 // movement to the scroll, and by the one small listener of ./passing.ts where it cannot. It goes by far more
 // slowly than the page, so it stays beside Work all the way down it; a pier goes with the page, as its stone
-// does.
+// does. It comes in at Work's own word and no higher (ENDS): none of it is seen in the fall under the first
+// screen.
 // The quarry is seen only where the page is empty, and there right up to the bar and the cards, so its stone
 // ends on no straight line that the bar or a card does not stand before. Each side has four boxes that go with
 // the page and cut what is in them to themselves (seenIn in src/config/walls.ts): at the page's edge beside all
@@ -81,8 +82,8 @@ const end = (to: 'bottom' | 'top') => `linear-gradient(to ${to}, ${ENDS.ease.map
 const BANDS = { foot: end('top') };
 // The quarry's upper end: no colour is laid there. The stone itself thins to nothing by the same steps, from
 // `from` px under a box's upper end and over `over` px (Walls.module.css takes this as --thin): what is left of
-// the stone at a step is what the ground's colour would have left of it. So what the page shows behind the
-// quarry there, the planet's debris, is neither dimmed nor cut by the quarry's end.
+// the stone at a step is what the ground's colour would have left of it. So whatever the page shows behind the
+// quarry there is neither dimmed nor cut by the quarry's end.
 const thin = (from: number, over: number) => `linear-gradient(to bottom, ${ENDS.ease.map((much, i) => `rgb(0 0 0 / ${Number((1 - much).toFixed(3))}) ${Number((from + (i * over) / (ENDS.ease.length - 1)).toFixed(2))}px`).join(', ')})`;
 
 // What a pass needs of a piece (Walls.module.css): how much faster than the page it goes (lag, under 0 for a
@@ -171,14 +172,14 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
     const keep = (next: Plan | null) => { const said = JSON.stringify(next); if (said !== last.current) { last.current = said; setPlan(next); } };
     const place = () => {
       const work = document.getElementById(WORK), title = document.getElementById(TITLE);
-      const parts = [title, work?.parentElement, title?.nextElementSibling, work?.querySelector(CARDS), work?.lastElementChild];
+      const parts = [title, title?.nextElementSibling, work?.querySelector(CARDS), work?.lastElementChild];
       const posts = [...(work?.querySelectorAll<HTMLElement>(STONES) ?? [])];
       const stones = SIDES.map((side) => posts.find((p) => p.dataset.side === side)?.getBoundingClientRect());
       const unit = (stones[0]?.width ?? 0) / STONE;
       if (!unit || parts.some((p) => !p)) { keep(null); return; }
       const box = host.getBoundingClientRect(), dense = devicePixelRatio || 1, screen = innerHeight;
       const snap = (px: number) => Math.round(px * dense) / dense, under = (px: number) => Math.floor(px * dense) / dense, above = (px: number) => Math.ceil(px * dense) / dense;
-      const [word, top, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });
+      const [word, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });
       // A row of the frame, in the page's box: the frame is laid by the middle of the word's letters. k: a pixel of
       // the frame by the page's unit, and of the pier's cut.
       const k = PICTURE.unit * unit, letters = word.top + WORD * word.tall, row = (r: number) => letters + (r - PICTURE.word) * k;
@@ -204,9 +205,9 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       // of the page's way but its own pace.
       const q0 = snap(row(QUARRY.top) - rise), tall = snap(QUARRY.tall * kq), slow = 1 - PACE, topAt = (s: number) => q0 + slow * (s - rest);
       // The quarry's upper end, the bar's top and its foot, the cards' top, and the quarry's lower end. The upper
-      // end is put up with the quarry's first row. With reduced motion the quarry stands where the picture has
-      // it, and its lower end is the picture's own.
-      const lines = [snap(top.top - ENDS.over * unit - rise), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];
+      // end is by the word in every window (ENDS): it is not put up with the quarry's first row. With reduced
+      // motion the quarry stands where the picture has it, and its lower end is the picture's own.
+      const lines = [snap(word.top - ENDS.over * unit), snap(bar.top), snap(bar.top + bar.tall), snap(cards.top), snap(calm ? Math.min(foot.top - ENDS.short * unit, q0 + tall) : foot.top - ENDS.short * unit)];
       const over = snap(ENDS.top * unit), low0 = snap(ENDS.foot * unit);
       const boxes = (side: SideName): Box[] => seenIn(inner, lines, under(bar[side] - 1), under(cards[side] - 1)).map(({ id, from, to, near, far }) => {
         // A box that holds only the picture's inmost columns has nothing to show over the row from which those
