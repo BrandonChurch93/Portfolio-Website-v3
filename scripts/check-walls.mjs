@@ -540,22 +540,33 @@ check(`the stylesheet has every piece where that puts it: a piece marked data-ri
 // the steps the quarry's own ends are eased by. It hangs on the second row of the cards' own grid, so the page
 // lays it where the cards are and no script follows them; it lies where the quarry lies, over it (it comes after
 // the quarry in the page) and under the stream's drawing; and it is there only once the quarry has arrived.
+// It is ONE sheet down its height: the ground's colour eased in from its outer side, cut to its height by one
+// mask that has the same steps at each end. Three sheets stood there, one over the gap, one beside it and one
+// under it, and where two of them met on a part of a pixel a row of the stone was left unshaded: a faint level
+// line at the second row's top. So the sheet is laid by no background-size and no background-position.
 const SHADE = ":global([data-hung='walls'][data-arrived]) ~ .page .row + .row", EMPTY = ":has(> .layer[data-current='true']:empty)", ALONE = ":has(> .layer[data-current='true'] > :only-child)";
 const eased = ENDS.ease.map((much, i) => `${much >= 1 ? 'var(--bg)' : much <= 0 ? 'transparent' : `color-mix(in srgb, var(--bg) ${Number((much * 100).toFixed(1))}%, transparent)`} ${Number(((i * 100) / (ENDS.ease.length - 1)).toFixed(2))}%`).join(', ');
+const shadeSeen = (much) => (much >= 1 ? '#000' : much <= 0 ? 'transparent' : `rgb(0 0 0 / ${Number((much * 100).toFixed(1))}%)`);
+const shadeLast = ENDS.ease.length - 1, shadeShare = (i) => Number((i / shadeLast).toFixed(4));
+const shadeTall = [
+  ...ENDS.ease.map((_, i) => `${shadeSeen(ENDS.ease[shadeLast - i])} ${i === 0 ? '0' : i === shadeLast ? 'var(--past)' : `calc(var(--past) * ${shadeShare(i)})`}`),
+  ...ENDS.ease.map((much, i) => `${shadeSeen(much)} ${i === 0 ? 'calc(100% - var(--past))' : i === shadeLast ? '100%' : `calc(100% - var(--past) * ${shadeShare(shadeLast - i)})`}`),
+].join(', ');
 const ruledWork = (selectors, lines, indent = '') => new RegExp(`\\n${indent}${[].concat(selectors).map(esc).join(',\\s*')} \\{\\s*${lines.map(esc).join('\\s*')}\\s*\\}`).test(work);
 const shadeAt = work.indexOf(`\n  ${SHADE}::before,`), boardAt = work.lastIndexOf('@media', shadeAt);
-check(`in a gap between two rows of cards the stone's last ${ENDS.gap} units are eased into the ground, from ${ENDS.past} units over the gap to ${ENDS.past} under it, by the quarry's own ${ENDS.ease.length} steps: the shade hangs on the second row of the cards' own grid, a pixel short of the cards as the quarry's box is, at the quarry's own level and only once the quarry has arrived; and down a second row with no card at a side it runs the row's whole height`,
+check(`in a gap between two rows of cards the stone's last ${ENDS.gap} units are eased into the ground, from ${ENDS.past} units over the gap to ${ENDS.past} under it, by the quarry's own ${ENDS.ease.length} steps: the shade hangs on the second row of the cards' own grid, a pixel short of the cards as the quarry's box is, at the quarry's own level and only once the quarry has arrived; it is one sheet, cut to its height by one mask with the same steps at each end, so no two sheets meet on a part of a pixel and leave a row of the stone unshaded; and down a second row with no card at a side it runs the row's whole height`,
   ENDS.gap > 0 && ENDS.past > 0 && ENDS.gap <= ENDS.foot
-    && ruledWork([`${SHADE}::before`, `${SHADE}::after`], [`--rows: ${said(laidBy('.grid'), 'gap')};`, `--reach: calc(var(--stone) * ${ENDS.gap} / ${STONE});`, `--past: calc(var(--stone) * ${ENDS.past} / ${STONE});`, `--end: ${eased};`,
-      "content: '';", 'position: absolute;', 'z-index: 2;', 'top: calc(-1 * (var(--rows) + var(--past)));', 'width: var(--reach);', 'height: calc(var(--rows) + 2 * var(--past));', 'pointer-events: none;', 'background-repeat: no-repeat;',
-      'background-position: 0 0, 0 var(--past), 0 100%;', 'background-size: 100% var(--past), 100% var(--rows), 100% var(--past);'], '  ')
-    && ruledWork(`${SHADE}::before`, ['right: calc(100% + 1px);', 'background-image: radial-gradient(ellipse var(--reach) var(--past) at 100% 100%, var(--end)), linear-gradient(to left, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 100% 0%, var(--end));'], '  ')
-    && ruledWork(`${SHADE}::after`, ['left: calc(100% + 1px);', 'background-image: radial-gradient(ellipse var(--reach) var(--past) at 0% 100%, var(--end)), linear-gradient(to right, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 0% 0%, var(--end));'], '  ')
-    && ruledWork([`${SHADE}${EMPTY}::before`, `${SHADE}${EMPTY}::after`, `${SHADE}${ALONE}::after`], ['height: calc(100% + var(--rows) + 2 * var(--past));', 'background-size: 100% var(--past), 100% calc(100% - 2 * var(--past)), 100% var(--past);'], '  ')
+    && ruledWork([`${SHADE}::before`, `${SHADE}::after`], [`--rows: ${said(laidBy('.grid'), 'gap')};`, `--reach: calc(var(--stone) * ${ENDS.gap} / ${STONE});`, `--past: calc(var(--stone) * ${ENDS.past} / ${STONE});`, `--end: ${eased};`, `--tall: ${shadeTall};`,
+      "content: '';", 'position: absolute;', 'z-index: 2;', 'top: calc(-1 * (var(--rows) + var(--past)));', 'width: var(--reach);', 'height: calc(var(--rows) + 2 * var(--past));', 'pointer-events: none;',
+      '-webkit-mask-image: linear-gradient(to bottom, var(--tall));', 'mask-image: linear-gradient(to bottom, var(--tall));'], '  ')
+    && ruledWork(`${SHADE}::before`, ['right: calc(100% + 1px);', 'background-image: linear-gradient(to left, var(--end));'], '  ')
+    && ruledWork(`${SHADE}::after`, ['left: calc(100% + 1px);', 'background-image: linear-gradient(to right, var(--end));'], '  ')
+    && ruledWork([`${SHADE}${EMPTY}::before`, `${SHADE}${EMPTY}::after`, `${SHADE}${ALONE}::after`], ['height: calc(100% + var(--rows) + 2 * var(--past));'], '  ')
+    && count(work.slice(shadeAt, work.indexOf('\n}\n', shadeAt)), 'background-size') === 0 && count(work.slice(shadeAt, work.indexOf('\n}\n', shadeAt)), 'background-position') === 0
     && shadeAt > 0 && /^@media \(min-width: 1100px\) \{/.test(work.slice(boardAt)) && count(work, "[data-hung='walls']") === 7 && count(work, 'z-index') === 1
     && /\n\.row \{\s*position: relative;\s*\}/.test(work) && said(laidBy('.grid'), 'gap') !== '' && says('under(cards[side] - 1)')
     && /className=\{styles\.walls\} data-hung="walls" data-arrived=\{arrived \? '' : undefined\}/.test(built),
-  `the shade's numbers are not the plan's (${ENDS.gap} units, ${ENDS.past} past, the steps ${ENDS.ease.join(' ')}), or it hangs elsewhere`);
+  `the shade's numbers are not the plan's (${ENDS.gap} units, ${ENDS.past} past, the steps ${ENDS.ease.join(' ')}), or it hangs elsewhere, or it is more than one sheet`);
 check('nothing stands at Work\'s sides that is not the quarry\'s stone: no loose block is built or named, and every hung piece that hangs from Work\'s top rests over the quarry\'s upper end (scripts/check-hung.mjs holds its pass)',
   !('BLOCKS' in W) && !/block/i.test(part.replace(/view\(block|animation-timeline/g, '')) && !/\.block\b/.test(rules) && WIDE.every((p) => p.at !== 'work' || p.y < highest) && !/LAYERS|config\/hung/.test(part),
   `a block is still named in Walls.tsx or its sheet, or ${WIDE.filter((p) => p.at === 'work' && p.y >= highest).map((p) => p.id).join(' ') || 'no piece'} rests under the quarry's upper end`);

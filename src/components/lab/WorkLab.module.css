@@ -129,7 +129,11 @@
    are eased by. ENDS in src/config/walls.ts has the same numbers, and scripts/check-walls.mjs holds the two
    together; a unit is the stone's width over 90.25. The shade hangs on the second row, so the page lays it where
    the cards are and no script follows them. It lies where the quarry lies, over it and under the stream's
-   drawing, takes no pointer, and is there only once the quarry has arrived. */
+   drawing, takes no pointer, and is there only once the quarry has arrived.
+   It is one sheet down its whole height: the ground's colour eased in from its outer side (--end), and cut to
+   its height by one mask with the same nine steps at each end (--tall). Three sheets stood here, one over the
+   gap, one beside it and one under it, and where two of them met on a part of a pixel a row of the stone was
+   left unshaded: a faint level line at the top of the second row. One sheet has no such meeting. */
 @media (min-width: 1100px) {
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row::before,
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row::after {
@@ -137,6 +141,7 @@
     --reach: calc(var(--stone) * 60 / 90.25);
     --past: calc(var(--stone) * 30 / 90.25);
     --end: var(--bg) 0%, color-mix(in srgb, var(--bg) 95.7%, transparent) 12.5%, color-mix(in srgb, var(--bg) 84.4%, transparent) 25%, color-mix(in srgb, var(--bg) 68.4%, transparent) 37.5%, color-mix(in srgb, var(--bg) 50%, transparent) 50%, color-mix(in srgb, var(--bg) 31.6%, transparent) 62.5%, color-mix(in srgb, var(--bg) 15.6%, transparent) 75%, color-mix(in srgb, var(--bg) 4.3%, transparent) 87.5%, transparent 100%;
+    --tall: transparent 0, rgb(0 0 0 / 4.3%) calc(var(--past) * 0.125), rgb(0 0 0 / 15.6%) calc(var(--past) * 0.25), rgb(0 0 0 / 31.6%) calc(var(--past) * 0.375), rgb(0 0 0 / 50%) calc(var(--past) * 0.5), rgb(0 0 0 / 68.4%) calc(var(--past) * 0.625), rgb(0 0 0 / 84.4%) calc(var(--past) * 0.75), rgb(0 0 0 / 95.7%) calc(var(--past) * 0.875), #000 var(--past), #000 calc(100% - var(--past)), rgb(0 0 0 / 95.7%) calc(100% - var(--past) * 0.875), rgb(0 0 0 / 84.4%) calc(100% - var(--past) * 0.75), rgb(0 0 0 / 68.4%) calc(100% - var(--past) * 0.625), rgb(0 0 0 / 50%) calc(100% - var(--past) * 0.5), rgb(0 0 0 / 31.6%) calc(100% - var(--past) * 0.375), rgb(0 0 0 / 15.6%) calc(100% - var(--past) * 0.25), rgb(0 0 0 / 4.3%) calc(100% - var(--past) * 0.125), transparent 100%;
     content: '';
     position: absolute;
     z-index: 2;
@@ -144,21 +149,19 @@
     width: var(--reach);
     height: calc(var(--rows) + 2 * var(--past));
     pointer-events: none;
-    background-repeat: no-repeat;
-    background-position: 0 0, 0 var(--past), 0 100%;
-    background-size: 100% var(--past), 100% var(--rows), 100% var(--past);
+    -webkit-mask-image: linear-gradient(to bottom, var(--tall));
+    mask-image: linear-gradient(to bottom, var(--tall));
   }
 
-  /* Beside the gap the shade is whole at the cards' line and clear at its outer side. Over the gap and under it,
-     it rounds off about the card's corner. */
+  /* The shade is whole at the cards' line and clear at its outer side. */
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row::before {
     right: calc(100% + 1px);
-    background-image: radial-gradient(ellipse var(--reach) var(--past) at 100% 100%, var(--end)), linear-gradient(to left, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 100% 0%, var(--end));
+    background-image: linear-gradient(to left, var(--end));
   }
 
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row::after {
     left: calc(100% + 1px);
-    background-image: radial-gradient(ellipse var(--reach) var(--past) at 0% 100%, var(--end)), linear-gradient(to right, var(--end)), radial-gradient(ellipse var(--reach) var(--past) at 0% 0%, var(--end));
+    background-image: linear-gradient(to right, var(--end));
   }
 
   /* Where the second row has no card at a side (a category of two projects has none in it, one of three has none
@@ -168,7 +171,6 @@
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row:has(> .layer[data-current='true']:empty)::after,
   :global([data-hung='walls'][data-arrived]) ~ .page .row + .row:has(> .layer[data-current='true'] > :only-child)::after {
     height: calc(100% + var(--rows) + 2 * var(--past));
-    background-size: 100% var(--past), 100% calc(100% - 2 * var(--past)), 100% var(--past);
   }
 }
 
