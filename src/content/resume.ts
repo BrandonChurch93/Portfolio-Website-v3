@@ -13,7 +13,8 @@ import { RESUME } from './resume-link';
 // is the name of one picture under public/media/resume, twice as wide as it is tall as a project card's picture
 // is, kept there at the widths below and in two forms (pictureOf). A window covers itself with it, held a little
 // under its middle: nearly all of it on a wide screen, a band across it on a phone. The pictures are made from
-// their masters by scripts/resume-pictures.mjs, and a picture is changed there, with no change here.
+// their masters by scripts/resume-pictures.mjs. A picture is changed there, and the name of the set with it
+// (VERSION, below), which that script says: nothing else here.
 export const resume = {
   // The small label over the title.
   kicker: 'Resume',
@@ -23,9 +24,10 @@ export const resume = {
   get: 'Download PDF',
   close: 'Close',
   kinds: [
-    // Its picture: a headset, a controller, and a tablet with its stylus.
+    // Its picture (his pick of Dec 11, "lit bench"): a headset, a controller, and a tablet with its stylus, switched
+    // on, on a bench in a torch lit room of the ruins.
     { name: 'The creative side', about: 'Full stack and AI, leaning toward design, 3D, VR and games.', file: RESUME, picture: 'design' },
-    // Its picture: a stack of servers, copper cables and a keyboard.
+    // Its picture: a stack of servers, copper cables and a keyboard, switched on, on a bench in a torch lit hall.
     { name: 'The engineering side', about: 'Full stack and AI, leaning toward back end and forward deployed work.', file: RESUME, picture: 'engineering' },
   ],
 } as const;
@@ -41,10 +43,17 @@ export const WIDTHS = [640, 880, 1152] as const;
 // site's type does.
 export const SIZES = '(max-width: 640px) calc(100vw - 84px), (max-width: 1440px) 390px, calc(210px + 12.3vw)';
 
+// The name of the set the pictures are, made from the files' own bytes, which each of them is asked for by
+// (scripts/check-resume.mjs works it out, and says it when this is not it). A browser keeps a picture for an hour
+// and may show the copy it kept for a week more, while it fetches a fresh one behind (next.config.ts). Were the
+// pictures changed under the addresses they had, a visitor who came back would be shown the pictures as they
+// were, once more. By a new name every one of them is asked for anew.
+export const VERSION = '14428215f9';
+
 // Where a kind's picture is: public/media/resume/<its name>-<a width>.avif, and the same as .webp beside it for
 // a browser that does not read the first. Each form is said as a list of its widths, for the browser to choose
-// one from.
+// one from, and each address names the set.
 export const pictureOf = (name: string): { avif: string; webp: string } => ({
-  avif: WIDTHS.map((wide) => `/media/resume/${name}-${wide}.avif ${wide}w`).join(', '),
-  webp: WIDTHS.map((wide) => `/media/resume/${name}-${wide}.webp ${wide}w`).join(', '),
+  avif: WIDTHS.map((wide) => `/media/resume/${name}-${wide}.avif?v=${VERSION} ${wide}w`).join(', '),
+  webp: WIDTHS.map((wide) => `/media/resume/${name}-${wide}.webp?v=${VERSION} ${wide}w`).join(', '),
 });

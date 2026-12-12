@@ -18,6 +18,7 @@
 //   node scripts/check-resume.mjs
 //
 // Prints PASS or FAIL for each rule and exits with 1 on any failure.
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,17 +79,18 @@ check('wherever a visitor reads or hears the word it is spelled resume, with no 
 // browser and the second for one that cannot read the first (scripts/resume-pictures.mjs makes them all from a
 // master). Every file of it is twice as wide as it is tall, as a project card's picture is, and as wide as its
 // name says. It is light: HEAVY is the most a file of each form may weigh for every thousand pixels it holds, in
-// bytes. The pictures there weigh 23 to 34 in the first form and 32 to 56 in the second, so a picture a little
-// busier than these still passes, and one stored without loss, or hardly packed, does not. And it is in the
-// site's own metals, where the hottest thing is pale gold: nowhere white.
-const PICTURES = 'public/media/resume', FORMS = ['avif', 'webp'], HEAVY = { avif: 45, webp: 62 };
+// bytes. The pictures there are full scenes since Dec 11 (the instruments switched on, on a bench in a torch lit
+// room) and weigh 67 to 91 in the first form and 102 to 156 in the second, about three times what the plain ones
+// before them did: so a picture a little busier than these still passes, and one stored without loss, or hardly
+// packed, does not. And it is in the site's own metals, where the hottest thing is pale gold: nowhere white.
+const PICTURES = 'public/media/resume', FORMS = ['avif', 'webp'], HEAVY = { avif: 100, webp: 170 };
 // How wide a window's picture is drawn at its widest, in CSS px (in a window 2560 px wide), and on a laptop; how
 // many pixels to one the densest wide screen has; and how wide a master is, which nothing made from it exceeds.
 const WIDEST = 525, LAPTOP = 390, DENSE = 2, MASTER = 1600;
 const widths = (/export const WIDTHS = \[([\d, ]+)\] as const;/.exec(words)?.[1] ?? '').split(',').map((wide) => Number(wide.trim())).filter((wide) => wide > 0);
 const rising = widths.every((wide, i) => Number.isInteger(wide) && wide % 2 === 0 && (i === 0 || wide > widths[i - 1]));
 check(`a picture is kept at a few widths, narrowest first: from one that a laptop of one pixel to one is not handed twice over (${2 * LAPTOP} px at most) to one that fills the widest window on a screen of ${DENSE} to one (${WIDEST * DENSE} px), and never wider than its master (${MASTER})`, widths.length >= 2 && rising && widths[0] <= 2 * LAPTOP && widths.at(-1) >= WIDEST * DENSE && widths.at(-1) <= MASTER, widths.length ? widths.join(', ') : 'no WIDTHS read from src/content/resume.ts');
-check('a plate takes its picture by the name its kind gives: each form as the list of its widths, for the browser to choose one from', /pictureOf = \(name: string\): \{ avif: string; webp: string \} => \(\{\s*avif: WIDTHS\.map\(\(wide\) => `\/media\/resume\/\$\{name\}-\$\{wide\}\.avif \$\{wide\}w`\)\.join\(', '\),\s*webp: WIDTHS\.map\(\(wide\) => `\/media\/resume\/\$\{name\}-\$\{wide\}\.webp \$\{wide\}w`\)\.join\(', '\),\s*\}\);/.test(words), 'pictureOf has changed in src/content/resume.ts');
+check('a plate takes its picture by the name its kind gives: each form as the list of its widths, for the browser to choose one from', /pictureOf = \(name: string\): \{ avif: string; webp: string \} => \(\{\s*avif: WIDTHS\.map\(\(wide\) => `\/media\/resume\/\$\{name\}-\$\{wide\}\.avif\?v=\$\{VERSION\} \$\{wide\}w`\)\.join\(', '\),\s*webp: WIDTHS\.map\(\(wide\) => `\/media\/resume\/\$\{name\}-\$\{wide\}\.webp\?v=\$\{VERSION\} \$\{wide\}w`\)\.join\(', '\),\s*\}\);/.test(words), 'pictureOf has changed in src/content/resume.ts');
 const odd = kinds.filter((k) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k.picture)).map((k) => `${k.name}: '${k.picture}'`);
 check('a picture\'s name is a plain one: small letters, digits and hyphens', kinds.length > 0 && odd.length === 0, odd.join(', ') || 'no kind was read');
 const pictures = [...new Set(kinds.map((k) => k.picture))].flatMap((name) => widths.flatMap((wide) => FORMS.map((form) => ({ name, wide, form, file: `${PICTURES}/${name}-${wide}.${form}` }))));
@@ -97,14 +99,22 @@ check('each kind has its picture, at every width and in both forms', pictures.le
 const beside = existsSync(path.join(root, PICTURES)) ? readdirSync(path.join(root, PICTURES)).map((f) => `${PICTURES}/${f}`).filter((f) => !pictures.some((p) => p.file === f)) : [];
 check('nothing lies beside them that no kind names: no master, and no picture of an earlier choice', pictures.length > 0 && beside.length === 0, beside.join(', ') || 'no kind was read');
 const whole = pictures.length > 0 && missing.length === 0;
+// A picture is asked for by the name of the set the pictures are (VERSION in src/content/resume.ts): the first ten
+// characters of the SHA-256 of every file there, one after another in the order of their names. A browser keeps
+// a picture for an hour and may show the copy it kept for a week more (next.config.ts), so pictures changed
+// under the addresses they had would be shown as they were, once more, to a visitor who came back.
+const said = /export const VERSION = '([0-9a-f]+)';/.exec(words)?.[1] ?? '';
+const set = whole ? pictures.map((p) => p.file).sort().reduce((sum, file) => sum.update(readFileSync(path.join(root, file))), createHash('sha256')).digest('hex').slice(0, 10) : '';
+check('the pictures are asked for by the name of the set they are, so a set that is changed is asked for anew whatever a browser has kept', set !== '' && said === set && words.split('?v=${VERSION}').length - 1 === 2 && !/\.(avif|webp)(?!\?v=\$\{VERSION\})/.test(bare(words)), set === '' ? 'a picture is missing' : said === set ? 'a picture is asked for by an address without the name' : `the files make ${set} and src/content/resume.ts (VERSION) says ${said || 'nothing'}`);
 const bright = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const pale = /\bpale: '#([0-9a-f]{6})'/.exec(read('src/config/palette.ts'))?.[1];
-// Pale gold is the lightest thing a picture has: what was lighter in its master is made pale gold before it is
-// packed (scripts/resume-pictures.mjs). Packing with loss puts a pixel back a little lighter here and there. A
-// little over pale gold (NOISE) is that packing's noise, and is pale gold still. At a thin bright edge it puts
-// back more, on a few pixels: OVER is the most any pixel may be lighter than pale gold (the lightest pixel of the
-// files there is 14.2 over it), and FEW is how many pixels in ten thousand may be past the noise (the most in a
-// file there is 0.4). White is past the noise and hardly warm, its red less than WARM over its blue (pale gold's
+// Pale gold is the lightest thing a picture has: what was lighter in its master is made pale gold, and what is
+// lighter than a little under pale gold once it is made smaller is made that, before it is packed
+// (scripts/resume-pictures.mjs). Packing with loss puts a pixel back a little lighter here and there. A little
+// over pale gold (NOISE) is that packing's noise, and is pale gold still. At a thin bright edge it puts back
+// more, on a few pixels: OVER is the most any pixel may be lighter than pale gold (the lightest pixel of the
+// files there is 6.2 over it), and FEW is how many pixels in ten thousand may be past the noise (the most in a
+// file there is 0.05). White is past the noise and hardly warm, its red less than WARM over its blue (pale gold's
 // red is 61 over its blue), and no picture has a pixel of it.
 const gold = pale ? bright([0, 2, 4].map((i) => parseInt(pale.slice(i, i + 2), 16))) : 0;
 const NOISE = 6, OVER = 15, FEW = 1, WARM = 40;
