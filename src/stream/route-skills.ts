@@ -1,5 +1,5 @@
 import { STREAM } from './config';
-import { lengthTo, measure, reachFor, rides, roam, trace, wander, type Branch, type Corner, type Cue, type Dark, type Landing, type Rail, type Route, type Solids } from './route';
+import { lengthTo, measure, reachFor, rides, roam, strikeAt, trace, wander, type Branch, type Corner, type Cue, type Dark, type Landing, type Rail, type Route, type Solids } from './route';
 
 // The route through Skills and About, planned from where things are on the page. It is one stream, not two sides.
 // It comes in at the top middle, as it leaves Work. It strikes the shade of the desk's lamp and falls on past the
@@ -96,6 +96,8 @@ export function routeThroughSkills(P: SkillsPlan): Route {
   const light = met('light', P.light.strike, P.light.face, 0, C.light, K.falls[2]);
   const lens = find(P.light.lens), enter = find(P.enter), shows = find(P.shows), out = find(P.out);
   const landings = [lamp, ...rows, reflector, light];
+  // Each is struck as a card is in Work.
+  for (const p of [P.lamp, ...P.rows, P.reflector, P.light.strike]) strikeAt({ landings, unit: u }, p);
 
   // The two runs it is thrown along: each is covered in a set time, whatever the scroll.
   const haste = new Float32Array(br.n);

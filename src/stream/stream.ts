@@ -549,7 +549,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     populate();
     const points = route.branches[0].n + route.branches[1].n + 8 + (planned?.falls?.length ?? 0) * (FALL.steps + 1);
     core = new Float32Array(points * 2 * CORE_FLOATS);
-    streaks = new Float32Array((budget.sparks * 12 + (sim?.maxForks ?? 40) * 60 * 6 + 220 * 12 + 120 + route.landings.length * 18 + route.landings.filter((L) => L.bolt).length * (12 + S.work.strike.rays[0] * 6)) * STREAK_FLOATS);
+    streaks = new Float32Array((budget.sparks * 12 + (sim?.maxForks ?? 40) * 60 * 6 + 220 * 12 + 120 + route.landings.length * 18 + route.landings.filter((L) => L.full).length * (12 + S.work.strike.rays[0] * 6)) * STREAK_FLOATS);
     host.dataset.stream = made || opts.plan ? 'on' : 'off';
     settled = '';
     if (opts.hold && !W) {
@@ -1007,8 +1007,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       }
       const struck = sim.hit[i] * Math.exp(-(sim.time - sim.hitAt[i]) / 0.14);
       if (struck <= 0.02) continue;
-      // On the bolt a strike has come straight in, and flashes brighter for it.
-      const hard = !!L.bolt;
+      // Struck in full, as on the bolt, a strike flashes brighter.
+      const hard = !!L.full && !sim.plain[i];
       const flash = 3.2 * struck * (hard ? S.work.bolt.flash : 1), wide = (4 + 9 * struck) * u * (hard ? 1.25 : 1);
       if (L.face === UP) round(L.x, L.y - S.route.above * u, wide, flash);
       else round(L.x + Math.cos(L.face) * S.route.above * u, L.y + Math.sin(L.face) * S.route.above * u, wide, flash);
