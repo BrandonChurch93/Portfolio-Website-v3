@@ -493,6 +493,23 @@ export const made: WorkItem[] = [
     links: [howMade('fantasy-rpg-weapon-pack-2')],
     subs: ['Game asset'],
   },
+  // From the project's own portfolio entry (Cultist Leader - Portfolio Entry.md, as it came to this site on Dec 9),
+  // each figure with its source there. A draft of his to rewrite. The entry's words are kept, in the spelling the
+  // rest of this site uses. It stands alone under 3D (his words, Dec 9: "a standalone project within the
+  // 3-D category section"). It has no Code link: the project has no repository. The model is not offered for
+  // download. Its link opens the page that shows how the film was made.
+  {
+    slug: 'cultist-leader',
+    name: 'Cultist Leader',
+    kind: 'Character film',
+    year: '2026',
+    line: 'A 30 second boss introduction for a painted game character in a burning temple. Each of its 28 shots starts on a hit in the score, and the middle takes the model apart: sculpt, wireframe, normals, base color, glow, nine parts.',
+    tags: ['3D character', 'Beat-synced', 'three.js'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/cultist-leader-card.webp', alt: 'The Cultist Leader floats above a glowing magic circle in a dark stone temple, with fire in bowls and floor channels on both sides and a round furnace gate behind her.', focus: [0.5, 0.5], loop: '/media/work/cultist-leader-loop.mp4' },
+    page: `${ALL_WORK}/cultist-leader`,
+    links: [howMade('cultist-leader')],
+  },
 ];
 
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
@@ -523,6 +540,9 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // Fantasy Weapon Pack 1 is among the four: the pack is in no other category, and Kestrel is among Software's four
 // (Fable's word, Dec 4). Fantasy RPG Weapon Pack 2 came on Dec 7 and stands after Pack 1 and before Kestrel, so
 // the four the home page shows under 3D are as they were: which of the two packs it shows is his to say.
+// Cultist Leader came on Dec 9 and stands after the two packs and before Kestrel, by his word of that day ("a
+// standalone project within the 3-D category section"), so those four are as they were once more. It is under
+// Game asset beside the two packs. Where it stands among them, and whether the home page shows it, is his to say.
 // AI is first, with the four cards the home page opened on before this, in their order: the stream plans its
 // route through Work round the first category's cards (src/stream/stream.ts), so that route is as it was.
 // VR has no project yet. A category with no real project is not shown, on the home page or on the page of all his
@@ -547,10 +567,10 @@ const BAR: { name: string; slugs: string[]; subs?: [name: string, slugs: string[
   { name: 'Films in Code', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
   {
     name: '3D',
-    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'kestrel'],
+    slugs: ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'cultist-leader', 'kestrel'],
     subs: [
       ['Interactive', ['snow-globe-seasons', 'desktop-pc-builder', 'meridian', 'kestrel']],
-      ['Game asset', ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2']],
+      ['Game asset', ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'cultist-leader']],
       ['3D print', []],
     ],
   },

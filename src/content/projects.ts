@@ -144,6 +144,55 @@ export const projects: ProjectPage[] = [
       ['Review page', ['Plain HTML, one style sheet, one small script; type set in Cinzel and Alegreya Sans']],
     ],
   },
+  // From the project's own portfolio entry (Cultist Leader - Portfolio Entry.md, as it came to this site on Dec 9),
+  // each figure with its source there. A draft of his to rewrite. The entry's words are kept, in the spelling the
+  // rest of this site uses; where a picture's alt text quotes the film's lettering, it is as the film letters it.
+  // The film's place carries the film's own alt text and caption, as on the other films' pages. What it is built
+  // with is given there as rows of words, not as names, so each group shows its row whole.
+  {
+    kind: 'study',
+    slug: 'cultist-leader',
+    sub: 'A painted boss rises in a burning temple, every cut locked to the score.',
+    shots: [
+      { src: '/media/work/cultist-leader-poster.webp', alt: 'The 30 second film: glimpses of the figure in the dark, the temple lighting on the drop, the model shown as sculpt, wireframe, normals, base color and glow, then the temple in flames and her name.', caption: 'The full film, 30 seconds, cut to its score.', slot: 'video', video: '/media/work/cultist-leader-video.mp4' },
+      { src: '/media/work/cultist-leader-1.webp', alt: 'A three-quarter view of the Cultist Leader with a flame above her open hand and a burning staff, the furnace gate glowing behind her.', caption: 'The Revelation at 8.0 seconds, the hall after the drop.' },
+      { src: '/media/work/cultist-leader-2.webp', alt: 'A close view of her face and spiked crown with its eye emblem, a thin gold ring behind her head and dagger blades fanned around it.', caption: 'The crown close-up at 10.5 seconds, fires out of focus.' },
+      { src: '/media/work/cultist-leader-3.webp', alt: 'The model in the blue, violet and pink of its surface directions on a black stage, one ring of light behind it, labeled NORMALS.', caption: 'The normals look at 16.5 seconds, third of the six.' },
+      { src: '/media/work/cultist-leader-4.webp', alt: 'The model in its flat painted color with no lighting on a black stage, a gold ring of light behind it, labeled BASE COLOUR.', caption: 'Base color at 17.5 seconds, the paint with no light.' },
+      { src: '/media/work/cultist-leader-5.webp', alt: 'The Cultist Leader seen from the front in the middle of the temple with tall flames rising from the bowls and the floor around her.', caption: 'The Inferno at 25.5 seconds, the whole hall burning.' },
+    ],
+    proved: [
+      { value: '28', label: 'shots in 30 seconds' },
+      { value: '15', label: 'bars at 120 beats a minute' },
+      { value: '38', label: 'cues on the cut list, 0 mismatches against the beat map' },
+      { value: '151,704', label: 'triangles in the model’s rigging file' },
+    ],
+    why: [
+      'The character arrived as a finished game model: nine objects, no skeleton and no animation. She cannot walk, turn her head or raise an arm. The brief was a boss introduction that feels packed for all of its 30 seconds, in a temple of fire, to a score of choir and drums.',
+      'The film also had to show what the model is made of, for whoever rigs and lights it next, without stopping the music to do it.',
+    ],
+    what: [
+      'A 30 second film in five scenes: Summoning, Revelation, Anatomy, Inferno and Name. It runs 15 bars at 120 beats a minute and holds 28 shots. The score was locked and measured first, and every shot starts at a bar and beat taken from that map, placed 24 ms ahead of the drum attack so the cut reads on the hit and not after it. The cut list holds 38 cues and was checked against the map with 0 mismatches.',
+      'The temple is a long hall of heavy columns with a fire bowl on each, a round dais above a magic circle, two fire channels cut into the floor and a round furnace gate behind her. It was modeled with its light and shadow baked into textures. The fire, the embers, the haze and the light shafts are set from the frame number alone, so the same frame is always the same picture.',
+      'In the middle scene the hall drops away and the model is shown six ways, one look on each shout of the score: sculpt, wireframe, normals, base color, glow, and then its nine parts pulled apart and slammed back together. The film is a web page that draws any frame on request, captured frame by frame, which let its 900 frames be drawn in ranges on eleven machines and joined into one.',
+    ],
+    how: [
+      { title: 'Cut ahead of the drum', text: 'Every cut sits on an even frame 24 ms ahead of the measured drum attack. The tempo tracker put the beat 42 ms later, on the body of the drum, so the map was corrected before any shot was planned.' },
+      { title: 'A still figure, a moving film', text: 'With no skeleton, the camera, the light, the fire and the eight separate parts carry all of the motion, and 28 shots in 30 seconds keep any one hold short.' },
+      { title: 'One look per shout', text: 'The Anatomy scene changes the model’s look on each shout of the score, so the breakdown plays as part of the music and not as a pause in it.' },
+      { title: 'Paint beside paint', text: 'Her textures are painted, so the temple was built to sit beside them: big simple shapes, rich color, and light and shadow baked into the stone.' },
+      { title: 'One cold color', text: 'The palette is ember orange, molten gold, blood crimson and obsidian black, with a single dim blue from an opening high in the roof so the oranges have something to push against.' },
+      { title: 'A page draws it, a recorder films it', text: 'Every frame depends only on its frame number, so any range of the film can be drawn on its own machine and the ranges joined afterwards.' },
+    ],
+    built: [
+      ['Picture', ['three.js 0.187 on WebGL2, drawn frame by frame and captured by a frame-exact recorder']],
+      ['Set', ['Blender, with light and shadow baked into textures']],
+      ['Fire and smoke', ['Flame and smoke image sequences from Unity Labs, released under CC0']],
+      ['Timing', ['A measured beat map of the score and a cue sheet']],
+      ['Edit and sound', ['FFmpeg']],
+      ['Lettering', ['Cinzel, used under the SIL Open Font License']],
+    ],
+  },
   // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
   // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
   // entry's words are kept. The film's place carries the film's own alt text and caption, as on the other films'
