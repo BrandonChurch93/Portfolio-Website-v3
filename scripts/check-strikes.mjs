@@ -9,8 +9,8 @@
 // route through Work on a screen wide enough for two columns, from the first row's cards to the second row's. And
 // so is a place the stream directly hits that strikeAt is asked for as a route is planned (route.ts), where the
 // strike is no less hard than on a card's top on the bolt: the word WORK, the bar over the cards where a side lands
-// on it, the lamp's shade, the three things at Skills' rows, the reflector, the studio light, and the Sun stone
-// under the rocket. (His words, Dec 11: "pretty much anywhere where the stream hit something on the site. It should
+// on it, each of the two channels at Work's foot where a side lands on it, the lamp's shade, the three things at
+// Skills' rows, the reflector, the studio light, and the Sun stone under the rocket. (His words, Dec 11: "pretty much anywhere where the stream hit something on the site. It should
 // have that powerful filling, lightning, strike".) Such a place is struck in full by the leading end alone: a
 // strike that is told, as a press tells the bar's, is the place's own contact as it was. And what the leading end's
 // strike throws there gives way to the stream's own where a pool is full, as what a press throws does, so the
@@ -25,13 +25,17 @@
 //   card's side, each struck in full; the hero's, Skills', About's and Contact's routes and the joined page's never
 //   name the bolt;
 //   a landing is marked as struck in full on the bolt and in strikeAt, and nowhere else; strikeAt is asked for the
-//   word and for the bar in Work's route, for the lamp, the three things, the reflector and the studio light in
-//   Skills' and About's, for the Sun stone in Contact's, and nowhere else;
+//   word, for the bar and for each landing on a channel in Work's route, for the lamp, the three things, the
+//   reflector and the studio light in Skills' and About's, for the Sun stone in Contact's, and nowhere else;
 //   strikeAt marks every landing at the place it is asked for, a point or a box, and within its one distance of
 //   it, and none further off; it never makes a landing, never strikes one less hard than it was, says how many it
 //   found, and keeps beside each how hard its own contact is;
 //   the bar is struck in full whatever its box is, the slim row's, the plate's or one between: the two landings on
-//   its top and nothing else; on a phone, whose sides fall past the ends of its rail, nothing;
+//   its top, and with the word and the two channels' nothing else; on a phone, whose sides fall past the ends of
+//   its rail, nothing;
+//   each channel is given the strike where a side lands on it, whatever the rail's box is: the route's own landing
+//   on it, one a side, above the meeting; the meeting is made after, is not given the strike, and is struck as it
+//   was; a route with no channel in it has no such landing and is given nothing for one;
 //   told, a place given the strike is struck as it was, by its own contact and plainly, and a press's ten strikes
 //   throw what they threw at the top grade and the middle one;
 //   what the leading end's strike throws at a place given the strike is marked as giving way, all of it, and
@@ -44,12 +48,12 @@
 //   the hot point of every strike, what a strike throws and how hard it counts are written as they were, and no
 //   grade may keep more in the air than it did;
 //   run as the page runs them, every strike that is not struck in full is the numbers it was on Dec 6 before the
-//   change: the test shot's, the hero's, the rail's and the meeting's in Work, and on a phone the cards' sides and
-//   the two ends of the button;
+//   change: the test shot's, the hero's, the meeting's in Work, and on a phone the cards' sides and the two ends
+//   of the button;
 //   the bolt strikes six landings on the home page and none on a phone or anywhere else;
-//   struck in full are the bolt's six, the word and the bar's two on the home page, the word on a phone and the
-//   bar's two where a narrow screen lands on its bar, all six of Skills' and About's, and Contact's Sun stone, and
-//   nothing of the test shot's or the hero's;
+//   struck in full are the bolt's six, the word, the bar's two and the two channels' on the home page, the word on
+//   a phone and the bar's two where a narrow screen lands on its bar, all six of Skills' and About's, and Contact's
+//   Sun stone, and nothing of the test shot's or the hero's, nor Work's meeting;
 //   each place given the strike is struck as hard as a card's top on the bolt or as hard as it was, whichever is
 //   the more; it counts as the arrival it had on Dec 6 does at that strength, and never as less than the floor; it
 //   throws the sparks and the forks of arc of that count, no fewer shards than it did, and they leave faster;
@@ -138,11 +142,11 @@ const SKILLS = 'src/stream/route-skills.ts', CONTACT = 'src/stream/route-contact
 const marking = under('src/stream').filter((file) => /\bfull(: true| = true)/.test(read(file)));
 const asking = under('src/stream').flatMap((file) => { const n = count(read(file), 'strikeAt('); return n ? [`${file} ${n}`] : []; }).sort();
 const takers = under('src').filter((file) => /import \{[^}]*\bstrikeAt\b[^}]*\} from '[^']*route'/.test(read(file))).sort();
-check("a landing is marked as struck in full on the bolt and in strikeAt, and nowhere else; strikeAt is asked for the word and for the bar in Work's route, for the lamp, the three things, the reflector and the studio light in Skills' and About's, for the Sun stone in Contact's, and nowhere else",
+check("a landing is marked as struck in full on the bolt and in strikeAt, and nowhere else; strikeAt is asked for the word, for the bar and for each landing on a channel in Work's route, for the lamp, the three things, the reflector and the studio light in Skills' and About's, for the Sun stone in Contact's, and nowhere else",
   marking.join() === ROUTE && count(route, 'full: true') === 1 && count(route, 'L.full = true') === 1 && count(route, '.full') === 2 && count(route, '.plain') === 1
     && route.includes('for (const L of found) { if (!L.full) L.plain = L.force; L.full = true; L.force = Math.max(L.force, W.contact.card[0] * W.bolt.force); }')
-    && asking.join() === [`${CONTACT} 1`, `${SKILLS} 1`, `${ROUTE} 3`].join() && takers.join() === [CONTACT, SKILLS].join() && route.includes("export function strikeAt(route: Pick<Route, 'landings' | 'unit'>, place: { x: number; y: number } | Box): number {")
-    && route.includes('  strikeAt({ landings, unit: u }, { x: cx, y: P.title.t });\n  marks.forEach((own, b) => {') && route.includes('\n  strikeAt({ landings, unit: u }, P.bar);\n')
+    && asking.join() === [`${CONTACT} 1`, `${SKILLS} 1`, `${ROUTE} 4`].join() && takers.join() === [CONTACT, SKILLS].join() && route.includes("export function strikeAt(route: Pick<Route, 'landings' | 'unit'>, place: { x: number; y: number } | Box): number {")
+    && route.includes('  strikeAt({ landings, unit: u }, { x: cx, y: P.title.t });\n  marks.forEach((own, b) => {') && route.includes('\n  strikeAt({ landings, unit: u }, P.bar);\n') && route.includes("\n  for (const L of landings.filter((l) => l.kind === 'rail')) strikeAt({ landings, unit: u }, L);\n")
     && skills.includes('  for (const p of [P.lamp, ...P.rows, P.reflector, P.light.strike]) strikeAt({ landings, unit: u }, p);')
     && contact.includes('  strikeAt({ landings: [stone], unit: u }, P.land);'),
   `marked in ${marking.join(', ') || 'no file'}; strikeAt named under src/stream in ${asking.join(', ') || 'no file'} (its own line in route.ts is one of those), and taken from route.ts by ${takers.join(', ') || 'no file'}; or one of the askings has changed`);
@@ -303,7 +307,7 @@ const bolts = (line) => line.split(' ')[2] === '1';
 // The places given the strike since Dec 12 (strikeAt), by the names their landings have in each route, and how
 // hard each was struck before, which is its own contact's.
 const GIVEN = {
-  home: { strike: S.work.contact.title[0], land: S.work.contact.bar[0] }, phone: { strike: S.work.contact.title[0], land: S.work.contact.bar[0] }, held: { strike: S.work.contact.title[0] },
+  home: { strike: S.work.contact.title[0], land: S.work.contact.bar[0], rail: S.work.contact.rail[0] }, phone: { strike: S.work.contact.title[0], land: S.work.contact.bar[0] }, held: { strike: S.work.contact.title[0] },
   skills: { lamp: S.skills.contact.lamp[0], row0: S.skills.contact.row[0], row1: S.skills.contact.row[0], row2: S.skills.contact.row[0], reflector: S.skills.contact.reflector[0], light: S.skills.contact.light[0] },
   contact: { stone: S.pad.strike[0] },
 };
@@ -314,7 +318,7 @@ const moved = Object.keys(WAS).flatMap((run) => {
   return WAS[run].flatMap((was, n) => (bolts(was) || own(run, was) !== undefined || was === now[n] ? [] : [`${run}: ${now[n]}, where it was ${was}`]));
 });
 const rest = Object.keys(WAS).flatMap((run) => WAS[run].filter((line) => !bolts(line) && own(run, line) === undefined)).length;
-check(`run as the page runs them, the ${rest} strikes that are not struck in full are the numbers they were: the test shot's, the hero's, Work's rail and meeting, and on a phone the cards' sides and the two ends of the button`, rest === 26 && moved.length === 0, `${rest} of them; ${few(moved)}`);
+check(`run as the page runs them, the ${rest} strikes that are not struck in full are the numbers they were: the test shot's, the hero's, Work's meeting, and on a phone the cards' sides and the two ends of the button`, rest === 22 && moved.length === 0, `${rest} of them; ${few(moved)}`);
 const struckBy = Object.keys(ran).map((run) => `${run}: ${ran[run].filter((o) => o.bolt).map((o) => `${o.name} ${o.side}`).join(', ') || 'none'}`);
 check('the bolt strikes six landings on the home page, the two tops, the two stones and the two sides, and none on a phone or on any other route',
   Object.keys(ran).every((run) => ran[run].filter((o) => o.bolt).map((o) => `${o.name} ${o.side}`).join() === (run.startsWith('home') ? 'land 0,land 1,post 0,post 1,side 0,side 1' : '')),
@@ -323,8 +327,8 @@ const part = (line) => { const [, , , hit, shards, speed, sparks, forks] = line.
 // Struck in full: what the bolt strikes and what was given the strike, and nothing else of any route.
 const fullOf = (run) => ran[run].filter((o) => o.full).map((o) => `${o.name} ${o.side}`).join();
 const fullWanted = (run) => WAS[run].filter((line) => bolts(line) || own(run, line) !== undefined).map((line) => line.split(' ').slice(0, 2).join(' ')).join();
-check("struck in full are the bolt's six, the word and the bar's two landings on the home page, the word on a phone and the bar's two where a narrow screen lands on its bar, the lamp, the three things, the reflector and the studio light in Skills and About, and the Sun stone in Contact; nothing of the test shot's or the hero's is, nor Work's rail or meeting, nor a phone's cards' sides or the two ends of its button",
-  Object.keys(ran).every((run) => fullOf(run) === fullWanted(run)) && fullOf(`home ${FULL}`) === 'strike 0,land 0,land 1,land 0,land 1,post 0,post 1,side 0,side 1' && fullOf(`phone ${FULL}`) === 'strike 0,land 0,land 1'
+check("struck in full are the bolt's six, the word, the bar's two landings and the two channels' on the home page, the word on a phone and the bar's two where a narrow screen lands on its bar, the lamp, the three things, the reflector and the studio light in Skills and About, and the Sun stone in Contact; nothing of the test shot's or the hero's is, nor Work's meeting, nor a phone's cards' sides or the two ends of its button",
+  Object.keys(ran).every((run) => fullOf(run) === fullWanted(run)) && fullOf(`home ${FULL}`) === 'strike 0,land 0,land 1,land 0,land 1,post 0,post 1,side 0,side 1,rail 0,rail 1' && fullOf(`phone ${FULL}`) === 'strike 0,land 0,land 1'
     && fullOf(`held ${SLOW}`) === 'strike 0' && fullOf(`held ${FULL}`) === 'strike 0' && ran[`held ${SLOW}`].length === 7
     && fullOf(`skills ${FULL}`) === 'lamp 0,row0 0,row1 0,row2 0,reflector 0,light 0' && fullOf(`contact ${FULL}`) === 'stone 0' && fullOf(`shot ${FULL}`) === '' && fullOf(`hero ${FULL}`) === '',
   few(Object.keys(ran).filter((run) => fullOf(run) !== fullWanted(run)).map((run) => `${run}: ${fullOf(run) || 'none'}, where ${fullWanted(run) || 'none'} were to be`), 4));
@@ -340,7 +344,7 @@ const given = Object.keys(WAS).flatMap((run) => WAS[run].flatMap((line, n) => {
 const amiss = given.filter(({ o, was, force, hard, hit, sparks, forks }) => !(o.full && o.force === force && Math.abs(o.came - hard) < 2e-3 && Math.abs(o.hit - hit) < 2e-3 && Math.abs(o.sparks - sparks) <= 1 && o.forks === forks
   && o.sparks === Math.round((20 + 90 * o.came) * o.force) && Math.abs(o.hit - (0.4 + 0.6 * o.came) * o.force) < 1e-6 && o.came >= K.floor && o.hit >= was.hit - 1e-4 && o.shards >= was.shards && o.speed / o.shards > was.speed / was.shards));
 check(`each of the ${given.length} strikes at a place given the strike is as hard as a card's top on the bolt (${topForce}) or as hard as it was, whichever is the more; it counts as the arrival it had does at that strength, and never as less than the floor (${K.floor}); it throws the sparks and the forks of arc of that count, no fewer shards than it did, and they leave faster`,
-  given.length === 28 && amiss.length === 0,
+  given.length === 32 && amiss.length === 0,
   `${given.length} of them; ${few(amiss.map(({ run, o, was, hit, sparks, forks }) => `${run}: ${said(o)}, struck ${o.force} on an arrival of ${+o.came.toFixed(4)} (it was ${was.hit}, ${was.shards} shards, ${was.sparks} sparks; to be ${+hit.toFixed(4)}, ${sparks} sparks, ${forks} forks)`), 4)}`);
 const slow = ran[`home ${SLOW}`].flatMap((o, n) => (o.bolt ? [{ o, was: part(WAS[`home ${SLOW}`][n]), full: part(WAS[`home ${FULL}`][n]) }] : []));
 check(`on the bolt a strike the visitor came to slowly counts as the floor (${K.floor} of a full one), which is no more than a full one, and throws no fewer than it did and no more than a full one did`,
@@ -356,17 +360,41 @@ check(`a full strike on the bolt counts and throws what it did, and what it thro
 // the home page's Work is planned round the bar's box as it has been measured: the slim row (784.8 by 61 on a
 // screen 1728 wide, 693.1 by 56 on one 1400 wide, 972 by 75.6 on one 2560 wide), the plate under 1400 px (643.9 by
 // 107), and the bar of Dec 6 (868 by 62.6), each set in the middle of the 1728 page at the bar's own height on it.
-// The places given the strike are then the word and the two landings on the bar's top, each with its own strength
-// kept beside it, and nothing else. On the page's own phone the sides fall past the ends of the Rail: nothing lands
+// The places given the strike are then the word, the two landings on the bar's top and the two on the channels,
+// each with its own strength kept beside it, and nothing else. On the page's own phone the sides fall past the ends of the Rail: nothing lands
 // on it and nothing is found there.
 const BARS = [['the slim row', 784.8, 61], ['the slim row at 1400', 693.1, 56], ['the slim row at 2560', 972, 75.6], ['the plate', 643.9, 107], ['the bar of Dec 6', 868, 62.6]];
 const givenOn = (route, top) => route.landings.filter((L) => L.plain !== undefined).map((L) => `${L.kind} ${L.side} ${L.y === top ? 'on the bar' : 'off it'} ${L.plain} ${L.force} ${L.full ? 1 : 0}`).join();
 const onBar = BARS.map(([name, w, h]) => ({ name, got: givenOn(homeWith({ l: 864 - w / 2, t: WORK.bar.t, r: 864 + w / 2, b: WORK.bar.t + h }), WORK.bar.t) }));
-const BAR_GIVEN = 'strike 0 off it 1 1.2 1,land 0 on the bar 0.3 1.2 1,land 1 on the bar 0.3 1.2 1';
+const BAR_GIVEN = 'strike 0 off it 1 1.2 1,land 0 on the bar 0.3 1.2 1,rail 0 off it 0.4 1.2 1,land 1 on the bar 0.3 1.2 1,rail 1 off it 0.4 1.2 1';
 const heldRoute = MADE.held();
-check("the bar is struck in full whatever its box is, the slim row's at three widths, the plate's and the bar's of Dec 6: the two landings on its top, and with the word nothing else of the route is given the strike; on a phone, whose sides fall past the ends of its rail, nothing lands on the bar and nothing is found there",
+check("the bar is struck in full whatever its box is, the slim row's at three widths, the plate's and the bar's of Dec 6: the two landings on its top, and with the word and the two channels' nothing else of the route is given the strike; on a phone, whose sides fall past the ends of its rail, nothing lands on the bar and nothing is found there",
   onBar.every((b) => b.got === BAR_GIVEN) && heldRoute.landings.every((L) => L.kind !== 'land') && givenOn(heldRoute, HELD.bar.t) === 'strike 0 off it 1 1.2 1',
   `${few(onBar.filter((b) => b.got !== BAR_GIVEN).map((b) => `${b.name}: ${b.got || 'nothing'}`), 2) || 'the wide page is as it is to be'}; on a phone: ${givenOn(heldRoute, HELD.bar.t) || 'nothing'}, with ${heldRoute.landings.filter((L) => L.kind === 'land').length} landings on a top`);
+
+// ---- the two channels at Work's foot
+// Each side lands on its channel a little in from its high end (the route's landing of kind rail) and runs down it
+// to the meeting under the button. strikeAt is asked for each such landing as the route has it, before the meeting
+// is made: so it holds no place of the rail's, and the meeting, which comes after, is never found by it. Here the
+// home page's Work is planned round rails of several boxes: the one above, a flat one, a steep one, a narrow one
+// and one as wide as the cards. Each side's landing on its channel is then given the strike, with its own strength
+// (the rail's contact) kept beside it; it is above the meeting and is come to before it; and the meeting is as it
+// was: not struck in full, with no strength kept beside it, as hard as its contact says. A route with no channel in
+// it (three cards, or no rail on the page) has no such landing, and nothing is given for one.
+const RAILS = [['the rail above', WORK.rail], ['a flat one', { ...WORK.rail, b: WORK.rail.t + 6 }], ['a steep one', { ...WORK.rail, b: WORK.rail.t + 88 }], ['a narrow one', { l: 700, t: 4600, r: 1028, b: 4680 }], ['one as wide as the cards', { l: 340.8, t: 4600, r: 1387.2, b: 4680 }]];
+const channels = RAILS.map(([name, rail]) => {
+  const made = routes.routeThroughWork({ ...WORK, rail }), on = made.landings.filter((L) => L.kind === 'rail'), meet = made.landings.filter((L) => L.kind === 'meet'), last = made.landings.at(-1);
+  const good = on.length === 2 && on.map((L) => L.side).join() === '0,1' && on.every((L) => L.full && L.plain === S.work.contact.rail[0] && L.force === topForce && !L.bolt && L.y < meet[0]?.y)
+    && on[0].s < meet[0]?.s && meet.length === 1 && last === meet[0] && !meet[0].full && meet[0].plain === undefined && meet[0].force === S.work.contact.meet[0]
+    && givenOn(made, WORK.bar.t) === BAR_GIVEN;
+  return { name, good, said: `${on.length} landings on a channel (${on.map((L) => `side ${L.side} at ${Math.round(L.x)},${Math.round(L.y)} own ${L.plain} struck ${L.force}`).join('; ')}), the meeting at ${meet.map((L) => `${Math.round(L.x)},${Math.round(L.y)} struck ${L.force}${L.full ? ' IN FULL' : ''}`).join()}` };
+});
+const bare = [['three cards', { ...WORK, cards: WORK.cards.slice(0, 3) }], ['no rail', { ...WORK, rail: null }]].map(([name, plan]) => ({ name, got: givenOn(routes.routeThroughWork(plan), WORK.bar.t), kinds: routes.routeThroughWork(plan).landings.map((L) => L.kind).join() }));
+const BARE_GIVEN = 'strike 0 off it 1 1.2 1,land 0 on the bar 0.3 1.2 1,land 1 on the bar 0.3 1.2 1';
+check("each of the two channels at Work's foot is given the strike where a side lands on it, whatever the rail's box is: the route's own landing on it, one a side, above the meeting and come to before it; the meeting is made after, is not given the strike and is as hard as it was; a route with no channel in it has no such landing and is given nothing for one",
+  channels.every((c) => c.good) && bare.every((b) => b.got === BARE_GIVEN && !/rail|meet/.test(b.kinds))
+    && route.indexOf("for (const L of landings.filter((l) => l.kind === 'rail')) strikeAt({ landings, unit: u }, L);") < route.indexOf("landings.push({ ...met('meet',") && count(route, "met('meet',") === 1 && count(route, "mark('rail',") === 1 && count(route, "'rail'") === 3,
+  `${few(channels.filter((c) => !c.good).map((c) => `${c.name}: ${c.said}`), 2) || 'the channels are as they are to be'}; ${few(bare.filter((b) => b.got !== BARE_GIVEN || /rail|meet/.test(b.kinds)).map((b) => `${b.name}: given ${b.got || 'nothing'}, with landings ${b.kinds}`), 2) || 'a route with no channel is given nothing for one'}; or the asking is not above the making of the meeting in route.ts`);
 
 // ---- a place given the strike takes nothing of what he approved
 // Told, it is struck as it was. A press (a change of category) tells the bar's two landings a light knock, and a
@@ -417,7 +445,7 @@ const pressOf = (route, grade) => {
 const pressesTold = ['high', 'mid'].map((grade) => ({ grade, now: pressOf(MADE.home(), grade), was: pressOf(twin(MADE.home()), grade) }));
 const short = (line) => line.split(', ').some((stop) => { const [made, asked] = stop.split(' ')[2].split('/').map(Number); return made < asked; });
 check(`told, a place given the strike is struck as it was: each of the ${tellings.length / TOLD.length} such places on the made routes, told a full strike and a light one, counts and throws to the last number what it does where it was never given the strike, yields nothing, and is left marked as plainly struck, which the leading end's own strike never leaves it; and a press's ten strikes at once are each given what they were given, at the top grade and the middle one`,
-  tellings.length === 28 && mistold.length === 0 && arrived.length === 0 && pressesTold.every((p) => p.now === p.was && p.now.split(', ').length === 10) && short(pressesTold[1].now),
+  tellings.length === 32 && mistold.length === 0 && arrived.length === 0 && pressesTold.every((p) => p.now === p.was && p.now.split(', ').length === 10) && short(pressesTold[1].now),
   `${tellings.length} tellings; ${few(mistold.map((t) => `${t.at}: ${t.now} (marked ${t.plain}), where it was ${t.was}`), 2) || 'each told strike is as it was'}; left marked plain by the leading end: ${few(arrived, 2) || 'none'}; a press: ${few(pressesTold.filter((p) => p.now !== p.was).map((p) => `${p.grade}: ${p.now}, where it was ${p.was}`), 1) || 'as it was'}${short(pressesTold[1].now) ? '' : '; at the middle grade the pool held all of a press, so that proves nothing'}`);
 // What the leading end's strike throws at such a place is marked as giving way, all of it: its shards and its
 // sparks. Nothing any other strike throws is.

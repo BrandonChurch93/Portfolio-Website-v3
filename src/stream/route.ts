@@ -645,6 +645,8 @@ export function routeThroughWork(P: WorkPlan): Route {
   });
   // So is the bar, where a side lands on it: its box as the page has it.
   strikeAt({ landings, unit: u }, P.bar);
+  // And each channel at Work's foot, where a side lands on it. The meeting below is made after, and is as it was.
+  for (const L of landings.filter((l) => l.kind === 'rail')) strikeAt({ landings, unit: u }, L);
   if (two) {
     // Where the two sides come together: the first point at which they are as good as one.
     const br = branches[0], mid = (P.button!.l + P.button!.r) / 2, s = first(br, (x) => Math.abs(x - mid) < W.meet.near * u, landings.filter((l) => l.side === 0).at(-1)!.s + 40 * u);
