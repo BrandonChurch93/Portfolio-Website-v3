@@ -75,6 +75,12 @@ export interface Landing {
   every: number;
   // Struck by the bolt, which comes straight in: it flashes brighter.
   bolt?: boolean;
+  // Struck in full, as the bolt strikes: as hard, as bright, with the bolt's wide flash and its rays, wherever on
+  // the page it stands (strikeAt). What the bolt strikes is.
+  full?: boolean;
+  // How hard it is struck plainly, by its own contact, where it was given the strike (strikeAt): a strike that is
+  // told, as a press's is, is still that.
+  plain?: number;
   // What a page calls it, where the page asks after it.
   name?: string;
   // How far below it what it throws may fall before it goes, where that is less than the route allows.
@@ -377,6 +383,17 @@ function finial(x: number, y: number, ex: number, ey: number, half: number, blad
   return [{ ax: x, ay: y, bx: x + ex * c, by: y + ey * c, half: half * 1.3 }, { ax: x + ex * c, ay: y + ey * c, bx: x + ex * tip, by: y + ey * tip, half: half * blade[1] * 0.45 }];
 }
 
+// The strike a card gets on the bolt, at a place the stream meets something: a point, or a thing's box. Every landing
+// of the route that lies there (within STREAM.route.near) is struck in full, and no less hard than a card's top on
+// the bolt. It makes no landing: it says how many it found, and none is a place the stream does not meet. Asked
+// once, as a route is planned.
+export function strikeAt(route: Pick<Route, 'landings' | 'unit'>, place: { x: number; y: number } | Box): number {
+  const W = STREAM.work, near = STREAM.route.near * route.unit, box = 'x' in place ? { l: place.x, t: place.y, r: place.x, b: place.y } : place;
+  const found = route.landings.filter((L) => Math.hypot(Math.max(box.l - L.x, 0, L.x - box.r), Math.max(box.t - L.y, 0, L.y - box.b)) <= near);
+  for (const L of found) { if (!L.full) L.plain = L.force; L.full = true; L.force = Math.max(L.force, W.contact.card[0] * W.bolt.force); }
+  return found.length;
+}
+
 // What the Work section puts in the stream's way, as it lies on the page.
 export interface WorkPlan {
   title: Box;
@@ -524,7 +541,7 @@ export function routeThroughWork(P: WorkPlan): Route {
     marks.push(mark('land', landX + K.land[1] * u * 0.2, P.bar.t, way, UP, C.bar, [landX + K.land[1] * u * 0.4, shelf]));
     // It strikes harder than a stream that has spent itself on a bow: it has come straight in.
     const full = (c: Contact): Contact => [c[0] * B.force, c[1], c[2], c[3]];
-    const struckFull = (m: Mark): Mark => ({ ...m, landing: { ...m.landing, bolt: true } });
+    const struckFull = (m: Mark): Mark => ({ ...m, landing: { ...m.landing, bolt: true, full: true } });
     const turn = (x: number, y: number) => corners.push([x, y, tight, tight]);
     // Along a top to its end, and hard down off the corner. It lands the least it may from that end, having come
     // down to it on a slant from the last end, so it strikes the top already going the way it will run.
@@ -613,6 +630,8 @@ export function routeThroughWork(P: WorkPlan): Route {
   rides(branches, S, u);
 
   const landings: Landing[] = [{ ...met('strike', cx, P.title.t, 0, UP, C.title), side: 0, s: split + T.part[0] * u * 0.9 }];
+  // The word is struck as a card is.
+  strikeAt({ landings, unit: u }, { x: cx, y: P.title.t });
   marks.forEach((own, b) => {
     const br = branches[b];
     let from = split;
@@ -624,6 +643,8 @@ export function routeThroughWork(P: WorkPlan): Route {
       landings.push({ ...m.landing, side: b, s: at });
     }
   });
+  // So is the bar, where a side lands on it: its box as the page has it.
+  strikeAt({ landings, unit: u }, P.bar);
   if (two) {
     // Where the two sides come together: the first point at which they are as good as one.
     const br = branches[0], mid = (P.button!.l + P.button!.r) / 2, s = first(br, (x) => Math.abs(x - mid) < W.meet.near * u, landings.filter((l) => l.side === 0).at(-1)!.s + 40 * u);
