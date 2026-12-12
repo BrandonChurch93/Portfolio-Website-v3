@@ -4,9 +4,9 @@
    its shadow are .bar in lab/WorkLab.module.css and in AllWork.module.css, which are read after this sheet. On the
    home page the stream plans its route from that box and draws it. This sheet sets what stands in the box: the
    row and its keys.
-   The Rail stands under 700 px wide on both pages and the Plate from there. The Index takes the Plate's place
-   where the screen is wide: a flat table from 1400 on the home page, and from 1600 a column beside the cards on
-   the page of all his work. */
+   The Rail stands under 700 px wide on both pages and the Plate from there. Where the screen is wide a page's own
+   layout takes the Plate's place: from 1400 on the home page the Glow row, one slim row of names with the chosen
+   one lit, and from 1600 on the page of all his work the Index, a column beside the cards. */
 .filter {
   /* One cell as wide as the box: the row. A row wider than the box runs over its own edge and does not widen
      the cell. */
@@ -30,7 +30,8 @@
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   cursor: pointer;
-  transition: color var(--dur-1) var(--ease-settle);
+  /* The glow is the Glow row's (below): where a name has none, nothing is taken over that moment. */
+  transition: color var(--dur-1) var(--ease-settle), text-shadow var(--dur-1) var(--ease-settle);
 }
 
 .key:hover {
@@ -47,7 +48,7 @@
   border-radius: var(--radius-2);
 }
 
-/* The number and the count are the Index's. The Plate and the Rail show the name alone. */
+/* The number and the count are the Index's. The Rail, the Plate and the Glow row show the name alone. */
 .num,
 .count {
   display: none;
@@ -177,78 +178,73 @@
 }
 
 /* A forced palette draws its own ground on a key and leaves a picture laid on it: the lit key's is taken off, so
-   its word stands on the palette's ground like the rest. */
+   its word stands on the palette's ground like the rest. So is the light behind the Glow row's lit name, which
+   that row asks for by this name (--halo). */
 @media (min-width: 700px) and (forced-colors: active) {
   .key[aria-pressed='true'] {
+    --halo: none;
     background-image: none;
   }
 }
 
-/* The Index on the home page, from 1400 px wide (FILTER.index.home in ./filter.ts): a flat table in the bar's
-   place. A key is one line of the table: its number, its name, and at its column's right how many projects it
-   holds. The keys stand in the Plate's courses and columns (--cols, --runs) with no ground of their own, so the
-   bar's own box shows behind them, and a hairline is ruled under every course but the last (data-end, from
-   WorkFilter.tsx).
-   A column is as wide as its longest line wants, as far as there is room, and what room is left is shared out
-   evenly. No width is written for a column or for a name. */
+/* The Glow row on the home page, from 1400 px wide (FILTER.wide.home in ./filter.ts; his pick of Dec 12: "my
+   favorite is Glow row"). It stands where the home page's Index stood: the names in one slim row in the bar's
+   place, with no number and no count (his words of Dec 11: no counts on the home page's filter). The row has no
+   ground of its own, so the bar's own box shows behind it.
+   The chosen name is lit by the stream's light: its letters go pale and glow, a soft light lies behind them, and
+   the hairline under them glows with them. It is the one thing in the bar that glows, and it is his pick.
+   A key is as wide as its name and an even share of the room the names leave, so the names stand evenly apart
+   whatever they are, each on one line. No width is written for a name. A bar that held more names than one line
+   has room for would take a second line. */
 @media (min-width: 1400px) {
   .filter[data-page='home'] .row {
-    gap: 0 1.25rem;
-    padding: 0.25rem 0.9rem;
-    overflow: visible;
-    border-radius: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 1.1rem;
     background: none;
     container-type: normal;
   }
 
   .filter[data-page='home'] .key {
-    grid-template-columns: 1.75rem auto 1fr;
-    place-items: center start;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
     min-height: 2.75rem;
     padding: 0;
     background: none;
     line-height: 1.2;
-    text-align: start;
+    white-space: nowrap;
   }
 
-  .filter[data-page='home'] .key:not([data-end]) {
-    border-bottom: 1px solid var(--line);
-  }
-
-  .filter[data-page='home'] .num,
-  .filter[data-page='home'] .count {
-    display: block;
-    color: var(--text-3);
-    transition: color var(--dur-1) var(--ease-settle);
-  }
-
-  .filter[data-page='home'] .count {
-    justify-self: end;
-    padding-left: 0.6rem;
-  }
-
-  /* A name takes the lines its column gives it: the Plate's measure of a line is not the table's. */
+  /* A name stands on its one line at its own length: the Plate's measure of a line is not the row's. */
   .filter[data-page='home'] .word {
     max-inline-size: none;
   }
 
+  /* The colors are the stream's own, from the palette: its pale core, its hot edge and its flame. */
   .filter[data-page='home'] .key[aria-pressed='true'] {
-    background: none;
+    color: color-mix(in srgb, var(--pale) 59%, var(--hot));
+    text-shadow:
+      0 0 2px color-mix(in srgb, var(--hot) 95%, transparent),
+      0 0 7px color-mix(in srgb, var(--flame) 95%, transparent),
+      0 0 15px color-mix(in srgb, var(--flame) 85%, transparent),
+      0 0 30px color-mix(in srgb, var(--flame) 60%, transparent);
+    background: var(--halo, radial-gradient(ellipse 46% 64% at 50% 52%, color-mix(in srgb, var(--flame) 20%, transparent), transparent 74%));
   }
 
-  .filter[data-page='home'] .key[aria-pressed='true'] .num {
-    color: var(--copper);
+  .filter[data-page='home'] .key[aria-pressed='true'] .word::after {
+    border-top-color: color-mix(in srgb, var(--pale) 59%, var(--hot));
+    filter: drop-shadow(0 0 3px var(--flame)) drop-shadow(0 0 7px var(--flame));
   }
 
-  .filter[data-page='home'] .key[aria-pressed='true'] .count {
-    color: var(--copper-light);
-  }
-
-  /* The ring of the keyboard's focus stands round the key, in the room between the columns. */
+  /* The ring of the keyboard's focus stands inside the key, clear of the name, where the row's own edge does not
+     cut it. */
   .filter[data-page='home'] .key:focus-visible {
     outline: var(--focus);
-    outline-offset: 2px;
-    border-radius: var(--radius-1);
+    outline-offset: -6px;
+    border-radius: var(--radius-2);
   }
 
   .filter[data-page='home'] .key:focus-visible::after {
@@ -256,7 +252,7 @@
   }
 }
 
-/* The Index on the page of all his work, from 1600 px wide (FILTER.index.work in ./filter.ts): a column beside
+/* The Index on the page of all his work, from 1600 px wide (FILTER.wide.work in ./filter.ts): a column beside
    the cards, in the bar's own box, which the page stands there (AllWork.module.css). One key to a line: its
    number, its name, and at the line's right how many projects it holds. The keys have no ground of their own, so
    the box shows behind them, and a hairline is ruled between one key and the next.

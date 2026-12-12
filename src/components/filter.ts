@@ -1,7 +1,8 @@
 // The rules of the Work filter (./WorkFilter.tsx): the bar of categories on the home page and on the page of all
 // his work. One filter in three layouts, by the window's width (his yes of Dec 8): the Rail on a phone, the Plate
-// from there, and the Index where the screen is wide. The sheet (./WorkFilter.module.css) draws them, and the
-// widths it changes at are these.
+// from there, and a page's own layout where the screen is wide. On the page of all his work that is the Index. On
+// the home page it is the Glow row (his pick of Dec 12: "my favorite is Glow row"), which took the Index's place
+// there. The sheet (./WorkFilter.module.css) draws them, and the widths it changes at are these.
 // No width, size or line break is set from a name or from how long it is (his words of Dec 7: "Don't design
 // around exact word lengths"). A category that comes onto the bar, or leaves it, is laid by the same rules: they
 // go by how many there are. One thing is counted from the names, whatever they are: how many letters stand each
@@ -14,18 +15,19 @@
 export const FILTER = {
   // Under this width, in px, the Rail: one row at the size of the bar it took the place of.
   rail: 700,
-  // From this width, in px, the Index: each name with its number and how many projects it holds. On the home page
-  // it is a flat table in the bar's place, and under 1400 a long name took three lines in it. On the page of all
-  // his work it is a column beside the cards, from the width where that page goes to three cards across
+  // From this width, in px, a page's own wide layout. On the home page it is the Glow row: the names in one slim
+  // row with no number and no count (his words of Dec 11: no counts on the home page's filter), the chosen one
+  // lit by the stream's light. On the page of all his work it is the Index, each name with its number and how
+  // many projects it holds: a column beside the cards, from the width where that page goes to three cards across
   // (AllWork.module.css): under that, the room beside a column held one card.
-  index: { home: 1400, work: 1600 },
-  // The most keys in one course of the Plate, and in one row of the home page's Index.
+  wide: { home: 1400, work: 1600 },
+  // The most keys in one course of the Plate.
   across: 4,
   // How far, in px, a finger is drawn along the Rail before the row turns. Less is a press.
   swipe: 24,
 } as const;
 
-export type FilterPage = keyof typeof FILTER.index;
+export type FilterPage = keyof typeof FILTER.wide;
 
 // How n keys are laid in courses: in as few rows as hold them at FILTER.across to a row, and in as few columns as
 // those rows then need. Six stand three over three, seven four over three, eight four over four. Where the last

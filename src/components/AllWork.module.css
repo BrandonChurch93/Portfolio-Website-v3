@@ -156,7 +156,7 @@
   }
 }
 
-/* From 1600 px wide the filter is the Index (FILTER.index.work in ./filter.ts; what stands in it is
+/* From 1600 px wide the filter is the Index (FILTER.wide.work in ./filter.ts; what stands in it is
    WorkFilter.module.css): a column beside the cards, as on the sheet he said yes to on Dec 8. The page has a
    column for it. The bar stands at the left, then the room between, then the count and the cards, which have the
    rest of the grid's width: so the three stand in the width the cards alone had, and a card is narrower by its

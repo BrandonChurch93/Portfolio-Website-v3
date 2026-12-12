@@ -1,7 +1,8 @@
 // The Work filter (src/components/WorkFilter.tsx, laid out by src/components/filter.ts and drawn by
 // WorkFilter.module.css), held to its rules. It is the bar of categories on the home page and on the page of all
-// his work: one filter in three layouts by the window's width (his yes of Dec 8): the Rail, the Plate and the
-// Index, which is a flat table on the home page and a column beside the cards on the page of all his work.
+// his work: one filter in three layouts by the window's width (his yes of Dec 8): the Rail, the Plate and a
+// page's own wide layout. On the page of all his work that is the Index, a column beside the cards. On the home
+// page it is the Glow row (his pick of Dec 12), which took the place of the Index's flat table there.
 // His words of Dec 7 are the rules: his order of the categories; one shows at a time, the first as the page
 // arrives, and there is no "All"; "No sub categories anymore"; "an empty category stays off the bar until its
 // first project lands"; and "Don't design around exact word lengths". This holds them against the list of
@@ -29,16 +30,19 @@
 //   the filter is one group of keys in the bar's order, each a button that says whether it is lit; the Rail's
 //   arrows and ticks are kept from a reader and from the keyboard, which have the keys;
 //   no rule is written for one name: no width, size or break by a name, an id or a place in the row;
-//   each page's Index is that page's own from its own width, a key's number and count show there and in no
-//   other layout, and neither Index has a ground of its own or moves a thing;
+//   each page's wide layout is that page's own from its own width; a key's number and count show in the Index
+//   and in no other layout, and the home page shows no count at any width (his words of Dec 11); neither wide
+//   layout has a ground of its own or moves a thing;
+//   the Glow row is one line of names, each on one line; its chosen name alone glows, in the stream's own colors
+//   from the palette, and a forced palette takes that light off;
 //   on the page of all his work the page has a column for the Index, the count and the cards stand beside it in
 //   the width the cards alone had, the bar stands in a holder as tall as the two, which is no box under that
 //   width, and sticks within it only while the page has moved.
 //
 // It opens no browser: that the Plate is as tall and as wide as the sheet he said yes to, that the Rail's lit name
-// stands in the middle of the bar before and after the page's script runs, how many lines a name takes in an
-// Index, that the column stays on the screen, and that the stream's own picture is what it was, are measured on
-// a built site.
+// stands in the middle of the bar before and after the page's script runs, that the Glow row's names stand on one
+// line in the bar and how its chosen name looks, how many lines a name takes in the Index, that the column stays
+// on the screen, and that the stream's own picture is what it was, are measured on a built site.
 //
 //   node scripts/check-filter.mjs
 //
@@ -86,13 +90,14 @@ const upTo = (n) => Array.from({ length: n }, (_, i) => i);
 
 // ---- The widths. His sheet of Dec 8: "the Index from a window 1400 px wide, the Plate from 700 to 1399, the Rail
 // under 700". The Work page's Index is a column beside the cards, from where that page goes to three cards across.
-check('the Rail stands under 700 px, the Plate from there, and the Index from 1400 on the home page and from 1600 on the page of all his work', same(FILTER, { rail: 700, index: { home: 1400, work: 1600 }, across: 4, swipe: 24 }), JSON.stringify(FILTER));
+// On Dec 12 the home page's Index gave its place to the Glow row, at the same width.
+check('the Rail stands under 700 px, the Plate from there, and a page\'s own wide layout from 1400 on the home page and from 1600 on the page of all his work', same(FILTER, { rail: 700, wide: { home: 1400, work: 1600 }, across: 4, swipe: 24 }), JSON.stringify(FILTER));
 // Every width the sheet changes at. A window narrower than 320 has smaller letters and no other layout.
 const NARROW = 319.98;
 const widths = [...sheet.matchAll(/@media[^{]*?\((min|max)-width: ([\d.]+)px\)/g)].map((m) => `${m[1]} ${m[2]}`);
-const known = new Set([`min ${FILTER.rail}`, `max ${FILTER.rail - 0.02}`, `max ${NARROW}`, `min ${FILTER.index.home}`, `min ${FILTER.index.work}`]);
+const known = new Set([`min ${FILTER.rail}`, `max ${FILTER.rail - 0.02}`, `max ${NARROW}`, `min ${FILTER.wide.home}`, `min ${FILTER.wide.work}`]);
 const strange = [...new Set(widths.filter((w) => !known.has(w)))];
-check(`the sheet lays the Plate from ${FILTER.rail} px, the Rail under it, the home page's Index from ${FILTER.index.home} and the Work page's from ${FILTER.index.work}, and changes layout at no other width`, widths.includes(`min ${FILTER.rail}`) && widths.includes(`max ${FILTER.rail - 0.02}`) && widths.filter((w) => w === `min ${FILTER.index.home}`).length === 1 && widths.filter((w) => w === `min ${FILTER.index.work}`).length === 1 && strange.length === 0, `found ${few(widths, 12)}`);
+check(`the sheet lays the Plate from ${FILTER.rail} px, the Rail under it, the home page's Glow row from ${FILTER.wide.home} and the Work page's Index from ${FILTER.wide.work}, and changes layout at no other width`, widths.includes(`min ${FILTER.rail}`) && widths.includes(`max ${FILTER.rail - 0.02}`) && widths.filter((w) => w === `min ${FILTER.wide.home}`).length === 1 && widths.filter((w) => w === `min ${FILTER.wide.work}`).length === 1 && strange.length === 0, `found ${few(widths, 12)}`);
 const narrow = /@media \(max-width: 319\.98px\) \{([\s\S]*?)\n\}/.exec(sheet)?.[1] ?? '';
 const narrowSets = [...narrow.matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]);
 check('a window narrower than 320 px changes the letters and nothing of the layout', narrowSets.length > 0 && narrowSets.every((name) => name === 'font-size' || name === '--track-label'), `it sets ${few([...new Set(narrowSets)], 8)}`);
@@ -110,11 +115,11 @@ check(`any number of keys stands in as few courses as hold them ${FILTER.across}
 const split = (n) => { const { rows, cols } = coursesOf(n); return upTo(rows).map((r) => Math.min(cols, n - r * cols)).join(' over '); };
 check('five stand three over two, six three over three, seven four over three and eight four over four', same([5, 6, 7, 8].map(split), ['3 over 2', '3 over 3', '4 over 3', '4 over 4']), [5, 6, 7, 8].map((n) => `${n}: ${split(n)}`).join('; '));
 check('none and one are laid without a throw: one row of one', same(coursesOf(0), { rows: 1, cols: 1, runs: 1 }) && same(coursesOf(1), { rows: 1, cols: 1, runs: 1 }), `${JSON.stringify(coursesOf(0))} and ${JSON.stringify(coursesOf(1))}`);
-// Every rule of the sheet that sets columns: the box's one cell, the row's columns, the three parts of a key of
-// the home page's Index (its number, its name, its count), which are no columns of the row, and on the page of all
-// his work the Index's one column and the three parts of its key.
+// Every rule of the sheet that sets columns: the box's one cell, the Plate's columns, and on the page of all his
+// work the Index's one column and the three parts of its key (its number, its name, its count). The home page's
+// Glow row is a line and sets none.
 const columns = [...sheet.matchAll(/^\s+grid-template-columns: ([^;]+);/gm)].map((m) => m[1]);
-check('the sheet takes the columns and the last key\'s run from the rule, in the Plate and in the home page\'s Index alike, and gives no column of keys a width of its own', /grid-template-columns: repeat\(var\(--cols\), auto\);/.test(sheet) && /grid-column: span var\(--runs, 1\);/.test(sheet) && part.includes("'--cols': cols") && part.includes("{ '--runs': runs }") && same(columns, ['minmax(0, 1fr)', 'repeat(var(--cols), auto)', '1.75rem auto 1fr', 'minmax(0, 1fr)', '2.2rem minmax(0, 1fr) auto']), `the sheet sets columns as ${columns.join(' | ')}`);
+check('the sheet takes the Plate\'s columns and its last key\'s run from the rule, and gives no column of keys a width of its own', /grid-template-columns: repeat\(var\(--cols\), auto\);/.test(sheet) && /grid-column: span var\(--runs, 1\);/.test(sheet) && part.includes("'--cols': cols") && part.includes("{ '--runs': runs }") && same(columns, ['minmax(0, 1fr)', 'repeat(var(--cols), auto)', 'minmax(0, 1fr)', '2.2rem minmax(0, 1fr) auto']), `the sheet sets columns as ${columns.join(' | ')}`);
 
 // ---- The Rail's loop.
 const loops = upTo(12).map((i) => i + 1).flatMap((n) => upTo(n).map((mid) => ({ n, mid, ...loopOf(n, mid) })));
@@ -403,33 +408,50 @@ check('the filter reads a name to write it and to count its letters, and for not
 const typed = [...sheet.matchAll(/^\s+(?:min-|max-)?(?:width|inline-size): ([^;]+);/gm)].map((m) => m[1]).filter((v) => !/^(?:var\(--touch\)|6px|min-content|31\.5cqi|none)$/.test(v));
 check('no key is given a width: a key is as wide as its name wants, the Plate\'s line of a name is a share of the plate, and the Index sets no measure of a line', typed.length === 0, `the sheet sets ${few(typed)}`);
 
-// ---- The Index. On the home page a flat table in the bar's place, from FILTER.index.home. On the page of all his
-// work a column beside the cards, from FILTER.index.work. Each is one block of the sheet, at its page's own width.
+// ---- The wide layouts. On the home page the Glow row in the bar's place, from FILTER.wide.home (his pick of Dec 12:
+// "my favorite is Glow row"). On the page of all his work the Index, a column beside the cards, from
+// FILTER.wide.work. Each is one block of the sheet, at its page's own width.
 const blockAt = (wide) => new RegExp(`@media \\(min-width: ${wide}px\\) \\{\\n([\\s\\S]*?)\\n\\}`).exec(sheet)?.[1] ?? '';
 const rulesOf = (block) => [...block.matchAll(/^ {2}(\S[^\n]*?)(?: \{|,)$/gm)].map((m) => m[1]);
-const table = blockAt(FILTER.index.home), column = blockAt(FILTER.index.work);
+const line = blockAt(FILTER.wide.home), column = blockAt(FILTER.wide.work);
 const HOME = ".filter[data-page='home'] ", WORK = ".filter[data-page='work'] ";
-const others = rulesOf(table).filter((rule) => !rule.startsWith(HOME));
-check(`from ${FILTER.index.home} px every rule of the table is the home page's own: the page of all his work keeps the Plate there`, rulesOf(table).length > 0 && others.length === 0, rulesOf(table).length ? few(others) : 'the sheet has no such rules');
+const others = rulesOf(line).filter((rule) => !rule.startsWith(HOME));
+check(`from ${FILTER.wide.home} px every rule of the Glow row is the home page's own: the page of all his work keeps the Plate there`, rulesOf(line).length > 0 && others.length === 0, rulesOf(line).length ? few(others) : 'the sheet has no such rules');
 const homes = rulesOf(column).filter((rule) => !rule.startsWith(WORK));
-check(`from ${FILTER.index.work} px every rule of the column is the Work page's own: the home page keeps its table`, rulesOf(column).length > 0 && homes.length === 0, rulesOf(column).length ? few(homes) : 'the sheet has no such rules');
-// Outside the two blocks two rules name them: the one that hides them, and the one that stills them for a turn.
-const named = [...sheet.replace(table, '').replace(column, '').matchAll(/^[^\n{}]*\.(?:num|count)\b[^\n{}]*(?: \{|,)$/gm)].map((m) => m[0].trim());
-check('a key\'s number and its count show in the Index, on either page, and in no other layout', /\n\.num,\n\.count \{\n {2}display: none;\n\}/.test(sheet) && [[table, HOME], [column, WORK]].every(([block, page]) => block.includes(`${page}.num,\n  ${page}.count {\n    display: block;`)) && same(named, ['.num,', '.count {', '.filter[data-still] .num,', '.filter[data-still] .count,']), `outside the Index the sheet names them in ${few(named, 8)}`);
-check('the table\'s key lays its number, its name and its count in one line, with the count at its column\'s right', table.includes(`${HOME}.key {\n    grid-template-columns: 1.75rem auto 1fr;`) && table.includes(`${HOME}.count {\n    justify-self: end;`) && !/\.row \{[^}]*grid-template-columns/.test(table), 'the sheet lays the key another way, or types the row\'s columns');
-check('a hairline is ruled under every course of the table but the last, which the page marks from the rule', part.includes("const { rows, cols, runs } = coursesOf(n);") && part.includes("data-end={index >= (rows - 1) * cols ? '' : undefined}") && table.includes(`${HOME}.key:not([data-end]) {\n    border-bottom: 1px solid var(--line);`) && (sheet.match(/data-end/g) ?? []).length === 2, 'the page does not mark the last course, or the sheet rules another line');
+check(`from ${FILTER.wide.work} px every rule of the column is the Work page's own: the home page keeps its row`, rulesOf(column).length > 0 && homes.length === 0, rulesOf(column).length ? few(homes) : 'the sheet has no such rules');
+// Outside the column two rules name them: the one that hides them, and the one that stills them for a turn.
+const named = [...sheet.replace(column, '').matchAll(/^[^\n{}]*\.(?:num|count)\b[^\n{}]*(?: \{|,)$/gm)].map((m) => m[0].trim());
+check('a key\'s number and its count show in the Index, on the page of all his work, and in no other layout: the home page shows no count at any width (his words of Dec 11)', /\n\.num,\n\.count \{\n {2}display: none;\n\}/.test(sheet) && column.includes(`${WORK}.num,\n  ${WORK}.count {\n    display: block;`) && same(named, ['.num,', '.count {', '.filter[data-still] .num,', '.filter[data-still] .count,']), `outside the Index the sheet names them in ${few(named, 8)}`);
+
+// The Glow row: one slim row of names in the bar's place. What one rule of its block sets, by the rule's own name.
+const ruleIn = (block, name) => { const from = block.indexOf(`\n  ${name} {\n`); return from < 0 ? '' : block.slice(from, block.indexOf('\n  }', from)); };
+const rowRule = ruleIn(`\n${line}`, `${HOME}.row`), keyRule = ruleIn(`\n${line}`, `${HOME}.key`);
+const litRule = ruleIn(`\n${line}`, `${HOME}.key[aria-pressed='true']`), underRule = ruleIn(`\n${line}`, `${HOME}.key[aria-pressed='true'] .word::after`);
+check('the Glow row lays the names in one line, each as wide as its name and an even share of the room that is left, each name on its one line, and takes a second line before a name is cut', /\n {4}display: flex;/.test(rowRule) && /\n {4}flex-wrap: wrap;/.test(rowRule) && /\n {4}display: flex;/.test(keyRule) && /\n {4}flex: 1 1 auto;/.test(keyRule) && /\n {4}white-space: nowrap;/.test(keyRule) && !/grid-template-columns/.test(line), 'the row or its key is laid another way, or the block sets columns');
+check('the Glow row has no ground of its own, so the bar\'s box shows behind it, and nothing in it is moved or placed by the sheet', /\n {4}background: none;/.test(rowRule) && /\n {4}background: none;/.test(keyRule) && !/\b(?:translate|transform|position|z-index):/.test(line), 'the sheet gives the row or its key a ground, or moves or places a thing in it');
+// Nothing glows at rest but the stream, and the chosen name: his pick. Its letters, the light behind them and the
+// hairline under them, and nothing else the sheet draws.
+const glows = [...sheet.matchAll(/^\s+(text-shadow|box-shadow|filter|backdrop-filter):/gm)].map((m) => m[1]);
+check('the chosen name alone glows, in the Glow row and in no other layout: its letters, the light behind them and the hairline under them', same(glows, ['text-shadow', 'filter']) && /\n {4}text-shadow:\n/.test(litRule) && /\n {4}background: var\(--halo, radial-gradient\(/.test(litRule) && /\n {4}filter: drop-shadow\(/.test(underRule), `the sheet sets ${glows.join(', ') || 'no glow'}, or sets it on another rule`);
+const raw = [...line.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/g)].map((m) => m[0]);
+const tones = [...new Set([...`${litRule}\n${underRule}`.matchAll(/var\(--([a-z-]+)\)/g)].map((m) => m[1]))].sort();
+check('its colors are the stream\'s own, from the palette: the pale core, the hot edge and the flame, and no color is written out', raw.length === 0 && same(tones, ['flame', 'hot', 'pale']), raw.length ? `written out: ${few(raw)}` : `it draws on ${tones.join(', ') || 'no tone of the palette'}`);
+check('a forced palette takes the light behind the chosen name off, by the name the row asks for it by', /@media \(min-width: 700px\) and \(forced-colors: active\) \{\n {2}\.key\[aria-pressed='true'\] \{\n {4}--halo: none;\n {4}background-image: none;\n {2}\}\n\}/.test(sheet) && (sheet.match(/--halo/g) ?? []).length === 3, 'the forced palette\'s rule does not set --halo to none, or the name is used elsewhere');
+check('the glow comes and goes over the moment the name\'s tone takes, and stands at once for the one turn a category is put back', sheet.includes('  transition: color var(--dur-1) var(--ease-settle), text-shadow var(--dur-1) var(--ease-settle);\n') && !/transition/.test(line) && sheet.includes('.filter[data-still] .key,\n'), 'the key\'s one rule of pace does not name the glow, or the row sets a pace of its own that the still turn does not reach');
+check('no key is marked for a ruled line any more: the table that ruled one under each course is gone', !does.includes('data-end') && !sheet.includes('data-end') && does.includes('const { cols, runs } = coursesOf(n);'), 'the page still marks a course\'s last keys, or the sheet still names the mark');
+
+// The Index: a column beside the cards on the page of all his work.
 check('the column lays one key to a line, the last one too: its row is one column and no key runs on', column.includes(`${WORK}.row {\n    grid-template-columns: minmax(0, 1fr);`) && /\.key \{[^}]*grid-column: auto;/.test(column), 'the row has more than the one column, or a key may run over more than one');
 check('the column\'s key lays its number, its name and its count in one line: the name in the room the other two leave, the count at the line\'s right', /\.key \{[^}]*grid-template-columns: 2\.2rem minmax\(0, 1fr\) auto;/.test(column) && column.includes(`${WORK}.count {\n    justify-self: end;`), 'the sheet lays the column\'s key another way');
 check('a hairline is ruled between one key of the column and the next, by no place in the row and no mark', column.includes(`${WORK}.key + .key {\n    border-top: 1px solid var(--line);`) && !column.includes('data-end') && (column.match(/\bborder(?:-(?:top|bottom|left|right|block|inline)[a-z-]*)?:/g) ?? []).length === 1, 'the sheet rules the column another way');
-const grounded = [['table', table], ['column', column]].filter(([, block]) => !/\.row \{[^}]*background: none;/.test(block) || !/\.key \{[^}]*background: none;/.test(block) || /\b(?:translate|transform|position|z-index):/.test(block)).map(([said]) => said);
-check('neither Index has a ground of its own, so the bar\'s box shows behind it, and nothing in one is moved or placed by the sheet', grounded.length === 0, `the sheet gives the ${grounded.join(' and the ')} a ground, or moves or places a thing in it`);
+check('the Index has no ground of its own, so the bar\'s box shows behind it, and nothing in it is moved or placed by the sheet', /\.row \{[^}]*background: none;/.test(column) && /\.key \{[^}]*background: none;/.test(column) && !/\b(?:translate|transform|position|z-index):/.test(column), 'the sheet gives the column a ground, or moves or places a thing in it');
 
 // ---- Room for the column, on the page of all his work (AllWork.module.css, AllWork.tsx): the bar's box is the
 // page's, and so is where it stands.
 const allSheet = read('src/components/AllWork.module.css'), allDoes = read('src/components/AllWork.tsx').replace(/^\s*\/\/.*$/gm, '');
-const beside = [...allSheet.matchAll(new RegExp(`@media \\(min-width: ${FILTER.index.work}px\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'g'))].map((m) => m[1]).filter((block) => block.includes('.page > .side {'));
+const beside = [...allSheet.matchAll(new RegExp(`@media \\(min-width: ${FILTER.wide.work}px\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'g'))].map((m) => m[1]).filter((block) => block.includes('.page > .side {'));
 const room = beside[0] ?? '';
-check(`the page of all his work has a column for the Index from ${FILTER.index.work} px, in one block of its sheet: the column, the room after it and the cards beside it are as wide together as the cards alone were`, beside.length === 1 && /\.page \{\n {4}--side: [\d.]+rem;\n {4}--between: [\d.]+rem;\n {4}grid-template-columns:\n {6}minmax\(0, 1fr\) var\(--side\) var\(--between\)\n {6}minmax\(0, calc\(var\(--grid\) - var\(--side\) - var\(--between\)\)\) minmax\(0, 1fr\);\n {2}\}/.test(room), beside.length === 1 ? 'the page\'s columns are written another way' : `${beside.length} blocks stand the bar at that width`);
+check(`the page of all his work has a column for the Index from ${FILTER.wide.work} px, in one block of its sheet: the column, the room after it and the cards beside it are as wide together as the cards alone were`, beside.length === 1 && /\.page \{\n {4}--side: [\d.]+rem;\n {4}--between: [\d.]+rem;\n {4}grid-template-columns:\n {6}minmax\(0, 1fr\) var\(--side\) var\(--between\)\n {6}minmax\(0, calc\(var\(--grid\) - var\(--side\) - var\(--between\)\)\) minmax\(0, 1fr\);\n {2}\}/.test(room), beside.length === 1 ? 'the page\'s columns are written another way' : `${beside.length} blocks stand the bar at that width`);
 check('the bar stands in that column beside the count and the cards, which stand in theirs at their own height, and every other part of the page lies across all of it', room.includes('.page > * {\n    grid-column: 1 / -1;\n  }') && room.includes('.page > .side {\n    display: block;\n    grid-column: 2;\n    grid-row: span 2;\n    justify-self: stretch;\n  }') && room.includes('.side > .bar {\n    width: auto;\n    margin-top: 2.25rem;\n  }') && room.includes('.page > .count {\n    grid-column: 4;') && room.includes('.page > .cell {\n    grid-column: 4;\n    justify-self: stretch;\n    align-self: start;\n  }') && /\.grid \{\n {4}width: 100%;/.test(room), 'the bar, the count, the cards or the rest are placed another way');
 check('what holds the bar is no box under that width, so the bar is the page\'s own part there, and from it a plain block as tall as the two rows, which the bar sticks within in every engine', allSheet.includes('\n.side {\n  display: contents;\n}\n') && (allSheet.match(/\.side \{/g) ?? []).length === 2 && (allDoes.match(/styles\.side/g) ?? []).length === 1 && /<div className=\{styles\.side\}>\s*<WorkFilter ref=\{bar\} page="work" box=\{styles\.bar\}[^\n]*\/>\s*<\/div>/.test(allDoes), 'the holder is a box under that width, is ruled a second time, or does not hold the bar');
 check('in a room the bar stands over it as every part of the page does, at every width, and the rule that sticks it is the stronger of the two', allSheet.includes('.page[data-room] > :not(canvas),\n.page[data-room] .bar {\n  position: relative;\n  z-index: 1;\n}') && (allSheet.match(/z-index:/g) ?? []).length === 1 && room.includes('.page > .side > .bar[data-sticks] {'), 'the bar is not named with the page\'s parts, the sheet has a second level, or the rule that sticks the bar is the weaker');
