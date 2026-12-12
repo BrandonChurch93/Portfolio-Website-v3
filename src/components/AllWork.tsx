@@ -95,7 +95,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // count still change, and no browser was read without it.
   const back = useRef<(Shown & { stood: number; most: number }) | null>(null);
   const bar = useRef<HTMLDivElement>(null);
-  // Where the filter is a column beside the cards (the Index, from FILTER.index.work px wide), the column stays on
+  // Where the filter is a column beside the cards (the Index, from FILTER.wide.work px wide), the column stays on
   // the screen while the cards go by: the sheet lets the bar stick (.bar[data-sticks] in AllWork.module.css). It
   // is marked to stick only while the page has moved, which is while the head's top is above the window's: well
   // before the bar comes to the place it sticks at, which is under the head. At rest the bar is laid as every
@@ -233,7 +233,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
         <p className={styles.lead}>{allWork.lead}</p>
       </header>
       {/* The bar is a thing on the wall as the cards are, and throws its shadow there (data-stands). What holds it
-          is no box under FILTER.index.work px wide, so the bar is the page's own part there, as it was. From that
+          is no box under FILTER.wide.work px wide, so the bar is the page's own part there, as it was. From that
           width it is the column the bar stands in, as tall as the count and the cards beside it, and the bar
           sticks within it (.side in AllWork.module.css). */}
       <div className={styles.side}>

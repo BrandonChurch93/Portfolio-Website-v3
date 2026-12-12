@@ -29,8 +29,9 @@ const adrift = (key: Element): number => parseFloat(getComputedStyle(key).transl
 // (src/content/work.ts), so it has no key.
 // It is one group of keys, written once and in the bar's order, and the sheet lays it out three ways by the
 // window's width (./filter.ts, WorkFilter.module.css). Each key holds its number, its name and how many projects
-// it holds. The Plate and the Rail show the name alone. The Index shows all three, and there the count is read out
-// with the name; the number is for the eye. The first category is a pick and not a kind of work, and has no count.
+// it holds. The Rail, the Plate and the home page's Glow row show the name alone. The Index, on the page of all
+// his work, shows all three, and there the count is read out with the name; the number is for the eye. The first
+// category is a pick and not a kind of work, and has no count.
 // The page keeps what it kept: which category shows, what a press does, and the bar's own box (box: its class in
 // the page's sheet). On the home page the stream plans its route from that box and draws it, and knocks it at a
 // press (--knock, set on the box by src/stream/surge.ts): the box itself is never moved, and what stands in it
@@ -66,9 +67,8 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
   'data-stands'?: string;
 }) {
   const n = list.length;
-  // The keys of the last course are marked (data-end): the Index on the home page rules a line under every
-  // course but the last.
-  const { rows, cols, runs } = coursesOf(n);
+  // The Plate's courses: how many columns, and how far the last key of a short last course runs on.
+  const { cols, runs } = coursesOf(n);
   const row = useRef<HTMLDivElement>(null);
   // The key the keyboard's focus is on, if it is on one: the Rail's middle while it is.
   const [held, setHeld] = useState<number | null>(null);
@@ -218,7 +218,7 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
       <div ref={row} className={styles.row} style={{ '--cols': cols, '--lean': lean, '--odd': odd } as CSSProperties}>
         {list.map((cat, index) => (
           <button
-            key={cat.id} type="button" className={styles.key} aria-pressed={lit === index} data-end={index >= (rows - 1) * cols ? '' : undefined}
+            key={cat.id} type="button" className={styles.key} aria-pressed={lit === index}
             style={{ '--at': place(index), ...(runs > 1 && index === n - 1 ? { '--runs': runs } : null) } as CSSProperties}
             onPointerDown={reach && ((press) => { if (press.isPrimary && press.button === 0) reach(index); })}
             onFocus={(focus) => { if (keyboards(focus.currentTarget)) { asked.current = index; setHeld(index); } }}
