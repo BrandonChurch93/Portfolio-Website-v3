@@ -1,0 +1,255 @@
+/* Contact's night ridge (Ridge.tsx, src/config/ridge.ts). Nothing here takes the pointer.
+   The block lies before Contact's board in Contact's own block, with no level of its own, so everything of
+   Contact is drawn over it. It begins at the top of Contact's section (--top, which Ridge.tsx writes) and ends at
+   the foot of Contact's block, is as wide as the window, and cuts what is in it to itself: so the browser knows
+   where the sheets that move can be, and nothing of the place is ever drawn over Contact's top edge.
+   How clear the whole block is, is the stage's to say (src/contact/stage.ts): nothing of it is seen until the
+   stream is near, it is dim when the stream lands, and it is whole when the stone is lit. One group and not a
+   shade over it: a shade would be one more picture for the browser to keep. Until the stage has said, it is
+   clear. */
+.ridge {
+  --unit: calc(var(--k) * 1px);
+  /* How far in from a side of the board the range and the rock are eased out, where a window is wider than the
+     board: by what is spare at that side (--ox), and no further than --edge-side units. */
+  --side: clamp(0px, var(--ox) * var(--edge-rate), var(--unit) * var(--edge-side));
+  position: absolute;
+  top: var(--top, 0px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+  /* Never the box a browser holds the page to when the layout changes: two of its sheets move as the page scrolls
+     (Hung.module.css says what Firefox does then). */
+  overflow-anchor: none;
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no live pad and is given no ridge: Contact's board builds
+   none there. This keeps it out of such a page should the mark ever come after it was built. */
+:global(html[data-plain]) .ridge {
+  display: none;
+}
+
+/* The arrival. Nothing of the place is drawn until the stars are dealt and both pictures are read into memory
+   (data-read, Ridge.tsx): so no sheet comes in before another and none comes in part drawn. Then all of it comes
+   in as one, by how clear it is, over --arrive (ARRIVE in src/config/room.ts) on the site's own curve. That is
+   nearly always while the block itself is still clear, before the stream is near, and nothing of it is seen: it
+   is for a place whose pictures are read only after that. It is a change that is eased and not a fade that is
+   played: it comes once, when the mark comes (Walls.module.css). */
+.all {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ridge[data-read] > .all {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--arrive) var(--ease-settle);
+}
+
+.ridge picture,
+.ridge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sky,
+.far,
+.dust,
+.stars,
+.ground,
+.land,
+.haze,
+.range,
+.rock,
+.foot,
+.top {
+  position: absolute;
+}
+
+/* The sky: as wide as the block, from its top down to the lowest a star is dealt. */
+.sky {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--oy) + var(--unit) * var(--sky-h));
+}
+
+.stars {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The stars are dealt in the board's units from the section's corner. */
+.cells {
+  transform: translate(var(--ox), var(--oy)) scale(var(--k));
+}
+
+/* The dust along the band of stars: one soft long round, leaning as the band leans. */
+.dust {
+  left: calc(var(--ox) + var(--unit) * var(--dust-x));
+  top: calc(var(--oy) + var(--unit) * var(--dust-y));
+  width: calc(var(--unit) * var(--dust-w));
+  height: calc(var(--unit) * var(--dust-h));
+  background: var(--dust);
+  rotate: var(--dust-lean);
+}
+
+/* The far sheet: from a little over the haze down to well under the block's foot, so that the ground it carries
+   reaches the foot wherever the sheet stands on its way in. */
+.far {
+  top: calc(var(--oy) + var(--unit) * var(--far-top));
+  right: 0;
+  bottom: -45vh;
+  left: 0;
+}
+
+/* The ground under the range: the page's own colour, as wide as the block, so that no star is ever seen under
+   the skyline. Its upper edge lies behind the range, where the range is whole. */
+.ground {
+  top: calc(var(--unit) * var(--ground));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--bg);
+}
+
+/* The range and its haze: as wide as the board. */
+.land {
+  top: 0;
+  bottom: 0;
+  left: var(--ox);
+  width: calc(var(--unit) * var(--board));
+}
+
+/* The haze: from the far sheet's top to where the ground begins, behind the range, so none of it is seen under
+   the range's own foot. */
+.haze {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--unit) * var(--ground));
+  background: var(--haze);
+  background-repeat: no-repeat;
+}
+
+.range {
+  top: calc(var(--unit) * var(--ridges-y));
+  left: 0;
+  width: 100%;
+  height: calc(var(--unit) * var(--ridges-h));
+}
+
+/* The shelf of rock, at the dim of the night (LIGHT in src/config/ridge.ts). */
+.rock {
+  left: calc(var(--ox) + var(--unit) * var(--shelf-x));
+  top: calc(var(--oy) + var(--unit) * var(--shelf-y));
+  width: calc(var(--unit) * var(--shelf-w));
+  height: calc(var(--unit) * var(--shelf-h));
+  filter: brightness(var(--dim));
+}
+
+/* The block's two eased edges (EDGE in src/config/ridge.ts): they are the ground's own colour and are not moved,
+   so no sheet that slides can show an edge at either. */
+.top {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(var(--unit) * var(--edge-top));
+  background: linear-gradient(to bottom, var(--shade));
+}
+
+.foot {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: calc(var(--unit) * var(--edge-foot));
+  background: linear-gradient(to top, var(--shade));
+}
+
+/* A window wider than the board (data-spare, Ridge.tsx) has bare ground at each side of it. There the range with
+   its haze is eased out toward both sides of the board, and the rock toward its left end, which is at the
+   board's side. A window as wide as the board or narrower has no such edge and is given no mask. */
+.ridge[data-spare] .land {
+  mask-image: linear-gradient(to right, var(--from-left), var(--to-right));
+}
+
+.ridge[data-spare] .rock {
+  mask-image: linear-gradient(to right, var(--from-left));
+}
+
+/* How far the page still has to go to its foot, where a script has to say it (Ridge.tsx). */
+@property --ridge-gone {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The rocket's fire on the rock (FIRE in src/config/ridge.ts): Contact's board marks the block while the
+     engine burns on its way up. The browser eases the light in and out, so nothing is written for it as it
+     changes. */
+  .rock {
+    transition: filter var(--out) ease-in-out;
+  }
+
+  .ridge[data-fire] .rock {
+    filter: brightness(var(--lit));
+    transition: filter var(--in) ease-out;
+  }
+
+  /* The pass. A sheet that slides (data-pass, with --lag: its pace less the page's own) is moved over the last
+     --reach heights of the window that the page has to go, and is at rest at the foot of the page. Where the
+     browser can tie a movement to the scroll it does all of it, and no script runs as the page scrolls. Only
+     while the block is near (data-near): a sheet that moves is a picture the browser keeps by itself. */
+  @supports (animation-timeline: view(block -20%)) {
+    .ridge[data-near] [data-pass] {
+      animation: ridge-pass linear both;
+      animation-timeline: scroll(root block);
+      animation-range: calc(100% - var(--reach) * 100vh) 100%;
+    }
+
+    @keyframes ridge-pass {
+      from {
+        translate: 0 calc(var(--lag) * var(--reach) * 100vh);
+      }
+
+      to {
+        translate: 0 0;
+      }
+    }
+  }
+
+  /* Where it cannot, Ridge.tsx marks the block (data-passing) and writes --ridge-gone on each sheet. */
+  .ridge[data-passing] [data-pass] {
+    animation: none;
+  }
+
+  .ridge[data-passing][data-near] [data-pass] {
+    translate: 0 calc(var(--ridge-gone) * var(--lag));
+    will-change: translate;
+  }
+}
+
+/* With reduced motion nothing slides, nothing lights and nothing is eased in: every sheet is where it rests, and
+   the place is whole. */
+@media (prefers-reduced-motion: reduce) {
+  .ridge {
+    opacity: 1 !important;
+  }
+
+  .ridge [data-pass] {
+    animation: none;
+    translate: none;
+  }
+
+  .ridge[data-read] > .all,
+  .rock {
+    transition: none;
+  }
+}

@@ -158,11 +158,11 @@ export function createPad(): PadPiece {
   let stage: Stage | null = null, canvas: HTMLCanvasElement | null = null;
   let parts: { name: PartName; part: PadPart }[] = [];
   let off: (() => void) | null = null, watch: ResizeObserver | null = null, near: IntersectionObserver | null = null;
-  // Where the far side stands (src/config/cliff.ts) the pad stands on a shelf of rock, which the page lays under
+  // Where the night ridge stands (src/config/ridge.ts) the pad stands on a shelf of rock, which the page lays under
   // this drawing. The box this is drawn in says so (data-far, 'on'), and the floor is not drawn there: watched, so
   // a window pulled narrower or wider is told at once.
   let marked: MutationObserver | null = null;
-  // Whether the far side stands where this is drawn.
+  // Whether the night ridge stands where this is drawn.
   let shelved = (): boolean => false;
   let seen = true, stale = true, moving = false, urgent = false, cast = true, hold: number | null = null, only: PartName | null = null;
   let lampUV = { x: 0.62, y: 0.3 }, fill = 0, launch = 0;
@@ -259,7 +259,7 @@ export function createPad(): PadPiece {
     }
     moving = false;
     for (const { name, part } of parts) {
-      // What broke away is not drawn where the far side stands (mount, below), and asks for no frame there.
+      // What broke away is not drawn where the night ridge stands (mount, below), and asks for no frame there.
       if (name === 'debris' && !part.group.visible) continue;
       if (name === 'rocket') {
         part.group.position.y = climb;
@@ -293,9 +293,10 @@ export function createPad(): PadPiece {
       const root = new THREE.Group();
       root.scale.setScalar(M);
       s.add(root);
-      // What broke away from the stone hangs round the pad. Where the far side stands nothing floats beside the
-      // pad (src/config/cliff.ts says why), so there it is not made. A window pulled narrower, where the pad
-      // stands on its own floor again, is given it then, and it is not drawn while the far side stands.
+      // What broke away from the stone hangs round the pad. Where the night ridge stands nothing floats beside
+      // the pad (he found on Dec 10 that loose rocks there took away from the pad), so there it is not made. A
+      // window pulled narrower, where the pad stands on its own floor again, is given it then, and it is not drawn
+      // while the ridge stands.
       let making = false;
       const strew = (): void => {
         const there = parts.find(({ name }) => name === 'debris');

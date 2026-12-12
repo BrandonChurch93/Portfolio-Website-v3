@@ -1,3 +1,4 @@
+import { FOUND } from '../config/ridge';
 import { registry } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
 import { CARD } from '../metal/mask';
@@ -26,6 +27,8 @@ export interface ContactParts {
   board: HTMLElement;
   contact: HTMLElement;
   pad: () => PadPiece | null;
+  // The night ridge's block, where it stands (src/components/Ridge.tsx): this says how clear it is.
+  ridge?: () => HTMLElement | null;
 }
 
 export interface ContactStage { dispose(): void }
@@ -82,6 +85,10 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
   const withForm = seatWithForm(CONTACT, STREAM);
   // Where the route lands and where it comes in, on the page, for the light the stream's end lays on the blank.
   let route = { x0: 0, x1: 0, y1: 0 }, origin = { x: 0, y: 0 };
+  // The night ridge's block as it was last written, and how clear it was written; and how far down the page the
+  // stream's reading line is as its leading end goes to the stone (the route says it).
+  let found: { el: HTMLElement | null; clear: string } = { el: null, clear: '' };
+  let lands = 0;
 
   const set = (() => {
     const was = new Map<string, string>();
@@ -99,7 +106,7 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // placed from where its host is. On a wide screen it is where the board has it.
     const narrow = !matchMedia(`(min-width: ${BOARD.least}px)`).matches, host = q('pad'), H = c.box(host);
     k = narrow ? (H.r - H.l) / HOST.wide : (B.r - B.l) / BOARD.w;
-    // Where the far side stands the pad is smaller than the board's scale draws it and its stone stands higher
+    // Where the night ridge stands the pad is smaller than the board's scale draws it and its stone stands higher
     // (FAR in ./board.ts). There too everything of the pad is placed from where its host is, at the host's own
     // scale, and the board keeps its scale for everything else: where the stream comes in, how it turns, the seat.
     const own = narrow || host.dataset.far === 'on';
@@ -146,6 +153,7 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // picture it can be. Where the page is one column the pad's own mask takes the rocket, and the count stops
     // where it did.
     const fall = way.branches[0], roof = fall.floor[fall.n - 1] - STREAM.anchor * c.view;
+    lands = fall.floor[fall.n - 1];
     const small = ((H.r - H.l - 0.5) / HOST.wide) * ((H.b - H.t) / (H.b - H.t + 0.5));
     // How far the rocket has to have climbed for the end of its fire to stand so many pixels over the top.
     const up = (over: number) => highAt((H.b - roof + over) / small - HOST.up) + GONE.fire - ROCKET.mouth;
@@ -209,6 +217,20 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     set('content:p', content, 'pointer-events', wake.across > 0.5 ? 'auto' : 'none');
     plate.toggleAttribute('data-awake', wake.across > 0);
     set('title:o', title, 'opacity', ramp(wake.across, SHOW.title).toFixed(3));
+    // The night ridge (src/components/Ridge.tsx) is found by the stream's light, as the room behind Skills is
+    // (src/skills/stage.ts). Nothing of it is seen until the stream is near: it comes up over the last of the
+    // way the page has to go before the stream lands (the stream lands early or late against the scroll here, so
+    // the route's own line is read, not the stone's place), stands at its rest when the stream lands, and goes
+    // to whole as the stone fills. It goes back the same way as the stream draws back. Where no stream runs it
+    // is whole. The block is its own to keep: it is made when the pad is and may be made again, so what was
+    // written is kept with the block it was written on.
+    const place = parts.ridge?.() ?? null;
+    if (place) {
+      const down = lands + origin.y - clock.view.y - STREAM.anchor * clock.view.h;
+      const near = on ? 1 : 1 - clamp(down / (FOUND.near * clock.view.h));
+      const clear = (whole ? 1 : ramp(near, [0, 1]) * (FOUND.rest + (1 - FOUND.rest) * ramp(fill, [0, 1]))).toFixed(3);
+      if (place !== found.el || clear !== found.clear) { found = { el: place, clear }; place.style.opacity = clear; }
+    }
   };
 
   // Where the stream cannot run at all, the page is whole.
