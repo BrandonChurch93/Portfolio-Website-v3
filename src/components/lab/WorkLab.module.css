@@ -73,7 +73,7 @@
    (../WorkFilter.module.css): the names, their tones, the line under the lit one. Its box is set here and by
    nothing else: how wide it is, where it stands, its rim and its ground. The stream plans its route from that box
    and draws it. The box is as tall as what the filter lays in it: one row of names on a phone, two courses of
-   keys from 700 px wide. */
+   keys from 700 px wide, and one slim row of names from 1400. */
 .bar {
   width: calc(var(--grid) * 0.6 + 9rem);
   min-height: 3.5rem;
