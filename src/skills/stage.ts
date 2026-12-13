@@ -73,6 +73,9 @@ const RISE = 10;
 const RULE = { half: 2.4 };
 // The way the lamp's shade faces where the stream strikes it. Where that is, is the desk's own (SHADE in its layout).
 const SHADE_FACE = -2.3;
+// The shade is struck in full, as a card is in Work (strikeAt in src/stream/route.ts), and the lamp swings no
+// further for it: how hard the strike counts is brought back to what the shade's own contact makes of it.
+const SHADE_SWING = STREAM.skills.contact.lamp[0] / (STREAM.work.contact.card[0] * STREAM.work.bolt.force);
 // The stream at the desk, once the lamp is lit: how much of its size it gives up, over which seconds after the
 // strike, and how far toward the first row it stays turned down before it grows back.
 const QUIET = { by: 0.4, over: [0.15, 1.1] as Span, back: 0.5 };
@@ -272,7 +275,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
 
     // Skills: the desk, with the headphones on it and the title on its floor, and each row.
     const lampHit = stream.struck('lamp');
-    if (lampHit.at > struckAt + 0.05 && !whole) { struckAt = lampHit.at; swings.push({ t: lampHit.at, a: SWING.struck * (0.5 + 0.5 * lampHit.hard) }); }
+    if (lampHit.at > struckAt + 0.05 && !whole) { struckAt = lampHit.at; swings.push({ t: lampHit.at, a: SWING.struck * (0.5 + 0.5 * lampHit.hard * SHADE_SWING) }); }
     while (swings.length && t - swings[0].t > SWING.lasts) swings.shift();
     bench?.setSwing(whole ? 0 : (swing(t) * Math.PI) / 180);
     const near = since('near'), lit = since('lamp');
