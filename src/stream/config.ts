@@ -234,6 +234,13 @@ export const STREAM = {
 
   // When the category changes (surge.ts). Times are in seconds and lengths in units.
   change: {
+    // Whether a press sends a surge down the stream. Off since Dec 7 2026, as a trial: he said he no longer knew
+    // that he liked the surge going down the stream at a change of category, and that he liked the strikes. Off, a
+    // press sends nothing along the stream: every strike of the press comes at the press, in its place, as the
+    // cards begin to cross in place over fade. Set it to true and a change is what it was before that day, with
+    // nothing else to alter: the cards cross the same, the surge runs from the bar to the meeting, and each thing
+    // it passes is struck as it passes (surge.ts).
+    surge: false as boolean,
     // The surge takes this long from the bar to the meeting under the button.
     length: 1.1,
     // A card's change does not stretch with the surge. Where no stream runs the old card is gone by out, dropping

@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { BOARD, CONTACT, PAD } from '../../contact/board';
+import { FIRE } from '../../config/ridge';
+import { BOARD, CONTACT, PAD, PAD_FAR } from '../../contact/board';
 import type { ContactStage } from '../../contact/stage';
 import { contact } from '../../content/contact';
 import type { PadPiece } from '../../pieces/pad/index';
-import { webgl } from '../../world/device';
+import { handheld, webgl } from '../../world/device';
 import type { Piece } from '../../world/piece';
 import { ContactForm } from '../ContactForm';
 import { PieceView } from '../PieceView';
+import { Ridge } from '../Ridge';
 import type { Hub } from '../../whole/hub';
 import { Shell } from './Shell';
 import { Still, kept } from '../Still';
@@ -18,6 +20,9 @@ import styles from './ContactLab.module.css';
 const REACH = 5;
 const u = (n: number) => `calc(var(--u) * ${Number(n.toFixed(2))})`;
 const P = CONTACT.plate;
+// The pad's box on the board: its left edge, its width and its foot in the board's units, and how much shorter
+// than the board's own it is (ContactLab.module.css, .pad).
+const host = (at: { l: number; w: number; b: number; trim?: number }) => ({ left: u(at.l), width: u(at.w), '--foot': at.b, '--trim': at.trim }) as CSSProperties;
 // Where the pad's picture stands, where there is no WebGL for the live pad.
 const PAD_STILL = kept('pad');
 // On Contact's own page: the longest the making of the live pad waits for the page to be idle, in milliseconds,
@@ -47,12 +52,24 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
   const id = useId().replace(/:/g, '');
   const page = useRef<HTMLElement>(null), board = useRef<HTMLDivElement>(null), section = useRef<HTMLElement>(null);
   const pad = useRef<PadPiece | null>(null);
+  // The night ridge's block (src/components/Ridge.tsx): the stage says how clear it is, and it is marked while
+  // the launch's fire lights its rock.
+  const ridge = useRef<HTMLDivElement>(null);
   // Alone: what is listening for the pad's picture to have gone, to be let go.
   const lit = useRef<(() => void) | null>(null);
   const [ui, setUi] = useState(!hub);
   // Whether the screen is wide enough for the layout. Narrower, the page is one column: the plate in plain paint,
   // and the pad under it, live, with the stream falling beside the plate onto its stone.
   const [wide, setWide] = useState<boolean | null>(null);
+  // Whether the night ridge stands here: the shelf of rock the pad stands on, with the far ridges and the sky
+  // behind it (src/components/Ridge.tsx, src/config/ridge.ts). Only on this board, for a computer with a fine
+  // pointer that draws the live pad: not on Contact's own page, and not on a tablet or a phone, whichever way it
+  // is held. The pad's box says so (data-far): 'on' while the board is wide, and 'off' while it is not, where
+  // nothing of the ridge is drawn or asked for. While it is on, the pad stands smaller and higher, on the shelf
+  // and with the shelf's own face under it (FAR in src/contact/board.ts): its box is laid for that, the pad draws
+  // no floor of its own (src/pieces/pad/index.ts), and the stage places the stream's landing by that box
+  // (src/contact/stage.ts).
+  const [far, setFar] = useState(false);
   const [live, setLive] = useState(false);
   // Alone: whether the pad and the stage may be made yet.
   const [armed, setArmed] = useState(false);
@@ -60,6 +77,7 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0' && !hub);
     const fits = matchMedia(`(min-width: ${BOARD.least}px)`), read = () => setWide(fits.matches);
+    setFar(!alone && !handheld() && matchMedia('(pointer: fine)').matches && webgl());
     read();
     fits.addEventListener('change', read);
     return () => fits.removeEventListener('change', read);
@@ -111,7 +129,7 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
     let made: ContactStage | null = null, gone = false;
     void import('../../contact/stage').then(({ mountContact }) => {
       if (gone) return;
-      made = mountContact({ page: hub?.page() ?? page.current!, board: board.current!, contact: section.current!, pad: () => pad.current }, hub?.contact(section.current!));
+      made = mountContact({ page: hub?.page() ?? page.current!, board: board.current!, contact: section.current!, pad: () => pad.current, ridge: () => ridge.current }, hub?.contact(section.current!));
     });
     return () => { gone = true; made?.dispose(); };
   }, [wide, hub, alone, armed]);
@@ -121,14 +139,16 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
   // light on it where the stone is (SiteFoot.module.css, data-stone). The mark is on the foot itself: read from
   // this board with :has(), it cost the page more style work at every move of the lamp. It is written here and
   // nowhere else, in the frame the board's own mark (data-live) changes, and it goes with the pad and with the
-  // page. Not alone: the foot of Contact's own page is a signature, and its rule is not this board's.
+  // page. Not alone: the foot of Contact's own page is a signature, and its rule is not this board's. And not
+  // where the night ridge stands: the stone is higher there and nowhere near the rule, and the rock under it has
+  // gone into the dark well over the rule (EDGE in src/config/ridge.ts), so the rule is whole.
   useLayoutEffect(() => {
-    if (!live || alone) return;
+    if (!live || alone || (far && wide)) return;
     const foot = document.querySelector<HTMLElement>('footer[data-here="home"]');
     if (!foot) return;
     foot.dataset.stone = '';
     return () => { delete foot.dataset.stone; };
-  }, [live, alone]);
+  }, [live, alone, far, wide]);
 
   // Alone, the pad stands as its picture has it from its first frame: the stone lit, the rocket on its table, what
   // broke away where the picture has it, and lit from where the picture is lit from. It is lit so until the
@@ -136,6 +156,24 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
   // lamp. No stream falls on this page, so the pad is told of none, as the picture's pad was told of none: the
   // stage says one is on the stone wherever none runs, for the home page, which draws it standing there
   // (src/contact/stage.ts), and here that word is not passed on.
+  // The rock's light is the launch's alone (FIRE in src/config/ridge.ts). The stage tells the pad how far into the
+  // launch it is at every frame (src/contact/stage.ts): that is passed on as it was told, and the ridge's block
+  // is marked only when its light changes. It is lit while the engine burns near the stone and the launch runs
+  // forward. A frame in which the launch has not moved keeps the way it was going: a screen that draws more often
+  // than the stream steps has such frames, and one of them is no turn. Where the stream does not run the launch
+  // never begins, and the rock is never lit.
+  const watched = (own: PadPiece): PadPiece => {
+    let was = 0, up = false, on = false, at: HTMLElement | null = null;
+    return Object.assign(Object.create(own) as PadPiece, {
+      setLaunch: (age: number) => {
+        own.setLaunch(age);
+        if (age !== was) up = age > was;
+        was = age;
+        const el = ridge.current, burns = up && age > FIRE.from && age < FIRE.to;
+        if (burns !== on || el !== at) { on = burns; at = el; el?.toggleAttribute('data-fire', burns); }
+      },
+    });
+  };
   const made = (p: Piece | null) => {
     const own = p as PadPiece | null;
     lit.current?.();
@@ -150,13 +188,16 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
       const late = window.setTimeout(go, LIT_MS);
       picture?.addEventListener('transitionend', gone);
       lit.current = () => { lit.current = null; clearTimeout(late); picture?.removeEventListener('transitionend', gone); };
-    } else pad.current = own;
+    } else pad.current = own && watched(own);
     setLive(!!p);
   };
   const Title = alone ? 'h1' : 'h2';
 
   return (
     <Shell ref={page} className={styles.page} data-wide={wide ?? undefined} data-embed={hub ? '' : undefined} data-alone={alone ? '' : undefined}>
+      {/* The night ridge (src/components/Ridge.tsx): built with the live pad on the home page's wide board, and
+          laid before the board, so that everything on the board is drawn over it. */}
+      {far && wide && live && <Ridge root={ridge} contact={section} />}
       {ui && (
         <div className={styles.head}>
           <p className={styles.label}>Study 28 · Contact</p>
@@ -165,7 +206,7 @@ export function ContactLab({ hub, alone }: { hub?: Hub; alone?: boolean }) {
       )}
       <div ref={board} className={styles.board} data-live={live || undefined}>
         <section ref={section} id="contact" className={styles.contact} aria-labelledby={`${id}-title`} style={{ height: u(CONTACT.h) }}>
-          <div className={styles.pad} data-part="pad" style={{ left: u(PAD.l), width: u(PAD.w), '--foot': PAD.b } as CSSProperties}>
+          <div className={styles.pad} data-part="pad" data-far={far && wide !== null ? (wide ? 'on' : 'off') : undefined} style={host(far && wide ? PAD_FAR : PAD)}>
             {wide !== null && (!alone || armed) && <PieceView name="pad" reach={REACH} early={alone ? 'quiet' : true} className={styles.piece} onPiece={made} />}
           </div>
           <Title id={`${id}-title`} className={styles.title} data-part="title" style={{ left: u(CONTACT.title.l), top: u(CONTACT.title.t), fontSize: u(CONTACT.title.size) }}>{contact.title}</Title>

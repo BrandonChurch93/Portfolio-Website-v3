@@ -5,10 +5,17 @@ import { clock } from '../world/clock';
 import { STREAM } from './config';
 
 // What happens when the category changes. Picking a category knocks the bar, and every card changes at once, each
-// in its place: the old one goes as the new one comes on over it. From where the stream rests on each end of the
-// bar a surge runs down that side at a steady speed, and each thing it passes answers as it passes: the first row's
-// card is struck, the stone flares, the second row's card is struck, the rail and the meeting take a light strike.
-// Every card is whole before the surge strikes the first of them.
+// in its place: the old one goes as the new one comes on over it. There are two ways of the rest, and
+// STREAM.change.surge says which.
+//
+// With no surge sent, as it stands: the stream strikes at the press, as the cards begin to change, in its places
+// and on both sides together: each end of the bar, the first row's card, the stone, the second row's card and the
+// rail. Nothing runs along the stream.
+//
+// With the surge: from where the stream rests on each end of the bar a surge runs down that side at a steady
+// speed, and each thing it passes answers as it passes: the first row's card is struck, the stone flares, the
+// second row's card is struck, the rail and the meeting take a light strike. Every card is whole before the surge
+// strikes the first of them.
 //
 // This module is the order and the timing of that, and the part of it that is the page's: which cards show and
 // where. Everything is worked out from the presses so far and a time, so a frozen frame shows
@@ -16,8 +23,6 @@ import { STREAM } from './config';
 // the spring off a card that is struck, the strikes.
 
 const C = STREAM.change;
-// How long after it lets go a place's new card can first be seen.
-const solidAt = C.in + C.ghost * (C.seat - C.in);
 
 // The stops of one side, as the stream gives them: how far along from the bar to the meeting each is, 0 to 1.
 export interface Stops {
@@ -110,13 +115,14 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
 
   // Everything that follows from the presses, in order.
   const plan = () => {
-    const T = C.length;
+    const T = C.length, surge = C.surge;
     changes = Array.from({ length: places }, () => []);
     fronts = []; struck = []; stones = [[], []]; mets = []; knocks = [];
     blows = Array.from({ length: places }, () => []);
     const arrive: { t: number; slot: number; unseen?: boolean; fade?: boolean }[] = [];
-    // The strikes on the cards, as the surge comes to them: they are laid when the cards' changes are.
-    const due: { t: number; slot: number; side: number; cut: number }[] = [];
+    // The strikes on the cards, as the surge comes to them: they are laid when the cards' changes are. With no
+    // surge sent a stone's and a rail's are laid with them, each named by its stop.
+    const due: { t: number; slot: number; side: number; cut: number; stop?: Stop }[] = [];
     presses.forEach((p, n) => {
       // A later press cuts in: what an earlier surge had not reached yet is left to the new one, which takes every
       // card from the top again and in order, and the earlier front dies where it is.
@@ -132,9 +138,21 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
       // stream is on it or not: none is away, so the stream keeps its seat on each. With the blanks on, a card the
       // stream is not on is a blank and stays one: what it will be changes with nothing to see.
       for (let slot = 0; slot < places; slot++) arrive.push(p.asleep[slot] && blanks ? { t: p.t, slot, unseen: true } : { t: p.t, slot, fade: true });
-      // A stream that has not come down to the bar sends no surge.
+      // A stream that has not come down to the bar sends no surge, and strikes nothing.
       if (!p.surge) return;
       knocks.push(p.t);
+      // No surge is sent: nothing runs along the stream. The bar is struck at the press, and everything else as
+      // the cards of this press begin to cross, which is at the press unless the cross before it was still
+      // running: on each side the first row's card, the stone, the second row's card and the rail. A card the
+      // stream is not on is not struck, and neither is a place the category has no card for.
+      if (!surge) {
+        for (let side = 0; side < 2; side++) {
+          if (p.t < cut) struck.push({ t: p.t, stop: 'bar', side, hard: C.knock, loose: C.loose });
+          for (const slot of [side, 2 + side]) if (!p.asleep[slot] && parts.cards[p.cat][slot]) due.push({ t: p.t, slot, side, cut });
+          due.push({ t: p.t, slot: side, side, cut, stop: 'stone' }, { t: p.t, slot: 2 + side, side, cut, stop: 'rail' });
+        }
+        return;
+      }
       // When the surge reaches a place's row, timed by the two sides' mean: the two sides are not the same length,
       // and a row's two cards are still struck together.
       const ways = stops.at;
@@ -160,7 +178,8 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     const newest = (t: number) => { let cat = base; for (const p of presses) if (p.t <= t) cat = p.cat; return cat; };
     const seat = still ? 0 : C.seat;
     // How long a change takes, and how far into it the new card can first be seen: in a cross, from the first.
-    const span = (c: Change) => (c.fade ? C.fade : seat), solid = (c: Change) => (c.fade ? 0 : solidAt);
+    // The new card of one where no stream runs can be seen this long after the old one lets go.
+    const span = (c: Change) => (c.fade ? C.fade : seat), solid = (c: Change) => (c.fade ? 0 : C.in + C.ghost * (C.seat - C.in));
     for (let slot = 0; slot < places; slot++) {
       let shown = base, open: Change | null = null;
       for (const e of arrive) {
@@ -180,18 +199,35 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
       }
     }
     // A card is whole by the time it is struck (C.fade). Only one that had to wait for the card before it to come
-    // whole is later than that, and its strike waits for it.
+    // whole is later than that, and its strike waits for it. With no surge sent a strike comes as its cross sets
+    // out, with the card that goes still whole: at the press, or as a cross that was still running ends.
     for (const d of due) {
       let t = d.t;
-      for (const c of changes[d.slot]) if (c.at <= t && t < c.at + span(c)) t = c.at + span(c);
+      for (const c of changes[d.slot] ?? []) if (surge ? c.at <= t && t < c.at + span(c) : c.fade && c.at < t && t < c.at + span(c)) t = c.at + span(c);
       if (t >= d.cut) continue;
+      if (d.stop) {
+        if (d.stop === 'stone') stones[d.side].push(t);
+        struck.push({ t, stop: d.stop, side: d.side, hard: d.stop === 'stone' ? C.hard[2] : C.light, loose: d.stop === 'stone' ? 1 : C.loose });
+        continue;
+      }
+      // With no surge sent the strike lands on the card that goes. Where the place held none, the new card comes
+      // onto an empty place and nothing is struck there.
+      if (!surge) {
+        let on = base;
+        for (const c of changes[d.slot] ?? []) if (c.at <= t) on = c.fade && t < c.at + span(c) ? c.from : c.to;
+        if (!parts.cards[on]?.[d.slot]) continue;
+      }
       struck.push({ t, stop: d.slot < 2 ? 'top' : 'side', side: d.side, hard: C.hard[d.slot < 2 ? 0 : 1], loose: 1 });
       blows[d.slot].push(t);
     }
-    struck.sort((a, b) => a.t - b.t);
+    // In the order they land. Those of one moment go from the top down, the two sides of each together: the stream
+    // throws for them in this order, so what it has to throw goes to the bar and the cards first.
+    const rank = (e: Strike) => ['bar', 'top', 'side', 'stone', 'rail', 'meet'].indexOf(e.stop);
+    struck.sort(surge ? (a, b) => a.t - b.t : (a, b) => a.t - b.t || rank(a) - rank(b) || a.side - b.side);
     const last = presses.length ? presses[presses.length - 1].t : -1;
     // A front goes on down past the meeting until it reaches the stream's leading end, which may be some way on.
-    quietAt = last + C.length * 1.8 + C.seat + C.tail;
+    // With none, a cross that was still running ends and the last one crosses.
+    quietAt = surge ? last + C.length * 1.8 + C.seat + C.tail : last + 2 * C.fade + C.tail;
     count++;
   };
 
@@ -261,6 +297,8 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
 
   // ---- the page's part: which cards show and where, and each row's height
   const was = parts.cards.map((set) => set.map(() => ''));
+  // Which cards have been told to keep the light they have (src/metal/renderer.ts), as last told.
+  const keptWas = parts.cards.map((set) => set.map(() => false));
   const flow = parts.rows.map(() => first);
   let wrote = '', knocked = '';
   // How many plates have been lit since the last frame: a card that comes into view has its plate lit there and
@@ -309,6 +347,23 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
       s.opacity = alpha;
       s.translate = `0 ${dy}px`;
     }));
+    // With no surge sent a strike goes at the press, as the cross sets out, and its knock moves both cards of the
+    // place: lit again for where they are (src/metal/renderer.ts), they would be two more plates in the very
+    // frames that light the new cards, over C.plates. So the card that goes keeps the light it has for as long as
+    // its place crosses (at() tells it first of the two), and a place that shows two cards lights one. The card
+    // that comes keeps its own only in a frame that lights a plate for the first time, the press's and the one
+    // after it (lit), and from then on is lit for where it is. With the surge sent a strike finds its cross done,
+    // and no card is told to keep anything.
+    const keep = parts.cards.map((set) => set.map(() => false));
+    if (!C.surge) z.cards.forEach((c, i) => {
+      if (crossing[c.slot].length && hosts[c.cat][c.slot] && (z.cards[i + 1]?.slot === c.slot || lit > 0)) keep[c.cat][c.slot] = true;
+    });
+    keep.forEach((set, cat) => set.forEach((on, slot) => {
+      if (on === keptWas[cat][slot]) return;
+      keptWas[cat][slot] = on;
+      const host = hosts[cat][slot];
+      if (host) plates.setKept(host, on);
+    }));
     // A row's own layout holds the layer of the category it has settled on. Every card is one size, so which layer
     // that is moves nothing.
     parts.rows.forEach((_, row) => {
@@ -346,6 +401,11 @@ export function mountSwap(parts: SwapParts, first = 0): Swap {
     fronts: () => fronts,
     version: () => count,
     bind(next: Stops | null) { stops = next; plan(); },
-    dispose() { disposed = true; off(); },
+    // A card that was keeping its light as the page's part is taken down is let go of.
+    dispose() {
+      disposed = true;
+      off();
+      keptWas.forEach((set, cat) => set.forEach((on, slot) => { const host = hosts[cat][slot]; if (on && host) plates.setKept(host, false); }));
+    },
   };
 }

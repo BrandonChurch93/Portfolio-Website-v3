@@ -12,8 +12,10 @@
 // before a master is made smaller, every pixel of it that is lighter than pale gold is made pale gold: that
 // colour, and no lighter. A glint on glass or on polished metal keeps its shape and loses its cream. Making a
 // picture smaller draws a thin bright edge a little lighter than it was, so the same is done once more to each
-// smaller picture before it is packed. Nothing else of a master is changed: nothing in it is sharpened, cut out
-// or drawn over.
+// smaller picture before it is packed, and there a little under pale gold (HEAD): packing with loss puts a thin
+// bright thing on a dark ground back lighter and paler than it was, a flame or a small lamp most of all, and
+// with that room over it what comes back is no lighter than pale gold or hardly so. Nothing else of a master is
+// changed: nothing in it is sharpened, cut out or drawn over.
 //
 // It is written at every width of WIDTHS (src/content/resume.ts), so that a screen fetches no more of it than
 // its window shows, and at each width in two forms: AVIF, which nearly every browser reads, and WebP beside it
@@ -28,8 +30,10 @@
 // every picture is there in both forms, of that size, light, and nowhere lighter than pale gold by more than
 // the packing puts back.
 //
-// To change a picture, put the new master in the folder under the same name and run this again. Nothing else
-// changes. The same master makes the same files.
+// To change a picture, put the new master in the folder under the same name and run this again. The same master
+// makes the same files. New files are a new set: this says the set's name at its end, and that name is written
+// as VERSION in src/content/resume.ts, by which every picture is asked for. Nothing else changes.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -38,8 +42,11 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/media/resume';
-// How closely each form keeps to the master: at these a cut is 37 to 41 dB from the master made smaller, and
-// looked at twice its size it has the master's detail (the twist of a cable, the keys of a keyboard).
+// How closely each form keeps to the master. At these a cut of a plain picture (the instruments alone on a dark
+// ground, until Dec 11) was 37 to 41 dB from the master made smaller. The pictures since are full scenes, the
+// instruments switched on, on a bench in a torch lit room, with grain in every stone and plank: a cut of one is
+// 32 to 36 dB from it and weighs about three times as much. Looked at twice its size it has the master's detail
+// (the twist of a cable, the keys of a keyboard).
 const AVIF = { quality: 52, effort: 9, chromaSubsampling: '4:4:4' };
 const WEBP = { quality: 72, effort: 6, smartSubsample: true };
 const n = (v) => v.toLocaleString('en-US');
@@ -68,12 +75,18 @@ if (!gold) {
 const PALE = [0, 2, 4].map((i) => parseInt(gold.slice(i, i + 2), 16));
 const light = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const TOP = light(...PALE);
-// Every pixel of a picture that is lighter than pale gold is made pale gold. It answers how many were.
-const warm = (pixels) => {
+// The room left over a smaller picture's lightest colour before it is packed: that colour is pale gold at this
+// share of its light. Packing put a flame's edge back as much as 21 lighter in the pictures of Dec 11, of 255.
+const HEAD = 0.9;
+const UNDER = PALE.map((v) => Math.round(v * HEAD));
+// Every pixel of a picture that is lighter than a colour is made that colour: pale gold, or the colour a little
+// under it. It answers how many were.
+const warm = (pixels, most = PALE) => {
+  const top = light(...most);
   let count = 0;
   for (let i = 0; i < pixels.length; i += 3) {
-    if (light(pixels[i], pixels[i + 1], pixels[i + 2]) <= TOP) continue;
-    [pixels[i], pixels[i + 1], pixels[i + 2]] = PALE;
+    if (light(pixels[i], pixels[i + 1], pixels[i + 2]) <= top) continue;
+    [pixels[i], pixels[i + 1], pixels[i + 2]] = most;
     count += 1;
   }
   return count;
@@ -121,9 +134,9 @@ for (const name of names) {
   console.log(`${name}, from ${own[0]} (${width} by ${height}, ${n(statSync(master).size)} bytes): ${n(first)} of its pixels were lighter than pale gold`);
   for (const wide of widths) {
     const small = await sharp(pixels, { raw: { width, height, channels: 3 } }).resize(wide, wide / 2, { fit: 'fill', kernel: 'lanczos3', fastShrinkOnLoad: false }).raw().toBuffer();
-    const again = warm(small);
+    const again = warm(small, UNDER);
     const picture = () => sharp(small, { raw: { width: wide, height: wide / 2, channels: 3 } });
-    console.log(`  ${wide} by ${wide / 2}: ${n(again)} pixels were lighter than pale gold again, made smaller`);
+    console.log(`  ${wide} by ${wide / 2}: ${n(again)} pixels were lighter than pale gold less a tenth, made smaller, and were made that`);
     for (const [form, cut] of [['avif', await picture().avif(AVIF).toBuffer()], ['webp', await picture().webp(WEBP).toBuffer()]]) {
       const file = `${name}-${wide}.${form}`;
       writeFileSync(path.join(root, OUT, file), cut);
@@ -140,3 +153,9 @@ for (const file of readdirSync(path.join(root, OUT)).filter((f) => !kept.has(f))
   rmSync(path.join(root, OUT, file));
   console.log(`taken out, since no kind names it now: ${OUT}/${file}`);
 }
+// The set these files are, by the name every picture is asked for by (VERSION in src/content/resume.ts): the first
+// ten characters of the SHA-256 of all of them, one after another in the order of their names, as
+// scripts/check-resume.mjs works it out.
+const set = [...kept].sort().reduce((sum, file) => sum.update(readFileSync(path.join(root, OUT, file))), createHash('sha256')).digest('hex').slice(0, 10);
+const said = /export const VERSION = '([0-9a-f]*)';/.exec(words)?.[1] ?? '';
+console.log(said === set ? `\nThe set is ${set}, as src/content/resume.ts says: the files are as they were.` : `\nThe set is ${set} now. Write it as VERSION in src/content/resume.ts (it says ${said || 'nothing'}): a browser that kept the old pictures then asks for these.`);

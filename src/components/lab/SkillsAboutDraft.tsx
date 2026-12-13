@@ -164,7 +164,7 @@ export function SkillsAboutDraft() {
           <li>The headphones hang on a hook, and rock on it when the stream strikes the lamp.</li>
           <li>Three skill sets: Product Leadership is out. The numbers are gone, and a row’s groups stand further apart.</li>
           <li>The small outline beside each name is a stand in for a 3D thing you could turn with the cursor. It marks a size and a place. It is a suggestion and nothing agreed, and none of the three is a design.</li>
-          <li>The lists are a first cut of your résumé’s: the big ones kept, the doubles and the keywords gone. Game Development is under Full-Stack Engineering. Yours to correct.</li>
+          <li>The lists are a first cut of your resume’s: the big ones kept, the doubles and the keywords gone. Game Development is under Full-Stack Engineering. Yours to correct.</li>
           <li>About is in this order: the stream runs over the top and strikes the studio light, the light comes on and you come out of the dark, the stream goes in behind you and the glow comes up, and only then the title, the tabs and the text. Scrolling back up takes it all away again.</li>
           <li>The block of words is centered on you top to bottom. Its text is a placeholder: your live site’s paragraphs under two tabs.</li>
           <li>The stream follows the line you drew: past your jaw, in at the side of your neck over your own left shoulder, behind your chest, and out at the lower left.</li>

@@ -32,7 +32,7 @@ interface Props {
 }
 
 // The contact form, as one part (lifted whole out of src/components/lab/ContactLab.tsx on Dec 4, so that any page can
-// stand the same form): the plate, and on it Book on Calendly, Copy my email, the rule, the three fields, Send
+// stand the same form): the plate, and on it Book a call, Copy my email, the rule, the three fields, Send
 // message, what it says once a message has gone, and his city. The home page's Contact and the page Contact has to
 // itself draw this one. A page says where it stands and whether it is awake; what it is, how large it is
 // (CONTACT.plate in src/contact/board.ts, in the board's unit --u, which the page sets), what it posts

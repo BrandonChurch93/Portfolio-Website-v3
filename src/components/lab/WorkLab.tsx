@@ -9,6 +9,7 @@ import { keptIn, keptOut } from './kept';
 import { Shell } from './Shell';
 import { MetalButton } from '../MetalButton';
 import { WorkCard } from '../WorkCard';
+import { WorkFilter } from '../WorkFilter';
 import styles from './WorkLab.module.css';
 
 const ROWS = [0, 1];
@@ -19,7 +20,7 @@ const left = (): number => { try { return keptIn(history.state, categories); } c
 const keep = (index: number): void => {
   try {
     if (left() === index) return;
-    const state = keptOut(history.state, index ? categories[index].name : null);
+    const state = keptOut(history.state, index ? categories[index].id : null);
     if (state) history.replaceState(state, '');
   } catch { /* nothing is kept */ }
 };
@@ -29,16 +30,18 @@ const keep = (index: number): void => {
 // stream plans its route from where these are on the page, draws the stones and the rail itself, and lays its light
 // on the cards.
 // The category bar works. Every category's cards are on the page, one set over another in each row, and only one
-// set shows. Picking a category knocks the bar and changes every card at once, each in its place. A surge runs down
-// the stream from the bar, and the stream strikes each card it is on as the surge passes (src/stream/surge.ts).
+// set shows. Picking a category knocks the bar and changes every card at once, each in its place: the stream
+// strikes where it stands on the bar, the cards, the stones and the rail, as the cards begin to change
+// (src/stream/surge.ts, which also keeps the surge that ran down the stream before, and says how to send it
+// again).
 // A card the stream is not on is asleep: a blank, an engine turned dial with none of the card on it (src/metal/dial.ts).
 // A band of light crosses it to wake it when the stream strikes it, and runs back when the stream draws back above it
 // (src/metal/wake.ts). A row the stream is not on does nothing when a category is picked. All of that only with the
 // blanks on (BLANKS in src/config/site.ts, or ?blanks=1): off, every card shows from the start, and a card the stream
 // is not on changes with the others and is not struck.
 // The bar shows each category that holds a project, and every card is a real project (BAR in
-// src/content/work.ts). A project may stand in more than one category, and so be on the page more than once, in
-// one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
+// src/content/work.ts). A project shows under its home category, and may show under Featured, AI and Virtual &
+// Augmented Reality as well, and so be on the page more than once, in one set of cards at a time. A category may hold fewer than four: its last places stand empty, and the stream
 // runs by the first category's cards there, which lie hidden in those places (WorkLab.module.css).
 // The category bar's look and the button are stand ins. ?ui=0 hides the label.
 // On a page with more sections than this one (hub), it lays itself out and hands the hub its things, and the hub
@@ -98,17 +101,13 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
       )}
       <section id="work" className={styles.section} aria-labelledby="work-title">
         <h2 ref={title} id="work-title" className={styles.title}>Work</h2>
-        <div ref={bar} className={styles.bar} role="group" aria-label="Categories">
-          {categories.map((cat, index) => (
-            <button key={cat.name} type="button" className={styles.category} aria-pressed={category === index} onClick={() => pick(index)}><span className={styles.word}>{cat.name}</span></button>
-          ))}
-        </div>
+        <WorkFilter ref={bar} page="home" box={styles.bar} list={categories} lit={category} pick={pick} />
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
         <div ref={grid} className={styles.grid} data-shades="">
           {ROWS.map((row) => (
             <div key={row} className={styles.row} data-part="row">
               {categories.map((cat, index) => (
-                <div key={cat.name} className={styles.layer} data-part="layer" data-current={index === 0}>
+                <div key={cat.id} className={styles.layer} data-part="layer" data-current={index === 0}>
                   {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} beside />)}
                 </div>
               ))}

@@ -5,6 +5,7 @@ import { clock } from '../../world/clock';
 import type { Piece, PieceOptions } from '../../world/piece';
 import { studioScene } from '../../world/env';
 import { slice } from '../../world/build';
+import { handheld } from '../../world/device';
 import { Stage } from '../../world/stage';
 import { finish, trueDarks } from '../../world/tone';
 import { SIDE, myTurn } from '../../world/turn';
@@ -32,6 +33,8 @@ const LAMP = { back: 1.25, across: 2.8, up: 1.5, lift: 0.35, power: 16 };
 const FLOOR = { at: [0, 150] as [number, number], reach: [1500, 950] as [number, number], whole: 0.3, color: 0x060504 };
 // The canvas fades to nothing over this share of its rim, so nothing can end at its edge.
 const RIM = 0.05;
+// The place the desk stands in is there on a screen at least this wide, in CSS pixels.
+const PLACE = { wide: 1100 };
 // The two lights that throw shadows: the cursor's and the desk lamp's. A shadow map is the whole desk drawn again, so
 // each is drawn only when its light or something that throws a shadow has moved.
 const CAST = { cursor: 1, lamp: 2, both: 3 };
@@ -183,7 +186,13 @@ export function createDesk(): DeskPiece {
       const root = new THREE.Group();
       root.scale.setScalar(M);
       s.add(root);
-      if (!only) {
+      // The place the desk stands in. On a wide screen of the page it is a picture in sheets, laid behind the desk's
+      // own (src/components/Room.tsx), whose block stands beside the desk's: the desk then draws no floor, for the
+      // picture has one. A handheld, a screen under PLACE.wide and the desk seen by itself get the desk on its
+      // plain floor, as does ?place=0, which is how the desk's two kept pictures are taken.
+      const way = q.get('place'), wide = !handheld() && innerWidth >= PLACE.wide;
+      const roomed = wide && way !== '0' && !!h.closest('[data-part="desk"]')?.parentElement?.querySelector('[data-part="room"]');
+      if (!only && !roomed) {
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(2 * FLOOR.reach[0], 2 * FLOOR.reach[1]).rotateX(-Math.PI / 2), floorMaterial());
         floor.position.set(FLOOR.at[0], -DESK.H, FLOOR.at[1]);
         floor.renderOrder = -1;

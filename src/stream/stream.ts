@@ -665,12 +665,14 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     fresh.length = 0;
   };
 
-  // A card the surge has just struck is knocked a little away from where the stream landed on it, and is back in a
-  // moment. Only a surge does it, which strikes a card that stands whole, and only on the bolt; a strike by the
-  // scroll moves nothing, and nor does anything for a visitor who asked for less motion. It is written on the
-  // element the pointer turns, which is a layer already and which the change of category never moves, and it is
-  // written when the frame's picture has been drawn (writeKnocks): the cards' styles are read as the cards are stepped,
-  // and a style written among those readings would be worked out again inside the stream's frame.
+  // A card a change of category has just struck is knocked a little away from where the stream landed on it, and
+  // is back in a moment. Only a change does it, and only on the bolt; a strike by the scroll moves nothing, and nor
+  // does anything for a visitor who asked for less motion. It is written on the element the pointer turns, which
+  // is a layer already and which the change of category never moves, and it is written when the frame's picture
+  // has been drawn (writeKnocks): the cards' styles are read as the cards are stepped, and a style written among
+  // those readings would be worked out again inside the stream's frame. With the surge it strikes a card that
+  // stands whole. With no surge sent the strike comes as the cards begin to cross, so both cards of the place are
+  // knocked, as one (platesNow).
   const knocked = [0, 0];
   const unwritten: Card[] = [];
   const writeKnocks = (): void => { for (const c of unwritten) c.turned.style.translate = c.knock; unwritten.length = 0; };
@@ -710,7 +712,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const c = table[show.cat]?.[show.slot];
       if (!c) continue;
       seen.add(c);
-      knockOf(c, !show.leaving);
+      // With no surge sent a strike comes as the cards begin to cross: the two cards of a place are one whole card
+      // between them, and are knocked as one.
+      knockOf(c, !show.leaving || (!S.change.surge && show.dy === 0));
       const top = rows[c.row].top + c.off + show.dy + knocked[1];
       c.shape = { x: c.l + c.w / 2 + knocked[0], y: top + c.h / 2, hw: c.w / 2, hh: c.h / 2, r: c.r };
       const st = plates.cardOf(c.host);
@@ -1271,7 +1275,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     let line = heldLine ?? anchorLine(top);
     if (opts.work && handed !== opts.work.swap.version()) {
       handed = opts.work.swap.version();
-      sim.setEvents(opts.work.swap.strikes().flatMap((e) => { const i = sides[e.side]?.hit[e.stop]; return i === undefined ? [] : [{ t: e.t, i, hard: e.hard, loose: e.loose }]; }));
+      sim.setEvents(opts.work.swap.strikes().flatMap((e) => { const i = sides[e.side]?.hit[e.stop]; return i === undefined ? [] : [{ t: e.t, i, hard: e.hard, loose: e.loose, yields: !S.change.surge }]; }));
       sim.setFronts(opts.work.swap.fronts().flatMap((f) => { const A = sides[f.side]; return A ? [{ side: f.side, t0: f.t0, until: f.cut, from: A.bar, meet: A.meet, span: S.change.length, goes: f.side === 0 }] : []; }));
       settled = '';
     }

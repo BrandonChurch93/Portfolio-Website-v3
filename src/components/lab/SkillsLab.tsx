@@ -12,6 +12,7 @@ import type { Piece } from '../../world/piece';
 import { pictured as asPicture, webgl } from '../../world/device';
 import { WAYS, type StruckPiece, type Way } from '../../world/struck';
 import { PieceView } from '../PieceView';
+import { Room } from '../Room';
 import { Still, kept } from '../Still';
 import type { Hub } from '../../whole/hub';
 import { Shell } from './Shell';
@@ -175,6 +176,8 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
       <div ref={board} className={styles.board}>
         <section ref={skills} className={styles.skills} aria-labelledby={`${id}-skills`}>
           <h2 id={`${id}-skills`} className={`${styles.title} ${styles.heading2}`}>Skills</h2>
+          {/* The place the desk stands in, behind the desk's own picture (src/components/Room.tsx). */}
+          <Room live={!deskPictured} />
           {/* The desk as one picture, with the section's title on its floor, on a screen too narrow for the live desk. */}
           <Still name="desk" below className={styles.still} style={{ '--still-x': SKILLS.desk.x + SKILLS.desk.w / 2 + DESK_STILL.x, '--still-y': SKILLS.desk.y + DESK_STILL.y, '--still-w': DESK_STILL.w } as CSSProperties} />
           <div className={styles.desk} data-part="desk" aria-hidden="true" style={at(SKILLS.desk.x, SKILLS.desk.y, SKILLS.desk.w, SKILLS.desk.h)}>

@@ -47,15 +47,14 @@ const LEAVE = 400, SLOW = 100;
 // of the pointer, a box of its own in each.
 const SIDES = [styles.top, styles.right, styles.bottom, styles.left].map((side) => <span key={side} className={`${styles.side} ${side}`}><i /></span>);
 
-// A file's size as a visitor's own machine shows it: thousands of bytes, or millions with one decimal.
-const size = (bytes: number) => (bytes < 999_500 ? `${Math.round(bytes / 1000)} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
-
 // The choice a résumé link opens (./ResumeDoor.tsx): that he keeps two, what each is for, and each one's file
 // under one press. It is the browser's own dialog, opened over the page: the page behind takes no press and no
 // keyboard, Escape closes it, and so do Close, a press on the page behind, and the press that takes a file.
 //
 // Each résumé is a plate, kin to a project's card: a copper rim, a window that shows a picture of its kind, a
-// band with its number and its size, its name, what it is for, and a foot that says what a press does. The metal
+// band of brushed bronze with nothing written on it, its name, what it is for, and a foot that says what a press
+// does. The band carried the plate's number and its file's type and size until Dec 9, when he asked to see it
+// bare: the number said the title again, the type said the foot again, and no visitor needs the size. The metal
 // is drawn by the sheet and not by the site's lit plates (src/metal): those are made a moment after they are
 // asked for, and the choice has to be whole in the frame it opens in.
 //
@@ -269,11 +268,11 @@ export function ResumeChoice({ by, keyed: opened, onClose }: ChoiceProps) {
   // Each kind is a link to its file, so a press saves it as any link to a file does, and the keyboard, a reader
   // and a press with a key held are served as by any link. The press closes the choice first and the link, still
   // in the page, then hands the file. A reader hears a kind in the order it is written here: its name, what it is
-  // for, its file's type and size, and what a press does. The sheet stands the window and the band over the name.
+  // for, and what a press does. The sheet stands the window and the band over the name.
   // Close comes last in the page's order, after the two kinds, so the keyboard's first stop is a résumé; the sheet
   // stands it at the head's right. What is only drawn (the light on the rim and beside it, the picture in a
-  // window, the arrow, the cross, and the opening's shade, strike and sparks) is hidden from a reader, and a
-  // picture has no words of its own: it is a sign of a kind and says nothing its plate does not.
+  // window, the band, the arrow, the cross, and the opening's shade, strike and sparks) is hidden from a reader,
+  // and a picture has no words of its own: it is a sign of a kind and says nothing its plate does not.
   // Both forms of a picture are named beside it, the lighter first, and the picture names no file for itself.
   // The choice is made in the page, piece by piece, and one engine fetches what a picture names for itself the
   // moment it is made, before it stands beside the form it is to take: it fetched every picture in both forms.
@@ -298,10 +297,7 @@ export function ResumeChoice({ by, keyed: opened, onClose }: ChoiceProps) {
                     <span className={styles.glow} aria-hidden="true"><i /></span>
                     <span className={styles.kind}>{kind.name}</span>
                     <span className={styles.about}>{kind.about}</span>
-                    <span className={styles.band}>
-                      <span aria-hidden="true">{String(i + 1).padStart(2, '0')} · {words.label}</span>
-                      <span>{words.type} · {size(kind.bytes)}</span>
-                    </span>
+                    <span className={styles.band} aria-hidden="true" />
                     <span className={styles.get}>
                       {words.get}
                       <svg className={styles.down} viewBox="0 0 12 14" aria-hidden="true">

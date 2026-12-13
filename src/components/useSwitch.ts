@@ -13,9 +13,9 @@ interface Moving { anim: Animation; role: Role; from: number; to: number }
 // A card that is to come and has not begun: when its turn is, in ms after the change, and whether a later pick is
 // taking it away again.
 interface Held { slot: number; out: boolean }
-// Where things stood before the change: each card's middle and whether it was near the window, and the top and
-// the foot of each thing under the wall.
-interface Before { cards: Map<Element, { x: number; y: number; near: boolean }>; under: Map<Element, { top: number; bottom: number }> }
+// Where things stood before the change: the top and the foot of each thing under the wall. The cards are not
+// read: another category's wall is made of cards of its own (./switch.ts).
+interface Before { under: Map<Element, { top: number; bottom: number }> }
 
 // The site's own curve (--ease-settle in src/styles/tokens.css), read from the page once.
 let curve = '';
@@ -28,7 +28,7 @@ const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matc
 const near = (r: DOMRect): boolean => r.top < innerHeight + SWITCH.near && r.bottom > -SWITCH.near;
 const seen = (top: number, bottom: number): boolean => top < innerHeight && bottom > 0;
 // The projects a wall shows, in the order their cards stand.
-const itemsOn = (at: Wall) => (catalog[at.category]?.items ?? []).filter((item) => at.sub === null || item.subs?.includes(at.sub));
+const itemsOn = (at: Wall) => catalog[at.category]?.items ?? [];
 const loading = (card: Element): boolean => card.querySelector<HTMLElement>('[data-kind="card"]')?.dataset.state === 'loading';
 // How long a thing that is moving has left, in ms.
 const left = (m: Moving): number => Number(m.anim.effect?.getComputedTiming().endTime ?? 0) - Number(m.anim.currentTime ?? 0);
@@ -50,11 +50,11 @@ const begun = (anim: Animation, at: number): Animation => {
 // can make the next category behind them without standing in their way.
 // Everything is moved by the browser's own animations of opacity and transform, each begun from where the thing
 // is at that moment: a press in the middle of a change leaves nothing half way. Every thing moved here stands
-// whole and unmoved at rest (a card, the count, the row of sub categories, the closing line, the foot), and a
-// motion that ends at rest is taken off it again. Once a change is over nothing of this is left on the page or
+// whole and unmoved at rest (a card, the count, the closing line, the foot), and a motion that ends at rest is
+// taken off it again. Once a change is over nothing of this is left on the page or
 // on the clock.
 function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, sent: boolean) => void) {
-  let shown: Wall = { category: 0, sub: null }, hand: Hand = REST;
+  let shown: Wall = { category: 0 }, hand: Hand = REST;
   // The change a pick waits to make, the cards it waits for, whether the page has been told that all of them
   // have begun to go, and where things stood before the change.
   let commit: (() => void) | null = null, waits: HTMLElement[] = [], sent = false, before: Before | null = null;
@@ -68,12 +68,10 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
   let prev = 0, frame = 1000 / 60, pressed = false;
   let off: (() => void) | null = null, head = 0;
 
-  // The wall that shows and its cards, in the order they are read. The count over it, and the row of sub
-  // categories where the category has one (AllWork.tsx).
+  // The wall that shows and its cards, in the order they are read, and the count over it (AllWork.tsx).
   const wall = (): HTMLElement | null => page.current?.querySelector<HTMLElement>('section[data-shades]:not([data-waits])') ?? null;
   const cardsOf = (w: HTMLElement): HTMLElement[] => [...w.children].filter((el): el is HTMLElement => el.tagName === 'ARTICLE');
   const count = (): HTMLElement | null => page.current?.querySelector<HTMLElement>(':scope > [role="status"]') ?? null;
-  const subs = (): HTMLElement | null => page.current?.querySelector<HTMLElement>(':scope > [role="group"]:not([data-stands])') ?? null;
   // What stands under the wall: the rest of the page, and what follows the page (the foot).
   const under = (w: HTMLElement): HTMLElement[] => {
     const found: HTMLElement[] = [];
@@ -96,9 +94,9 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
   };
 
   // Moves a thing to a pose from wherever it is now: where the browser has it is read once, here, and the motion
-  // it was in is taken off. shift is a step aside it starts from (a card that stays, from its old place). wait is
-  // how long it stands as it is first, in ms after at (now, unless a frame says when it began): the browser
-  // keeps that time itself, whatever the page is doing.
+  // it was in is taken off. shift is a step aside it starts from (what stands under the wall, from its old
+  // place). wait is how long it stands as it is first, in ms after at (now, unless a frame says when it began):
+  // the browser keeps that time itself, whatever the page is doing.
   const go = (el: HTMLElement, role: Role, to: Frame, ms: number, shift = '', wait = 0, at = performance.now()): void => {
     const was = moving.get(el);
     let from = 1, lies = 'none';
@@ -130,8 +128,7 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     go(el, role, flat ? frameOf(shows ? 1 : 0) : frameOf(shows, down, size), ms);
   };
 
-  // Every card that shows is put to its part, and the count and the row of sub categories go with the cards that
-  // go: the count whenever the wall is about to change, the row when the category is. The cards near the window
+  // Every card that shows is put to its part, and the count goes with the cards that go. The cards near the window
   // that go are sent one after another in the order they are read (gapsOf in ./switch.ts): the first at once, the
   // others from the frames that follow (tick). One that is already going keeps going, and one that is far from
   // the window goes with the last of them. Says which cards the change then waits for: the ones that show and go.
@@ -148,8 +145,8 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     const fresh = out.filter(({ el, shows }) => shows && !due.has(el) && moving.get(el)?.role !== 'out').map(({ el }) => el);
     const gaps = gapsOf(fresh.length), end = now + (gaps[gaps.length - 1] ?? 0);
     for (const { el } of out) { const i = fresh.indexOf(el); pose(el, 'out', false, i < 0 ? end : now + gaps[i]); }
-    const leaves = !!hand.picked, other = !!hand.picked && hand.picked.category !== shown.category;
-    for (const [el, gone] of [[count(), leaves], [subs(), other]] as const) if (el) pose(el, gone ? 'out' : 'rest', true);
+    const line = count();
+    if (line) pose(line, hand.picked ? 'out' : 'rest', true);
     return out.filter(({ shows }) => shows).map(({ el }) => el);
   };
   // How long until the last of the cards the change waits for is gone, in ms.
@@ -158,16 +155,11 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     return Math.max(ms, !el.isConnected ? 0 : turn !== undefined ? turn + SWITCH.out - now : m?.role === 'out' ? left(m) : 0);
   }, 0);
 
-  // Where the cards and what is under the wall stand, read before the change. A change of category brings a wall
-  // of other cards, so there the cards are not read.
-  const note = (to: Wall | null): void => {
-    before = { cards: new Map(), under: new Map() };
+  // Where what is under the wall stands, read before the change.
+  const note = (): void => {
+    before = { under: new Map() };
     const w = wall();
     if (!w) return;
-    if (to && to.category === shown.category) for (const el of cardsOf(w)) {
-      const r = el.getBoundingClientRect();
-      before.cards.set(el, { x: r.left + r.width / 2, y: r.top + r.height / 2, near: near(r) });
-    }
     for (const el of under(w)) {
       const r = el.getBoundingClientRect();
       before.under.set(el, { top: r.top, bottom: r.bottom });
@@ -205,11 +197,10 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     }
   };
 
-  // The page shows another wall, and a press asked for it. The cards that stay go to their new places from where
-  // they stood, the new ones near the window come in their order, the count and a new row of sub categories come
-  // with them, and what stands under the wall goes to its new place from its old one where either is in the
-  // window. A card further off than that is simply in its place.
-  const arrive = (was: Wall): void => {
+  // The page shows another wall, and a press asked for it. Its cards near the window come in their order, the
+  // count comes with them, and what stands under the wall goes to its new place from its old one where either is
+  // in the window. A card further off than that is simply in its place.
+  const arrive = (): void => {
     const stood = before, w = wall();
     before = null;
     at = performance.now();
@@ -217,23 +208,14 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     for (const el of [...moving.keys(), ...held.keys()]) if (!el.isConnected) drop(el);
     for (const el of [...due.keys()]) if (!el.isConnected) due.delete(el);
     if (!w || !stood) return;
-    const fresh: HTMLElement[] = [];
-    cardsOf(w).forEach((el) => {
-      const r = el.getBoundingClientRect(), old = stood.cards.get(el);
-      // A card that stays but stood too far from the window to take part does not cross the page to its place:
-      // it comes as a new one does, in its turn.
-      if (!old || (!old.near && !moving.has(el))) { if (near(r)) fresh.push(el); return; }
-      if (held.has(el)) return;
-      const dx = old.x - (r.left + r.width / 2), dy = old.y - (r.top + r.height / 2), moved = Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5;
-      if (moving.has(el) || (moved && (old.near || near(r)))) go(el, 'rest', frameOf(1), SWITCH.glide, moved ? `translate(${dx}px, ${dy}px)` : '');
-    });
+    const fresh = cardsOf(w).filter((el) => near(el.getBoundingClientRect()));
     const slots = slotsOf(fresh.length);
     step = slots[1] ?? SWITCH.step;
     fresh.forEach((el, i) => come(el, slots[i]));
-    for (const el of [count(), was.category === shown.category ? null : subs()]) {
-      if (!el) continue;
-      moving.get(el)?.anim.cancel();
-      moving.set(el, { anim: begun(el.animate(between(frameOf(0), frameOf(1)), { duration: SWITCH.in, easing: ease(), fill: 'both' }), at), role: 'rest', from: 0, to: 1 });
+    const line = count();
+    if (line) {
+      moving.get(line)?.anim.cancel();
+      moving.set(line, { anim: begun(line.animate(between(frameOf(0), frameOf(1)), { duration: SWITCH.in, easing: ease(), fill: 'both' }), at), role: 'rest', from: 0, to: 1 });
     }
     for (const el of under(w)) {
       const r = el.getBoundingClientRect(), old = stood.under.get(el);
@@ -255,7 +237,7 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     waits = [];
     sent = false;
     if (!run) return;
-    note(hand.picked);
+    note();
     if (now) flushSync(() => { run(); said(null, false); });
     else { run(); said(null, false); }
   };
@@ -304,18 +286,16 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     // The page has turned to another wall. A press plays the change. A page that wakes with what the visitor
     // left (Back, Forward, a reload) has nothing in hand, and stands there at once: nothing goes and nothing comes.
     turned(to: Wall): void {
-      const was = shown;
       shown = to;
-      if (plays(hand)) { hand = turnedOn(hand); arrive(was); }
+      if (plays(hand)) { hand = turnedOn(hand); arrive(); }
       before = null;
     },
-    // A press that changes the wall: a category's or a sub category's, on a desktop and on a phone alike. The
-    // cards the pick takes begin to go at the press, and run makes the change when the last of them is as good as
-    // gone. Nothing is waited for but that. Where the pick takes no card near the window the change is made at once,
-    // and a press for what already shows takes back a pick that waited: its cards come back from wherever they
-    // are.
-    after(category: number, sub: string | null, run: () => void): void {
-      const to = { category, sub };
+    // A press that changes the wall, on a desktop and on a phone alike. The cards the pick takes begin to go at
+    // the press, and run makes the change when the last of them is as good as gone. Nothing is waited for but
+    // that. Where the pick takes no card near the window the change is made at once, and a press for what
+    // already shows takes back a pick that waited: its cards come back from wherever they are.
+    after(category: number, run: () => void): void {
+      const to = { category };
       hand = picking(hand, shown, to);
       sent = false;
       if (!hand.picked || still() || !wall()) {
@@ -348,12 +328,12 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
 }
 
 // The change of category on the page of all his work, moved (AllWork.tsx). The page hands it what it shows. It
-// hands back lit, the names to light, which answer at the press while the cards are still going; sent, whether
+// hands back lit, the name to light, which answers at the press while the cards are still going; sent, whether
 // every card the pick takes has begun to go; and the door the page's presses go through (after, above).
-export function useSwitch(page: RefObject<HTMLElement | null>, category: number, sub: string | null) {
+export function useSwitch(page: RefObject<HTMLElement | null>, category: number) {
   const [{ picked, sent }, setPick] = useState<{ picked: Wall | null; sent: boolean }>({ picked: null, sent: false });
   const [move] = useState(() => mover(page, (to, all) => setPick({ picked: to, sent: all })));
-  useLayoutEffect(() => move.turned({ category, sub }), [move, category, sub]);
+  useLayoutEffect(() => move.turned({ category }), [move, category]);
   useLayoutEffect(() => () => move.end(), [move]);
-  return { lit: { category: picked?.category ?? category, sub: picked && picked.category === category ? picked.sub : sub }, sent, after: move.after };
+  return { lit: picked?.category ?? category, sent, after: move.after };
 }
