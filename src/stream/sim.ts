@@ -240,7 +240,7 @@ export class StreamSim {
       if (this.head[b] >= L.s) this.now(i);
       for (let n = this.due(forks, rates[forks]); n > 0; n--) this.landFork(i, forks, this.count[forks]++);
       // Struck in full, as on the bolt, a strike is never less than its floor, however slowly the visitor came to it.
-      if (was[b] < L.s && this.head[b] >= L.s) this.burst(i, Math.max(L.full ? S.work.strike.floor : 0, Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6));
+      if (was[b] < L.s && this.head[b] >= L.s) { const came = Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6; this.burst(i, Math.max(L.full ? S.work.strike.floor : 0, came), 1, false, came); }
     });
     // Strikes that were set for a time: the stream is already lying on the thing, and something has struck it again.
     for (; this.next < this.events.length && this.events[this.next].t <= this.time; this.next++) {
@@ -297,20 +297,23 @@ export class StreamSim {
 
   // What a landing throws when it is struck, hard being how hard against a leading end at full pace.
   // A place that was given the strike (strikeAt) is struck in full by the leading end alone. Told, as a press tells
-  // it, it is struck as it was: by its own contact. And what the leading end's strike throws there gives way to the
-  // stream's own where a pool is full, as what a press throws does (room): the cards' and the stones' strikes and
-  // the stream's sparks keep the room they had.
-  private burst(i: number, hard: number, loose = 1, told = false): void {
+  // it, it is struck as it was: by its own contact. And of what the leading end's strike throws there, as many as
+  // its own contact threw of that arrival (came) are the stream's own, as they were. The rest gives way to the
+  // stream's own where a pool is full, as what a press throws does (room): so the cards' and the stones' strikes and
+  // the stream's sparks keep the room they had, and the place has no fewer than it had.
+  private burst(i: number, hard: number, loose = 1, told = false, came = hard): void {
     const at = this.route.landings[i], given = at.plain !== undefined, L = given && told ? { ...at, force: at.plain!, full: false } : at;
     const sparks = emitter(i, SPARKS), shards = emitter(i, SHARDS), forks = emitter(i, FORKS), telling = this.telling;
-    if (given && !told) { this.telling = 1; this.toldUntil = this.time + S.loose.life[1]; }
+    if (given && !told) this.toldUntil = this.time + S.loose.life[1];
     // The two sides arrive at the same pace, so each landing past the test shot's two throws a number of its own.
     const own = i < 2 ? 1 : 0.8 + 0.4 * hash(i, 53, this.seed);
     // A contact is as strong as the arrival, and a lighter one throws its share of a full strike.
     // A stone throws a share of what a card does.
     const share = L.kind === 'post' ? S.work.post.throws : 1;
-    for (let k = Math.round((S.loose.burst[0] + S.loose.burst[1] * hard) * L.force * own * loose * share); k > 0; k--) this.throwShard(i, this.count[shards]++, (0.35 + hard) * L.force, 0, L.full ? S.work.strike.fling : 1);
-    for (let k = Math.round((20 + 90 * hard) * L.force); k > 0; k--) this.landSpark(i, this.count[sparks]++, 1 + hard);
+    // How many of the shards and of the sparks are the stream's own: all of them, or at such a place its own contact's.
+    let [mine, lit] = given && !told ? [Math.round((S.loose.burst[0] + S.loose.burst[1] * came) * at.plain! * own * loose * share), Math.round((20 + 90 * came) * at.plain!)] : [Infinity, Infinity];
+    for (let k = Math.round((S.loose.burst[0] + S.loose.burst[1] * hard) * L.force * own * loose * share); k > 0; k--) { this.telling = mine-- > 0 ? telling : 1; this.throwShard(i, this.count[shards]++, (0.35 + hard) * L.force, 0, L.full ? S.work.strike.fling : 1); }
+    for (let k = Math.round((20 + 90 * hard) * L.force); k > 0; k--) { this.telling = lit-- > 0 ? telling : 1; this.landSpark(i, this.count[sparks]++, 1 + hard); }
     for (let k = Math.round(4 * L.force); k > 0; k--) this.landFork(i, forks, this.count[forks]++);
     this.telling = telling;
     this.plain[i] = given && told ? 1 : 0;
