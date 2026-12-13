@@ -12,9 +12,11 @@
 // on it, each of the two channels at Work's foot where a side lands on it, the lamp's shade, the three things at
 // Skills' rows, the reflector, the studio light, and the Sun stone under the rocket. (His words, Dec 11: "pretty much anywhere where the stream hit something on the site. It should
 // have that powerful filling, lightning, strike".) Such a place is struck in full by the leading end alone: a
-// strike that is told, as a press tells the bar's, is the place's own contact as it was. And what the leading end's
-// strike throws there gives way to the stream's own where a pool is full, as what a press throws does, so the
-// cards' and the stones' strikes and the stream's sparks keep their room. What stays the bolt's alone: a ring of
+// strike that is told, as a press tells the bar's, is the place's own contact as it was. And of what the leading
+// end's strike throws there, as many as the place's own contact threw are the stream's own, as they were; the rest
+// gives way to the stream's own where a pool is full, as what a press throws does. So the cards' and the stones'
+// strikes and the stream's sparks keep their room, and the place has what it had and what room is left besides.
+// What stays the bolt's alone: a ring of
 // light along the struck card's rim, a card the surge strikes knocked a little and back, and the page told of each
 // strike by an event from Work's own section. Nothing in the
 // page turns red when one of these comes to be read for a landing that is not its own, when a place is struck in
@@ -38,10 +40,12 @@
 //   was; a route with no channel in it has no such landing and is given nothing for one;
 //   told, a place given the strike is struck as it was, by its own contact and plainly, and a press's ten strikes
 //   throw what they threw at the top grade and the middle one;
-//   what the leading end's strike throws at a place given the strike is marked as giving way, all of it, and
-//   nothing any other strike throws is; none of the stream's own is refused while one of those could give way;
-//   and the first row's card tops, which the bar's strike comes just before, are given no fewer sparks and shards
-//   than where the bar was never given the strike;
+//   of what the leading end's strike throws at a place given the strike, as many shards and sparks as the place
+//   threw before are the stream's own and the rest is marked as giving way, and nothing any other strike throws is;
+//   with the pool a grade has, none of the stream's own is refused while one of those could give way; as many of
+//   the stream's own are in the air, step by step, as where no place was given the strike, to within a few; no
+//   card's or stone's strike is given fewer by more than 3; and a place given the strike that had all it asked for
+//   has no fewer, the second of two struck together as the first;
 //   the new numbers are read in sim.ts and stream.ts alone: the floor, the faster leaving, the wide flash, its
 //   rays, the low light and the room they are given for a landing struck in full, and the ring, the knock and what
 //   the page is told for a landing the bolt strikes;
@@ -173,17 +177,20 @@ check(`strikeAt marks every landing at the place it is asked for, a point or a b
 const readers = under('src').filter((file) => file !== 'src/stream/config.ts' && /\bwork\.strike\b/.test(read(file)));
 check('the new numbers are read in sim.ts and stream.ts and nowhere else under src', readers.sort().join() === [SIM, STREAM].join(), readers.join(', ') || 'nowhere');
 check('in sim.ts each is read for a landing struck in full: the floor of a strike by the scroll, and how fast what is thrown leaves; sim.ts never asks whether a landing is the bolt\'s',
-  count(sim, 'S.work.strike') === 2 && sim.includes('this.burst(i, Math.max(L.full ? S.work.strike.floor : 0, Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6));') && sim.includes('(0.35 + hard) * L.force, 0, L.full ? S.work.strike.fling : 1);')
+  count(sim, 'S.work.strike') === 2 && sim.includes('{ const came = Math.min(1, this.speed[b] / (H.pace * u)) ** 0.6; this.burst(i, Math.max(L.full ? S.work.strike.floor : 0, came), 1, false, came); }') && sim.includes('(0.35 + hard) * L.force, 0, L.full ? S.work.strike.fling : 1);')
     && count(sim, '.full') === 2 && count(sim, '.bolt') === 0,
   `read ${count(sim, 'S.work.strike')} times; a landing is asked whether it is struck in full ${count(sim, '.full')} times and whether it is the bolt's ${count(sim, '.bolt')} times`);
 // A place given the strike has its own contact's strength kept beside it (plain). burst reads it, and nothing
 // else in the stream does: a strike that is told there is the place's own, and the sim marks it as plain for the
-// frame's picture, which asks in one place; one the leading end makes there throws as a strike that yields does.
+// frame's picture, which asks in one place; of one the leading end makes there, as many as the place's own contact
+// threw of that arrival are thrown as the stream's own, and the rest as a strike that yields throws.
 const ownReaders = under('src/stream').filter((file) => /\b(L|at)\.plain\b/.test(read(file))).sort();
-check("a place's own strength is kept by strikeAt and read in burst alone: told, the place is struck by its own contact and marked plain, and what the leading end's strike throws there is thrown as what gives way; a press's strikes and a page's own are the ones told",
-  ownReaders.join() === [ROUTE, SIM].join() && count(sim, 'at.plain') === 2 && count(sim, 'this.plain') === 2 && count(sim, 'this.burst(') === 2
-    && sim.includes('  private burst(i: number, hard: number, loose = 1, told = false): void {\n    const at = this.route.landings[i], given = at.plain !== undefined, L = given && told ? { ...at, force: at.plain!, full: false } : at;\n')
-    && sim.includes('    if (given && !told) { this.telling = 1; this.toldUntil = this.time + S.loose.life[1]; }\n') && sim.includes('    this.telling = telling;\n    this.plain[i] = given && told ? 1 : 0;\n    this.hitAt[i] = this.time;\n')
+check("a place's own strength is kept by strikeAt and read in burst alone: told, the place is struck by its own contact and marked plain; of what the leading end's strike throws there, as many as its own contact threw of that arrival are thrown as the stream's own and the rest as what gives way; a press's strikes and a page's own are the ones told",
+  ownReaders.join() === [ROUTE, SIM].join() && count(sim, 'at.plain') === 4 && count(sim, 'this.plain') === 2 && count(sim, 'this.burst(') === 2 && count(sim, 'this.telling = ') === 5
+    && sim.includes('  private burst(i: number, hard: number, loose = 1, told = false, came = hard): void {\n    const at = this.route.landings[i], given = at.plain !== undefined, L = given && told ? { ...at, force: at.plain!, full: false } : at;\n')
+    && sim.includes('    if (given && !told) this.toldUntil = this.time + S.loose.life[1];\n') && sim.includes('    this.telling = telling;\n    this.plain[i] = given && told ? 1 : 0;\n    this.hitAt[i] = this.time;\n')
+    && sim.includes('    let [mine, lit] = given && !told ? [Math.round((S.loose.burst[0] + S.loose.burst[1] * came) * at.plain! * own * loose * share), Math.round((20 + 90 * came) * at.plain!)] : [Infinity, Infinity];\n')
+    && sim.includes('k > 0; k--) { this.telling = mine-- > 0 ? telling : 1; this.throwShard(i, this.count[shards]++,') && sim.includes('k > 0; k--) { this.telling = lit-- > 0 ? telling : 1; this.landSpark(i, this.count[sparks]++, 1 + hard); }\n')
     && sim.includes('      this.burst(e.i, e.hard, e.loose, true);\n      this.telling = 0;\n') && sim.includes('    this.plain = new Uint8Array(landings);\n')
     && count(stream, 'sim.plain') === 1 && count(stream, 'sim.setEvents(') === 2,
   `a landing's plain strength is named in ${ownReaders.join(', ') || 'no file'}, ${count(sim, 'at.plain')} times in sim.ts; burst is called in ${count(sim, 'this.burst(')} places and strikes are told in ${count(stream, 'sim.setEvents(')}; or one of burst's lines has changed`);
@@ -447,39 +454,74 @@ const short = (line) => line.split(', ').some((stop) => { const [made, asked] = 
 check(`told, a place given the strike is struck as it was: each of the ${tellings.length / TOLD.length} such places on the made routes, told a full strike and a light one, counts and throws to the last number what it does where it was never given the strike, yields nothing, and is left marked as plainly struck, which the leading end's own strike never leaves it; and a press's ten strikes at once are each given what they were given, at the top grade and the middle one`,
   tellings.length === 32 && mistold.length === 0 && arrived.length === 0 && pressesTold.every((p) => p.now === p.was && p.now.split(', ').length === 10) && short(pressesTold[1].now),
   `${tellings.length} tellings; ${few(mistold.map((t) => `${t.at}: ${t.now} (marked ${t.plain}), where it was ${t.was}`), 2) || 'each told strike is as it was'}; left marked plain by the leading end: ${few(arrived, 2) || 'none'}; a press: ${few(pressesTold.filter((p) => p.now !== p.was).map((p) => `${p.grade}: ${p.now}, where it was ${p.was}`), 1) || 'as it was'}${short(pressesTold[1].now) ? '' : '; at the middle grade the pool held all of a press, so that proves nothing'}`);
-// What the leading end's strike throws at such a place is marked as giving way, all of it: its shards and its
-// sparks. Nothing any other strike throws is.
-const yielding = Object.keys(ran).flatMap((run) => ran[run].flatMap((o, n) => { const line = WAS[run][n]; const wanted = line !== undefined && own(run, line) !== undefined ? o.shards + o.sparks : 0; return o.yields === wanted ? [] : [`${run}: ${said(o)} marks ${o.yields}, where ${wanted} were to be`]; }));
+// Of what the leading end's strike throws at such a place, as many shards and as many sparks as the place threw
+// before, by its own contact, are the stream's own. What is more than that is marked as giving way, that many and
+// no more, and nothing any other strike throws is.
+const yielding = Object.keys(ran).flatMap((run) => ran[run].flatMap((o, n) => {
+  const line = WAS[run][n], was = line !== undefined && own(run, line) !== undefined ? part(line) : undefined;
+  const wanted = was ? o.shards - was.shards + o.sparks - was.sparks : 0;
+  return o.yields === wanted ? [] : [`${run}: ${said(o)} marks ${o.yields}, where ${wanted} were to be`];
+}));
+const marked = Object.keys(ran).reduce((sum, run) => sum + ran[run].reduce((n, o) => n + o.yields, 0), 0);
 // And with the pool a grade has. The leading end is taken down the home page at a steady pace, the top grade and
-// the middle one, a pace that leaves room, a brisk one and a full one. One of the stream's own that finds the pool
-// full is given the place of one that gives way, wherever there is one that can (a spark that is being moved is
-// not in its place, and cannot). So none of the stream's own is refused while one could give way. And the first
-// row's card tops, which the bar's strike comes just before, are given no fewer sparks and shards than on the
-// twin, where the word and the bar are struck as they were: at 1500 px a second at the top grade they had 132 and
-// 124 sparks of 132, and with nothing giving way the bar's strike left them 6 and none (Dec 12).
+// the middle one, a pace that leaves room, a brisk one and a full one; and the same on the twin, where no place was
+// given the strike. One of the stream's own that finds the pool full is given the place of one that gives way,
+// wherever there is one that can (a spark that is being moved is not in its place, and cannot). So none of the
+// stream's own is refused while one could give way, and step by step as many of the stream's own are in the air as
+// on the twin, to within a few: a full pool is a lottery, and who finds a place free turns on the step. So a card's
+// or a stone's strike is given what it was given, and a place given the strike what it was given before, and what
+// room is left besides. With all that such a place throws giving way (Dec 12, 1 PM) the second of two struck in
+// the same step found the pool full of the first's: at the middle grade at 600 px a second the right channel had no
+// spark where it had 29, and at 1500 the bar's right landing no shard where it had 20. And with nothing giving way
+// the bar's strike left the first row's card tops 6 sparks and none at the top grade at 1500, where they had 132
+// and 124 of 132 (Dec 12, noon).
 const poolOf = (route, grade, pace) => {
-  const sim = new StreamSim(route, config.STREAM_BUDGET[grade], S.seed, S.sizes.facets), first = route.branches[0], strikes = [];
-  const burst = sim.burst, room = sim.room, out = { refused: 0, gave: 0 };
-  let cur = null;
-  sim.burst = function (i, ...more) { const L = route.landings[i]; cur = { top: L.kind === 'land' && !!L.bolt, side: L.side, sparks: 0, shards: 0 }; strikes.push(cur); burst.call(this, i, ...more); cur = null; };
+  const sim = new StreamSim(route, config.STREAM_BUDGET[grade], S.seed, S.sizes.facets), first = route.branches[0], strikes = [], last = {};
+  const burst = sim.burst, room = sim.room, throwShard = sim.throwShard, landSpark = sim.landSpark, out = { refused: 0, gave: 0, own: [[], []] };
+  let made = null;
+  sim.burst = function (i, ...more) {
+    const L = route.landings[i];
+    strikes.push(last[i] = { name: `${L.kind} ${L.side}`, top: L.kind === 'land' && !!L.bolt, given: L.plain !== undefined, side: L.side, sparks: 0, shards: 0, asked: [0, 0] });
+    burst.call(this, i, ...more);
+  };
   sim.room = function (what, told) {
     const n = what ? this.looseCount : this.sparkCount, place = room.call(this, what, told);
-    if (cur && place >= 0) cur[what ? 'shards' : 'sparks'] += 1;
+    made = place >= 0;
     if (!told && place >= 0 && place < n) out.gave += 1;
     if (!told && place < 0) { const marks = this.told[what]; for (let k = 0; k < n; k++) if (marks[k] && (what || k < this.unplaced[0] || k >= this.unplaced[1])) { out.refused += 1; break; } }
     return place;
   };
+  // A strike's shards and sparks, by its landing: not the single shard a landing throws at rest, which is carried,
+  // nor the stream's steady sparks, which are thrown no harder than 1.
+  sim.throwShard = function (i, k, hard, carried = 0, ...more) { made = null; throwShard.call(this, i, k, hard, carried, ...more); const o = last[i]; if (o && !carried && made !== null) { o.asked[1] += 1; if (made) o.shards += 1; } };
+  sim.landSpark = function (i, k, hard) { made = null; landSpark.call(this, i, k, hard); const o = last[i]; if (o && hard > 1 && made !== null) { o.asked[0] += 1; if (made) o.sparks += 1; } };
   let line = first.y[0] - 40;
   sim.settle(line, 10);
-  for (let k = 0, end = first.y[first.n - 1] + 400; k < 40000 && line < end; k++) { line += pace * STEP; sim.step(line, pace); }
-  return { ...out, tops: strikes.filter((o) => o.top).sort((a, b) => a.side - b.side).map((o) => [o.sparks, o.shards]) };
+  for (let k = 0, end = first.y[first.n - 1] + 400; k < 40000 && line < end; k++) {
+    line += pace * STEP; sim.step(line, pace);
+    [sim.sparkCount, sim.looseCount].forEach((n, what) => { let mine = 0; for (let j = 0; j < n; j++) if (!sim.told[what][j]) mine += 1; out.own[what].push(mine); });
+  }
+  return { ...out, strikes, tops: strikes.filter((o) => o.top).sort((a, b) => a.side - b.side).map((o) => [o.sparks, o.shards]) };
 };
 const pools = ['high', 'mid'].flatMap((grade) => [600, 1500, FULL].map((pace) => ({ at: `${grade} at ${pace}`, now: poolOf(MADE.home(), grade, pace), was: poolOf(twin(MADE.home()), grade, pace) })));
-const poorer = pools.filter((p) => p.now.refused > 0 || p.now.tops.length !== 2 || p.now.tops.some((top, n) => top[0] < p.was.tops[n][0] || top[1] < p.was.tops[n][1]));
-const brisk = pools.find((p) => p.at === 'high at 1500');
-check("what the leading end's strike throws at a place given the strike is marked as giving way, all of it, and nothing any other strike throws is; with the pool the top grade has and the middle one's, at 600, 1500 and 2400 px a second, none of the stream's own is refused while one of those could give way, and the first row's card tops are given no fewer sparks and shards than where the word and the bar were never given the strike",
-  yielding.length === 0 && poorer.length === 0 && brisk.now.gave > 0 && brisk.was.gave === 0 && brisk.now.tops.join() === '132,69,132,70',
-  `${few(yielding, 2) || 'the marks are right'}; ${few(poorer.map((p) => `${p.at}: ${p.now.refused} refused while one could give way, the tops ${p.now.tops.join(' and ')} where they had ${p.was.tops.join(' and ')}`), 3) || 'no pool is poorer'}; at the top grade at 1500 the tops are given ${brisk.now.tops.join(' and ')} (sparks, shards), where they had ${brisk.was.tops.join(' and ')}, and ${brisk.now.gave} of the stream's own were given the place of one that gave way (${brisk.was.gave} on the twin, where nothing does)`);
+// How far the stream's own in the air are from the twin's: the most at any step, and in the mean.
+const apart = (p, what) => { const d = p.now.own[what].map((n, k) => n - p.was.own[what][k]); return { most: d.reduce((m, v) => Math.max(m, Math.abs(v)), 0), mean: d.reduce((a, v) => a + v, 0) / (d.length || 1) }; };
+const NEAR = [24, 12];
+const adrift = pools.filter((p) => p.now.own[0].length === 0 || p.now.own[0].length !== p.was.own[0].length || [0, 1].some((what) => apart(p, what).most > NEAR[what] || Math.abs(apart(p, what).mean) >= 1));
+const beside = (p) => p.now.strikes.map((o, n) => ({ at: p.at, o, was: p.was.strikes[n] }));
+const told12 = pools.every((p) => p.now.strikes.length === 12 && p.was.strikes.length === 12 && p.now.strikes.filter((o) => o.given).length === 5 && p.was.strikes.every((o) => !o.given));
+const got = ({ at, o, was }) => `${at}: ${o.name} ${o.sparks} of ${o.asked[0]} sparks and ${o.shards} of ${o.asked[1]} shards, where it had ${was ? `${was.sparks} of ${was.asked[0]} and ${was.shards} of ${was.asked[1]}` : 'no strike'}`;
+// A strike that was not given: a card's, a stone's, the meeting's. To within 3 of what it was given.
+const poorer = pools.flatMap((p) => beside(p).filter(({ o, was }) => !o.given && (!was || o.sparks < was.sparks - 3 || o.shards < was.shards - 3)));
+// A place given the strike: where it had all the sparks it asked for, or all the shards, it has no fewer.
+const robbed = pools.flatMap((p) => beside(p).filter(({ o, was }) => o.given && (!was || (was.sparks === was.asked[0] && o.sparks < was.sparks) || (was.shards === was.asked[1] && o.shards < was.shards))));
+const cell = (at) => pools.find((p) => p.at === at), brisk = cell('high at 1500');
+const second = (at, name) => beside(cell(at)).find(({ o }) => o.name === name), channel = second('mid at 600', 'rail 1'), right = second('mid at 1500', 'land 1');
+check("of what the leading end's strike throws at a place given the strike, as many shards and sparks as the place threw before are the stream's own and the rest is marked as giving way, and nothing any other strike throws is; with the pool the top grade has and the middle one's, at 600, 1500 and 2400 px a second, none of the stream's own is refused while one of those could give way, as many of the stream's own are in the air step by step as where no place was given the strike, to within 24 sparks and 12 shards and within one in the mean, no card's or stone's strike is given fewer by more than 3, and a place given the strike that had all it asked for has no fewer: the right channel its 29 sparks and 14 shards at the middle grade at 600, and the bar's right landing its 20 shards at 1500",
+  yielding.length === 0 && marked > 0 && told12 && pools.every((p) => p.now.refused === 0) && adrift.length === 0 && poorer.length === 0 && robbed.length === 0
+    && brisk.now.gave > 0 && brisk.was.gave === 0 && brisk.now.tops.join() === '132,69,127,70' && brisk.was.tops.join() === '132,69,124,70'
+    && `${channel.o.sparks},${channel.o.shards},${channel.was.sparks},${channel.was.shards}` === '29,14,29,14' && channel.o.asked.join() === '100,49' && `${right.o.shards},${right.was.shards}` === '20,20' && right.o.asked[1] === 79,
+  `${few(yielding, 2) || `the marks are right, ${marked} in all`}; ${few(pools.filter((p) => p.now.refused > 0).map((p) => `${p.at}: ${p.now.refused} refused while one could give way`), 2) || 'none refused while one could give way'}; ${few(adrift.map((p) => `${p.at}: the stream's own in the air are up to ${apart(p, 0).most} sparks and ${apart(p, 1).most} shards from the twin's, ${apart(p, 0).mean.toFixed(2)} and ${apart(p, 1).mean.toFixed(2)} in the mean`), 2) || `the stream's own in the air are at most ${Math.max(...pools.map((p) => apart(p, 0).most))} sparks and ${Math.max(...pools.map((p) => apart(p, 1).most))} shards from the twin's`}; ${few(poorer.map(got), 2) || 'no strike that was not given is poorer by more than 3'}; ${few(robbed.map(got), 2) || 'no place given the strike has fewer where it had all'}; ${got(channel)}; ${got(right)}; at the top grade at 1500 the tops are given ${brisk.now.tops.join(' and ')} (sparks, shards), where they had ${brisk.was.tops.join(' and ')}, and ${brisk.now.gave} of the stream's own were given the place of one that gave way (${brisk.was.gave} on the twin, where nothing does)`);
 
 // ---- the lamp's swing
 // The desk's lamp swings as its shade is struck, by how hard the strike counted (src/skills/stage.ts). Struck in
