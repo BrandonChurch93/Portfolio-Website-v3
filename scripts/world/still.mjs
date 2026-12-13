@@ -44,6 +44,10 @@ try {
     }
     await page.evaluate((v) => window.__site.freeze(v), Number(flags.t ?? S.t));
     await page.evaluate(() => window.__site.settle());
+    // The hidden sky, which the pointer shows in places, held open over the whole picture: one pool at the screen's
+    // middle, so deep that the reveal is whole out to every corner (it falls off from a pool as a bell does, and a
+    // thing of the sky is whole once the reveal is past its own threshold: src/hero/sky/deep.ts).
+    if (S.sky === 'whole') await page.evaluate(([x, y]) => window.__site.call('skyDeep', x, y, 1e9), [S.screen[0] / 2, S.screen[1] / 2]);
     await page.waitForTimeout(3000);
     // A piece draws on a clear ground. `clear` keeps it so: nothing of the page is painted behind the piece.
     if (S.clear) await page.addStyleTag({ content: '*:not(canvas), *::before, *::after { background: transparent !important; box-shadow: none !important; }' });
