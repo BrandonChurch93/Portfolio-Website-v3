@@ -38,6 +38,8 @@ export const STREAM = {
     // The room a shard has to each side of the route: an object further off than cap does not count, the first
     // soft units of room count for most, and a change in it is spread over this much of the route.
     room: { cap: 240, soft: 40, over: 90 },
+    // A landing is at a place on the page when it lies within this of it (strikeAt in route.ts).
+    near: 10,
   },
 
   // The route through Work (routeThroughWork in route.ts). Lengths in units.

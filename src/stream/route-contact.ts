@@ -1,5 +1,5 @@
 import { STREAM } from './config';
-import { UP, measure, rides, roam, trace, wander, type Branch, type Corner, type Cue, type Dark, type Landing, type Rail, type Route, type Solids } from './route';
+import { UP, measure, rides, roam, strikeAt, trace, wander, type Branch, type Corner, type Cue, type Dark, type Landing, type Rail, type Route, type Solids } from './route';
 
 // The route through Contact, planned from where things are on the page. One stream. It comes in where it leaves
 // About, under the lower left of his portrait, falls swaying to the Sun stone under the rocket, and lands on the
@@ -54,6 +54,8 @@ export function routeThroughContact(P: ContactPlan): Route {
   const br = branches[0], end = br.len - br.step;
   const C = K.strike;
   const stone: Landing = { kind: 'land', name: 'stone', side: 0, s: end, x: P.land.x, y: P.land.y, out: P.inward ?? 0, face: UP, force: C[0], glow: C[1], arc: C[2], every: C[3], fall: K.fall * k };
+  // It is struck as a card is in Work.
+  strikeAt({ landings: [stone], unit: u }, P.land);
 
   // A height on the page gives one distance along the route. The end is at the stone when the reading line is
   // where the seat puts it, and the difference is spread over the whole of its fall.
