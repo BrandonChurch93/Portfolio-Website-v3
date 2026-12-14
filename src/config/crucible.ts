@@ -1,9 +1,10 @@
 // The Crucible at Work's foot (src/components/Crucible.tsx): two stone channels under the stream's line, each on a
 // block at its outer end and on two stone piers, and between their inner ends a bronze bowl hung on chains under
 // the button. The stream comes down the outer sides of the second row of cards, lands in the channels, runs down
-// them to the middle, pours into the bowl and leaves by its foot for Skills. Where the stone stands the stream
-// draws no bronze rail, no finial and no bracket (src/stream/stream.ts reads the mark below): its route is the
-// one it had, to the pixel, and the stone lies under it.
+// them to the middle and pours into the bowl. The bowl fills as the page is scrolled on, stands full for a little
+// more of the scroll, and then the stream leaves by its foot for Skills. Where the stone stands the stream draws
+// no bronze rail, no finial and no bracket (src/stream/stream.ts reads the mark below): down to the meeting its
+// route is the one it had, to the pixel, and the stone lies under it.
 // All of it is cut from two painted plates of one view, 1671 by 941 (the files are cut from the same two plates
 // at twice that, which lie on them dot for dot): one cold and empty, one lit and full. Every place here is a
 // place in that plate, in its own dots, unless it says units, which are the stream's (unitFor in
@@ -81,12 +82,22 @@ export const PIER = { at: 445, seat: 460.6, tuck: 4, outer: -249, under: 2 } as 
 // of its rim's top, of the middle of the full bowl's surface, and of its foot's end. chain: how far from the axis
 // a rear chain goes up out of the picture. The bowl is sized so each rear chain goes up `tuck` dots of the
 // channel's scale inside the channel's inner end: its chains come out from under the channels. under: how far
-// under the meeting its rim's top hangs, in units. lean: how far its axis is put from the button's middle line,
-// in units: the one stream sways as it goes on down, and stands 1.6 px left of that line at the surface and 12.4
-// px left of it at the foot in a window 1728 px wide, so the bowl hangs half of that to the left and the stream
-// goes in as far to the right of its axis as it comes out to the left. edge: the front of the bowl lies over the
-// stream's drawing from the row `melt`, eased in over this many dots each way.
-export const BOWL = { axis: 835.5, rim: 510, melt: 553, foot: 855.5, chain: 213.5, tuck: 16, under: 14, lean: -5, edge: 4 } as const;
+// under the meeting its rim's top hangs, in units. spout: the column of the middle of its foot's end, where the
+// stream leaves it. The bowl is hung by that column on the button's middle line, which the one stream falls
+// plumb down from the meeting to Skills wherever a bowl may hang (routeThroughWork, `plumb`): so the stream
+// comes out of the middle of the foot. edge: the front of the bowl lies over the stream's drawing from the row
+// `melt`, eased in over this many dots each way.
+export const BOWL = { axis: 835.5, rim: 510, melt: 553, foot: 855.5, chain: 213.5, tuck: 16, under: 14, spout: 834.54, edge: 4 } as const;
+
+// The bowl's opening, as the plates show it: the middle of its round, half its width and half its height. The
+// far edge of the rim is its top and the near edge its foot. What is in the bowl is not a picture: the stream
+// draws it there (the pool, src/stream/shaders.ts), and the lit copies and the bowl's front are open over it.
+export const OPEN = { x: 835.32, y: 548.64, rx: 166.55, ry: 34.82 } as const;
+
+// What is in the bowl, in dots. top: how far under the middle of the opening the surface lies when the bowl is
+// full. deep: and when it is empty. shrink: how much narrower the surface is there than the opening. hide: the
+// row behind the bronze at which the stream's leading end waits while the bowl fills.
+export const POOL = { top: 7, deep: 80, shrink: 0.12, hide: 640 } as const;
 
 // Its foot. The Crucible belongs to Work's foot and ends before the room behind Skills begins, on no line.
 // short: the piers end this far above the room's top, in units, and ease: over this many units they thin to
@@ -101,10 +112,9 @@ export const FOOT = { short: 30, ease: 100, clear: 6, least: 0.9, steps: [1, 0.9
 // only light, and the lit copies go with its leading end, which the page is told of (src/whole/hub.ts).
 // In a channel the lit copy is uncovered from the outer end as far as the leading end has come, and no further:
 // ahead and soft, in units, are how far before the end the light reaches and over how far it falls away there.
-// The bowl fills while the leading end is behind its bronze: its lit copy, the front's and the inner piers' come
-// up evenly from the moment the end goes under the surface to the moment it comes out at the foot, in `steps`
-// even steps, and are whole (hold) when the one stream leaves. As the stream draws back all of it goes down the
-// same way. rest: a light on its way is a picture the browser keeps by itself; when it has not changed for this
+// The bowl fills while the leading end waits behind its bronze: its lit copy, the front's and the inner piers'
+// come up with what is in the bowl (the page is told how full it is), in `steps` even steps, and are whole
+// (hold) when the bowl is full. As the stream draws back all of it goes down the same way. rest: a light on its way is a picture the browser keeps by itself; when it has not changed for this
 // many frames it is let go into the stone's picture again.
 export const LIGHT = { hold: 1, steps: 100, rest: 12, ahead: 14, soft: 34 } as const;
 

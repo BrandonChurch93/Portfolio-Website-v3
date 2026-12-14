@@ -53,6 +53,7 @@ export function alone(page: () => HTMLElement | null, heard?: () => void): Alone
     struck: () => ({ on: 1, at: -1e6, hard: 0 }),
     reached: () => 0,
     head: () => 0,
+    level: () => 0,
     nearest: () => 0,
     pulse: () => undefined,
     strike: () => undefined,

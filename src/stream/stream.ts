@@ -14,7 +14,7 @@ import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork,
 import { join } from './join';
 import { CORE_HALF, NECK, SWELLS } from './shaders';
 import { buildShards, facetKind, FIRST_KINDS, type Look } from './shards';
-import { FORK_FLOATS, LOOSE_FLOATS, SPARK_FLOATS, StreamSim } from './sim';
+import { FORK_FLOATS, LOOSE_FLOATS, SPARK_FLOATS, StreamSim, type Gate } from './sim';
 import type { State, Swap } from './surge';
 
 // Puts the stream on a page. It reads where things are on the page, plans the route round them, and each frame
@@ -36,6 +36,8 @@ export interface StreamHandle {
   reached(cue: string): number;
   // How far along the route the leading end is now, in pixels of the page.
   head(): number;
+  // How full the bowl hung on the stream's way is, 0 to 1. Nothing where none hangs.
+  level(): number;
   nearest(x: number, y: number, from?: number): number;
   pulse(from: number, to: number, seconds: number): void;
   // Strikes a landing the stream is already on again, as hard as a share of a leading end at full pace.
@@ -96,10 +98,20 @@ interface Options {
   // stream down to it, as the hero's plain stand in does on a narrow screen. Without it the stream comes in from
   // above the top of the page, which there took it straight through his name. It comes on there by light.
   begins?: (box: (el: Element) => Box) => number | { x: number; y: number };
+  // A bowl the page hangs on the stream's way under Work, for it to pour into. Asked each frame: the page may hang
+  // it, move it or take it away while the stream runs, and the route is not planned again for it.
+  bowl?: () => Bowl | null;
   // Open with the frame held: nothing moves but the cursor's light. The test shot only.
   hold?: boolean;
   look?: Look;
 }
+
+// A bowl on the stream's way, in pixels of the page as the stream's host has them. x: the column the stream falls
+// down. open: the bowl's opening as it is seen, its middle, half its width and half its height. top, deep: how far
+// under the opening's middle what stands in the bowl is when the bowl is full, and when it is empty. shrink: how
+// much narrower it is when empty. hide: the row behind the bowl's wall the leading end waits at while the bowl
+// fills. foot: the row the stream leaves the bowl's foot at.
+export interface Bowl { x: number; open: [number, number, number, number]; top: number; deep: number; shrink: number; hide: number; foot: number }
 
 const S = STREAM;
 // A fall of the stream's light that stands apart from its route: how many steps its ribbon is laid in, how far it
@@ -288,7 +300,7 @@ function titleField(el: HTMLElement, host: DOMRect, dpr: number, kept: { map: Ti
 
 // What a page holds where no stream can be drawn: it never runs, and the page shows everything whole.
 const NONE: StreamHandle = {
-  setLook: () => undefined, since: () => 0, follow: () => undefined, struck: () => ({ on: 0, at: -100, hard: 0 }), reached: () => 0, head: () => 0,
+  setLook: () => undefined, since: () => 0, follow: () => undefined, struck: () => ({ on: 0, at: -100, hard: 0 }), reached: () => 0, head: () => 0, level: () => 0,
   nearest: () => 0, pulse: () => undefined, strike: () => undefined, replan: () => undefined, runs: () => false, dispose: () => undefined,
 };
 
@@ -366,6 +378,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   // its strikes handed to the simulation.
   let Z: State | null = null;
   let handed = -1;
+  // The bowl the page last said hangs on the stream's way, and what the simulation is told of it.
+  let bowl: Bowl | null = null, gate: Gate | null = null;
   // This frame: whether a change of category is moving the line, and whether anything is carried with the page or
   // with a card.
   let surging = false;
@@ -474,7 +488,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const barBox = boxOf(W.bar);
       const pre = opts.before ? opts.before({ box: (el) => boxOf(el as HTMLElement), width: w, bottom, unit, view: clock.view.h }) : null, above = pre?.route.branches[0];
       const begun = opts.begins?.((el) => boxOf(el as HTMLElement));
-      route = routeThroughWork({ title: ink, bar: barBox, cards: places, posts, rail: shown(W.rail) ? boxOf(W.rail) : null, button: shown(W.button) ? boxOf(W.button) : null, width: w, bottom: opts.until && (opts.plan || opts.begins) ? opts.until((el) => boxOf(el as HTMLElement)) : bottom, unit, from: above ? above.y[above.n - 1] : typeof begun === 'object' ? begun.y : begun, at: typeof begun === 'object' ? begun.x : undefined });
+      route = routeThroughWork({ title: ink, bar: barBox, cards: places, posts, rail: shown(W.rail) ? boxOf(W.rail) : null, button: shown(W.button) ? boxOf(W.button) : null, width: w, bottom: opts.until && (opts.plan || opts.begins) ? opts.until((el) => boxOf(el as HTMLElement)) : bottom, unit, from: above ? above.y[above.n - 1] : typeof begun === 'object' ? begun.y : begun, at: typeof begun === 'object' ? begun.x : undefined, plumb: !!opts.bowl });
       if (pre) route = join(pre.route, route);
       else if (opts.begins) route.dark = [...(route.dark ?? []), { from: 0, to: unit, core: true, ease: [0, 0], source: true }];
       const landed = places.map((box) => route!.landings.flatMap((L, i) => ((L.kind === 'land' || L.kind === 'side') && Math.hypot(Math.max(box.l - L.x, 0, L.x - box.r), Math.max(box.t - L.y, 0, L.y - box.b)) < 10 * unit ? [i] : [])));
@@ -528,7 +542,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulses = [];
       }
       const under = planned?.rails?.(sinceOf) ?? [];
-      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length }, route.join[0] < Infinity);
+      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length, pool: !!opts.bowl }, route.join[0] < Infinity);
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(made ? made.field : null, base.reliefs, base.posts, [...base.rails, ...under], [], [...base.bars, ...under]);
       stones = route.landings.flatMap((L, i) => (L.kind === 'post' ? [i] : []));
@@ -566,6 +580,29 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     if (!still) sim?.settle(lastLine, clock.now());
   };
 
+  // The bowl on the stream's way as the simulation is told of it: where along the first side the stream meets what
+  // stands in a full bowl, where its leading end waits behind the bowl's wall, and where it leaves the bowl's foot;
+  // the lines of the page the bowl begins to fill at, is full at, and is let go at, a little more of the scroll
+  // after it is full; and how fast the end makes up the hidden run once it is let go. Nothing, where the stream does
+  // not fall down the bowl's column.
+  const gateOf = (B: Bowl): Gate | null => {
+    if (!route) return null;
+    const br = route.branches[0], P = S.work.pool;
+    const first = Number.isFinite(route.join[0]) ? Math.max(1, Math.floor(route.join[0] / br.step)) : 1;
+    const sAt = (row: number): number => {
+      for (let i = first; i < br.n; i++) {
+        if (br.y[i] >= row && br.y[i - 1] < row && Math.abs(br.x[i] - B.x) <= P.near * unit) return (i - 1 + (row - br.y[i - 1]) / (br.y[i] - br.y[i - 1])) * br.step;
+      }
+      return -1;
+    };
+    const lineOf = (at: number): number => { const f = Math.max(0, Math.min(br.n - 1.001, at / br.step)), i = Math.floor(f); return br.floor[i] + (br.floor[i + 1] - br.floor[i]) * (f - i); };
+    const enter = sAt(B.open[1] + B.top), at = sAt(B.hide), to = sAt(B.foot);
+    if (!(enter >= 0 && at > enter && to > at)) return null;
+    const from = lineOf(enter), full = lineOf(to);
+    if (!(full > from)) return null;
+    return { enter, at, to, from, full, line: full + Math.min(P.wait * unit, P.most * clock.view.h), pace: (to - at) / P.pace, rise: P.rise, on: P.on };
+  };
+
   // The shards for the look in use: those that ride, and the simulation that throws the loose ones.
   const populate = () => {
     if (!route) return;
@@ -573,7 +610,11 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     if (probe) probe = new Float32Array(riders.n * PROBE);
     sim = new StreamSim(route, budget, S.seed, S.sizes[look]);
     const hush = route.dark?.filter((d) => d.quiet) ?? [], whole = route.branches[0];
-    if (hush.length) sim.mute = (side, s) => route!.branches[side] === whole && hush.some((d) => s >= d.from && s < d.to);
+    bowl = opts.bowl?.() ?? null;
+    gate = bowl ? gateOf(bowl) : null;
+    if (gate) sim.hang(gate);
+    // Nothing is thrown along a stretch the stream runs unseen, nor inside the bowl.
+    if (hush.length || opts.bowl) sim.mute = (side, s) => route!.branches[side] === whole && (hush.some((d) => s >= d.from && s < d.to) || (!!gate && s >= gate.enter && s < gate.to));
     handed = -1;
     const most = riders.n + budget.loose;
     shards = new Float32Array(most * INSTANCE_FLOATS);
@@ -1111,6 +1152,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       // By distance ridden, so it takes as long to grow where it rides faster.
       let grown = Math.min(1, (heads[b] - ridden) / (K.grow * u));
       if (route.dark) grown *= shownAt(d, false);
+      // Nothing rides on under what stands in the bowl, nor behind the bowl's wall.
+      if (gate && bowl && b === 0 && d < gate.to && d >= gate.enter + (1 - sim.level) * (bowl.deep - bowl.top)) grown = 0;
       if (planned?.quiet) grown *= planned.quiet(d);
       at(br, d, tmp);
       const hold = mix(br.hold);
@@ -1243,6 +1286,9 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   const frame = (t: number, dt: number) => {
     if (!renderer || !route || !sim || disposed) return;
     stepped = dt;
+    // The page hangs the bowl, moves it or takes it away while the stream runs.
+    const hangs = opts.bowl ? opts.bowl() : null;
+    if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(hangs) : null; sim.hang(gate); }
     const began = performance.now();
     const top = clock.view.y - hostTop;
     // What a change of category is doing this frame: which cards show and where each surge is.
@@ -1453,6 +1499,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     const f: Frame = {
       view: [0, canvasTop, cssW, cssH], time: now, unit, lamp: [lx, ly, lz, 0.5 + 0.5 * led], energy: [sim.energy[0], sim.energy[1]], split: route.split / unit, end: route.join[1] / unit, from: born ? born.to / unit : 0, ground: born ? ground : undefined, neck: neck[2] > 0 ? neck : undefined, look, presence,
       core, coreRuns: runs, falls, streaks, streakCount, shards, lots, plates: stood, swell, hush: swell ? hush : undefined,
+      pool: gate && bowl && sim.level > 0 ? { open: bowl.open, fill: [sim.level, bowl.deep, bowl.shrink, sim.energy[0]], entry: [bowl.x, sim.feed, bowl.top], time: now } : undefined,
       // A lit face is never quite steady: it breathes a little, as coals do. It flares as a surge passes its stone.
       lit: stones.map((i, k) => sim!.on[i] * (still ? 1 : 0.92 + 0.08 * Math.sin(now * 2.3 + i) * Math.sin(now * 1.1 + i * 1.7)) * (Z ? Math.sqrt(1 + S.change.flare * Z.stone[k ? 1 : 0]) : 1)),
     };
@@ -1585,6 +1632,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     },
     reached(name) { const i = cueAt(name); return i < 0 ? 0 : route!.cues![i].s; },
     head() { return sim && !still ? sim.head[0] : route?.branches[0].len ?? 0; },
+    level() { return sim ? sim.level : 0; },
     nearest(x, y, from = 0) {
       const br = route?.branches[0];
       if (!br) return 0;
