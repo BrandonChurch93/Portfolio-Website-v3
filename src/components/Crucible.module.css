@@ -133,12 +133,21 @@
   visibility: visible;
 }
 
+/* The bowl's opening (--hole: half its width and half its height, at its middle, in the bowl's own box). What
+   stands in the bowl is drawn there by the stream, live, so the bowl's lit copy, which has it painted, is open
+   there: the picture under it shows the bowl cold, and the stream's drawing lies on that. */
+.bowl > .lit {
+  mask-image: radial-gradient(ellipse var(--hole), transparent calc(100% - 1.5px), #000 100%);
+}
+
 /* The bowl's front: the bowl's own picture again, in the same box, over the stream's drawing. It is seen from
-   the bowl's surface down (--from, eased in over --edge each way): above that the stream is seen falling into
-   the bowl, and from there to the bowl's foot it is behind the bronze. */
+   the bowl's surface down (--from, eased in over --edge each way) and nowhere in the bowl's opening: above that
+   the stream is seen falling into the bowl, in the opening what stands in the bowl is seen, and from there to
+   the bowl's foot the stream is behind the bronze. */
 .front {
   z-index: 4;
-  mask-image: linear-gradient(to bottom, transparent calc(var(--from) - var(--edge)), #000 calc(var(--from) + var(--edge)));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--from) - var(--edge)), #000 calc(var(--from) + var(--edge))), radial-gradient(ellipse var(--hole), transparent calc(100% - 1.5px), #000 100%);
+  mask-composite: intersect;
 }
 
 /* The arrival. As it is built the Crucible is clear and nothing of it is drawn: the block is marked data-arrived

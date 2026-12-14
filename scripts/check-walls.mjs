@@ -1101,16 +1101,18 @@ check('nothing is laid over the quarry, nothing is worked out for it, and no rul
 check('no part of the quarry takes the pointer or follows it', /\n\.walls \{[^}]*pointer-events: none;/.test(rules) && !/pointer|mouse|touch|hover/i.test(part) && !/:hover|cursor/.test(rules), 'the quarry takes or follows the pointer');
 
 // ---- what the quarry is told of the stream
-// The stream is the page's own and nothing here may change it. The home page's hub hands the quarry two answers
-// of the stream's handle and no way to the handle itself: how far along its route the leading end is, and how
-// far along it a place on the page is. Both only read.
+// The stream is the page's own and nothing here may change it. The home page's hub hands a part that looks on
+// three answers of the stream's handle and no way to the handle itself: how far along its route the leading end
+// is, how far along it a place on the page is, and how full the bowl hung on its way is. All three only read; the
+// quarry asks the first two. The one thing a part may tell the stream is where that bowl hangs, or that there is
+// none (scripts/check-crucible.mjs holds what the stream does with it).
 const hub = read('src/whole/hub.ts'), streamOwn = read('src/stream/stream.ts'), wholeLab = read('src/components/lab/WholeLab.tsx');
 const handed = hub.match(/export interface Told \{([^}]*)\}/)?.[1].split('\n').map((line) => line.trim()).filter(Boolean).join(' | ') ?? '';
-check('the quarry is told where the stream is and nothing else: what the hub hands it has two answers, how far along its route the leading end is and how far along it a place is, each only read from the stream; it is one object that cannot be added to, with no way to the stream\'s handle',
-  handed === 'head(): number; | nearest(x: number, y: number, from?: number): number;'
-    && hub.includes('const told: Told = Object.freeze({ head: () => handle.head(), nearest: (x: number, y: number, from?: number) => handle.nearest(x, y, from) });')
-    && /export interface Whole extends Hub \{\s*told\(\): Told;\s*\}/.test(hub) && hub.includes('    told: () => told,\n') && count(hub, 'Object.freeze(') === 1
-    && streamOwn.includes('    head() { return sim && !still ? sim.head[0] : route?.branches[0].len ?? 0; },\n')
+check('the quarry is told where the stream is and nothing else: what the hub hands it has three answers, how far along its route the leading end is, how far along it a place is and how full the bowl on its way is, each only read from the stream, and the quarry asks the first two; it is one object that cannot be added to, with no way to the stream\'s handle',
+  handed === 'head(): number; | nearest(x: number, y: number, from?: number): number; | level(): number;'
+    && hub.includes('const told: Told = Object.freeze({ head: () => handle.head(), nearest: (x: number, y: number, from?: number) => handle.nearest(x, y, from), level: () => handle.level() });')
+    && /export interface Whole extends Hub \{\s*told\(\): Told;\s*\/\/[^\n]*\n\s*hang\(bowl: Bowl \| null\): void;\s*\}/.test(hub) && hub.includes('    told: () => told,\n') && count(hub, 'Object.freeze(') === 1
+    && streamOwn.includes('    head() { return sim && !still ? sim.head[0] : route?.branches[0].len ?? 0; },\n') && streamOwn.includes('    level() { return sim ? sim.level : 0; },\n')
     && /\n    nearest\(x, y, from = 0\) \{\s*const br = route\?\.branches\[0\];\s*if \(!br\) return 0;\s*let best = Infinity, s = from;\s*for \(let i = Math\.round\(from \/ br\.step\); i < br\.n; i\+\+\) \{ const d = Math\.hypot\(br\.x\[i\] - x, br\.y\[i\] - y\); if \(d < best\) \{ best = d; s = i \* br\.step; \} \}\s*return s;\s*\},/.test(streamOwn)
     && says("import type { Told } from '../whole/hub';") && !/from '[^']*stream/.test(part) && !/from '[^']*whole\/(?!hub')/.test(part) && count(part, 'told.') === 2
     && says('export function Walls({ page, told }: { page: () => HTMLElement | null; told: Told }) {') && wholeLab.includes('<Walls page={at} told={hub.told()} />') && count(wholeLab, 'hub.told()') === 1,

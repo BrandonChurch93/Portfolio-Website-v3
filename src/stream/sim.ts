@@ -25,6 +25,44 @@ const SPARKS = 0, SHARDS = 1, FORKS = 2;
 export interface SimFront { side: number; t0: number; until: number; from: number; meet: number; span: number; goes: boolean }
 const emitter = (landing: number, what: number) => (landing < 2 ? [3, 5, 9][what] + landing : 11 + (landing - 2) * 3 + what);
 
+// A bowl on the one stream's way, which it pours into and leaves by the foot (src/stream/stream.ts makes this
+// from what the page says of the bowl). Along the first side: enter, where the stream goes under the surface of a
+// full bowl; at, where the leading end waits out of sight while the bowl fills; to, the bowl's foot. Lines of
+// the page: from, the line at which the bowl begins to fill; brim, at which it is full; line, at which it is let
+// go, a little more of the scroll after that. pace: how fast the end makes the run from `at` to the foot, out of
+// sight, once the bowl is let go. rise: the fewest seconds the whole rise takes, however fast the page is
+// scrolled. on: the seconds over which the stream falling in is taken up and let go.
+export interface Gate { enter: number; at: number; to: number; from: number; brim: number; line: number; pace: number; rise: number; on: number }
+
+// A bowl on the stream's way, in pixels of the page as the stream's host has them. x: the column the stream falls
+// down. open: the bowl's opening as it is seen, its middle, half its width and half its height. top, deep: how far
+// under the opening's middle what stands in the bowl is when the bowl is full, and when it is empty. shrink: how
+// much narrower it is when empty. hide: the row behind the bowl's wall the leading end waits at while the bowl
+// fills. foot: the row the stream leaves the bowl's foot at.
+export interface Bowl { x: number; open: [number, number, number, number]; top: number; deep: number; shrink: number; hide: number; foot: number }
+
+// The bowl on the stream's way as the simulation is told of it: where along the first side the stream meets what
+// stands in a full bowl, where its leading end waits behind the bowl's wall, and where it leaves the bowl's foot;
+// the lines of the page the bowl begins to fill at, is full at, and is let go at, a little more of the scroll
+// after it is full; and how fast the end makes up the hidden run once it is let go. Nothing, where the stream does
+// not fall down the bowl's column. unit: the stream's unit, px. tall: the window's height, px.
+export function gateOf(route: Route, B: Bowl, unit: number, tall: number): Gate | null {
+  const br = route.branches[0], P = S.work.pool;
+  const first = Number.isFinite(route.join[0]) ? Math.max(1, Math.floor(route.join[0] / br.step)) : 1;
+  const sAt = (row: number): number => {
+    for (let i = first; i < br.n; i++) {
+      if (br.y[i] >= row && br.y[i - 1] < row && Math.abs(br.x[i] - B.x) <= P.near * unit) return (i - 1 + (row - br.y[i - 1]) / (br.y[i] - br.y[i - 1])) * br.step;
+    }
+    return -1;
+  };
+  const lineOf = (s: number): number => { const f = Math.max(0, Math.min(br.n - 1.001, s / br.step)), i = Math.floor(f); return br.floor[i] + (br.floor[i + 1] - br.floor[i]) * (f - i); };
+  const enter = sAt(B.open[1] + B.top), wait = sAt(B.hide), to = sAt(B.foot);
+  if (!(enter >= 0 && wait > enter && to > wait)) return null;
+  const from = lineOf(enter), brim = lineOf(to);
+  if (!(brim > from)) return null;
+  return { enter, at: wait, to, from, brim, line: brim + Math.min(P.wait * unit, P.most * tall), pace: (to - wait) / P.pace, rise: P.rise, on: P.on };
+}
+
 export class StreamSim {
   time = 0;
   readonly head = [0, 0];
@@ -78,6 +116,12 @@ export class StreamSim {
   private readonly unplaced = [0, 0];
   // Says where along a side nothing is thrown: a stretch the stream runs unseen, where sparks would show it.
   mute: ((side: number, s: number) => boolean) | null = null;
+  // The bowl on the way, if one hangs there. level: how full it is, 0 to 1. feed: how much of the stream falls
+  // into it now, 0 to 1. tapped: whether it has been let go, so the stream leaves by its foot.
+  gate: Gate | null = null;
+  level = 0;
+  feed = 0;
+  tapped = false;
 
   constructor(private route: Route, private budget: StreamBudget, private seed: number, private sizes: [number, number]) {
     const landings = route.landings.length, emitters = Math.max(16, emitter(landings, 0));
@@ -115,6 +159,48 @@ export class StreamSim {
     this.energy[1] = this.energy[0];
   }
 
+  // Where a side's leading end is asked to be for this line of the page: where the scroll puts it (reachFor), but
+  // for a bowl on the way. There the end waits out of sight while the bowl fills and for a little more of the
+  // scroll after it is full, and only then goes on to where the scroll puts it. Drawn back above its waiting
+  // place it waits again the next time down. With no bowl this is reachFor, to the bit.
+  private reach(b: number, line: number): number {
+    const want = reachFor(this.route.branches[b], line), G = this.gate;
+    if (!G) return want;
+    const off = b === 0 ? 0 : this.route.join[1] - this.route.join[0];
+    if (!Number.isFinite(off)) return want;
+    if (want <= G.at + off) { if (b === 0) this.tapped = false; return want; }
+    if (b === 0 && !this.tapped && line >= G.line && this.level >= 1) this.tapped = true;
+    return this.tapped ? want : G.at + off;
+  }
+
+  // How full the bowl is asked to be for this line of the page, once the stream falls into it.
+  private fill(line: number): number {
+    const G = this.gate;
+    return G && this.head[0] >= G.enter ? Math.max(0, Math.min(1, (line - G.from) / (G.brim - G.from))) : 0;
+  }
+
+  // The bowl as a page scrolled to this line leaves it, at once: for settle() and rest(), before the leading ends
+  // are put where they belong. The bowl is let go if the page is scrolled past the line it is let go at.
+  private poured(line: number): void {
+    const G = this.gate;
+    this.tapped = !!G && line >= G.line;
+    this.level = G ? Math.max(0, Math.min(1, (line - G.from) / (G.brim - G.from))) : 0;
+    this.feed = G && line >= G.from ? 1 : 0;
+  }
+
+  // The bowl is hung, taken away or moved while the stream runs (the page says so, src/stream/stream.ts). A bowl
+  // newly hung is empty and fills at its own pace, and a leading end already past its waiting place is not called
+  // back. A bowl that only moved keeps what is in it.
+  hang(gate: Gate | null): void {
+    const had = !!this.gate;
+    this.gate = gate;
+    if (!gate) { this.level = this.feed = 0; this.tapped = false; return; }
+    if (had) return;
+    // One the stream has already run through is full, and is not seen to fill.
+    this.level = this.feed = this.head[0] >= gate.to ? 1 : 0;
+    this.tapped = this.head[0] > gate.at;
+  }
+
   private rnd(emitter: number, k: number, j: number): number {
     return hash(this.seed * 977 + emitter * 31 + j, k, emitter);
   }
@@ -136,8 +222,9 @@ export class StreamSim {
     if (this.next < 0) this.next = this.events.length;
     this.pace = 0;
     this.sparkCount = this.looseCount = this.forkCount = 0;
+    this.poured(line);
     for (let b = 0; b < 2; b++) {
-      this.head[b] = reachFor(this.route.branches[b], line);
+      this.head[b] = this.reach(b, line);
       this.speed[b] = 0;
       this.energy[b] = 0;
     }
@@ -161,8 +248,9 @@ export class StreamSim {
 
   // For a still that only follows the scroll: the leading ends where the scroll puts them, and nothing in the air.
   rest(line: number): void {
+    this.poured(line);
     for (let b = 0; b < 2; b++) {
-      this.head[b] = reachFor(this.route.branches[b], line);
+      this.head[b] = this.reach(b, line);
       this.speed[b] = 0;
       this.energy[b] = 0;
     }
@@ -199,19 +287,21 @@ export class StreamSim {
   }
 
   step(line: number, pace: number): void {
-    const dt = STREAM_STEP, H = S.head, F = S.change, u = this.route.unit;
+    const dt = STREAM_STEP, H = S.head, F = S.change, u = this.route.unit, G = this.gate;
     this.time += dt;
     this.pace = Math.max(Math.abs(pace), this.pace * Math.exp(-dt / H.hold));
     const was = [this.head[0], this.head[1]];
     for (let b = 0; b < 2; b++) {
       const br = this.route.branches[b];
-      const err = reachFor(br, line) - this.head[b];
+      const err = this.reach(b, line) - this.head[b];
       // It goes down the page no faster than the page was scrolled. Across the page, along the title or the card,
       // it may go faster, or it would be left behind by a scroll that has no sideways part to it.
       at(br, this.head[b], tmp);
       let lim = Math.min(H.most * u, Math.max(H.creep * u, this.pace)) / Math.max(Math.abs(tmp[3]), H.across);
       // Along a run it is thrown down it keeps a pace of its own, however slowly the page is scrolled.
       if (br.haste) lim = Math.max(lim, br.haste[Math.min(br.n - 1, Math.round(this.head[b] / br.step))]);
+      // And from where it waited in a bowl to the bowl's foot, out of sight, once the bowl is let go.
+      if (G && this.tapped) { const s = this.head[b] - (b === 0 ? 0 : this.route.join[1] - this.route.join[0]); if (s >= G.at - 0.5 && s < G.to) lim = Math.max(lim, G.pace); }
       const goal = Math.max(-lim, Math.min(lim, err * H.follow));
       this.speed[b] += (goal - this.speed[b]) * (1 - Math.exp(-H.quick * dt));
       let move = this.speed[b] * dt;
@@ -223,6 +313,12 @@ export class StreamSim {
       this.energy[b] += (want - this.energy[b]) * (1 - Math.exp(-(want > this.energy[b] ? H.rise : H.fall) * dt));
     }
     this.joined();
+    // What is in the bowl comes up with the scroll, and goes down with it, no faster than its own pace.
+    if (G) {
+      const rise = dt / G.rise, on = dt / G.on;
+      this.level += Math.max(-rise, Math.min(rise, this.fill(line) - this.level));
+      this.feed += Math.max(-on, Math.min(on, (this.head[0] >= G.enter ? 1 : 0) - this.feed));
+    }
     this.route.cues?.forEach((c, k) => { this.since[k] = Math.max(0, Math.min(c.over, this.since[k] + (this.head[0] >= c.s ? dt : -dt))); });
 
     const rates = this.rates(this.energy[0], this.energy[1]);

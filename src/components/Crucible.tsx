@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, ARRIVE, BLOCK, BOARD, BOWL, CHANNEL, CUTS, DIR, FILES, FOOT, LIGHT, MARK, PIECES, PIER, VERSION, type Name } from '../config/crucible';
+import { AHEAD, ARRIVE, BLOCK, BOARD, BOWL, CHANNEL, CUTS, DIR, FILES, FOOT, LIGHT, MARK, OPEN, PIECES, PIER, POOL, VERSION, type Name } from '../config/crucible';
 import { STREAM, unitFor } from '../stream/config';
-import type { Whole } from '../whole/hub';
+import type { Bowl, Whole } from '../whole/hub';
 import { clock } from '../world/clock';
 import { handheld, webgl } from '../world/device';
 import { loading } from '../world/loading';
@@ -24,8 +24,9 @@ import styles from './Crucible.module.css';
 // The stream's light. At rest it is cold and dark. The page is told how far along its route the stream's
 // leading end is (src/whole/hub.ts), and once a frame on the site's own clock, only while a piece is in the
 // window, the Crucible looks how far that is: a channel's lit copy is uncovered as far as the end has come, and
-// the bowl's comes up while the end is behind its bronze, from the surface to the foot. As the stream draws back
-// they go down the same way.
+// the bowl's comes up with what is in the bowl, which the page is told of as well. As the stream draws back they
+// go down the same way. What is in the bowl is the stream's own drawing (the pool): the Crucible tells the page
+// where the bowl's opening and its foot hang, and its lit copies and its front are open over the opening.
 // Its block is empty in the page's first HTML and none of its pictures is asked for with the first screen: it is
 // built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work is near.
 // Nothing is shown as it is built: the block is marked (data-arrived) when every picture is read into memory, and
@@ -84,9 +85,10 @@ type Place = [number, number];
 // is eased in, each way. lands and along: how far along a channel's box the stream lands, and how far along it
 // the leading end goes for a px of its route. ahead and soft: LIGHT's two, in px. asks: where the stream lands in
 // the channel, where it leaves it, where it goes under the bowl's surface and where it comes out at the foot.
-// top: how far down the document the page's box begins, px.
+// top: how far down the document the page's box begins, px. hung: the bowl as the stream is told of it
+// (src/whole/hub.ts): where its opening and its foot are.
 interface Plan {
-  mid: number; top: number; channel: Box; shear: number; block: Box; piers: Pier[]; over: number; bowl: Box; melt: number; edge: number;
+  mid: number; top: number; channel: Box; shear: number; block: Box; piers: Pier[]; over: number; bowl: Box; hung: Bowl; melt: number; edge: number;
   lands: number; along: number; ahead: number; soft: number; asks: { land: Place; low: Place; melt: Place; foot: Place };
 }
 
@@ -194,14 +196,17 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
       const reach = (mid - px(CHANNEL.stop) + BOWL.tuck * k) / BOWL.chain, rim = meet + BOWL.under * u, deep = BOWL.foot - BOWL.rim;
       const size = Math.min(reach, (ground - FOOT.clear * u - rim) / deep);
       if (!(size >= FOOT.least * reach)) { keep(null); return; }
-      const axis = mid + BOWL.lean * u;
-      const bowl: Box = { left: snap(axis - (BOWL.axis - V.x) * size), top: snap(rim - (BOWL.rim - V.y) * size), wide: snap(V.w * size), tall: snap(V.h * size) };
+      // It is hung by the middle of its foot's end on the middle line under the button, which the stream falls down.
+      const bowl: Box = { left: snap(mid - (BOWL.spout - V.x) * size), top: snap(rim - (BOWL.rim - V.y) * size), wide: snap(V.w * size), tall: snap(V.h * size) };
       const two = (n: number) => Math.round(n * 100) / 100, spot = (x: number, y: number): Place => [two(x), two(y)];
+      // What the stream is told of it: places in the bowl's box as it is drawn, a dot of it across and a dot down.
+      const sx = bowl.wide / V.w, sy = bowl.tall / V.h, row = (Y: number) => two(bowl.top + (Y - V.y) * sy);
+      const hung: Bowl = { x: two(mid), open: [two(bowl.left + (OPEN.x - V.x) * sx), row(OPEN.y), two(OPEN.rx * sx), two(OPEN.ry * sy)], top: two(POOL.top * sy), deep: two(POOL.deep * sy), shrink: POOL.shrink, hide: row(POOL.hide), foot: row(BOWL.foot) };
       keep({
-        mid: two(mid), top: two(box.top + scrollY), channel, shear: Math.round((slope - CHANNEL.run.slope) * 100000) / 100000, block, piers, over: two(over), bowl,
+        mid: two(mid), top: two(box.top + scrollY), channel, shear: Math.round((slope - CHANNEL.run.slope) * 100000) / 100000, block, piers, over: two(over), bowl, hung,
         melt: two(rim + (BOWL.melt - BOWL.rim) * size - bowl.top), edge: two(BOWL.edge * size),
         lands: two(land[0] - channel.left), along: Math.round(Math.abs(ex) * 100000) / 100000, ahead: Math.round(LIGHT.ahead * u), soft: Math.round(LIGHT.soft * u),
-        asks: { land: spot(land[0], land[1]), low: spot(low[0], low[1]), melt: spot(axis, rim + (BOWL.melt - BOWL.rim) * size), foot: spot(axis, rim + deep * size) },
+        asks: { land: spot(land[0], land[1]), low: spot(low[0], low[1]), melt: spot(mid, rim + (BOWL.melt - BOWL.rim) * size), foot: spot(mid, rim + deep * size) },
       });
     };
     place();
@@ -241,6 +246,14 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
     if (calm) mark();
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); host.removeAttribute(MARK); };
   }, [page, up, arrived, calm]);
+
+  // What the stream is told of the bowl (src/whole/hub.ts): where its opening and its foot are, as they hang
+  // now. The stream takes it only while the mark above stands, and without it runs as it always did.
+  useLayoutEffect(() => {
+    if (!up || !arrived || !plan) return;
+    hub.hang(plan.hung);
+    return () => hub.hang(null);
+  }, [hub, up, arrived, plan]);
 
   // The light. How much of it is on goes with the stream's leading end. A channel's lit copy lies in a box that
   // is moved back along the channel and holds the copy moved forward by as much, so the copy stays where it is
@@ -316,7 +329,7 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
       const head = stale ? 0 : calm ? byScroll() : told.head();
       const to = stale ? 0 : Math.max(0, Math.min(whole, Math.round(plan.lands + (head - land) * plan.along + plan.ahead)));
       if (to !== open) reach(to);
-      const full = stale ? 0 : Math.round(LIGHT.steps * Math.min(1, Math.max(0, (head - melt) / (foot - melt))));
+      const full = stale ? 0 : Math.round(LIGHT.steps * told.level());
       if (full !== much) light(full);
       else if (kept && ++idle >= LIGHT.rest) keep(false);
     };
@@ -341,11 +354,14 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
   }, [page, told, up, calm, arrived, plan]);
 
   const all = plan && up ? ({ '--arrive': `${ARRIVE}ms`, '--hold': LIGHT.hold, '--soft': `${plan.soft}px` } as CSSProperties) : undefined;
+  // The opening, in the bowl's own box: the lit copies and the front are open there (Crucible.module.css), over
+  // what the stream draws in the bowl.
+  const hole = plan && up ? ({ '--hole': `${plan.hung.open[2]}px ${plan.hung.open[3]}px at ${Math.round((plan.hung.open[0] - plan.bowl.left) * 100) / 100}px ${Math.round((plan.hung.open[1] - plan.bowl.top) * 100) / 100}px` } as CSSProperties) : undefined;
   return (
     <div ref={root} className={styles.crucible} data-hung="crucible" data-arrived={arrived ? '' : undefined} aria-hidden="true" style={all}>
       {plan && up && (
         <>
-          <span className={styles.bowl} data-piece="bowl" style={at(plan.bowl)}>
+          <span className={styles.bowl} data-piece="bowl" style={{ ...at(plan.bowl), ...hole }}>
             <span className={styles.stone} dangerouslySetInnerHTML={PICTURES.bowl} />
             <span className={styles.lit} data-lit="" dangerouslySetInnerHTML={PICTURES.bowlLit} />
           </span>
@@ -364,7 +380,7 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
               </span>
             </span>
           ))}
-          <span className={styles.front} data-piece="front" style={{ ...at(plan.bowl), '--from': `${plan.melt}px`, '--edge': `${plan.edge}px` } as CSSProperties}>
+          <span className={styles.front} data-piece="front" style={{ ...at(plan.bowl), ...hole, '--from': `${plan.melt}px`, '--edge': `${plan.edge}px` } as CSSProperties}>
             <span className={styles.stone} dangerouslySetInnerHTML={PICTURES.bowl} />
             <span className={styles.lit} data-lit="" dangerouslySetInnerHTML={PICTURES.bowlLit} />
           </span>
