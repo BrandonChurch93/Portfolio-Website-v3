@@ -258,9 +258,11 @@ export class StreamSim {
     this.sparkCount = this.looseCount = this.forkCount = 0;
     this.route.landings.forEach((L, i) => { this.on[i] = this.wake[i] = this.head[L.side] >= L.s ? 1 : 0; });
     this.route.cues?.forEach((c, k) => { this.since[k] = this.head[0] >= c.s ? c.over : 0; });
-    // A still keeps a crackle of arc at each leading end, always the same one.
+    // A still keeps a crackle of arc at each leading end, always the same one: but none where the stream runs
+    // unseen (mute), as none is thrown there in motion (rates()).
     for (let b = 0; b < 2; b++) {
       if (b === 1 && !this.own()) continue;
+      if (this.mute?.(b, this.head[b])) continue;
       for (let k = 0; k < 7; k++) this.headFork(b, 7 + b, k);
     }
     for (let i = 0; i < this.forkCount; i++) { this.forks[i * FORK + 4] = 0.3; this.forks[i * FORK + 5] = 1; }

@@ -17,6 +17,7 @@
 //   meeting and the lamp; a place the leading end hits there is not struck in full, or the meeting is;
 //   anything of it is drawn between a stone and its channel: its core, a shard riding it, or a spark; or it is
 //   drawn on the screen there, where the core is let go inside the stone and taken up past the screen's edge;
+//   with reduced motion the still's leading end keeps its crackle of arc where it runs unseen;
 //   one side is not the other's mirror at the stones and at the channels;
 //   its leading end has a pace of its own where it is drawn, or none where it is not; a height on the page gives
 //   two distances along it;
@@ -136,6 +137,13 @@ check('a stretch that is quiet on both sides is made by the gates\' route alone,
   both.join() === GATES && count(route, 'both?:') === 1 && route.includes('quiet?: boolean; both?: boolean }')
     && stream.includes("    if (hush.length || opts.bowl) sim.mute = (side, s) => hush.some((d) => (d.both || route!.branches[side] === whole) && s >= d.from && s < d.to) || (route!.branches[side] === whole && !!gate && s >= gate.enter && s < gate.to);\n"),
   `both: true is written in ${both.join(', ') || 'no file'}; or the stream's line has changed`);
+// With reduced motion the stream is a still that follows the scroll (rest() in sim.ts), and its leading end keeps a
+// crackle of arc. Between two gates that end runs unseen: no crackle is drawn there, as none is thrown in motion.
+const sim = read('src/stream/sim.ts'), still = sim.slice(sim.indexOf('  rest(line: number): void {'), sim.indexOf('  // How often each emitter fires'));
+check('a still draws no arc at a leading end that runs unseen: with reduced motion nothing of the stream shows between two gates either',
+  count(still, 'this.headFork(') === 1
+    && still.includes('      if (this.mute?.(b, this.head[b])) continue;\n      for (let k = 0; k < 7; k++) this.headFork(b, 7 + b, k);\n'),
+  `rest() names headFork ${count(still, 'this.headFork(')} times; or the line that holds it back where the stream is unseen has changed`);
 
 // ---- the gates' route, on pages laid out as the sheets lay them
 // A page of the gates at a width, in CSS pixels as the sheets make it at the usual size of type: the word, the bar,
