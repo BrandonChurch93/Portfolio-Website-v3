@@ -69,7 +69,22 @@ try {
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
-const { PIECES, FILES, DIR, CUTS, VERSION, CHANNEL, BLOCK, PIER, BOWL, FOOT, LIGHT, BOARD, AHEAD, ARRIVE, MARK } = C;
+const { PIECES, FILES, DIR, CUTS, VERSION, CHANNEL, BLOCK, PIER, BOWL, FOOT, LIGHT, BOARD, AHEAD, ARRIVE, MARK, OPEN, POOL } = C;
+// The stream's own steps are TypeScript too, and are written out the same way: the rules of how the bowl fills and
+// how long the stream waits in it run them (as scripts/check-strikes.mjs runs them for the strikes).
+const steps = mkdtempSync(path.join(tmpdir(), 'check-crucible-steps-'));
+let SIM, ROUTES, CONFIG;
+try {
+  const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', steps, path.join(root, 'src/stream/sim.ts')], { stdio: 'inherit' });
+  writeFileSync(path.join(steps, 'package.json'), '{ "type": "commonjs" }\n');
+  const need = createRequire(path.join(steps, 'check.cjs'));
+  SIM = need('./stream/sim.js');
+  ROUTES = need('./stream/route.js');
+  CONFIG = need('./stream/config.js');
+} finally {
+  rmSync(steps, { recursive: true, force: true });
+}
 
 let failed = 0;
 const check = (name, ok, found) => {
@@ -259,11 +274,29 @@ check('the stone lies where the hung pieces lie, over the page and under the str
     && /\n\.front \{\s*z-index: 4;/.test(rules) && count(rules, 'z-index') === 2 && /canvas\.style\.cssText = `[^`]*;z-index:3`;/.test(stream),
   'the block has a height or a level, a piece has another level, or the stream\'s canvas is not at 3');
 // The front is the bowl's own picture again, in the bowl's own box, seen from the bowl's surface down.
-check('the bowl\'s front is the bowl\'s own picture in the bowl\'s own box, seen from the row of the bowl\'s surface down and eased in there: above it the stream is seen, and from there to the foot it is behind the bronze',
-  /\n\.front \{\s*z-index: 4;\s*mask-image: linear-gradient\(to bottom, transparent calc\(var\(--from\) - var\(--edge\)\), #000 calc\(var\(--from\) \+ var\(--edge\)\)\);\s*\}/.test(rules)
-    && part.includes("<span className={styles.front} data-piece=\"front\" style={{ ...at(plan.bowl), '--from': `${plan.melt}px`, '--edge': `${plan.edge}px` } as CSSProperties}>")
+check('the bowl\'s front is the bowl\'s own picture in the bowl\'s own box, seen from the row of the bowl\'s surface down, eased in there, and nowhere in the bowl\'s opening: above it the stream is seen, in the opening what stands in the bowl, and from there to the foot the stream is behind the bronze',
+  /\n\.front \{\s*z-index: 4;\s*mask-image: linear-gradient\(to bottom, transparent calc\(var\(--from\) - var\(--edge\)\), #000 calc\(var\(--from\) \+ var\(--edge\)\)\), radial-gradient\(ellipse var\(--hole\), transparent calc\(100% - 1\.5px\), #000 100%\);\s*mask-composite: intersect;\s*\}/.test(rules)
+    && part.includes("<span className={styles.front} data-piece=\"front\" style={{ ...at(plan.bowl), ...hole, '--from': `${plan.melt}px`, '--edge': `${plan.edge}px` } as CSSProperties}>")
     && part.includes('melt: two(rim + (BOWL.melt - BOWL.rim) * size - bowl.top), edge: two(BOWL.edge * size),') && count(part, 'dangerouslySetInnerHTML={PICTURES.bowl}') === 2 && count(part, 'dangerouslySetInnerHTML={PICTURES.bowlLit}') === 2,
   'the front is cut another way, or is another picture than the bowl\'s');
+// What stands in the bowl is drawn by the stream, live, in the bowl's opening. So the bowl's lit copy, which has it
+// painted, is open there, as the front is: the opening is one ellipse of the plan, written once on both.
+check(`what stands in the bowl is the stream's own drawing and no picture: the bowl's lit copy and its front are open over the bowl's opening, one ellipse of the plan (${OPEN.rx} by ${OPEN.ry} dots about ${OPEN.x}, ${OPEN.y}), which lies in the bowl's piece under its rim`,
+  /\n\.bowl > \.lit \{\s*mask-image: radial-gradient\(ellipse var\(--hole\), transparent calc\(100% - 1\.5px\), #000 100%\);\s*\}/.test(rules) && count(rules, 'var(--hole)') === 2 && count(rules, 'mask-composite') === 1
+    && part.includes("const hole = plan && up ? ({ '--hole': `${plan.hung.open[2]}px ${plan.hung.open[3]}px at ${Math.round((plan.hung.open[0] - plan.bowl.left) * 100) / 100}px ${Math.round((plan.hung.open[1] - plan.bowl.top) * 100) / 100}px` } as CSSProperties) : undefined;")
+    && part.includes('<span className={styles.bowl} data-piece="bowl" style={{ ...at(plan.bowl), ...hole }}>') && count(part, '...hole') === 2
+    && within(PIECES.bowl, OPEN.x - OPEN.rx, OPEN.y - OPEN.ry) && within(PIECES.bowl, OPEN.x + OPEN.rx, OPEN.y + OPEN.ry) && OPEN.y - OPEN.ry >= BOWL.rim && Math.abs(OPEN.x - BOWL.axis) < 1,
+  'the opening is cut another way, or lies outside the bowl');
+// The stream falls down one line of the page, and the bowl is hung on it by the middle of its foot's end: so the
+// stream comes out of the bowl where the bowl's foot is. What stands in the bowl is under the opening's middle,
+// higher when the bowl is full than when it is empty, and the place the leading end waits at is under both and
+// over the foot, behind the bronze.
+check(`the bowl is hung by the middle of its foot's end (column ${BOWL.spout}) on the line the stream falls down, and what stands in it lies in order: full ${POOL.top} dots under the opening's middle, empty ${POOL.deep}, the leading end's waiting place at row ${POOL.hide}, the foot at ${BOWL.foot}`,
+  part.includes('const bowl: Box = { left: snap(mid - (BOWL.spout - V.x) * size), top: snap(rim - (BOWL.rim - V.y) * size), wide: snap(V.w * size), tall: snap(V.h * size) };')
+    && part.includes('const hung: Bowl = { x: two(mid), open: [two(bowl.left + (OPEN.x - V.x) * sx), row(OPEN.y), two(OPEN.rx * sx), two(OPEN.ry * sy)], top: two(POOL.top * sy), deep: two(POOL.deep * sy), shrink: POOL.shrink, hide: row(POOL.hide), foot: row(BOWL.foot) };')
+    && within(PIECES.bowl, BOWL.spout, BOWL.foot) && Math.abs(BOWL.spout - BOWL.axis) < 2 && BOWL.lean === undefined
+    && POOL.top > 0 && POOL.top < POOL.deep && OPEN.y + POOL.deep < POOL.hide && POOL.hide < BOWL.foot && POOL.shrink > 0 && POOL.shrink < 1 && BOWL.melt > OPEN.y && BOWL.melt < OPEN.y + OPEN.ry,
+  'the bowl is hung another way, or what stands in it is out of order');
 // Every piece goes with the page. Nothing is moved as the page scrolls: the one scroll the component hears is the
 // visitor's first, by which it may be built.
 // scrollY is read in two places and no more: at the visitor's first scroll, and where the place is measured, for
@@ -311,7 +344,7 @@ check(`nothing of it is shown before every picture of it is read into memory, an
 // did while it does not. So the mark is on only while the stone stands whole under the rail's line: it is written
 // after the stone has come in, and taken off in the very step in which the stone is taken down.
 check(`the stream is told by one mark on the page (${MARK}): it is written only once the stone has come in, ${ARRIVE} ms and a frame after every picture is read, or at once with reduced motion, and is taken off in the step in which the stone is taken down, before the browser draws again`,
-  MARK === 'data-crucible' && count(part, 'MARK') === 3 && count(part, 'useLayoutEffect(') === 1 && /useLayoutEffect\(\(\) => \{\s*const host = page\(\);\s*if \(!host \|\| !up \|\| !arrived\) return;/.test(part)
+  MARK === 'data-crucible' && count(part, 'MARK') === 3 && count(part, 'useLayoutEffect(') === 2 && /useLayoutEffect\(\(\) => \{\s*const host = page\(\);\s*if \(!host \|\| !up \|\| !arrived\) return;/.test(part)
     && part.includes("const mark = () => host.setAttribute(MARK, '');") && part.includes('const timer = calm ? 0 : window.setTimeout(() => { frame = requestAnimationFrame(mark); }, ARRIVE);') && part.includes('if (calm) mark();')
     && part.includes('return () => { clearTimeout(timer); cancelAnimationFrame(frame); host.removeAttribute(MARK); };') && part.includes('}, [page, up, arrived, calm]);'),
   'the mark is written before the stone is whole, or is not taken off with the stone');
@@ -322,9 +355,19 @@ check('the stream reads the mark once, where it places its rails, and with no ma
 const KNOWS = /config\/crucible|\/Crucible['.]|data-crucible|media\/crucible/;
 const knows = under('src/stream').filter((name) => name !== STREAM && KNOWS.test(read(name)));
 check('nothing else of the stream\'s names it', !knows.length, knows.join(', '));
-const HOME = [PLAN, PART, SHEET, STREAM, 'src/components/lab/WholeLab.tsx', 'src/styles/every-page.ts', 'src/components/Hung.module.css'];
+const HUB = 'src/whole/hub.ts';
+const HOME = [PLAN, PART, SHEET, STREAM, HUB, 'src/components/lab/WholeLab.tsx', 'src/styles/every-page.ts', 'src/components/Hung.module.css'];
 const others = under('src').filter((name) => !HOME.includes(name) && KNOWS.test(read(name)));
-check('nothing else of the site names it: its plan, its pictures and its mark are named by the Crucible, the page it is laid in, the list of every page\'s sheets, the stream\'s one line and the one rule that hides the four hung pieces it stands in for (scripts/check-hung.mjs holds that rule)', !others.length, others.join(', '));
+check('nothing else of the site names it: its plan, its pictures and its mark are named by the Crucible, the page it is laid in, the page\'s hub, the list of every page\'s sheets, the stream\'s one line and the one rule that hides the four hung pieces it stands in for (scripts/check-hung.mjs holds that rule)', !others.length, others.join(', '));
+// The stream is told of the bowl by the page's hub, which the Crucible tells where the bowl hangs. The hub hands
+// the bowl on only while the page carries the mark, so the stream pours into nothing that is not whole; and the
+// stream asks each frame, and plans no route again for it.
+const hub = read(HUB).replace(/^\s*\/\/.*$/gm, '');
+check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark, and the stream asks once a frame and plans nothing again for it',
+  part.includes('hub.hang(plan.hung);') && part.includes('return () => hub.hang(null);') && part.includes('}, [hub, up, arrived, plan]);') && count(part, 'hub.hang(') === 2 && /useLayoutEffect\(\(\) => \{\s*if \(!up \|\| !arrived \|\| !plan\) return;\s*hub\.hang\(plan\.hung\);/.test(part)
+    && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('bowl: () => (hung && host.hasAttribute(MARK) ? hung : null),') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
+    && stream.includes('const hangs = opts.bowl ? opts.bowl() : null;') && stream.includes('if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }') && count(stream, 'opts.bowl') === 6 && count(stream, 'gateOf(') === 2,
+  'the bowl is handed to the stream another way, or without the mark');
 
 // ---- the light
 // At rest nothing of it glows: a lit copy is clear, and a channel's is in a box that is not seen. They are seen by
@@ -336,15 +379,116 @@ check('at rest nothing of it glows: a lit copy is clear and a channel\'s lit run
   'a lit copy is seen at rest, or by something else than the two marks');
 // The light goes with the stream's leading end, which the page is told of (src/whole/hub.ts): once a frame on the
 // site's own clock, after the stream's own listener, and only while a piece is in the window.
-check(`its light goes with the stream's leading end and with nothing else: asked of the page's own word of the stream once a frame, on the site's clock and after the stream's listener, only while a piece is in the window; a channel's run is uncovered by two transforms and the bowl's light comes up in ${LIGHT.steps} even steps between its surface and its foot`,
-  part.includes('const told = hub.told();') && part.includes('const head = stale ? 0 : calm ? byScroll() : told.head();') && count(part, 'told.nearest(') === 4 && count(part, 'told.') === 5 && count(part, 'clock.onFrame(look, true)') === 1
+check(`its light goes with the stream's leading end and with nothing else: asked of the page's own word of the stream once a frame, on the site's clock and after the stream's listener, only while a piece is in the window; a channel's run is uncovered by two transforms and the bowl's light comes up in ${LIGHT.steps} even steps as the bowl fills, by the stream's own word of how full it is`,
+  part.includes('const told = hub.told();') && part.includes('const head = stale ? 0 : calm ? byScroll() : told.head();') && count(part, 'told.nearest(') === 4 && count(part, 'told.level()') === 1 && count(part, 'told.') === 6 && count(part, 'clock.onFrame(look, true)') === 1
     && count(part, 'requestAnimationFrame(') === 1 && part.includes("for (const piece of el.querySelectorAll('[data-piece]')) seen.observe(piece);") && part.includes('else if (!inside.size && off) { off(); off = null; keep(false); }')
     && part.includes('const to = stale ? 0 : Math.max(0, Math.min(whole, Math.round(plan.lands + (head - land) * plan.along + plan.ahead)));')
-    && part.includes('const full = stale ? 0 : Math.round(LIGHT.steps * Math.min(1, Math.max(0, (head - melt) / (foot - melt))));')
+    && part.includes('const full = stale ? 0 : Math.round(LIGHT.steps * told.level());')
     && part.includes('b.style.transform = part ? `translateX(${to - whole}px)` : \'\';') && part.includes('copies[i].style.transform = part ? `translateX(${whole - to}px)` : \'\';')
     && /\n\.wipe\[data-open\] \{\s*visibility: visible;\s*mask-image: linear-gradient\(to right, #000 calc\(100% - var\(--soft\)\), transparent\);\s*will-change: transform;\s*\}/.test(rules)
     && count(rules, 'will-change') === 2 && LIGHT.steps === 100 && LIGHT.rest > 0 && LIGHT.ahead >= 0 && LIGHT.soft > 0,
   'the light is asked for another way, by another clock, or while nothing of it is in the window');
+
+// ---- the fill and the wait
+// The stream pours into the bowl, the bowl fills as the page is scrolled, and the stream's leading end waits out of
+// sight behind the bronze until the bowl is full and the page has been scrolled a little more: only then does it
+// leave by the bowl's foot. These rules run the stream's own steps (src/stream/sim.ts) down Work's route as a
+// window 1728 px wide has it, with a bowl hung under the meeting as the Crucible hangs it.
+{
+  const S = CONFIG.STREAM, STEP = CONFIG.STREAM_STEP, P = S.work.pool, unit = CONFIG.unitFor(1728, 16), TALL = 1117;
+  const WORK = {
+    title: { l: 760, t: 3001, r: 968, b: 3080 }, bar: { l: 430, t: 3197.4, r: 1298, b: 3260 },
+    cards: [{ l: 340.8, t: 3373.5, r: 842.2, b: 3925.3 }, { l: 885.8, t: 3373.5, r: 1387.2, b: 3925.3 }, { l: 340.8, t: 3961.7, r: 842.2, b: 4513.5 }, { l: 885.8, t: 3961.7, r: 1387.2, b: 4513.5 }],
+    posts: [{ x: 202.3, y: 3890, r: 22 }, { x: 1525.7, y: 3890, r: 22 }], rail: { l: 560, t: 4600, r: 1168, b: 4680 }, button: { l: 790, t: 4690, r: 938, b: 4740 }, width: 1728, bottom: 5200, unit,
+  };
+  const BUDGET = { ...CONFIG.STREAM_BUDGET.high, loose: 4000, sparks: 20000 };
+  const swayed = ROUTES.routeThroughWork(WORK), route = ROUTES.routeThroughWork({ ...WORK, plumb: true });
+  const first = route.branches[0], was = swayed.branches[0], meet = route.landings.find((L) => L.kind === 'meet'), mid = (WORK.button.l + WORK.button.r) / 2;
+  // The two sides come in to the meeting from the left and the right, and are one from there: that is where the
+  // fall under them begins.
+  const from = Number.isFinite(route.join[0]) ? Math.ceil(route.join[0] / first.step) + 1 : first.n;
+  let off = 0, sway = 0, above = 0;
+  for (let i = from; i < first.n; i++) off = Math.max(off, Math.abs(first.x[i] - mid));
+  for (let i = from; i < was.n; i++) sway = Math.max(sway, Math.abs(was.x[i] - mid));
+  for (let i = 0; i < Math.min(from - 2, was.n); i++) above = Math.max(above, Math.abs(first.x[i] - was.x[i]), Math.abs(first.y[i] - was.y[i]));
+  check(`under a bowl the stream falls plumb from where its two sides have met: no step of it is more than 0.01 px off the middle line (the most: ${off.toFixed(4)} px), where with no bowl it sways (by ${sway.toFixed(1)} px), and above the meeting its route is the one it had`,
+    !!meet && first.n - from > 20 && off < 0.01 && sway > 1 && above === 0 && read('src/stream/route.ts').includes('P.plumb ? 0 : Infinity') && stream.includes('plumb: !!opts.bowl })'),
+    `${off.toFixed(4)} px off the line under a bowl, ${sway.toFixed(2)} px of sway without, ${above} px of change above the meeting`);
+
+  // The bowl, hung as the Crucible hangs it: its opening a little under the meeting, the stream's line through it.
+  const top = meet ? meet.y + 40 : 0, sy = 0.6;
+  const B = { x: mid, open: [mid, top + (OPEN.y - BOWL.rim) * sy, OPEN.rx * sy, OPEN.ry * sy], top: POOL.top * sy, deep: POOL.deep * sy, shrink: POOL.shrink, hide: top + (POOL.hide - BOWL.rim) * sy, foot: top + (BOWL.foot - BOWL.rim) * sy };
+  const G = SIM.gateOf(route, B, unit, TALL), aside = SIM.gateOf(route, { ...B, x: mid + (P.near + 4) * unit }, unit, TALL);
+  const wait = Math.min(P.wait * unit, P.most * TALL);
+  check(`the stream is told where the bowl is along its own route: where it meets what stands in a full bowl, where its leading end waits and where the foot is, in that order; the bowl fills between two lines of the page and is let go ${P.wait} units of scroll after the second, and never more than ${P.most} of the window's height; and a bowl that does not hang on the stream's line is none`,
+    !!G && G.enter > (meet?.s ?? 0) && G.enter < G.at && G.at < G.to && G.to < first.len && G.from < G.full && Math.abs(G.line - G.full - wait) < 1e-6 && wait > 0 && Math.abs(G.pace - (G.to - G.at) / P.pace) < 1e-6 && G.rise === P.rise && G.on === P.on && aside === null,
+    G ? `enter ${G.enter.toFixed(1)}, waits ${G.at.toFixed(1)}, foot ${G.to.toFixed(1)}, lines ${G.from.toFixed(1)}, ${G.full.toFixed(1)}, ${G.line.toFixed(1)}` : 'no bowl was found on the route');
+
+  if (G) {
+    // Scrolled down at a walking pace: the bowl is seen to fill, the end waits, and then it goes.
+    const walk = (sim, line, to, pace, seen) => { const dir = to > line ? 1 : -1; while ((to - line) * dir > 0) { line += dir * pace * STEP; sim.step(line, dir * pace); seen(line); } return line; };
+    const sim = new SIM.StreamSim(route, BUDGET, S.seed, S.sizes.facets);
+    sim.hang(G);
+    let line = G.from - 300;
+    sim.settle(line, 10);
+    const empty = sim.level === 0 && sim.feed === 0 && !sim.tapped;
+    let early = 0, fell = 0, wet = 0, last = 0, goneAt = -1, fullAt = -1, stepsOut = -1, since = 0, most = 0;
+    line = walk(sim, line, first.y[first.n - 1] + 500, 300, (l) => {
+      if (sim.level < last - 1e-9) fell++;
+      last = sim.level;
+      if (sim.level > 0 && sim.head[0] < G.enter - 1e-6) wet++;
+      if (fullAt < 0 && sim.level >= 1) fullAt = l;
+      if (!sim.tapped) { most = Math.max(most, sim.head[0]); if (sim.head[0] > G.at + 1e-6) early++; }
+      else if (goneAt < 0) { goneAt = l; if (sim.level < 1 || l < G.line) early++; }
+      if (goneAt >= 0 && stepsOut < 0) { since++; if (sim.head[0] >= G.to) stepsOut = since; }
+    });
+    const end = ROUTES.reachFor(first, line);
+    check(`scrolled down, the bowl is empty until the stream reaches it, fills with the scroll and never goes down, and the stream's leading end waits behind the bronze until the bowl is full and the page is ${P.wait} units further on: it is let go at that line and not before, and then makes up the hidden run to the foot in under ${(P.pace + 0.5).toFixed(1)} s`,
+      empty && !early && !fell && !wet && fullAt >= G.from && fullAt <= G.line && goneAt >= G.line && goneAt <= G.line + 300 * STEP * 2 && Math.abs(most - G.at) < 0.5 && stepsOut > 0 && stepsOut * STEP < P.pace + 0.5 && Math.abs(sim.head[0] - end) < 2 && sim.level === 1,
+      `left early in ${early} steps, went down in ${fell}, full at line ${fullAt.toFixed(1)}, let go at ${goneAt.toFixed(1)} (asked: ${G.line.toFixed(1)}), waited at ${most.toFixed(1)} (asked: ${G.at.toFixed(1)}), ${stepsOut} steps to the foot, ended ${Math.abs(sim.head[0] - end).toFixed(2)} px from where the scroll puts it`);
+
+    // Drawn back above the bowl and brought down again: it is empty again, fills again and the end waits again.
+    let high = 0;
+    line = walk(sim, line, G.from - 300, 600, () => { high = Math.max(high, sim.level); });
+    for (let k = 0; k < 2 / STEP; k++) sim.step(line, 0);
+    const back = sim.level === 0 && sim.feed === 0 && !sim.tapped && sim.head[0] < G.enter;
+    let again = 0, mid2 = -1;
+    line = walk(sim, line, G.full + wait / 2, 300, () => { if (sim.head[0] > G.at + 1e-6) again++; });
+    for (let k = 0; k < 2 / STEP; k++) { sim.step(line, 0); if (sim.head[0] > G.at + 1e-6) again++; }
+    mid2 = sim.head[0];
+    check('drawn back above the bowl the stream leaves it empty, and brought down again it fills again and waits again: stopped between the line the bowl is full at and the line it is let go at, the bowl stands full and the leading end stays where it waits, however long the page is left there',
+      back && !again && Math.abs(mid2 - G.at) < 0.5 && sim.level === 1 && !sim.tapped,
+      `empty when drawn back: ${back}; left early in ${again} steps; stands at ${mid2.toFixed(1)} (asked: ${G.at.toFixed(1)}), level ${sim.level}`);
+
+    // A page opened part way down, and the still the stream is with reduced motion, are as the scroll leaves them.
+    const lines = [G.from - 50, G.from + (G.full - G.from) * 0.4, G.full + wait / 2, G.line + 30];
+    const stood = (how) => lines.map((l) => { const a = new SIM.StreamSim(route, BUDGET, S.seed, S.sizes.facets); a.hang(G); if (how === 'settle') a.settle(l, 10); else a.rest(l); return { level: a.level, head: a.head[0], tapped: a.tapped }; });
+    const right = (got) => got[0].level === 0 && Math.abs(got[0].head - ROUTES.reachFor(first, lines[0])) < 1e-6
+      && Math.abs(got[1].level - 0.4) < 1e-6 && got[1].head <= G.at + 1e-6 && !got[1].tapped
+      && got[2].level === 1 && Math.abs(got[2].head - G.at) < 1e-6 && !got[2].tapped
+      && got[3].level === 1 && got[3].tapped && Math.abs(got[3].head - ROUTES.reachFor(first, lines[3])) < 1e-6;
+    const opened = stood('settle'), still = stood('rest');
+    check('a page opened part way down, and the still the stream is with reduced motion, show the bowl as the scroll leaves it, at once: empty above it, as full as the page is scrolled while it fills, full with the leading end waiting until the line it is let go at, and past that line the stream is where the scroll puts it',
+      right(opened) && right(still),
+      `opened: ${JSON.stringify(opened)}; still: ${JSON.stringify(still)}`);
+
+    // With no bowl the stream's leading end goes exactly as it did: to the bit, in every step.
+    const plain = new SIM.StreamSim(swayed, BUDGET, S.seed, S.sizes.facets), hungOnce = new SIM.StreamSim(swayed, BUDGET, S.seed, S.sizes.facets);
+    hungOnce.hang(SIM.gateOf(swayed, B, unit, TALL) ?? G);
+    hungOnce.hang(null);
+    let differs = 0, l0 = G.from - 400;
+    plain.settle(l0, 10); hungOnce.settle(l0, 10);
+    for (let k = 0; k < 6 / STEP; k++) {
+      l0 += 250 * STEP;
+      plain.step(l0, 250); hungOnce.step(l0, 250);
+      if (plain.head[0] !== hungOnce.head[0] || plain.head[1] !== hungOnce.head[1] || hungOnce.level !== 0 || hungOnce.feed !== 0) differs++;
+    }
+    const sim0 = read('src/stream/sim.ts');
+    check('with no bowl on its way the stream runs as it always did: its leading ends are where they were in every step, to the bit, and the one place they are asked to be is the scroll\'s own unless a bowl hangs',
+      !differs && sim0.includes('const want = reachFor(this.route.branches[b], line), G = this.gate;\n    if (!G) return want;') && count(sim0, 'reachFor(') === 1 && count(sim0, 'this.reach(') === 3,
+      `${differs} steps differ, reachFor is named ${count(sim0, 'reachFor(')} times and reach() used ${count(sim0, 'this.reach(')} times`);
+  }
+}
 
 // ---- reduced motion
 check('with reduced motion nothing of it is eased or moves by itself: it comes in at once, the stream is told at once, and its light goes by where the scroll puts the stream\'s leading end, as the stream\'s own still does, written at once',

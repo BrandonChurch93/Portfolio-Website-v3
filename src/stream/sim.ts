@@ -34,6 +34,35 @@ const emitter = (landing: number, what: number) => (landing < 2 ? [3, 5, 9][what
 // scrolled. on: the seconds over which the stream falling in is taken up and let go.
 export interface Gate { enter: number; at: number; to: number; from: number; full: number; line: number; pace: number; rise: number; on: number }
 
+// A bowl on the stream's way, in pixels of the page as the stream's host has them. x: the column the stream falls
+// down. open: the bowl's opening as it is seen, its middle, half its width and half its height. top, deep: how far
+// under the opening's middle what stands in the bowl is when the bowl is full, and when it is empty. shrink: how
+// much narrower it is when empty. hide: the row behind the bowl's wall the leading end waits at while the bowl
+// fills. foot: the row the stream leaves the bowl's foot at.
+export interface Bowl { x: number; open: [number, number, number, number]; top: number; deep: number; shrink: number; hide: number; foot: number }
+
+// The bowl on the stream's way as the simulation is told of it: where along the first side the stream meets what
+// stands in a full bowl, where its leading end waits behind the bowl's wall, and where it leaves the bowl's foot;
+// the lines of the page the bowl begins to fill at, is full at, and is let go at, a little more of the scroll
+// after it is full; and how fast the end makes up the hidden run once it is let go. Nothing, where the stream does
+// not fall down the bowl's column. unit: the stream's unit, px. tall: the window's height, px.
+export function gateOf(route: Route, B: Bowl, unit: number, tall: number): Gate | null {
+  const br = route.branches[0], P = S.work.pool;
+  const first = Number.isFinite(route.join[0]) ? Math.max(1, Math.floor(route.join[0] / br.step)) : 1;
+  const sAt = (row: number): number => {
+    for (let i = first; i < br.n; i++) {
+      if (br.y[i] >= row && br.y[i - 1] < row && Math.abs(br.x[i] - B.x) <= P.near * unit) return (i - 1 + (row - br.y[i - 1]) / (br.y[i] - br.y[i - 1])) * br.step;
+    }
+    return -1;
+  };
+  const lineOf = (s: number): number => { const f = Math.max(0, Math.min(br.n - 1.001, s / br.step)), i = Math.floor(f); return br.floor[i] + (br.floor[i + 1] - br.floor[i]) * (f - i); };
+  const enter = sAt(B.open[1] + B.top), wait = sAt(B.hide), to = sAt(B.foot);
+  if (!(enter >= 0 && wait > enter && to > wait)) return null;
+  const from = lineOf(enter), full = lineOf(to);
+  if (!(full > from)) return null;
+  return { enter, at: wait, to, from, full, line: full + Math.min(P.wait * unit, P.most * tall), pace: (to - wait) / P.pace, rise: P.rise, on: P.on };
+}
+
 export class StreamSim {
   time = 0;
   readonly head = [0, 0];

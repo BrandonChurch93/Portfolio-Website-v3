@@ -14,7 +14,7 @@ import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork,
 import { join } from './join';
 import { CORE_HALF, NECK, SWELLS } from './shaders';
 import { buildShards, facetKind, FIRST_KINDS, type Look } from './shards';
-import { FORK_FLOATS, LOOSE_FLOATS, SPARK_FLOATS, StreamSim, type Gate } from './sim';
+import { FORK_FLOATS, gateOf, LOOSE_FLOATS, SPARK_FLOATS, StreamSim, type Bowl, type Gate } from './sim';
 import type { State, Swap } from './surge';
 
 // Puts the stream on a page. It reads where things are on the page, plans the route round them, and each frame
@@ -106,12 +106,7 @@ interface Options {
   look?: Look;
 }
 
-// A bowl on the stream's way, in pixels of the page as the stream's host has them. x: the column the stream falls
-// down. open: the bowl's opening as it is seen, its middle, half its width and half its height. top, deep: how far
-// under the opening's middle what stands in the bowl is when the bowl is full, and when it is empty. shrink: how
-// much narrower it is when empty. hide: the row behind the bowl's wall the leading end waits at while the bowl
-// fills. foot: the row the stream leaves the bowl's foot at.
-export interface Bowl { x: number; open: [number, number, number, number]; top: number; deep: number; shrink: number; hide: number; foot: number }
+export type { Bowl } from './sim';
 
 const S = STREAM;
 // A fall of the stream's light that stands apart from its route: how many steps its ribbon is laid in, how far it
@@ -580,29 +575,6 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     if (!still) sim?.settle(lastLine, clock.now());
   };
 
-  // The bowl on the stream's way as the simulation is told of it: where along the first side the stream meets what
-  // stands in a full bowl, where its leading end waits behind the bowl's wall, and where it leaves the bowl's foot;
-  // the lines of the page the bowl begins to fill at, is full at, and is let go at, a little more of the scroll
-  // after it is full; and how fast the end makes up the hidden run once it is let go. Nothing, where the stream does
-  // not fall down the bowl's column.
-  const gateOf = (B: Bowl): Gate | null => {
-    if (!route) return null;
-    const br = route.branches[0], P = S.work.pool;
-    const first = Number.isFinite(route.join[0]) ? Math.max(1, Math.floor(route.join[0] / br.step)) : 1;
-    const sAt = (row: number): number => {
-      for (let i = first; i < br.n; i++) {
-        if (br.y[i] >= row && br.y[i - 1] < row && Math.abs(br.x[i] - B.x) <= P.near * unit) return (i - 1 + (row - br.y[i - 1]) / (br.y[i] - br.y[i - 1])) * br.step;
-      }
-      return -1;
-    };
-    const lineOf = (at: number): number => { const f = Math.max(0, Math.min(br.n - 1.001, at / br.step)), i = Math.floor(f); return br.floor[i] + (br.floor[i + 1] - br.floor[i]) * (f - i); };
-    const enter = sAt(B.open[1] + B.top), at = sAt(B.hide), to = sAt(B.foot);
-    if (!(enter >= 0 && at > enter && to > at)) return null;
-    const from = lineOf(enter), full = lineOf(to);
-    if (!(full > from)) return null;
-    return { enter, at, to, from, full, line: full + Math.min(P.wait * unit, P.most * clock.view.h), pace: (to - at) / P.pace, rise: P.rise, on: P.on };
-  };
-
   // The shards for the look in use: those that ride, and the simulation that throws the loose ones.
   const populate = () => {
     if (!route) return;
@@ -611,7 +583,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     sim = new StreamSim(route, budget, S.seed, S.sizes[look]);
     const hush = route.dark?.filter((d) => d.quiet) ?? [], whole = route.branches[0];
     bowl = opts.bowl?.() ?? null;
-    gate = bowl ? gateOf(bowl) : null;
+    gate = bowl ? gateOf(route, bowl, unit, clock.view.h) : null;
     if (gate) sim.hang(gate);
     // Nothing is thrown along a stretch the stream runs unseen, nor inside the bowl.
     if (hush.length || opts.bowl) sim.mute = (side, s) => route!.branches[side] === whole && (hush.some((d) => s >= d.from && s < d.to) || (!!gate && s >= gate.enter && s < gate.to));
@@ -1288,7 +1260,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     stepped = dt;
     // The page hangs the bowl, moves it or takes it away while the stream runs.
     const hangs = opts.bowl ? opts.bowl() : null;
-    if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(hangs) : null; sim.hang(gate); }
+    if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }
     const began = performance.now();
     const top = clock.view.y - hostTop;
     // What a change of category is doing this frame: which cards show and where each surge is.
