@@ -80,7 +80,7 @@ export const ARRIVE = 300;
 // (src/components/passing.ts).
 export const REACH = 0.3;
 
-// The seat each Sun stone has at Work's head: the quarry's own pier, front on (public/media/walls/pier-front-*),
+// The seat each Sun stone has at Work's head: the quarry's own pier, front on (the pier-front pictures of src/config/walls.ts),
 // at the stone's size. hold is how much of its lit copy shows once the stream has lit the stone.
 export const SEAT = { hold: 0.75, ms: 320 } as const;
 

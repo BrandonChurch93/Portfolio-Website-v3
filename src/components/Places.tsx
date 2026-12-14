@@ -120,7 +120,7 @@ export function Places({ page, hub }: { page: () => HTMLElement | null; hub: Who
 
       const work = document.getElementById(WORK), grid = work?.querySelector('[data-shades]'), foot = work?.lastElementChild, rail = foot?.firstElementChild;
       const stones = work ? [...work.querySelectorAll('[data-gate]')].filter(there) : [];
-      const skills = host.querySelector('[data-still="desk"]')?.closest('section'), rows = skills ? [...skills.querySelectorAll('[data-part="row"]')].filter(there) : [];
+      const desk = host.querySelector('[data-still="desk"]'), skills = desk?.closest('section'), rows = skills ? [...skills.querySelectorAll('[data-part="row"]')].filter(there) : [];
       const contact = document.getElementById(CONTACT), pad = contact?.querySelector('[data-part="pad"]');
       if (work && there(grid) && stones.length === 2) {
         const w = at(work), g = at(grid), [a, b] = stones.map(at), mid = (a.t + a.b + b.t + b.b) / 4;
@@ -131,7 +131,9 @@ export function Places({ page, hub }: { page: () => HTMLElement | null; hub: Who
           const k = (PICTURE.unit * (s.r - s.l)) / STONE, x = (s.l + s.r) / 2, y = (s.t + s.b) / 2, turned = i === 1;
           seats.push({ left: two(x - (turned ? PIER.wide - PIER.seat[0] : PIER.seat[0]) * k), top: two(y - PIER.seat[1] * k), wide: two(PIER.wide * k), tall: two(PIER.tall * k), turned, at: [two(x), two(y)], round: two((s.r - s.l) / 2) });
         }
-        if (there(rail) && skills) plate('wall', at(rail).t, g.b + FADE / 2, at(skills).t + FADE / 2, [true, true]);
+        // The far wall ends where the desk's picture begins: that picture is not seen through, and a wall still
+        // showing at its top edge would be cut off there on a level line.
+        if (there(rail) && skills) plate('wall', at(rail).t, g.b + FADE / 2, there(desk) ? Math.min(at(desk).t, at(skills).t + FADE / 2) : at(skills).t, [true, true]);
       }
       if (rows.length) tile('edges', at(rows[0]).t - FADE / 2, at(rows[rows.length - 1]).b + FADE / 2);
       if (contact && there(pad)) {
