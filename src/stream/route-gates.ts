@@ -29,9 +29,10 @@ export interface GatePlan {
 // the stone the core is still drawn, and over what length it is let go there and taken up again at the channel.
 // under and out: how far under the stone's middle the unseen line turns down, and how far before a channel's high
 // end it comes back up to the channel's line. sink: the shards are let go over this last stretch before the lamp.
-// fall: how the pour turns from its straight fall into its throw. pace: the least pace the leading end may have
+// met: how far under the meeting each side's own line ends, less than the bowl's rim hangs under it. fall: how the
+// pour turns from its straight fall into its throw. pace: the least pace the leading end may have
 // where it is not drawn, so that it is never left behind there.
-const GATE = { past: 6, into: 7, ease: [6, 10] as [number, number], under: 20, out: 40, sink: 12, fall: [36, 80] as [number, number], pace: 6000 };
+const GATE = { past: 6, into: 7, ease: [6, 10] as [number, number], under: 20, out: 40, met: 9, sink: 12, fall: [36, 80] as [number, number], pace: 6000 };
 
 const ease = (a: number, b: number, v: number) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a || 1))); return k * k * (3 - 2 * k); };
 const first = (b: Branch, test: (x: number, y: number) => boolean, from = 0) => { for (let i = Math.round(from / b.step); i < b.n; i++) if (test(b.x[i], b.y[i])) return i * b.step; return b.len; };
@@ -75,9 +76,10 @@ export function routeThroughGates(P: WorkPlan, G: GatePlan): Route {
   const out = on(-GATE.out * u), land = on(W.rail.in * u), low = on(f.len + W.rail.over * u);
   const my = low[1] + Math.abs(mid - low[0]) * W.meet.slope;
   const turn = Math.min(post.y + GATE.under * u, out[1] - 2 * tight);
-  const rest = trace([[hit.x, hit.y, 0, 0], [post.x, post.y, tight, tight], [out[0], turn, tight, tight], [out[0], out[1], tight, tight], [land[0], land[1], tight, tight], [low[0], low[1], tight, tight], [mid, my, tight, tight], [mid, my + 40 * u, 0, 0]]);
-  // Each side's own line ends just under the meeting: from there the two are one stream, which falls plumb through
-  // the bowl hung there (the pour, below) and waits in it as it does on a wide screen (gateOf in sim.ts).
+  const rest = trace([[hit.x, hit.y, 0, 0], [post.x, post.y, tight, tight], [out[0], turn, tight, tight], [out[0], out[1], tight, tight], [land[0], land[1], tight, tight], [low[0], low[1], tight, tight], [mid, my, tight, tight], [mid, my + GATE.met * u + step, 0, 0]]);
+  // Each side's own line ends just under the meeting, above the rim of the bowl hung there: from there the two are
+  // one stream, which falls plumb through the bowl (the pour, below) and waits in it as it does on a wide screen
+  // (gateOf in sim.ts looks for the bowl from where the two have met).
   rest.length -= 2;
   const drawn = [...line, ...rest.slice(2)];
   // It sways on its way down to the word, and from the word on it lies where it is planned to.
@@ -100,8 +102,11 @@ export function routeThroughGates(P: WorkPlan, G: GatePlan): Route {
   // shade, as Skills' own route throws it there on a wide screen.
   const fell = right[right.length - 1], lampAt: [number, number] = [G.lamp.x, G.lamp.y];
   const over: Corner = [G.lamp.x + K.lamp.from[0] * k, G.lamp.y - K.lamp.from[1] * k, K.lamp.bow[0] * k, K.lamp.bow[1] * k];
-  const bend = Math.max(fell + 2 * step, Math.min(G.ground, over[1] - 2 * step));
-  const tail = wander(trace([[mid, fell, 0, 0], [mid, bend, GATE.fall[0] * u, GATE.fall[1] * u], over, [lampAt[0], lampAt[1], 0, 0]]), S, u, 0, 0, narrow, [], 0);
+  // It falls straight as far as Skills' ground, which the bowl hangs clear of, and turns into its throw under that
+  // where the lamp stands far enough down for it.
+  const bend = Math.max(fell + 2 * step, Math.min(G.ground + GATE.fall[0] * u, over[1] - 2 * step));
+  const eased = Math.max(tight, Math.min(GATE.fall[0] * u, bend - G.ground));
+  const tail = wander(trace([[mid, fell, 0, 0], [mid, bend, eased, GATE.fall[1] * u], over, [lampAt[0], lampAt[1], 0, 0]]), S, u, 0, 0, narrow, [], 0);
   const join: [number, number] = [Infinity, Infinity];
   const lines = [left, right].map((side, b) => { join[b] = (side.length / 2 - 1) * step; return [...side, ...tail.slice(2)]; });
   const branches = lines.map((side) => measure(side, S, u, 0, true)) as [Branch, Branch];

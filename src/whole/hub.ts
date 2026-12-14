@@ -232,6 +232,8 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     const host = page();
     if (real && !wide() && !planned && plans.contact && !gone) stop();
     if (real || gone || !host || !work || !webgl()) return;
+    // The bowl hung under Work, as the stream is given it: none while the page does not carry the stone's mark.
+    const bowl = () => (hung && host.hasAttribute(MARK) ? hung : null);
     // A screen too narrow for the sections under Work shows them as plain stand ins, and Work runs its stream alone.
     // With the hero's stand in above it, the stream begins under the hero and not at the top of the page.
     if (!wide()) {
@@ -258,7 +260,7 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
         if (!d || !top || !(d.r - d.l > 1 && d.b - d.t > 1)) return routeThroughWork(P);
         return hidden(routeThroughGates(P, { lamp: { x: d.l + LAMP.x * (d.r - d.l), y: d.t + LAMP.y * (d.b - d.t), face: LAMP.face }, board: (d.r - d.l) / LAMP.wide, ground: box(top).t }));
       };
-      start(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined, through });
+      start(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined, through, bowl });
       planned = !!contact;
       return;
     }
@@ -268,7 +270,7 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
       title: work.title,
       work: work.work,
       before: plans.hero ?? undefined,
-      bowl: () => (hung && host.hasAttribute(MARK) ? hung : null),
+      bowl,
       until: (box: (el: Element) => Box) => { const b = box(sTop); return b.t - (SKILLS.lead + SEAM.skills) * ((b.r - b.l) / SKILLS_BOARD.w); },
       plan: (c) => {
         const a = skills({ ...c, bottom: c.box(cTop).t - SEAM.contact * unit(c, cTop) });

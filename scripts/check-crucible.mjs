@@ -369,9 +369,9 @@ check('nothing else of the site names it: its plan, its pictures and its mark ar
 // the bowl on only while the page carries the mark, so the stream pours into nothing that is not whole; and the
 // stream asks each frame, and plans no route again for it.
 const hub = read(HUB).replace(/^\s*\/\/.*$/gm, '');
-check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark, and the stream asks once a frame and plans nothing again for it',
+check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark on a wide page and on a screen of the gates alike, and the stream asks once a frame and plans nothing again for it',
   part.includes('hub.hang(plan.hung);') && part.includes('return () => hub.hang(null);') && part.includes('}, [hub, up, arrived, plan]);') && count(part, 'hub.hang(') === 2 && /useLayoutEffect\(\(\) => \{\s*if \(!up \|\| !arrived \|\| !plan\) return;\s*hub\.hang\(plan\.hung\);/.test(part)
-    && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('bowl: () => (hung && host.hasAttribute(MARK) ? hung : null),') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
+    && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('const bowl = () => (hung && host.hasAttribute(MARK) ? hung : null);') && count(hub, 'bowl,') === 1 && hub.includes('through, bowl });') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
     && stream.includes('const hangs = opts.bowl ? opts.bowl() : null;') && stream.includes('if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }') && count(stream, 'opts.bowl') === 6 && count(stream, 'gateOf(') === 2,
   'the bowl is handed to the stream another way, or without the mark');
 
