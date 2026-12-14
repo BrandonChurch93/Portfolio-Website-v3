@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { AHEAD, ARRIVE, BLOCK, BOARD, BOWL, CHANNEL, CUTS, DIR, FILES, FOOT, LIGHT, MARK, OPEN, PIECES, PIER, POOL, VERSION, type Name } from '../config/crucible';
+import { gated } from '../config/gates';
 import { STREAM, unitFor } from '../stream/config';
 import type { Bowl, Whole } from '../whole/hub';
 import { clock } from '../world/clock';
@@ -31,7 +32,8 @@ import styles from './Crucible.module.css';
 // built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work is near.
 // Nothing is shown as it is built: the block is marked (data-arrived) when every picture is read into memory, and
 // the stylesheet then brings all of it in as one, once.
-// There is none in a window under 1100 px wide, on a handheld, in a browser with no WebGL, while the stream is
+// There is none in a window under 1100 px wide or on a handheld, but on a screen of the gates
+// (src/config/gates.ts), in a browser with no WebGL, while the stream is
 // off, where Work has no rail, or in a window too low for the bowl to hang clear of the room behind Skills.
 // There the page is as it was, rails and all. With reduced motion the stream is a still that goes with the
 // scroll, its leading end where the scroll puts it (src/stream/stream.ts): the Crucible's light goes by that
@@ -115,9 +117,9 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
   }, []);
 
   // Whether it may be built yet: never before the visitor's first scroll, and never while the page is covered.
-  // Never on a plain page and never on a handheld.
+  // Never on a plain page, and on a handheld only on a screen of the gates (src/config/gates.ts).
   useEffect(() => {
-    if (shown || !webgl() || handheld()) return;
+    if (shown || !webgl() || (handheld() && !gated())) return;
     let scrolled = scrollY > 0;
     const look = () => { if (scrolled && !loading.covered()) setShown(true); };
     const moved = () => { scrolled = true; look(); };

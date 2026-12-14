@@ -10,6 +10,8 @@
 // place in that plate, in its own dots, unless it says units, which are the stream's (unitFor in
 // src/stream/config.ts): the unit Work's foot is laid out by.
 
+import { GATES } from './gates';
+
 // The pieces: the box of the plate each is cut to, where its top left corner lies and its size.
 //   channel  the left channel alone, from its outer end to its inner. The ring on its face, the chains and the
 //            pier under it are not in it.
@@ -120,7 +122,8 @@ export const LIGHT = { hold: 1, steps: 100, rest: 12, ahead: 14, soft: 34 } as c
 
 // A window wide enough for Work's two columns, its stones and its rail (WorkLab.module.css): a narrower one has
 // no rail and no Crucible, and is asked for none of its pictures. There the stream ends in the button, as it did.
-export const BOARD = '(min-width: 1100px)';
+// And a screen of the gates (src/config/gates.ts), where Work's foot is laid out for it across the screen's width.
+export const BOARD = `(min-width: 1100px), ${GATES}`;
 // How near Work has to be before anything of the Crucible is in the page or asked for: its section within this
 // much of the screen's height. And never before the visitor's first scroll.
 export const AHEAD = 1;

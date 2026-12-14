@@ -1,3 +1,4 @@
+import { LAUNCH as GATE, gated } from '../config/gates';
 import { FOUND } from '../config/ridge';
 import { registry } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
@@ -9,6 +10,7 @@ import { FILL, HOST, LAUNCH, ROCKET, TABLE, TOWER, burn, climbed, climbs } from 
 import { STREAM } from '../stream/config';
 import type { Box, Rail, Route } from '../stream/route';
 import { routeThroughContact } from '../stream/route-contact';
+import { fromUnder } from '../stream/route-gates';
 import type { StreamHost } from '../skills/stage';
 import { mountStream, type PlanContext, type Planned, type StreamHandle } from '../stream/stream';
 import { clock } from '../world/clock';
@@ -117,7 +119,11 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // There it falls beside the plate, as it falls beside Work's cards, and turns in to the stone under the plate.
     const N = STREAM.work.narrow, L = STREAM.pad.lane, pb = c.box(plate);
     const lane = Math.max(pb.r + N.least * c.unit, Math.min(c.width - N.edge * c.unit, pb.r + N.clear * c.unit));
-    const via = narrow ? [{ x: lane, y: c.box(title).t - L[0] * c.unit }, { x: lane, y: pb.b + L[1] * c.unit }] : undefined;
+    // Under the gates (src/config/gates.ts), on the whole page, nothing of it is drawn beside the plate: it comes
+    // down the page unseen to a place under the plate, over where it lands, and first shows at the plate's lower
+    // edge, as if it came out from under the plate. From there it falls to the stone as it did.
+    const gates = narrow && !!c.from && gated();
+    const via = !narrow ? undefined : gates ? [{ x: land.x, y: pb.b - (GATE.under + GATE.turn) * c.unit - STREAM.pad.turn * k * 0.5 }] : [{ x: lane, y: c.box(title).t - L[0] * c.unit }, { x: lane, y: pb.b + L[1] * c.unit }];
     const from = c.from ?? (narrow ? { x: lane, y: STREAM.route.start * c.unit } : { x: B.l + CONTACT.in * k, y: STREAM.route.start * c.unit });
     const rests: Rail[] = RESTS.map(([x0, z0, x1, z1]) => { const a = at(onBoard(x0, 0, z0)), b = at(onBoard(x1, 0, z1)); return { ax: a.x, ay: a.y, bx: b.x, by: b.y, half: c.unit }; });
     // The table, the tower and the rocket, as one box from the tower's lamp down to the table's near legs.
@@ -138,6 +144,9 @@ export function mountContact(parts: ContactParts, host?: StreamHost): ContactSta
     // on a wide screen, wherever the stone stands on that board.
     const foot = narrow ? mid.y + (CONTACT.h - CONTACT.pad.y) * k : top + CONTACT.h * k;
     const way = !narrow && c.from ? withForm(make, c, content, top, k) : make(foot + seatOn(c.view / k) * k);
+    // The stretch it is not drawn on ends a little above the plate's lower edge, and it is whole within a few units
+    // of there: the plate lies over the stream's drawing, so the first that is seen of it is at that edge.
+    if (gates) fromUnder(way, pb.b, GATE.under * c.unit, GATE.ease * c.unit);
     // The rocket has to leave the screen. By LAUNCH.end it has climbed 1065 units. On a laptop's screen (1728 by
     // 1117) that puts the end of its fire 17 pixels over the top, and the launch is over: nothing of it is changed
     // in a window where the end of the fire already stands GONE.left pixels over the top by then. In a window

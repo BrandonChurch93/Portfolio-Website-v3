@@ -96,7 +96,9 @@ export interface Cue { name: string; s: number; over: number }
 // where that is not a few units.
 // source: the stream begins where this stretch ends. Its strands begin there, as they do at the top of a page, and
 // the page takes no light from it above there.
-export interface Dark { from: number; to: number; core: boolean; ease?: [number, number]; source?: boolean; quiet?: boolean }
+// quiet: no spark is thrown from it there either. both: on both sides of a route that has two, and not only on
+// the side that runs the whole of it.
+export interface Dark { from: number; to: number; core: boolean; ease?: [number, number]; source?: boolean; quiet?: boolean; both?: boolean }
 
 export interface Route extends Solids {
   // The rails' finials, as straight solids: what is thrown bounces off them and they throw shadows, but the route
