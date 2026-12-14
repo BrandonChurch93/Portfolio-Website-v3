@@ -421,8 +421,8 @@ check(`its light goes with the stream's leading end and with nothing else: asked
   const G = SIM.gateOf(route, B, unit, TALL), aside = SIM.gateOf(route, { ...B, x: mid + (P.near + 4) * unit }, unit, TALL);
   const wait = Math.min(P.wait * unit, P.most * TALL);
   check(`the stream is told where the bowl is along its own route: where it meets what stands in a full bowl, where its leading end waits and where the foot is, in that order; the bowl fills between two lines of the page and is let go ${P.wait} units of scroll after the second, and never more than ${P.most} of the window's height; and a bowl that does not hang on the stream's line is none`,
-    !!G && G.enter > (meet?.s ?? 0) && G.enter < G.at && G.at < G.to && G.to < first.len && G.from < G.full && Math.abs(G.line - G.full - wait) < 1e-6 && wait > 0 && Math.abs(G.pace - (G.to - G.at) / P.pace) < 1e-6 && G.rise === P.rise && G.on === P.on && aside === null,
-    G ? `enter ${G.enter.toFixed(1)}, waits ${G.at.toFixed(1)}, foot ${G.to.toFixed(1)}, lines ${G.from.toFixed(1)}, ${G.full.toFixed(1)}, ${G.line.toFixed(1)}` : 'no bowl was found on the route');
+    !!G && G.enter > (meet?.s ?? 0) && G.enter < G.at && G.at < G.to && G.to < first.len && G.from < G.brim && Math.abs(G.line - G.brim - wait) < 1e-6 && wait > 0 && Math.abs(G.pace - (G.to - G.at) / P.pace) < 1e-6 && G.rise === P.rise && G.on === P.on && aside === null,
+    G ? `enter ${G.enter.toFixed(1)}, waits ${G.at.toFixed(1)}, foot ${G.to.toFixed(1)}, lines ${G.from.toFixed(1)}, ${G.brim.toFixed(1)}, ${G.line.toFixed(1)}` : 'no bowl was found on the route');
 
   if (G) {
     // Scrolled down at a walking pace: the bowl is seen to fill, the end waits, and then it goes.
@@ -453,7 +453,7 @@ check(`its light goes with the stream's leading end and with nothing else: asked
     for (let k = 0; k < 2 / STEP; k++) sim.step(line, 0);
     const back = sim.level === 0 && sim.feed === 0 && !sim.tapped && sim.head[0] < G.enter;
     let again = 0, mid2 = -1;
-    line = walk(sim, line, G.full + wait / 2, 300, () => { if (sim.head[0] > G.at + 1e-6) again++; });
+    line = walk(sim, line, G.brim + wait / 2, 300, () => { if (sim.head[0] > G.at + 1e-6) again++; });
     for (let k = 0; k < 2 / STEP; k++) { sim.step(line, 0); if (sim.head[0] > G.at + 1e-6) again++; }
     mid2 = sim.head[0];
     check('drawn back above the bowl the stream leaves it empty, and brought down again it fills again and waits again: stopped between the line the bowl is full at and the line it is let go at, the bowl stands full and the leading end stays where it waits, however long the page is left there',
@@ -461,7 +461,7 @@ check(`its light goes with the stream's leading end and with nothing else: asked
       `empty when drawn back: ${back}; left early in ${again} steps; stands at ${mid2.toFixed(1)} (asked: ${G.at.toFixed(1)}), level ${sim.level}`);
 
     // A page opened part way down, and the still the stream is with reduced motion, are as the scroll leaves them.
-    const lines = [G.from - 50, G.from + (G.full - G.from) * 0.4, G.full + wait / 2, G.line + 30];
+    const lines = [G.from - 50, G.from + (G.brim - G.from) * 0.4, G.brim + wait / 2, G.line + 30];
     const stood = (how) => lines.map((l) => { const a = new SIM.StreamSim(route, BUDGET, S.seed, S.sizes.facets); a.hang(G); if (how === 'settle') a.settle(l, 10); else a.rest(l); return { level: a.level, head: a.head[0], tapped: a.tapped }; });
     const right = (got) => got[0].level === 0 && Math.abs(got[0].head - ROUTES.reachFor(first, lines[0])) < 1e-6
       && Math.abs(got[1].level - 0.4) < 1e-6 && got[1].head <= G.at + 1e-6 && !got[1].tapped
