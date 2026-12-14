@@ -21,6 +21,14 @@
   }
 }
 
+/* And a screen of the gates, under 800 px wide and held upright (src/config/gates.ts, whose rule this is): Work's
+   foot is laid out for the Crucible there, across the screen's width (WorkLab.module.css). */
+@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+  .crucible {
+    display: block;
+  }
+}
+
 /* A browser with no WebGL (data-plain on <html>) has no stream, and is given no Crucible: Crucible.tsx builds none
    there and asks for none of its pictures. This keeps it out of such a page should the mark ever come after it
    was built. */

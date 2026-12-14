@@ -1,9 +1,11 @@
 import { MARK } from '../config/crucible';
+import { LAMP, gated } from '../config/gates';
 import { PIECE_LOST } from '../config/site';
 import { BOARD as SKILLS_BOARD, SKILLS } from '../skills/plan';
 import type { StreamHost } from '../skills/stage';
 import { join } from '../stream/join';
-import type { Box } from '../stream/route';
+import { routeThroughWork, type Box, type Route, type WorkPlan } from '../stream/route';
+import { gatesFit, routeThroughGates, unseen as hidden } from '../stream/route-gates';
 import { mountStream, type Bowl, type PlanContext, type Planned, type StreamHandle, type WorkParts } from '../stream/stream';
 import { clock } from '../world/clock';
 import { letGo, others, remakes, sweep } from '../world/contexts';
@@ -230,6 +232,8 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
     const host = page();
     if (real && !wide() && !planned && plans.contact && !gone) stop();
     if (real || gone || !host || !work || !webgl()) return;
+    // The bowl hung under Work, as the stream is given it: none while the page does not carry the stone's mark.
+    const bowl = () => (hung && host.hasAttribute(MARK) ? hung : null);
     // A screen too narrow for the sections under Work shows them as plain stand ins, and Work runs its stream alone.
     // With the hero's stand in above it, the stream begins under the hero and not at the top of the page.
     if (!wide()) {
@@ -247,7 +251,16 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
       // and lands on the stone (src/contact/stage.ts). Contact hands its plan over after Work has: the stream is
       // then mounted again with it.
       const contact = plans.contact;
-      start(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined });
+      // Under the gates (src/config/gates.ts) Work's route is the gates': to the two stones at the word, unseen
+      // down the page, through the smelter and onto the desk lamp, whose place is read off the desk's picture.
+      // Where the page has not what that route needs, Work's own route is planned as it was.
+      const through = (P: WorkPlan, box: (el: Element) => Box): Route => {
+        const desk = gated() && gatesFit(P) ? host.querySelector('[data-still="desk"] img') : null, top = desk?.closest('section');
+        const d = desk ? box(desk) : null;
+        if (!d || !top || !(d.r - d.l > 1 && d.b - d.t > 1)) return routeThroughWork(P);
+        return hidden(routeThroughGates(P, { lamp: { x: d.l + LAMP.x * (d.r - d.l), y: d.t + LAMP.y * (d.b - d.t), face: LAMP.face }, board: (d.r - d.l) / LAMP.wide, ground: box(top).t }));
+      };
+      start(host, { title, work: work.work, begins, until: (box) => box(button).b + NARROW.past, plan: contact ?? undefined, through, bowl });
       planned = !!contact;
       return;
     }
@@ -257,7 +270,7 @@ export function createHub(page: () => HTMLElement | null, has: () => { hero: boo
       title: work.title,
       work: work.work,
       before: plans.hero ?? undefined,
-      bowl: () => (hung && host.hasAttribute(MARK) ? hung : null),
+      bowl,
       until: (box: (el: Element) => Box) => { const b = box(sTop); return b.t - (SKILLS.lead + SEAM.skills) * ((b.r - b.l) / SKILLS_BOARD.w); },
       plan: (c) => {
         const a = skills({ ...c, bottom: c.box(cTop).t - SEAM.contact * unit(c, cTop) });

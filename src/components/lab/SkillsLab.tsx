@@ -6,6 +6,7 @@ import { ABOUT, BOARD, REFLECTOR_HOST, SKILLS, throwLine } from '../../skills/pl
 import type { DeskPiece } from '../../pieces/desk/index';
 import type { DeskLike, PropLike, ThingLike } from '../../skills/pictures';
 import type { SkillsStage } from '../../skills/stage';
+import { GATES, QUIET } from '../../config/gates';
 import { HANDHELD } from '../../config/site';
 import { STILLS } from '../../config/stills';
 import type { Piece } from '../../world/piece';
@@ -14,7 +15,7 @@ import { WAYS, type StruckPiece, type Way } from '../../world/struck';
 import { PieceView } from '../PieceView';
 import { Room } from '../Room';
 import { Still, kept } from '../Still';
-import type { Hub } from '../../whole/hub';
+import type { Hub, Whole } from '../../whole/hub';
 import { Shell } from './Shell';
 import styles from './SkillsLab.module.css';
 
@@ -112,6 +113,25 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
     return () => { alive = false; stage.current = null; made?.dispose(); };
   }, [wide, hub]);
 
+  // A screen of the gates (src/config/gates.ts), on the whole page: no stream is drawn in Skills, the desk is one
+  // picture that the smelter's pour lights at its lamp, and each row's thing lights as the page reaches it
+  // (src/skills/gate.ts). Not known until the page is in a browser, and never where there is no stream.
+  const [gates, setGates] = useState(false);
+  useEffect(() => {
+    if (!hub) return;
+    const narrow = matchMedia(GATES), is = () => setGates(narrow.matches && webgl());
+    is();
+    narrow.addEventListener('change', is);
+    return () => narrow.removeEventListener('change', is);
+  }, [hub]);
+  useEffect(() => {
+    const host = hub?.page(), told = (hub as Partial<Whole> | undefined)?.told?.();
+    if (!gates || !host || !told || !skills.current) return;
+    let alive = true, end: (() => void) | null = null;
+    void import('../../skills/gate').then(({ mountSkillsGate }) => { if (alive && skills.current) end = mountSkillsGate(host, skills.current, told); });
+    return () => { alive = false; end?.(); };
+  }, [gates, hub]);
+
   // The pictures are driven by the stage as the live pieces are.
   const deskPictured = pictured('desk'), thingsPictured = THINGS.map((n) => pictured(n)).join(), propsPictured = pictured('reflector') || pictured('studio-light');
   useEffect(() => {
@@ -174,12 +194,15 @@ export function SkillsLab({ hub }: { hub?: Hub }) {
         </header>
       )}
       <div ref={board} className={styles.board}>
-        <section ref={skills} className={styles.skills} aria-labelledby={`${id}-skills`}>
+        <section ref={skills} className={styles.skills} aria-labelledby={`${id}-skills`} style={gates ? ({ '--quiet': QUIET.dim, '--quiet-ms': `${QUIET.ms}ms`, '--desk-ms': `${QUIET.desk}ms` } as CSSProperties) : undefined}>
           <h2 id={`${id}-skills`} className={`${styles.title} ${styles.heading2}`}>Skills</h2>
           {/* The place the desk stands in, behind the desk's own picture (src/components/Room.tsx). */}
           <Room live={!deskPictured} />
           {/* The desk as one picture, with the section's title on its floor, on a screen too narrow for the live desk. */}
-          <Still name="desk" below className={styles.still} style={{ '--still-x': SKILLS.desk.x + SKILLS.desk.w / 2 + DESK_STILL.x, '--still-y': SKILLS.desk.y + DESK_STILL.y, '--still-w': DESK_STILL.w } as CSSProperties} />
+          <Still name="desk" below className={styles.still} style={{ '--still-x': SKILLS.desk.x + SKILLS.desk.w / 2 + DESK_STILL.x, '--still-y': SKILLS.desk.y + DESK_STILL.y, '--still-w': DESK_STILL.w } as CSSProperties}>
+            {/* On a screen of the gates the desk stands in the room's light alone until the pour strikes its lamp: that picture lies over the lit one and goes at the strike. */}
+            {gates && <Still name="deskDark" below className={styles.unlit} />}
+          </Still>
           <div className={styles.desk} data-part="desk" aria-hidden="true" style={at(SKILLS.desk.x, SKILLS.desk.y, SKILLS.desk.w, SKILLS.desk.h)}>
             {wide && !deskPictured && <PieceView name="desk" reach={REACH} early className={styles.piece} onPiece={holdDesk} />}
           </div>

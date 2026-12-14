@@ -24,7 +24,8 @@
 //   a piece is moved as the page scrolls, or is held to the window;
 //   its piers end on a line, by other steps than the quarry and the room end by, or a colour is laid on them;
 //   anything of it is in the page, or asked for, before the visitor has scrolled an uncovered page and Work is
-//   near, in a window under 1100 px wide, on a handheld, with no WebGL, or while the stream is off;
+//   near, in a window under 1100 px wide that is not a screen of the gates (src/config/gates.ts), on a handheld
+//   anywhere but on such a screen, with no WebGL, or while the stream is off;
 //   the mark by which the stream draws no rail is written before the stone is whole, is left on after the stone
 //   is taken down, or is read by the stream more than once; or anything else of the stream's names the Crucible;
 //   anything of it is lit at rest, or its light goes with anything but the stream's leading end;
@@ -56,7 +57,7 @@ import sharp from 'sharp';
 // does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-crucible-'));
-let C, W, R;
+let C, W, R, G;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   const sources = ['src/config/crucible.ts', 'src/config/walls.ts', 'src/config/room.ts'].map((file) => path.join(root, file));
@@ -66,6 +67,7 @@ try {
   C = need('./crucible.js');
   W = need('./walls.js');
   R = need('./room.js');
+  G = need('./gates.js');
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
@@ -317,13 +319,17 @@ check(`it ends before the room behind Skills begins, on no line: its piers thin 
   'the steps are not the quarry\'s and the room\'s, the piers end another way, or a colour is laid');
 
 // ---- when it is there
-check('it is built only in a window 1100 px wide or wider, never on a handheld or with no WebGL, never before the first scroll of an uncovered page, only once Work is near and only while the stream says it is on',
-  BOARD === '(min-width: 1100px)' && BOARD === W.BOARD && AHEAD === W.AHEAD && /@media \(min-width: 1100px\) \{\s*\.crucible \{\s*display: block;\s*\}\s*\}/.test(rules)
+// Since Dec 14 it is built on a screen of the gates too (src/config/gates.ts: under 800 px wide and held upright,
+// which is a handheld's), where Work's foot is laid out for it across the screen's width. Its rule is the wide
+// window's and the gates', the gates' written word for word in its style sheet; anywhere else a handheld has none.
+check('it is built only in a window 1100 px wide or wider or on a screen of the gates, on a handheld nowhere but there and never with no WebGL, never before the first scroll of an uncovered page, only once Work is near and only while the stream says it is on',
+  BOARD === `(min-width: 1100px), ${G.GATES}` && BOARD === `${W.BOARD}, ${G.GATES}` && W.BOARD === '(min-width: 1100px)' && AHEAD === W.AHEAD && /@media \(min-width: 1100px\) \{\s*\.crucible \{\s*display: block;\s*\}\s*\}/.test(rules)
+    && rules.includes(`@media ${G.GATES} {\n  .crucible {\n    display: block;\n  }\n}`) && count(rules, '@media') === 3
     && /:global\(html\[data-plain\]\) \.crucible \{\s*display: none;\s*\}/.test(rules) && part.includes('const board = matchMedia(BOARD), less = matchMedia(CALM);')
-    && part.includes('if (shown || !webgl() || handheld()) return;') && part.includes('const look = () => { if (scrolled && !loading.covered()) setShown(true); };')
+    && part.includes('if (shown || !webgl() || (handheld() && !gated())) return;') && count(part, 'gated') === 2 && part.includes("import { gated } from '../config/gates';") && part.includes('const look = () => { if (scrolled && !loading.covered()) setShown(true); };')
     && part.includes("const is = () => setRuns(host.dataset.stream === 'on');") && part.includes('rootMargin: `${AHEAD * 100}% 0px`')
     && part.includes('const up = plan !== null && shown && wide && near && runs;') && count(part, '{plan && up && (') === 1,
-  'it is built in a narrower window, on a handheld, on a plain page, before the first scroll, far from Work or with the stream off');
+  'it is built in a window that is neither, on a handheld off the gates, on a plain page, before the first scroll, far from Work or with the stream off');
 // It stands only where the stream lays its two rails (`two` in routeThroughWork, src/stream/route.ts), and by
 // the stream's own numbers: the rail's, the meeting's and the stream's unit. No number of the route is written
 // here a second time.
@@ -363,9 +369,9 @@ check('nothing else of the site names it: its plan, its pictures and its mark ar
 // the bowl on only while the page carries the mark, so the stream pours into nothing that is not whole; and the
 // stream asks each frame, and plans no route again for it.
 const hub = read(HUB).replace(/^\s*\/\/.*$/gm, '');
-check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark, and the stream asks once a frame and plans nothing again for it',
+check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark on a wide page and on a screen of the gates alike, and the stream asks once a frame and plans nothing again for it',
   part.includes('hub.hang(plan.hung);') && part.includes('return () => hub.hang(null);') && part.includes('}, [hub, up, arrived, plan]);') && count(part, 'hub.hang(') === 2 && /useLayoutEffect\(\(\) => \{\s*if \(!up \|\| !arrived \|\| !plan\) return;\s*hub\.hang\(plan\.hung\);/.test(part)
-    && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('bowl: () => (hung && host.hasAttribute(MARK) ? hung : null),') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
+    && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('const bowl = () => (hung && host.hasAttribute(MARK) ? hung : null);') && count(hub, 'bowl,') === 1 && hub.includes('through, bowl });') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
     && stream.includes('const hangs = opts.bowl ? opts.bowl() : null;') && stream.includes('if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }') && count(stream, 'opts.bowl') === 6 && count(stream, 'gateOf(') === 2,
   'the bowl is handed to the stream another way, or without the mark');
 
@@ -412,7 +418,7 @@ check(`its light goes with the stream's leading end and with nothing else: asked
   for (let i = from; i < was.n; i++) sway = Math.max(sway, Math.abs(was.x[i] - mid));
   for (let i = 0; i < Math.min(from - 2, was.n); i++) above = Math.max(above, Math.abs(first.x[i] - was.x[i]), Math.abs(first.y[i] - was.y[i]));
   check(`under a bowl the stream falls plumb from where its two sides have met: no step of it is more than 0.01 px off the middle line (the most: ${off.toFixed(4)} px), where with no bowl it sways (by ${sway.toFixed(1)} px), and above the meeting its route is the one it had`,
-    !!meet && first.n - from > 20 && off < 0.01 && sway > 1 && above === 0 && read('src/stream/route.ts').includes('P.plumb ? 0 : Infinity') && stream.includes('plumb: !!opts.bowl })'),
+    !!meet && first.n - from > 20 && off < 0.01 && sway > 1 && above === 0 && read('src/stream/route.ts').includes('P.plumb ? 0 : Infinity') && stream.includes('plumb: !!opts.bowl };'),
     `${off.toFixed(4)} px off the line under a bowl, ${sway.toFixed(2)} px of sway without, ${above} px of change above the meeting`);
 
   // The bowl, hung as the Crucible hangs it: its opening a little under the meeting, the stream's line through it.
@@ -500,8 +506,8 @@ check('with reduced motion nothing of it is eased or moves by itself: it comes i
   'something of it is eased, lit all at once or left dark with reduced motion');
 
 // ---- how it is joined to the page
-check('the page has one Crucible, laid after its sections and before the nearer half of the hung pieces, marked as a hung block and hidden from a reader: its pictures have no words',
-  /<ContactLab hub=\{hub\} \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Crucible page=\{at\} hub=\{hub\} \/>\n\s*<Hung page=\{at\} part="front" \/>/.test(lab) && count(lab, '<Crucible ') === 1 && lab.includes("import { Crucible } from '../Crucible';")
+check('the page has one Crucible, laid after its sections and before the nearer half of the hung pieces, made anew when a screen is turned into the gates or out of them, marked as a hung block and hidden from a reader: its pictures have no words',
+  /<ContactLab hub=\{hub\} \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Crucible key=\{gates \? 'gates' : 'wide'\} page=\{at\} hub=\{hub\} \/>\n\s*<Hung page=\{at\} part="front" \/>/.test(lab) && count(lab, '<Crucible ') === 1 && lab.includes("import { Crucible } from '../Crucible';")
     && part.includes("<div ref={root} className={styles.crucible} data-hung=\"crucible\" data-arrived={arrived ? '' : undefined} aria-hidden=\"true\" style={all}>") && count(part, 'alt=""') === 1,
   'the Crucible is laid elsewhere, twice, or without its marks');
 const every = read('src/styles/every-page.ts');
