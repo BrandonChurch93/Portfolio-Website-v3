@@ -124,8 +124,10 @@ export function Places({ page, hub }: { page: () => HTMLElement | null; hub: Who
       const contact = document.getElementById(CONTACT), pad = contact?.querySelector('[data-part="pad"]');
       if (work && there(grid) && stones.length === 2) {
         const w = at(work), g = at(grid), [a, b] = stones.map(at), mid = (a.t + a.b + b.t + b.b) / 4;
-        plate('head', mid, w.t, g.t + FADE, [true, false]);
+        // The ruins first, so the towers lie over them: a stretch's end is a cover of the page's ground, and the
+        // ruins' cover would cut the towers' feet off on a level line where the two stretches lie over each other.
         tile('ruins', g.t - FADE / 3, g.b + FADE / 2);
+        plate('head', mid, w.t, g.t + FADE, [true, false]);
         // The seat: the pier's socket has its middle at the stone's. The right one is turned over.
         for (const [i, s] of [a, b].entries()) {
           const k = (PICTURE.unit * (s.r - s.l)) / STONE, x = (s.l + s.r) / 2, y = (s.t + s.b) / 2, turned = i === 1;
