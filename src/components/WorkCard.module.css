@@ -188,8 +188,8 @@
   }
 }
 
-/* How many lines the title and the description have on a card this wide: the most a Software card's words take
-   there. Measured, not worked out. A wider card's words are larger with it, so from 422 px up nothing changes. */
+/* How many lines the title and the description have on a card this wide: the most any card's words take there.
+   Measured, not worked out. A wider card's words are larger with it, so from 376 px up nothing changes. */
 .words {
   --title-lines: 2;
   --lines: 9;
@@ -469,7 +469,7 @@
   .words { --lines: 8; }
 }
 
-/* A card under 270 px keeps two lines for its title, and a title of one line left the second as a hole between it
+/* A card under 298 px keeps two lines for its title, and a title of one line left the second as a hole between it
    and the description (a 360 px phone, Nov 20). There the title and the description share one block as tall as
    the two were: the title takes the lines it needs and the description follows it, so what is spare lies under
    the description, where a paragraph ends. The card is the same size either way. On a wider card the block is not
@@ -478,7 +478,7 @@
   display: contents;
 }
 
-@container (max-width: 269.98px) {
+@container (max-width: 297.98px) {
   .say {
     display: block;
     height: calc(var(--title-lines) * 1.15 * var(--title-size) + var(--u) * 9 + var(--lines) * 1.55 * var(--line-size));
@@ -493,21 +493,25 @@
 }
 
 /* Measured in WebKit and Chromium on every card (Nov 18): WebKit sets the same words a little wider, and at 265 and
-   at 290 to 295 px it needed one line more than these gave, so a phone's cards ended in an ellipsis. */
+   at 290 to 295 px it needed one line more than these gave, so a phone's cards ended in an ellipsis.
+   Measured again with the cards' words of Dec 15, in Chromium at every card width, and once more with the column
+   3% narrower to stand for WebKit. The longest name takes two lines up to 288 px (297 narrower). The longest
+   description takes seven lines up to 305 px (314 narrower), six up to 363 (375 narrower) and five from there up,
+   on every wider card: the four lines a card of 422 px and more had are one too few for these words. */
 @container (min-width: 270px) {
-  .words { --title-lines: 1; --lines: 7; }
+  .words { --lines: 7; }
 }
 
-@container (min-width: 300px) {
+@container (min-width: 298px) {
+  .words { --title-lines: 1; }
+}
+
+@container (min-width: 315px) {
   .words { --lines: 6; }
 }
 
-@container (min-width: 345px) {
+@container (min-width: 376px) {
   .words { --lines: 5; }
-}
-
-@container (min-width: 422px) {
-  .words { --lines: 4; }
 }
 
 /* A card under 247 px is narrower than its own foot: three links and Case study need 223 px closed up and cannot
@@ -595,7 +599,12 @@
        than 12 px type takes at its own spacing, the letters close up first and then the type is smaller, never
        under the 10.5 px the band has on an upright phone, so the kind is whole on one line and the band and the card
        are no taller. A kind that fits keeps 12 px and its spacing, to the pixel. Only one too long for 10.5 px
-       still ends in an ellipsis. */
+       still ends in an ellipsis.
+       The type is sized so that the letters take the band exactly, so each letter must be as wide as that sum
+       has it. An engine that sets every letter on a whole pixel made a letter of 6.86 px one of 7: on a card of
+       540 to 544 px the longest kind of Dec 15, 25 letters, came out 175 px wide in room for 173 and ended in
+       three dots. text-rendering: geometricPrecision has the engine keep each letter's own width, and the type's
+       size and the band's height are as they were. */
     .card[data-beside] .strip {
       --letter: calc((46cqw - var(--u) * (var(--rail) + 37) - 2px) / var(--band-n, 1));
       grid-area: 2 / 1;
@@ -605,18 +614,28 @@
       padding: 0 calc(var(--u) * 9) 0 calc(var(--u) * (22 - var(--inset)));
       font-size: clamp(10.5px, calc(var(--letter) / 0.6), 12px);
       letter-spacing: clamp(0px, calc(var(--letter) - 7.2px), 0.72px);
+      text-rendering: geometricPrecision;
     }
 
-    /* The lines are measured on every card in WebKit and Chromium, as the upright card's are. */
+    /* The lines are measured on every card in WebKit and Chromium, as the upright card's are.
+       Measured again with the cards' words of Dec 15, in Chromium at every card width, and once more with the
+       column 3% narrower to stand for WebKit. The longest description takes seven lines up to 603 px (621
+       narrower) and six from there up. The longest name takes two lines up to 569 px (587 narrower). */
     .card[data-beside] .words {
-      --title-lines: 1;
+      --title-lines: 2;
       --lines: 7;
       --title-size: 19px;
       --line-size: 13.5px;
       display: contents;
     }
 
-    @container (min-width: 600px) {
+    @container (min-width: 588px) {
+      .card[data-beside] .words {
+        --title-lines: 1;
+      }
+    }
+
+    @container (min-width: 622px) {
       .card[data-beside] .words {
         --lines: 6;
         --title-size: 20px;
@@ -635,6 +654,22 @@
 
     .card[data-beside] .line {
       margin-top: 8px;
+    }
+
+    /* Under 588 px a name may take two lines. As on a narrow upright card, the title takes the lines it needs and
+       the description follows it, in a block as tall as the two at their most: every card is the same size, and
+       what is spare lies under the description. */
+    @container (max-width: 587.98px) {
+      .card[data-beside] .say {
+        height: calc(var(--u) * 18 + 10px + var(--title-lines) * 1.15 * var(--title-size) + 8px + var(--lines) * 1.55 * var(--line-size));
+        overflow: hidden;
+      }
+
+      .card[data-beside] .title {
+        height: auto;
+        max-height: calc(var(--title-lines) * 1.15em + 0.14em);
+        padding-bottom: 0.14em;
+      }
     }
 
     .card[data-beside] .tags {
