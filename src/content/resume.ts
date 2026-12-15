@@ -12,7 +12,8 @@ import { RESUME } from './resume-link';
 // picture is what the window of a kind's plate shows: a picture of its kind, and not the résumé's own page. It
 // is the name of one picture under public/media/resume, twice as wide as it is tall as a project card's picture
 // is, kept there at the widths below and in two forms (pictureOf). A window covers itself with it, held a little
-// under its middle: nearly all of it on a wide screen, a band across it on a phone. The pictures are made from
+// under its middle: nearly all of it on a wide screen and on a tall phone, and its middle where a plate lies on
+// its side (a phone's short window, ResumeChoice.module.css). The pictures are made from
 // their masters by scripts/resume-pictures.mjs. A picture is changed there, and the name of the set with it
 // (VERSION, below), which that script says: nothing else here.
 export const resume = {
