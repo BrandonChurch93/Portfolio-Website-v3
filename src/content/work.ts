@@ -239,7 +239,7 @@ export const more: WorkItem[] = [
     line: 'A coin swap app built as a living 3D city of data. Seven test coins trade in any direction through smart contracts that are live and tested on a public blockchain, and every swap is sealed in a block anyone can look up.',
     tags: ['Real-time 3D', 'Solidity', 'Interface'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5, a navy Ethereum coin under 15.896, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
+    picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen seen head on, on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5 on the left, a navy Ethereum coin under 15.896 on the right, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
     page: `${ALL_WORK}/crypto-dex-app`,
     links: [howMade('crypto-dex-app')],
   },
