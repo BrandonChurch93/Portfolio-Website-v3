@@ -62,9 +62,10 @@ check('How it’s made is the last link of its project', last.length === 0, few(
 // The addresses a page may name. His own domain and the sites of his own projects, which work.ts lists; the two
 // hosts Galactic War's page takes its type from, as its own build made it; and the licence its typefaces name.
 const mine = new Set([new URL(SITE_URL).host, ...catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => /^https?:/.test(l.href)).map((l) => new URL(l.href).host)]);
-const others = new Set(['api.fontshare.com', 'cdn.fontshare.com', 'openfontlicense.org']);
+// And the public record of the test network Crypto DEX App runs on, where its page links each swap it shows.
+const others = new Set(['api.fontshare.com', 'cdn.fontshare.com', 'openfontlicense.org', 'base-sepolia.blockscout.com']);
 // A typeface's own licence, kept beside it as its makers ask, names its makers' addresses. Nothing opens them.
-const inLicence = new Set(['github.com', 'scripts.sil.org', 'openfontlicense.org', 'www.apache.org', 'fonts.google.com', 'www.w3.org']);
+const inLicence = new Set(['github.com', 'scripts.sil.org', 'openfontlicense.org', 'www.apache.org', 'fonts.google.com', 'www.fontshare.com', 'www.w3.org']);
 // Names a document's own grammar uses, which are not addresses a page reaches.
 const grammar = new Set(['www.w3.org']);
 
@@ -81,6 +82,28 @@ const asked = (file, text) => {
   if (ext === '.html' || ext === '.css') for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) add(m[1]);
   if (ext === '.js' || ext === '.mjs') for (const m of text.matchAll(/["'`]([A-Za-z0-9_./-]+\.(?:png|jpe?g|webp|avif|svg|mp4|webm|woff2?|json|css|js|glb|ktx2|bin|wasm|mp3|wav|ogg|vtt))["'`]/g)) add(m[1]);
   return [...out];
+};
+
+// A film keeps its pictures and sound in a box named mdat, and a signed note is never written there: it has a box
+// of its own beside it. Among the millions of bytes of a film's pictures, four can spell a mark by chance, as one
+// draft film of Crypto DEX App's does. So a film is read for the marks in everything but that box. A file whose
+// boxes cannot be followed to its last byte is read whole.
+const FILM = new Set(['.mp4', '.m4v', '.mov']);
+const besideMedia = (bytes) => {
+  const parts = [];
+  let at = 0;
+  while (at + 8 <= bytes.length) {
+    let size = bytes.readUInt32BE(at), head = 8;
+    if (size === 1) {
+      if (at + 16 > bytes.length) return bytes;
+      size = Number(bytes.readBigUInt64BE(at + 8));
+      head = 16;
+    } else if (size === 0) size = bytes.length - at;
+    if (size < head || at + size > bytes.length) return bytes;
+    parts.push(bytes.toString('latin1', at + 4, at + 8) === 'mdat' ? bytes.subarray(at, at + head) : bytes.subarray(at, at + size));
+    at += size;
+  }
+  return at === bytes.length ? Buffer.concat(parts) : bytes;
 };
 
 // A frame's size among a page's figures, held whole on a narrow phone. Each page came from its project's own
@@ -119,7 +142,8 @@ for (const slug of kept) {
     const low = bytes.toString('latin1').toLowerCase();
     if (low.includes('perplexity')) named.push(rel(file));
     // A signed note of where a picture or a film came from (C2PA), by the names its boxes carry in each kind of file.
-    if (['c2pa', 'C2PA', 'jumb', 'caBX'].some((mark) => bytes.includes(mark))) signed.push(rel(file));
+    const read = FILM.has(ext) ? besideMedia(bytes) : bytes;
+    if (['c2pa', 'C2PA', 'jumb', 'caBX'].some((mark) => read.includes(mark))) signed.push(rel(file));
     if (!TEXT.has(ext)) continue;
     const text = bytes.toString('utf8'), licence = ext === '.txt' || ext === '.md';
     if (/pplx/i.test(text) && !named.includes(rel(file))) named.push(rel(file));
