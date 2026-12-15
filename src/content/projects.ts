@@ -238,6 +238,54 @@ export const projects: ProjectPage[] = [
       ['Film and stills', ['playwright-core 1.59.0 for capture frame by frame', 'sharp 0.35.5 for pictures and their checks', 'meshoptimizer 1.3.0 for packed geometry', 'FFmpeg for the H.264 and AAC encode']],
     ],
   },
+  // From the project's own portfolio entry (Crypto DEX App - Portfolio Entry.md, as it came to this site from the
+  // project's own build on Dec 14), each figure with its source there. A draft of his to rewrite. The entry's words
+  // are kept. The entry has a row for the poster and none for the film, so the film's alt text and caption are put
+  // together from its words and from the film as it plays, 64 seconds long. Each decision is split at its first
+  // full stop into its title and its text. What it is built with is the entry's four lines, each split at its
+  // commas into its names.
+  {
+    kind: 'study',
+    slug: 'crypto-dex-app',
+    sub: 'A swap app you can fly through, running on live smart contracts with test coins.',
+    shots: [
+      { src: '/media/work/crypto-dex-app-poster.webp', alt: 'The whole film: 64 seconds, from a flight down an avenue of data towers to the glass display, through free test coins and a swap of Bitcoin for Ethereum, to the block that holds the swap, a second swap of Solana for Dogecoin and the title Crypto DEX.', caption: 'The film, 64 seconds, drawn from one recorded visit to the network, one frame at a time.', slot: 'video', video: '/media/work/crypto-dex-app-video.mp4' },
+      { src: '/media/work/crypto-dex-app-1.webp', alt: 'A flight down an avenue of data towers toward the glass display, still small in the distance, with gold streams of light on the left, blue on the right and loose cubes of data rushing past.', caption: 'The arrival: one flight down the avenue to the display.' },
+      { src: '/media/work/crypto-dex-app-2.webp', alt: 'The Bitcoin test coin up close in antique gold: a polished mark, rings of fine circuit lines and a beaded border, beside the words 01 / 07, Bitcoin, Test coin.', caption: 'Each coin face is baked from the project\'s published outline.' },
+      { src: '/media/work/crypto-dex-app-3.webp', alt: 'Blue cubes pour out of the ring into the Ethereum coin under the number 15.896, beside the words In block 70,561,540.', caption: 'The coin lands when the network seals the block.' },
+      { src: '/media/work/crypto-dex-app-4.webp', alt: 'A gold glass block with its lid open, on a chain of clear blocks, holds the two coins above a card that reads 0.50 BTC for 15.90 ETH, Block 70,561,540, View on explorer.', caption: 'The block that holds the swap, open to anyone.' },
+      { src: '/media/work/crypto-dex-app-5.webp', alt: 'The coin chooser on the glass display: seven metal coins in a row, Bitcoin, Ethereum, Solana, Dogecoin, Cardano, Litecoin and Test Dollar, each above its balance in the wallet, with Dogecoin ticked as the coin to receive, beside the words All 42 pairs swapped and verified.', caption: 'Seven coins, any pair, either direction: 42 pairs in all.' },
+    ],
+    proved: [
+      { value: '7', label: 'test coins, each a solid 3D coin' },
+      { value: '42', label: 'coin pairs swapped through the app, every one on the public record' },
+      { value: '27', label: 'screens, wide and phone' },
+      { value: '15', label: 'contract checks, three of them run 2,000 times each on random amounts' },
+    ],
+    why: [
+      'Swap apps move real value, yet most of them look like a form: two boxes and a button. Nothing on the screen shows that a swap leaves your wallet, crosses a network and is sealed in a block. The few sites that do build a 3D world tend to be showpieces that cannot swap anything.',
+      'The brief was to make both true at once: the best looking swap app that could be built in a browser, and proof that it really works.',
+    ],
+    what: [
+      'A swap app that is a place. The screen is a curved sheet of glass standing in a city made of moving data. Two metal coins hang in front of it, with a frosted Swap key between them. Press the key and the coin pours into a ring of light, a transaction climbs to an arch of blocks overhead, and the block that seals it lights up and names its number.',
+      'Under the picture are real contracts on the Base Sepolia public test network: one pool that holds all seven coins and prices any pair in a single step, a tap that hands a new visitor test coins once a day, and a reader that gives the app everything it shows in one call. A visitor needs no wallet and no sign-up. The app makes a guest wallet in the browser, pays the network fee for it, and links every receipt to the public record of that transaction.',
+      'The showcase film is drawn from one recorded visit to that network, one frame at a time. Every swap in it happened, and every line of text that claims something was checked against the recording or the repository on the day.',
+    ],
+    how: [
+      { title: 'One pool for seven coins', text: 'A single contract prices any coin against any other from one set of reserves, so all 42 directions work in one step and the pool screen can show every store at once.' },
+      { title: 'The network decides the picture', text: 'Nothing on the display is scripted. The coin lands when the block is sealed, so a slow block is a long wait and a refused swap is shown as refused.' },
+      { title: 'A guest wallet by default', text: 'The first swap takes under a minute in a brand-new browser, with a wallet of your own as an option for people who have one.' },
+      { title: 'Logos from their sources', text: 'Each coin face is baked from the project\'s own published outline, and coins owned by companies were left out.' },
+      { title: 'Practice mode says so', text: 'If the network does not answer, the app runs on its own practice chain, labels itself in every place that names the mode, and shows no link to a public record.' },
+      { title: 'A film that cannot drift from the app', text: 'The film replays the recorded visit through the app\'s own code, and the render stops if a frame differs from what the recording says happened.' },
+    ],
+    built: [
+      ['Picture', ['three.js', 'WebGL shaders written for this build', 'a baking tool for the coin faces']],
+      ['Network', ['Solidity contracts built and checked with Foundry', 'viem in the page', 'Base Sepolia', 'a public block explorer']],
+      ['Site', ['Vite', 'plain JavaScript and CSS', 'no interface framework']],
+      ['Checks', ['a gate per build phase that drives the built site in a headless browser', 'a pixel-for-pixel repeat test', 'an acceptance list run by keyboard alone']],
+    ],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. The entry's words are kept less one sentence, the one
   // that says who supplied the music. The film's place carries the film's own alt text and caption, as on the other

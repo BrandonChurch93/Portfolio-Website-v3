@@ -226,6 +226,23 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/snow-globe-seasons`,
     links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
   },
+  // From the project's own portfolio entry (Crypto DEX App - Portfolio Entry.md, as it came to this site from the
+  // project's own build on Dec 14), each figure with its source there. A draft of his to rewrite. The entry's words
+  // are kept. It has no link out: the app has no public address yet, by the entry's own word, and whether it gets
+  // one is his to say. It has no Code link: its repository is private. Its link opens the page that shows how the
+  // app and its film were made.
+  {
+    slug: 'crypto-dex-app',
+    name: 'Crypto DEX App',
+    kind: '3D swap app',
+    year: '2026',
+    line: 'A coin swap app built as a living 3D city of data. Seven test coins trade in any direction through smart contracts that are live and tested on a public blockchain, and every swap is sealed in a block anyone can look up.',
+    tags: ['Real-time 3D', 'Solidity', 'Interface'],
+    // The loop's first frame is the picture.
+    picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5, a navy Ethereum coin under 15.896, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
+    page: `${ALL_WORK}/crypto-dex-app`,
+    links: [howMade('crypto-dex-app')],
+  },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. It has no Code link, by the entry's own word, and no
   // link out: by the word of the chat he keeps his projects in (Dec 3), the link to the page that shows how the
@@ -550,7 +567,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     id: 'software',
     name: 'Software',
     kind: 'home',
-    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'],
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'],
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
