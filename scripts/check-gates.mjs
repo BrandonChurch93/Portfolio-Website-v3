@@ -172,6 +172,14 @@ const name = (m) => `${m.W} by ${m.H}`;
 const planned = made.every((m) => m.route);
 check(`the gates' route is planned on a page of every width of the gates (${SCREENS.map((s) => s[0]).join(', ')} px)`, planned && made.every((m) => gates.gatesFit(m.P)), made.filter((m) => !m.route).map((m) => `${name(m)}: ${m.why}`).join('; '));
 
+// Where on the desk's picture the stream lands (Dec 14): the top of the lamp's shade, as on a wide screen. On the
+// picture's own file (public/media/desk-still.webp, 1936 by 1488) the shade's cap begins 286 down and lies 318 to
+// 372 across; the dome is under it, and the open mouth, where the bulb is, begins 348 down. A mark under the cap's
+// foot is on the dome or in the mouth, and the stream's end then lies over the lamp.
+const mark = { x: G.LAMP.x * 1936, y: G.LAMP.y * 1488 };
+check('the stream lands on the top of the desk lamp\'s shade, as on a wide screen: its mark on the desk\'s picture is on the shade\'s cap, above the dome and the open mouth where the bulb is',
+  mark.y >= 286 && mark.y <= 318 && mark.x >= 318 && mark.x <= 372, `${Math.round(mark.x)} across and ${Math.round(mark.y)} down`);
+
 if (planned) {
   // What it lands on, in the order it is made: the word; on each side the stone and then the channel; the meeting;
   // the lamp. No landing is on a card or on the bar.

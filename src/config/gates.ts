@@ -24,7 +24,12 @@ export const gated = (): boolean => typeof matchMedia === 'function' && matchMed
 // Where on the desk's picture (public/media/desk-still.webp, 968 by 744) the lamp's shade is struck, as shares of
 // the picture's width and height, and the way the shade faces there (SHADE_FACE in src/skills/stage.ts). The
 // picture is as wide as one unit of Skills' board for each of DESK pixels.
-export const LAMP = { x: 0.1818, y: 0.3118, face: -2.3, wide: 968 } as const;
+// It is the top of the shade: the crown of its dome, just under the copper cap, where the stream strikes the live
+// desk's lamp on a wide screen (SHADE in src/pieces/desk/layout.ts). On the picture's own file, which is twice
+// the size, that is 348 across and 298 down. Until Dec 14 it stood at 0.3118 of the way down, which is under the
+// shade's open mouth, where the bulb is: on a phone and a small tablet the stream went to the bulb and lay over
+// the lamp.
+export const LAMP = { x: 0.18, y: 0.2, face: -2.3, wide: 968 } as const;
 
 // ---- the painted places
 // Each is one picture, 1488 across as it was painted, cut for a phone and for an iPad by scripts/gates-pictures.mjs
