@@ -538,8 +538,11 @@
   stroke-width: 1.25;
 }
 
-/* Under a narrow window: one plate over the other, each window a short band, and less room round everything, so
-   that the whole of it is on a phone's one screen. */
+/* Under a narrow window: one plate over the other and less room round everything. A window keeps the look of a
+   picture: it is as tall as the screen has room for, and never lower than a little under a third of its width
+   or taller than half of it. The band under it is put away, so a window is round at every corner, and the lead
+   runs on under Close. All of it is on the one screen of a tall phone. (Dec 14, his word of his own phone: a
+   picture cut down to a low band, over the bare band, looked bad.) */
 @media (max-width: 40rem) {
   .choice {
     --pad: 1.125rem;
@@ -547,11 +550,18 @@
     --plate: 1rem;
     --in: var(--space-4);
     --bezel: 0.375rem;
-    --window: clamp(3.25rem, 50dvh - 18.75rem, 6rem);
-    --strip: 2rem;
+    /* How wide a window is here. And of the screen's height, all that is not a window's is 32rem: each of the
+       two windows has half of what is left. */
+    --wide: calc(100vw - 5.75rem);
+    --window: clamp(var(--wide) / 3.4, 50dvh - 16rem, var(--wide) / 2);
+    --strip: 0px;
     --reach: 0.625rem;
     max-height: calc(100vh - 2 * var(--space-3));
     max-height: calc(100dvh - 2 * var(--space-3));
+  }
+
+  .head {
+    grid-column: 1 / -1;
   }
 
   .stage {
@@ -564,11 +574,24 @@
   }
 
   .kicker {
+    margin-right: 3.25rem;
     margin-bottom: var(--space-2);
+  }
+
+  .title {
+    margin-right: 3.25rem;
   }
 
   .lead {
     margin-top: var(--space-2);
+  }
+
+  .window {
+    border-radius: calc(var(--plate) - var(--bead) - var(--bezel) + 2px);
+  }
+
+  .band {
+    display: none;
   }
 
   .kind {
@@ -577,20 +600,61 @@
 
   .about {
     margin-top: var(--space-1);
-    margin-bottom: var(--space-3);
+    margin-bottom: 0.625rem;
   }
 
   .get {
-    min-height: var(--touch);
+    min-height: 2.5rem;
   }
 }
 
-/* A phone whose own bars leave it a short window: a little less room again, so the whole of it is still on the
-   one screen. */
-@media (max-width: 40rem) and (max-height: 43.75rem) {
+/* A phone whose own bars leave it a short window, and a phone held on its side. A window that stood over its
+   plate's words there would be cut down to a low band again, so a plate lies on its side instead: its window
+   stands at its left, as tall as the plate, and shows the middle of its picture, and its name, what it is for
+   and what a press does stand beside it. Nothing of the choice has to scroll. The pointer's faint light on a
+   plate's face is not drawn here. */
+@media (max-width: 40rem) and (max-height: 45rem), (min-width: 40.0625rem) and (max-height: 30rem) {
+  .kinds a {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .window {
+    grid-area: 1 / 1 / -1 / 2;
+    height: auto;
+    min-height: 8.5rem;
+    margin: var(--bezel) 0 var(--bezel) var(--bezel);
+    border-radius: calc(var(--plate) - var(--bead) - var(--bezel) + 2px);
+  }
+
+  .band,
+  .glow {
+    display: none;
+  }
+
+  .kind {
+    grid-area: 1 / 2;
+    margin: var(--space-3) var(--space-3) 0;
+    font-size: clamp(1rem, 4.4vw, 1.25rem);
+  }
+
+  .about {
+    grid-area: 2 / 2;
+    margin: var(--space-1) var(--space-3) var(--space-2);
+  }
+
+  .get {
+    grid-area: 4 / 2;
+    min-height: 2.5rem;
+    margin: 0 var(--space-3);
+  }
+}
+
+/* The short phone: a little less room again. */
+@media (max-width: 40rem) and (max-height: 45rem) {
   .choice {
     --pad: 0.875rem;
-    --strip: 1.75rem;
   }
 
   .stage {
@@ -600,13 +664,40 @@
   .kinds {
     gap: var(--space-2);
   }
+}
 
-  .kind {
-    margin-top: var(--space-2);
+/* The phone on its side: its two plates stay side by side, in less room, and a window is a little narrower. */
+@media (min-width: 40.0625rem) and (max-height: 30rem) {
+  .choice {
+    --pad: 1rem;
+    --plate: 1rem;
+    --bezel: 0.375rem;
+    max-height: calc(100vh - 2 * var(--space-3));
+    max-height: calc(100dvh - 2 * var(--space-3));
   }
 
-  .about {
-    margin-bottom: 0.625rem;
+  .stage {
+    margin-top: var(--space-3);
+  }
+
+  .kinds {
+    gap: var(--space-3);
+  }
+
+  .kinds a {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+
+  .kicker {
+    margin-bottom: var(--space-1);
+  }
+
+  .lead {
+    margin-top: var(--space-1);
+  }
+
+  .kind {
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
   }
 }
 
