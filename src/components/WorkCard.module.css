@@ -261,27 +261,41 @@
   overflow: hidden;
 }
 
-/* One row of tags. A tag that does not fit the row wraps under it, where it is not seen: a card shows the tags
-   that fit, in the order they are written. */
+/* The tags are part of the copy too. Reserve the height of the fullest set at this card width so swapping a
+   category does not move the next row or its strike. This is a minimum: a different font can always take more.
+   The four boundaries were read for the full catalog in Chromium, Firefox and WebKit, in card pixels. */
 .tags {
+  --rows: 2;
+  --row-gap: calc(var(--u) * 5);
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--u) * 5);
-  height: calc(1.94em + 2px);
+  gap: var(--row-gap);
+  align-content: center;
+  min-height: calc(var(--rows) * (1.94em + 2px + var(--row-gap)) - var(--row-gap));
   margin: calc(var(--u) * 15) 0 calc(var(--u) * 14);
   padding: 0;
-  overflow: hidden;
   font-size: max(10px, calc(var(--u) * 10.5));
   list-style: none;
 }
 
+@container (min-width: 434px) {
+  .tags { --rows: 1; }
+}
+@container (max-width: 247.98px) {
+  .tags { --rows: 3; }
+}
+@container (max-width: 182.98px) {
+  .tags { --rows: 4; }
+}
+
 .tags li {
+  max-width: 100%;
   padding: 0.34em 0.62em 0.3em;
   border: 1px solid var(--line);
   border-radius: 999px;
   font-family: var(--font-mono);
   line-height: 1.3;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-2);
@@ -675,6 +689,8 @@
     .card[data-beside] .tags {
       grid-area: 2 / 2;
       align-self: center;
+      /* In this single-column layout the tags and the band share a row. No second card has to line up. */
+      min-height: 0;
       margin: 0 calc(var(--u) * 22) 0 calc(var(--u) * 16);
       font-size: 12px;
     }
