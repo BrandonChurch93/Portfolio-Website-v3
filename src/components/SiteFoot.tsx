@@ -13,6 +13,17 @@ import { FootName } from './FootName';
 import { aside, useAway } from './useAway';
 import styles from './SiteFoot.module.css';
 
+// Only the visitor who asks for Share fetches the chooser. The standalone film pages use the same file.
+async function share(e: MouseEvent<HTMLButtonElement>) {
+  const button = e.currentTarget, file = '/share-page.mjs';
+  try {
+    const chooser = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ file);
+    if (button.isConnected) chooser.open(button);
+  } catch {
+    if (button.isConnected) window.prompt('Copy link', location.origin + location.pathname);
+  }
+}
+
 // Hands the keyboard to a place in the page, as a browser does when it follows a link to that place: nothing there
 // is ringed, and the next Tab starts from it. The place can take the keyboard only for as long as it has it, so a
 // press of the pointer on it still gives it nothing and Tab does not stop on it.
@@ -42,7 +53,7 @@ export function land(place: HTMLElement | null) {
 // own under the pad until then, keeps only its one column's width on a screen too narrow for its board, and the
 // cut in the foot's rule where the launch stone stands on it.
 // A group's name is kept for a screen reader and is not drawn.
-export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 'contact' }) {
+export function SiteFoot({ here = 'page', shareable = here !== 'page' }: { here?: 'home' | 'work' | 'page' | 'contact'; shareable?: boolean }) {
   const away = useAway();
   // A page opened with the address's ending keeps it on the links to this site's pages, and on the going that is
   // done for them here (./ending.tsx). The links that leave the site and the file handed for download are as they
@@ -101,6 +112,7 @@ export function SiteFoot({ here = 'page' }: { here?: 'home' | 'work' | 'page' | 
         <p className="visually-hidden" id="foot-site">{words.site}</p>
         <ul aria-labelledby="foot-site">
           {site.map((l) => <li key={l.label}><Link href={keep(l.href)} aria-current={l.now ? 'page' : undefined} onClick={l.now ? top : away(keep(l.href))}><span className={styles.word}>{l.label}</span></Link></li>)}
+          {shareable && <li data-share-page=""><button type="button" aria-haspopup="dialog" className={styles.top} onClick={share}><span className={styles.word}>{words.share}</span></button></li>}
         </ul>
       </div>
       <div className={styles.base}>

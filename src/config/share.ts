@@ -25,5 +25,5 @@ export const TITLE = `${SITE_NAME} · ${hero.role}`;
 
 export const SHARE = {
   openGraph: { type: 'website' as const, siteName: SITE_NAME, title: TITLE, description: hero.lead, locale: 'en_US', images: [PICTURE] },
-  twitter: { card: 'summary_large_image' as const, title: TITLE, description: hero.lead, images: [SHOT.file] },
+  twitter: { card: 'summary_large_image' as const, title: TITLE, description: hero.lead, images: [PICTURE] },
 };

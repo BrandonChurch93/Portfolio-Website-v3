@@ -11,7 +11,7 @@ export const pages = {
 export const nav = { label: 'Site', work: 'Work', home: 'Home', skip: 'Skip to content' } as const;
 
 // The foot of every page: the names of its two groups of links and its way back up. Stand ins, his to rewrite.
-export const foot = { site: 'Site', elsewhere: 'Elsewhere', contact: 'Contact', top: 'Back to top' } as const;
+export const foot = { site: 'Site', elsewhere: 'Elsewhere', contact: 'Contact', top: 'Back to top', share: 'Share' } as const;
 
 // The page Contact has to itself (number 175 of the review of Nov 28). The bar's link and the foot's lead here. Its
 // name in the tab is Contact's own title (src/content/contact.ts), a stand in as that is.
