@@ -29,6 +29,7 @@ const CSP_SATOSHI_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-
 const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['esbuild'],
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },

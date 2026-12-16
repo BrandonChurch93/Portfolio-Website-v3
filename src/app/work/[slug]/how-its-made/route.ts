@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { compactMakingOf } from '../../../../config/compact-made';
 import { sharedMakingOf } from '../../../../config/share-made';
 import { projectOf } from '../../../../content/projects';
 import { ALL_WORK, madePages } from '../../../../content/work';
@@ -18,8 +19,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const project = pages.includes(slug) && projectOf(slug);
   if (!project) return new Response(null, { status: 404 });
-  const source = await readFile(join(process.cwd(), 'public', 'how-its-made', project.page.slug, 'index.html'), 'utf8');
-  return new Response(sharedMakingOf(source, project.item, project.page.sub), {
+  const dir = join(process.cwd(), 'public', 'how-its-made', project.page.slug);
+  const source = await readFile(join(dir, 'index.html'), 'utf8');
+  const page = await compactMakingOf(source, dir);
+  return new Response(sharedMakingOf(page, project.item, project.page.sub), {
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });
 }

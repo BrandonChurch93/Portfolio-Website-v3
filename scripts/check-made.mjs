@@ -15,7 +15,7 @@
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -26,16 +26,18 @@ import { address, destinations } from '../public/share-page.mjs';
 // repository's own TypeScript first writes them out as plain scripts, as scripts/check-way-on.mjs does.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-made-'));
-let madePages, catalog, ALL_WORK, SITE_URL, sharedMakingOf, projectOf, pictureAt, SHARE;
+let madePages, catalog, ALL_WORK, SITE_URL, sharedMakingOf, compactMakingOf, projectOf, pictureAt, SHARE;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--types', 'node', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts'), path.join(root, 'src/config/share-made.ts')], { stdio: 'inherit' });
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--types', 'node', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts'), path.join(root, 'src/config/share-made.ts'), path.join(root, 'src/config/compact-made.ts')], { stdio: 'inherit' });
+  symlinkSync(path.join(root, 'node_modules'), path.join(plain, 'node_modules'), 'junction');
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   const at = (name) => [`./${name}.js`, `./content/${name}.js`, `./config/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   ({ madePages, catalog, ALL_WORK } = load(at('work')));
   ({ SITE_URL } = load(at('site')));
   ({ sharedMakingOf } = load(at('share-made')));
+  ({ compactMakingOf } = load(at('compact-made')));
   ({ pictureAt, SHARE } = load(at('share')));
   ({ projectOf } = load(at('projects')));
 } finally {
@@ -151,7 +153,13 @@ for (const slug of kept) {
   const index = path.join(dir, 'index.html'), page = existsSync(index) ? readFileSync(index, 'utf8') : '';
   const address = `${SITE_URL}${ALL_WORK}/${slug}/how-its-made`;
   const project = projectOf(slug);
-  const built = project && page ? sharedMakingOf(page, project.item, project.page.sub) : '';
+  const packed = page ? await compactMakingOf(page, dir) : '';
+  const built = project && packed ? sharedMakingOf(packed, project.item, project.page.sub) : '';
+  // Check the paths as the browser now reads them: relative to the page, not the original sheet.
+  const paths = [...packed.matchAll(/<style>([^]*?)<\/style>/g)].flatMap(
+    ([, style]) => [...style.matchAll(/url\((['"]?)([.\w/-]+)\1\)/g)].map((match) => match[2]));
+  const lostPaths = paths.filter((file) => !existsSync(path.join(dir, file)));
+  check(`${slug}: all local assets in the page's inline styles resolve`, lostPaths.length === 0, few(lostPaths));
   const head = built.split('</head>')[0];
   const tag = (name) => {
     const found = [...head.matchAll(new RegExp('<meta (?:name|property)="' + name + '" content="([^"]+)"', 'g'))];
