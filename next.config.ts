@@ -49,7 +49,19 @@ const nextConfig: NextConfig = {
     // A link he sent before the move keeps the preview that was drawn then, and the service that drew it may ask
     // for the picture again: it gets this site's link picture and its icon, and not a page that is not here.
     const kept = [{ source: '/opengraph-image', destination: '/media/share.jpg', permanent: false }, { source: '/favicon.svg', destination: '/icon.svg', permanent: false }];
-    return [...lab, ...moved, ...rest, ...made, ...kept];
+    // The second pack kept the shorter name. Bookmarks, embedded media and previously shared pictures keep
+    // working, including the relative files under both old addresses of the making-of page.
+    const former = 'fantasy-rpg-weapon-pack-2';
+    const pack = 'fantasy-weapon-pack-2';
+    const packMoves = [
+      { source: `/work/${former}/:file*`, destination: `/work/${pack}/:file*`, permanent: true },
+      { source: `/how-its-made/${former}`, destination: `/work/${pack}/how-its-made`, permanent: true },
+      { source: `/how-its-made/${former}/index.html`, destination: `/work/${pack}/how-its-made`, permanent: true },
+      { source: `/how-its-made/${former}/:file+`, destination: `/how-its-made/${pack}/:file+`, permanent: true },
+      { source: `/media/share/${former}.jpg`, destination: `/media/share/${pack}.jpg`, permanent: true },
+      { source: `/media/work/${former}-:asset`, destination: `/media/work/${pack}-:asset`, permanent: true },
+    ];
+    return [...lab, ...packMoves, ...moved, ...rest, ...made, ...kept];
   },
   // A project's page about how it was made is a plain page with a design of its own, kept whole in
   // public/how-its-made/<slug>/ and shown at /work/<slug>/how-its-made. It asks for its own files beside itself

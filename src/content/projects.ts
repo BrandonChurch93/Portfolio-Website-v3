@@ -92,15 +92,15 @@ export const projects: ProjectPage[] = [
   // pages. What it is built with is given there as rows of words, not as names, so each group shows its row whole.
   {
     kind: 'study',
-    slug: 'fantasy-rpg-weapon-pack-2',
+    slug: 'fantasy-weapon-pack-2',
     sub: 'Eighteen fantasy weapons in three sets of six, built in Blender, with a film cut to music.',
     shots: [
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-poster.webp', alt: 'A film of the pack. The main weapon of each set is built step by step, each set is shown weapon by weapon and then together, and all 18 weapons stand together under the pack’s name at the end.', caption: 'The film of the pack, cut to its music.', slot: 'video', video: '/media/work/fantasy-rpg-weapon-pack-2-video.mp4' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-1.webp', alt: 'The 6 Sweetheart weapons in a row above a mirroring floor, in pink and rose gold, with pink shooting stars across a dark sky behind them and the word SWEETHEART below.', caption: 'The Sweetheart set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-2.webp', alt: 'The 6 Bardic weapons in a row above a mirroring floor, in brass and dark wood, under a green and violet aurora crossed by lines of glowing notes, with the word BARDIC below.', caption: 'The Bardic set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-3.webp', alt: 'The 6 Trickster weapons in black, gold and harlequin checks above purple cloud, under spotlights and hanging gold stars and moons, with the word TRICKSTER below.', caption: 'The Trickster set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-4.webp', alt: 'The Archangel scythe under a glowing ring and a soft column of light, with white feathers falling around it.', caption: 'The Sweetheart set’s main weapon.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-5.webp', alt: 'The Eclipse staff in front of a black disc ringed by a bright corona with long gold rays, mirrored in the floor.', caption: 'The Bardic set’s main weapon.' },
+      { src: '/media/work/fantasy-weapon-pack-2-poster.webp', alt: 'A film of the pack. The main weapon of each set is built step by step, each set is shown weapon by weapon and then together, and all 18 weapons stand together under the pack’s name at the end.', caption: 'The film of the pack, cut to its music.', slot: 'video', video: '/media/work/fantasy-weapon-pack-2-video.mp4' },
+      { src: '/media/work/fantasy-weapon-pack-2-1.webp', alt: 'The 6 Sweetheart weapons in a row above a mirroring floor, in pink and rose gold, with pink shooting stars across a dark sky behind them and the word SWEETHEART below.', caption: 'The Sweetheart set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-2.webp', alt: 'The 6 Bardic weapons in a row above a mirroring floor, in brass and dark wood, under a green and violet aurora crossed by lines of glowing notes, with the word BARDIC below.', caption: 'The Bardic set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-3.webp', alt: 'The 6 Trickster weapons in black, gold and harlequin checks above purple cloud, under spotlights and hanging gold stars and moons, with the word TRICKSTER below.', caption: 'The Trickster set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-4.webp', alt: 'The Archangel scythe under a glowing ring and a soft column of light, with white feathers falling around it.', caption: 'The Sweetheart set’s main weapon.' },
+      { src: '/media/work/fantasy-weapon-pack-2-5.webp', alt: 'The Eclipse staff in front of a black disc ringed by a bright corona with long gold rays, mirrored in the floor.', caption: 'The Bardic set’s main weapon.' },
     ],
     why: [
       'The second pack is three new sets of game weapons, Sweetheart, Bardic and Trickster, and no two of them look related. The film had to be more cinematic than the first one, so each lead weapon gets a scene of its own.',

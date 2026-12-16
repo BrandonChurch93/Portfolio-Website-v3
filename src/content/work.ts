@@ -497,16 +497,16 @@ export const made: WorkItem[] = [
   // for it (the word of its own chat, Dec 7). Its link opens the page that shows how the pack and its film were
   // made.
   {
-    slug: 'fantasy-rpg-weapon-pack-2',
+    slug: 'fantasy-weapon-pack-2',
     name: 'Fantasy Weapon Pack 2',
     kind: 'Game asset pack',
     year: '2026',
     line: 'Eighteen fantasy weapons in three sets of six: Sweetheart, Bardic and Trickster. Each began as a single picture of its front and was built in Blender into a game-ready model. A short film, cut to music, shows them off.',
     tags: ['3D Weapons', 'Game Assets', 'Fantasy'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/fantasy-rpg-weapon-pack-2-card.webp', alt: 'The three main weapons side by side above a mirroring floor: the Archangel scythe in pink light, the Eclipse staff in green light and the Harvest moon sabre in violet light.', focus: [0.5, 0.5], loop: '/media/work/fantasy-rpg-weapon-pack-2-loop.mp4' },
-    page: `${ALL_WORK}/fantasy-rpg-weapon-pack-2`,
-    links: [howMade('fantasy-rpg-weapon-pack-2')],
+    picture: { src: '/media/work/fantasy-weapon-pack-2-card.webp', alt: 'The three main weapons side by side above a mirroring floor: the Archangel scythe in pink light, the Eclipse staff in green light and the Harvest moon sabre in violet light.', focus: [0.5, 0.5], loop: '/media/work/fantasy-weapon-pack-2-loop.mp4' },
+    page: `${ALL_WORK}/fantasy-weapon-pack-2`,
+    links: [howMade('fantasy-weapon-pack-2')],
   },
   // From the project's own portfolio entry (Cultist Leader - Portfolio Entry.md, as it came to this site on Dec 9),
   // each figure with its source there. A draft of his to rewrite. The entry's words are kept, in the spelling the
@@ -571,7 +571,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
-  { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-rpg-weapon-pack-2', 'cultist-leader'] },
+  { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-weapon-pack-2', 'cultist-leader'] },
   { id: 'physical', name: 'Physical Products', kind: 'home', slugs: [] },
   { id: 'ai', name: 'AI', kind: 'across', slugs: ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'] },
   { id: 'xr', name: 'Virtual & Augmented Reality', kind: 'across', slugs: [] },
