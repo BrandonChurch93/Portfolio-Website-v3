@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { HOME, PAGE_TOP } from '../config/site';
 import { hero } from '../content/hero';
 import { CONTACT_PAGE, foot, nav as words } from '../content/site-pages';
-import { ALL_WORK } from '../content/work';
+import { ALL_WORK } from '../content/work-links';
 import { lamp } from '../lamp/lamp';
 import { useCarry } from './ending';
 import { land } from './SiteFoot';

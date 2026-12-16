@@ -14,10 +14,24 @@
 // pixels of the picture across. Color is kept at every pixel (4:4:4), since half of these are screens of small
 // colored type, which a JPEG's usual halved color smears. sharp comes with Next, as scripts/world/drawn.mjs has it.
 import process from 'node:process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { SHARE_SIZE, catalog, sharePicture } from '../src/content/work.ts';
+
+// The same TypeScript and import resolution as the build, also on versions of Node without native TS.
+const plain = mkdtempSync(path.join(tmpdir(), 'share-pictures-'));
+let SHARE_SIZE, catalog, sharePicture;
+try {
+  const tsc = path.resolve('node_modules/typescript/lib/tsc.js');
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, 'src/content/work.ts'], { stdio: 'inherit' });
+  writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
+  ({ SHARE_SIZE, catalog, sharePicture } = createRequire(path.join(plain, 'share.cjs'))('./work.js'));
+} finally {
+  rmSync(plain, { recursive: true, force: true });
+}
 
 const SIZE = { ...SHARE_SIZE, quality: 90 };
 const check = process.argv.includes('--check');

@@ -6,7 +6,7 @@ import { HOME } from '../config/site';
 import { contact } from '../content/contact';
 import { hero } from '../content/hero';
 import { CONTACT_PAGE, foot as words, nav } from '../content/site-pages';
-import { ALL_WORK } from '../content/work';
+import { ALL_WORK } from '../content/work-links';
 import { useCarry } from './ending';
 import { FootLight } from './FootLight';
 import { FootName } from './FootName';

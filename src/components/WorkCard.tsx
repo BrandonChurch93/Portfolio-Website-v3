@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { PHONE_SIDE } from '../config/site';
-import { cardLinks, type WorkItem } from '../content/work';
+import type { WorkItem } from '../content/work';
+import { cardLinks } from '../content/work-links';
 import { besideWindow, CARD, cardPicture, type CardBeside, type CardEdge } from '../metal/mask';
 import { useCarry } from './ending';
 import { Plate } from './Plate';
