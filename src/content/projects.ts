@@ -711,7 +711,7 @@ export const projects: ProjectPage[] = [
       { title: 'Accessibility is enforced', text: 'The studio sold accessibility, so its own site is tested for it automatically. Every change is checked on four pages, and it fails if the accessibility score comes in under 90 out of 100. The standard doesn’t depend on anyone remembering to check.' },
     ],
     built: [
-      ['Front end', ['Next.js 15', 'React 19', 'TypeScript']],
+      ['Front end', ['Next.js', 'React', 'TypeScript']],
       ['Motion', ['GSAP']],
       ['Content', ['MDX']],
       ['Email', ['Resend']],
@@ -742,7 +742,7 @@ export const projects: ProjectPage[] = [
       { title: 'Readable in any color', text: 'The text stays legible whatever accent you choose. Button labels switch between white and dark to suit it, and an accent too dark to read on the page is lightened until it passes a contrast test.' },
     ],
     built: [
-      ['Front end', ['Next.js 16', 'React 19', 'TypeScript']],
+      ['Front end', ['Next.js', 'React', 'TypeScript']],
       ['Graphics', ['SVG', 'CSS 3D Transforms']],
       ['Color', ['react-colorful']],
       ['Delivery', ['Vercel']],
