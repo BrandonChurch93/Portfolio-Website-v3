@@ -292,7 +292,15 @@ vec3 spec(vec3 N, vec3 V, vec3 L, vec3 T, vec3 B, float rough, float aniso, vec3
 
 // The light pass, in two forms. A card's is the same light with one difference: most of a card is not metal, and
 // where a point is wholly its face or wholly its picture, none of the metal's light is worked out for it. Every
-// other plate is lit by the first form, which is letter for letter what the approved buttons were lit by.
+// other plate is lit by the first form. Keep the notes here rather than sending both copies to the browser.
+//
+// With uSoft the room is seen head on, so its band stays over the words. The lamp still sees the plate from
+// the viewer and comes in closer under the pointer. A trace of the room scattered by fine scratches keeps
+// enamel legible over a dark reflection. The clear coat catches the lamp pale and wide, even on a bright
+// face; the inlay adds more of its own colour the further the reflection falls below its floor.
+//
+// A frame's nearer edge (uNear, number 55) grows brighter at rest: nothing at the middle's distance and
+// 46 parts in a hundred where it is nearer by half the diagonal, within the headroom left before clipping.
 const light = (card: boolean) => `#version 300 es
 ${COMMON}
 uniform sampler2D uB0, uB1, uPhoto;
@@ -456,44 +464,28 @@ float knobShadow(vec2 q, vec2 away, float reach, float size){
   // A card's band is brushed along its length.
   aniso = mix(aniso, 0.55, metal2 * uCard);
 
-${card ? `  // Most of a card is not metal: its face, and its picture under glass. Where a point is wholly one of those,
-  // nothing of the metal's light is kept, so none of it is worked out. A card is about a million such points, and
-  // lighting every one as metal first was most of what a card cost to draw.
-  bool metal = true;
+${card ? `  bool metal = true;
   if (uCard > 0.5) metal = !(ink > 0.9999 || (uWinOn > 0.5 && winD(p) < -2.2 * uS));
 
-  // Under the one soft light the room is seen from straight in front, so the band it makes on a domed face stays
-  // over the words wherever the plate is on the screen. The lamp still sees the plate from where the viewer is.
   vec3 R = reflect(-normalize(mix(V, vec3(0.0, 0.0, 1.0), uSoft)), N);
   vec3 col = vec3(0.0);
   vec3 Lv = vec3(uLamp.x, -uLamp.y, uLamp.z) - P;
   float ld = length(Lv);
   vec3 L = Lv / ld;
-  // Under the pointer the lamp comes in close: the metal brightens where it is touched.
   float fall = uLampI * (1.0 + 0.9 * uHover) / (1.0 + pow(ld / (max(uView.x, uView.y) * 0.75), 2.0));
   if (metal){
     col = studio(R, rough) * F0 * (1.0 - cavity * 0.55);
-    // Real brass is never a perfect mirror: micro scratches scatter a little of the whole room, so a plate that
-    // reflects the dark floor still keeps enough light for its enamel words to read.
     col += F0 * vec3(0.16, 0.14, 0.12) * (1.0 - cavity * 0.55);
     col += spec(N, V, L, T, B, rough, aniso, F0) * fall * vec3(1.0, 0.94, 0.86);
     col += spec(N, V, L, T, B, min(1.0, rough * 1.8 + 0.1), aniso * 0.5, F0) * fall * 0.1 * vec3(1.0, 0.94, 0.86);
-    // A clear coat, as polished copper is lacquered: it throws the lamp back pale and wide, so the cursor's light
-    // shows crossing a face that is already bright, where the metal's own highlight is lost in the band.
     if (uCoat > 0.0) col += spec(N, V, L, T, B, 0.32, 0.5, vec3(1.0)) * fall * uCoat * uGlow * (1.0 - grime * 0.6);
 
-    // Inlaid words keep a floor of their own color and brighten above it, so they read as far from the lamp as a
-    // page can put them. The further below the floor the reflection falls, the more of the floor is added.
     if (uInlay > 0.0){
       vec3 least = uF0b * uInlay;
       vec3 W = vec3(0.2126, 0.7152, 0.0722);
       col += least * exp(-dot(col, W) / dot(least, W)) * metal2;
     }
 
-    // A project page's frame (his number 55): its light was even all the way round at rest. The part of its edge
-    // that is nearer the lamp than the frame's middle is a little brighter, by how much nearer it is: nothing at the
-    // middle's distance, 46 parts in a hundred where it is nearer by half the frame's corner to corner. Never past
-    // what the plate can show, so nothing clips, and not under the pointer, where the lamp has come in close already.
     if (uNear > 0.5){
       vec2 nearMid = uOrigin + uRes * 0.5 / uDpr;
       float nearBy = (length(uLamp.xy - nearMid) - length(uLamp.xy - css)) / (length(uRes) * 0.5 / uDpr);
@@ -502,27 +494,18 @@ ${card ? `  // Most of a card is not metal: its face, and its picture under glas
     }
   }
 
-` : `  // Under the one soft light the room is seen from straight in front, so the band it makes on a domed face stays
-  // over the words wherever the plate is on the screen. The lamp still sees the plate from where the viewer is.
-  vec3 R = reflect(-normalize(mix(V, vec3(0.0, 0.0, 1.0), uSoft)), N);
+` : `  vec3 R = reflect(-normalize(mix(V, vec3(0.0, 0.0, 1.0), uSoft)), N);
   vec3 col = studio(R, rough) * F0 * (1.0 - cavity * 0.55);
-  // Real brass is never a perfect mirror: micro scratches scatter a little of the whole room, so a plate that
-  // reflects the dark floor still keeps enough light for its enamel words to read.
   col += F0 * vec3(0.16, 0.14, 0.12) * (1.0 - cavity * 0.55);
 
   vec3 Lv = vec3(uLamp.x, -uLamp.y, uLamp.z) - P;
   float ld = length(Lv);
   vec3 L = Lv / ld;
-  // Under the pointer the lamp comes in close: the metal brightens where it is touched.
   float fall = uLampI * (1.0 + 0.9 * uHover) / (1.0 + pow(ld / (max(uView.x, uView.y) * 0.75), 2.0));
   col += spec(N, V, L, T, B, rough, aniso, F0) * fall * vec3(1.0, 0.94, 0.86);
   col += spec(N, V, L, T, B, min(1.0, rough * 1.8 + 0.1), aniso * 0.5, F0) * fall * 0.1 * vec3(1.0, 0.94, 0.86);
-  // A clear coat, as polished copper is lacquered: it throws the lamp back pale and wide, so the cursor's light shows
-  // crossing a face that is already bright, where the metal's own highlight is lost in the band.
   if (uCoat > 0.0) col += spec(N, V, L, T, B, 0.32, 0.5, vec3(1.0)) * fall * uCoat * uGlow * (1.0 - grime * 0.6);
 
-  // Inlaid words keep a floor of their own color and brighten above it, so they read as far from the lamp as a
-  // page can put them. The further below the floor the reflection falls, the more of the floor is added.
   if (uInlay > 0.0){
     vec3 least = uF0b * uInlay;
     vec3 W = vec3(0.2126, 0.7152, 0.0722);

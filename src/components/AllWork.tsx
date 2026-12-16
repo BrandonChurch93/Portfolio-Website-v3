@@ -227,7 +227,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   return (
     <>
     <SiteNav here="work" />
-    <main ref={page} id={MAIN} className={styles.page} data-room={look ?? undefined}>
+    <main ref={page} id={MAIN} className={styles.page} data-room={look ?? undefined} data-work-wall={look === 'wall' ? '' : undefined}>
       <header ref={head} className={styles.head}>
         <h1 className={styles.title} data-casts="">{allWork.title}</h1>
         <p className={styles.lead}>{allWork.lead}</p>

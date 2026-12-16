@@ -1,4 +1,5 @@
 import { lamp } from '../lamp/lamp';
+import { workLight } from '../lamp/workWall';
 import { clock } from '../world/clock';
 import { hideLost, sweep } from '../world/contexts';
 import { handheld } from '../world/device';
@@ -211,7 +212,8 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   // When each card's plate was first seen ready: a card comes onto the wall over as long as its plate fades in.
   const since = new WeakMap<Element, number>();
   const ARRIVE = 0.9;
-  let dpr = 1, w = 1, h = 1, light = { px: innerWidth * 0.3, py: innerHeight * 0.3, led: 0 }, gone = false;
+  const steady = workLight(host);
+  let dpr = 1, w = 1, h = 1, gone = false;
   // The room dims for a film (his number 91): the last film played on the page, and how much light the room has.
   // A film that is taken off the page stops without a word here, so it is asked on every frame. A loop is not one:
   // a way on plays its card's loop under the pointer (ProjectView.tsx) in the room's own light, as a card of All
@@ -222,11 +224,16 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   const size = () => {
     w = innerWidth; h = innerHeight;
     dpr = Math.min(devicePixelRatio || 1, handheld() ? 1 : SHARP[look]);
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const width = Math.round(w * dpr), height = Math.round(h * dpr);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    if (steady) canvas.style.height = h + 'px';
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   size();
-  addEventListener('resize', size);
+  // A resize clears the canvas. While a touch scroll moves the browser bar, keep the previous
+  // picture at its own scale until a frame actually needs a different size and can draw it.
+  if (!steady) addEventListener('resize', size);
   // The browser can take the context away. Nobody asked for it back, so the room stayed empty from then on. It is
   // asked for, and when it comes it is empty: the room is made in it again. Not on a phone or an iPad, where it
   // stays as it was: what the page holds there while its graphics are handed back has not been measured in Safari's
@@ -247,12 +254,13 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
   };
   canvas.addEventListener('webglcontextlost', lost);
   canvas.addEventListener('webglcontextrestored', back);
-  const offLamp = lamp.subscribe((s) => { light = { px: s.px, py: s.py, led: s.led }; });
   let hid = false;
   const off = clock.onFrame((t, dt) => {
     if (gone) return;
     hid = hideLost(gl, hid);
     if (hid || document.hidden) return;
+    if (steady && (w !== clock.view.w || h !== clock.view.h)) size();
+    const light = steady ?? lamp.get();
     const to = quiet && film?.isConnected && !film.paused && !film.ended && !film.error ? quiet.film : 1;
     house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);
     // n counts the things at rest, from the front of the lists, and m the things turned or grown, from the far end.
@@ -291,7 +299,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     if (now !== U) gl.useProgram((U = now).prog);
     gl.uniform2f(U.res, w, h);
     gl.uniform1f(U.dpr, dpr);
-    gl.uniform1f(U.scroll, scrollY);
+    gl.uniform1f(U.scroll, steady ? 0 : scrollY);
     gl.uniform1f(U.time, still ? 20 : t);
     gl.uniform1f(U.led, light.led);
     gl.uniform2f(U.lamp, light.px, light.py);
@@ -312,7 +320,6 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     dispose() {
       gone = true;
       off();
-      offLamp();
       host.removeEventListener('play', played, true);
       removeEventListener('resize', size);
       canvas.removeEventListener('webglcontextlost', lost);
