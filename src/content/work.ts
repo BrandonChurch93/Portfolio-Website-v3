@@ -96,7 +96,7 @@ export const software: WorkItem[] = [
     slug: 'proactive-ui-for-ai-glasses',
     name: 'Proactive UI for AI Glasses',
     kind: 'Interactive UX study',
-    year: '2026',
+    year: '2025',
     line: 'Walk a city block through near-future AI glasses, in your browser. The glasses decide what to show you, how much, and when to stay quiet. Rules make every decision, not an AI model, so each one can be replayed and checked.',
     tags: ['Decision Engine', 'Walking Rules', 'Three.js', 'Scenario Evals'],
     picture: {
@@ -131,7 +131,7 @@ export const software: WorkItem[] = [
     slug: 'ask-the-claude-docs',
     name: 'Ask the Claude Docs',
     kind: 'Documentation chatbot',
-    year: '2026',
+    year: '2025',
     line: 'A chatbot that answers questions about the Claude Code docs. Every answer cites the passages it came from, and when the docs don’t cover a question it says so instead of guessing. Its test results are public and rerun on every change.',
     tags: ['RAG Pipeline', 'pgvector', 'Cited Answers'],
     picture: {
@@ -167,7 +167,7 @@ export const software: WorkItem[] = [
     slug: 'design-system-extractor',
     name: 'Design System Extractor',
     kind: 'Developer tool',
-    year: '2026',
+    year: '2025',
     line: 'Give it a website’s address and get that site’s design system back as data: its tokens, its motion, and every component in every state. It reads the running page in a real browser and gives each component a live preview.',
     tags: ['Live Component Capture', 'MCP Server', 'Stripe Billing'],
     picture: {
@@ -185,7 +185,7 @@ export const software: WorkItem[] = [
     slug: 'generative-ui-github',
     name: 'Generative UI for GitHub',
     kind: 'Generative UI app',
-    year: '2026',
+    year: '2025',
     line: 'Paste a public GitHub repository and ask a question about it. An AI model picks the components that answer it and my code draws them, so the screen is built for your question. Every number the model writes is checked against the data.',
     tags: ['Generative UI', 'Live Rewrites', 'Public Evals'],
     picture: {
@@ -353,7 +353,7 @@ export const more: WorkItem[] = [
     slug: 'modern-softworks',
     name: 'Modern Softworks',
     kind: 'My studio’s website',
-    year: '2026',
+    year: '2023',
     line: 'The website for my development studio, with service pages, case studies and a blog. I designed and built every component from scratch, with no component library, and a check on every change fails if accessibility scores under 90.',
     tags: ['Design System', 'GSAP', 'Security Headers'],
     // share: its middle, a little closer. Its mark and name sit in the middle of a picture taller than a link
@@ -366,7 +366,7 @@ export const more: WorkItem[] = [
     slug: 'hero-animation-builder',
     name: 'Hero Animation Builder',
     kind: 'Design tool',
-    year: '2026',
+    year: '2024',
     line: 'Design an animated arc of light for the top of a website. Sliders and color pickers change it while you move them, and a sample product site shows your design in place. Every design saves as a link you can share.',
     tags: ['Live Controls', 'Shareable State', 'APCA Contrast'],
     picture: { src: '/media/work/hero-builder.webp', alt: 'The builder: a layered arc hero beside its panel of controls', focus: [0.5, 0.4] },
@@ -395,7 +395,7 @@ export const more: WorkItem[] = [
     slug: 'micro-interactions-library',
     name: 'Micro-Interactions Library',
     kind: 'Component library',
-    year: '2025',
+    year: '2024',
     line: 'Fifteen small interface animations that front end developers can copy into their own work. Each one runs on the page with its code one click away. There is no animation library behind them, only CSS and the browser.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
     // The live site's own first screen, taken on Dec 4 (projects.ts says how). The card keeps its three demos and
