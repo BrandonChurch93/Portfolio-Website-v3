@@ -11,6 +11,7 @@ import { clock } from '../world/clock';
 import type { Anchor, Way } from '../world/struck';
 import type { DeskLike, PropLike, ThingLike } from './pictures';
 import { tiers } from '../world/tier';
+import { deskCover } from './deskCover';
 import { stepKeys } from './keys';
 import { ABOUT, BOARD, CX, SKILLS, SWING, swingOf, throwLine } from './plan';
 
@@ -126,6 +127,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
   const q = <T extends HTMLElement = HTMLElement>(part: string, within: Element = root) => within.querySelector<T>(`[data-part="${part}"]`)!;
   const all = (part: string) => [...root.querySelectorAll<HTMLElement>(`[data-part="${part}"]`)];
   const desk = q('desk'), room = root.querySelector<HTMLElement>('[data-part="room"]');
+  const coverDesk = host ? deskCover(parts.skills, desk) : undefined;
   const rows = all('row'), names = all('name'), lists = all('lists'), things = all('thing').map((el) => ({ el, row: Number(el.dataset.row ?? 0) }));
   const reflector = q('reflector'), light = q('light'), portrait = q('portrait'), cover = q('cover'), coverGlow = cover.firstElementChild as HTMLElement;
   const heading = q('about-title'), tabs = q('tabs'), panel = q('panel');
@@ -281,6 +283,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     const near = since('near'), lit = since('lamp');
     hush = whole ? 1 : ramp(lit, QUIET.over);
     set('desk:o', desk, 'opacity', near > 0 ? '1' : '0');
+    coverDesk?.show(near > 0 && !bench);
     // The place the desk stands in (src/components/Room.tsx) comes out of the dark with the desk, as far as REST:
     // seen, and darker than its picture. It is whole when the last of the desk's lights is. One number for all of
     // it, which is how clear its block is over the page's ground.
@@ -417,6 +420,7 @@ export function mountSkills(parts: SkillsParts, host?: StreamHost): SkillsStage 
     },
     dispose() {
       disposed = true;
+      coverDesk?.dispose();
       idle();
       removeEventListener('pointermove', brush);
       keys();
