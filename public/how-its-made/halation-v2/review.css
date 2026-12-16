@@ -1572,6 +1572,20 @@ dialog.lightbox::backdrop {
   .facts dd {
     font-size: calc(5.23vw - 3.88px);
   }
+  .tablecard.narrow {
+    padding-inline: 8px;
+    overflow-x: auto;
+  }
+  .narrow :is(.cuts, .shots) {
+    font-size: 14px;
+  }
+  .narrow .num {
+    padding-left: 0.3em;
+  }
+  .narrow thead th[data-short]::after {
+    font-size: 11.5px;
+    letter-spacing: 0.025em;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
