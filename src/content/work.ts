@@ -69,7 +69,7 @@ const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 export const ALL_WORK = '/work';
 // A project's own How it’s made page. Its files are public/how-its-made/<slug>/, as the project's own build made
 // them and fitted for this site by nothing but their film's address, their head and a way back, and the page is
-// served at this address (next.config.ts). `npm test` holds every such folder to its link and to the site's rules
+// built at this address by the how-its-made route. `npm test` holds every folder to its link and the site's rules
 // (scripts/check-made.mjs). A button knows such a page by the end of its address (MetalButton.tsx).
 const howMade = (slug: string): WorkLink => ({ label: 'How it’s made', href: `${ALL_WORK}/${slug}/how-its-made` });
 
@@ -226,18 +226,15 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/snow-globe-seasons`,
     links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
   },
-  // From the project's own portfolio entry (Crypto DEX App - Portfolio Entry.md, as it came to this site from the
-  // project's own build on Dec 14), each figure with its source there. A draft of his to rewrite. The entry's words
-  // are kept. It has no link out: the app has no public address yet, by the entry's own word, and whether it gets
-  // one is his to say. It has no Code link: its repository is private. Its link opens the page that shows how the
-  // app and its film were made.
+  // His approved card wording of Dec 16. The app has no public address and its code is private.
+  // The link opens the page showing how the app and its film were made.
   {
     slug: 'crypto-dex-app',
     name: 'Crypto DEX App',
-    kind: '3D swap app',
+    kind: 'On a public blockchain',
     year: '2026',
-    line: 'A coin swap app built as a living 3D city of data. Seven test coins trade in any direction through smart contracts that are live and tested on a public blockchain, and every swap is sealed in a block anyone can look up.',
-    tags: ['Real-time 3D', 'Solidity', 'Interface'],
+    line: 'A working crypto swap app. Any of seven test coins trades for any other through smart contracts written for it, tested, and deployed on a public blockchain. Every swap is a real transaction that anyone can look up.',
+    tags: ['Three.js', 'Solidity', 'Base Sepolia'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen seen head on, on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5 on the left, a navy Ethereum coin under 15.896 on the right, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
     page: `${ALL_WORK}/crypto-dex-app`,
