@@ -498,7 +498,7 @@ export const made: WorkItem[] = [
   // made.
   {
     slug: 'fantasy-rpg-weapon-pack-2',
-    name: 'Fantasy RPG Weapon Pack 2',
+    name: 'Fantasy Weapon Pack 2',
     kind: 'Game asset pack',
     year: '2026',
     line: 'Eighteen fantasy weapons in three sets of six: Sweetheart, Bardic and Trickster. Each began as a single picture of its front and was built in Blender into a game-ready model. A short film, cut to music, shows them off.',
@@ -555,7 +555,7 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // A category that holds nothing is not on the bar, on the home page or on the page of all his work, and comes onto
 // it with its first project (his words: "an empty category stays off the bar until its first project lands").
 // Physical Products and Virtual & Augmented Reality hold nothing yet. Nothing is filled out with stand ins.
-// Fantasy RPG Weapon Pack 2 came on Dec 7, after his list was written, and is not in it. It stands after Pack 1
+// Fantasy Weapon Pack 2 came on Dec 7, after his list was written, and is not in it. It stands after Pack 1
 // under 3D Assets, where it stood before: its home is his to say.
 // Cultist Leader came on Dec 9 and stands after the two packs under 3D Assets, by his word of that day ("a
 // standalone project within the 3-D category section"). Where it stands among the three is his to say.
