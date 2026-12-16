@@ -451,6 +451,12 @@ code.hash { overflow-wrap: anywhere; color: var(--text); }
   .table-wrap td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--quiet); font-size: 12px; font-weight: 550; letter-spacing: 0.13em; text-transform: uppercase; }
 }
 
+@media (max-width: 349.98px) {
+  .facts div { padding-right: 8px; }
+  .facts div + div:not(:nth-child(3)) { padding-left: 10px; }
+  .facts dd { font-size: min(20px, 6.25vw); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

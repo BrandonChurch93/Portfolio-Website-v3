@@ -5,7 +5,8 @@ import type { Look, Quiet } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import type { GalleryPage, ProjectPage, StudyPage, WayOn } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
-import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
+import type { WorkItem } from '../content/work';
+import { ALL_WORK, mainLinks } from '../content/work-links';
 import { lamp } from '../lamp/lamp';
 import { useCarry } from './ending';
 import { Framed } from './Framed';
@@ -43,7 +44,7 @@ type Found = { page: ProjectPage; item: WorkItem; prev: WayOn | null; next: WayO
 // three apart.
 const QUIET: Quiet = { fall: 1.5, lamp: 0.45, film: 0.25 };
 
-function Page({ children }: { children: ReactNode }) {
+function Page({ children, shareable }: { children: ReactNode; shareable: boolean }) {
   const page = useRef<HTMLElement>(null);
   const [room, setRoom] = useState<{ look: Look | null; quiet: Quiet | null }>({ look: 'wall', quiet: QUIET });
   useEffect(() => {
@@ -80,7 +81,7 @@ function Page({ children }: { children: ReactNode }) {
     <>
       <SiteNav here="project" />
       <main ref={page} id={MAIN} className={styles.page} data-room={room.look ?? undefined}>{children}</main>
-      <SiteFoot />
+      <SiteFoot shareable={shareable} />
     </>
   );
 }
@@ -344,7 +345,7 @@ const held = (page: ProjectPage) => {
 function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
   const [all, setAll] = useState(false);
   return (
-    <Page>
+    <Page shareable={!item.standIn}>
       <div className={styles.first}>
         <header className={styles.head}>
           <p className={styles.kind}><span>{item.kind}</span><span>{item.year}</span></p>
@@ -396,7 +397,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
 
 function Gallery({ page, item, prev, next }: Found & { page: GalleryPage }) {
   return (
-    <Page>
+    <Page shareable={!item.standIn}>
       <header className={styles.name}>
         <p className={styles.kind}><span>{item.kind}</span><span>{item.year}</span></p>
         <h1 className={styles.title}>{item.name}</h1>

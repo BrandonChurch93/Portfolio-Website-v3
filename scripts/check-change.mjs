@@ -85,7 +85,7 @@ const world = { now: 0, still: false, blanks: false, frame: null, held: true, li
 let mountSwap, STREAM, categories;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js'), src = path.join(root, 'src');
-  const files = ['stream/surge', 'stream/config', 'config/site', 'config/palette', 'content/work'].map((file) => path.join(src, `${file}.ts`));
+  const files = ['stream/surge', 'stream/config', 'config/site', 'config/palette', 'content/work-links', 'content/work'].map((file) => path.join(src, `${file}.ts`));
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--noCheck', '--noResolve', '--module', 'commonjs', '--target', 'es2022', '--rootDir', src, '--outDir', plain, ...files], { stdio: 'inherit' });
   const write = (file, text) => { mkdirSync(path.dirname(path.join(plain, file)), { recursive: true }); writeFileSync(path.join(plain, file), text); };
   write('hooks/registry.js', 'exports.registry = { tool() {} };\n');

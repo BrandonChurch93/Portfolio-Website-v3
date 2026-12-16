@@ -453,6 +453,24 @@
   grid-area: 4 / 1;
 }
 
+.site ul {
+  align-items: center;
+}
+
+.site [data-share-page] {
+  display: flex;
+}
+
+.site [data-share-page] button {
+  min-width: var(--touch);
+}
+
+@media (scripting: none) {
+  .site [data-share-page] {
+    display: none;
+  }
+}
+
 .base {
   display: flex;
   grid-area: 4 / 2;
@@ -486,19 +504,22 @@
 /* In a window 700 px to under 1100 px wide the foot is two columns, and the left one is the narrower (Dec 2).
    The line under his name runs across the foot there, as his name over it does, and its box ends where its
    words end, clear of the ways out beside it: kept to the left column its thirty letters took two rows.
-   On the home page, where the foot keeps to the page's one column, the room between two of the site's own
-   links, and between the maker's line and the way back up, is 1.25rem at every width, which is the least that
-   room has anywhere. With the room that grows with the window the three links did not fit their column from
-   about 926 px wide, and Contact stood alone on a second row. The ways out of the site keep their own room. */
+   The site's own links share the lower row with the maker's line and the way back up. The ways out of
+   the site keep their own room. */
 @media (min-width: 700px) and (max-width: 1099.98px) {
   .role {
     grid-column: 1 / -1;
     justify-self: start;
   }
 
-  .foot[data-here='home'] .site ul,
-  .foot[data-here='home'] .base {
-    column-gap: 1.25rem;
+  /* At this width the home page's foot is at most 40rem across. Leave at least 44px from one
+     target to the next, and keep Share on the same line as Contact and the way back up. */
+  .foot[data-here] .site ul {
+    column-gap: max(12px, 0.75rem);
+  }
+
+  .foot[data-here] .base {
+    column-gap: 0.875rem;
   }
 }
 

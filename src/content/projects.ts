@@ -3,8 +3,8 @@ import { catalog, stood, type WorkItem } from './work';
 // A project's own page (BRIEF.md, Open 33). Two kinds. A case study, for software and games: a viewer with the
 // video and the pictures at the top beside a summary, then the problem, what was built, the decisions, and what
 // it is built with. A gallery, for a shoot and for a 3D piece: the pictures first, a short note, and a few facts.
-// On the 21 real projects' pages the line under the name and the words of why, what and how are his own, approved
-// on Dec 16. Crypto DEX App's are a draft of his to rewrite. Where a part has no words, a stand in's page says so
+// On all 22 real project pages the line under the name and the words of why, what and how are his own, approved
+// on Dec 16. Where a part has no words, a stand in's page says so
 // with a stand in, and a real project's page leaves the part out until it is written (drawn, below, and
 // ProjectView.tsx): never words made up in his voice. No page shows figures: the row of them came off every page
 // by his word of Dec 15.
@@ -92,15 +92,15 @@ export const projects: ProjectPage[] = [
   // pages. What it is built with is given there as rows of words, not as names, so each group shows its row whole.
   {
     kind: 'study',
-    slug: 'fantasy-rpg-weapon-pack-2',
+    slug: 'fantasy-weapon-pack-2',
     sub: 'Eighteen fantasy weapons in three sets of six, built in Blender, with a film cut to music.',
     shots: [
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-poster.webp', alt: 'A film of the pack. The main weapon of each set is built step by step, each set is shown weapon by weapon and then together, and all 18 weapons stand together under the pack’s name at the end.', caption: 'The film of the pack, cut to its music.', slot: 'video', video: '/media/work/fantasy-rpg-weapon-pack-2-video.mp4' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-1.webp', alt: 'The 6 Sweetheart weapons in a row above a mirroring floor, in pink and rose gold, with pink shooting stars across a dark sky behind them and the word SWEETHEART below.', caption: 'The Sweetheart set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-2.webp', alt: 'The 6 Bardic weapons in a row above a mirroring floor, in brass and dark wood, under a green and violet aurora crossed by lines of glowing notes, with the word BARDIC below.', caption: 'The Bardic set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-3.webp', alt: 'The 6 Trickster weapons in black, gold and harlequin checks above purple cloud, under spotlights and hanging gold stars and moons, with the word TRICKSTER below.', caption: 'The Trickster set.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-4.webp', alt: 'The Archangel scythe under a glowing ring and a soft column of light, with white feathers falling around it.', caption: 'The Sweetheart set’s main weapon.' },
-      { src: '/media/work/fantasy-rpg-weapon-pack-2-5.webp', alt: 'The Eclipse staff in front of a black disc ringed by a bright corona with long gold rays, mirrored in the floor.', caption: 'The Bardic set’s main weapon.' },
+      { src: '/media/work/fantasy-weapon-pack-2-poster.webp', alt: 'A film of the pack. The main weapon of each set is built step by step, each set is shown weapon by weapon and then together, and all 18 weapons stand together under the pack’s name at the end.', caption: 'The film of the pack, cut to its music.', slot: 'video', video: '/media/work/fantasy-weapon-pack-2-video.mp4' },
+      { src: '/media/work/fantasy-weapon-pack-2-1.webp', alt: 'The 6 Sweetheart weapons in a row above a mirroring floor, in pink and rose gold, with pink shooting stars across a dark sky behind them and the word SWEETHEART below.', caption: 'The Sweetheart set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-2.webp', alt: 'The 6 Bardic weapons in a row above a mirroring floor, in brass and dark wood, under a green and violet aurora crossed by lines of glowing notes, with the word BARDIC below.', caption: 'The Bardic set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-3.webp', alt: 'The 6 Trickster weapons in black, gold and harlequin checks above purple cloud, under spotlights and hanging gold stars and moons, with the word TRICKSTER below.', caption: 'The Trickster set.' },
+      { src: '/media/work/fantasy-weapon-pack-2-4.webp', alt: 'The Archangel scythe under a glowing ring and a soft column of light, with white feathers falling around it.', caption: 'The Sweetheart set’s main weapon.' },
+      { src: '/media/work/fantasy-weapon-pack-2-5.webp', alt: 'The Eclipse staff in front of a black disc ringed by a bright corona with long gold rays, mirrored in the floor.', caption: 'The Bardic set’s main weapon.' },
     ],
     why: [
       'The second pack is three new sets of game weapons, Sweetheart, Bardic and Trickster, and no two of them look related. The film had to be more cinematic than the first one, so each lead weapon gets a scene of its own.',
@@ -199,45 +199,37 @@ export const projects: ProjectPage[] = [
       ['Film and stills', ['playwright-core 1.59.0 for capture frame by frame', 'sharp 0.35.5 for pictures and their checks', 'meshoptimizer 1.3.0 for packed geometry', 'FFmpeg for the H.264 and AAC encode']],
     ],
   },
-  // From the project's own portfolio entry (Crypto DEX App - Portfolio Entry.md, as it came to this site from the
-  // project's own build on Dec 14). A draft of his to rewrite. The entry's words are kept. The entry has a row for
-  // the poster and none for the film, so the film's alt text and caption are put together from its words and from the
-  // film as it plays, 64 seconds long. Each decision is split at its first full stop into its title and its text.
-  // What it is built with is the entry's four lines, each split at its commas into its names.
+  // His approved words of Dec 16, including the film and five pictures' captions. The alt text stays.
   {
     kind: 'study',
     slug: 'crypto-dex-app',
-    sub: 'A swap app you can fly through, running on live smart contracts with test coins.',
+    sub: 'A working crypto swap app in 3D: seven test coins trade through smart contracts on a public blockchain.',
     shots: [
-      { src: '/media/work/crypto-dex-app-poster.webp', alt: 'The whole film: 64 seconds, from a flight down an avenue of data towers to the glass display, through free test coins and a swap of Bitcoin for Ethereum, to the block that holds the swap, a second swap of Solana for Dogecoin and the title Crypto DEX.', caption: 'The film, 64 seconds, drawn from one recorded visit to the network, one frame at a time.', slot: 'video', video: '/media/work/crypto-dex-app-video.mp4' },
-      { src: '/media/work/crypto-dex-app-1.webp', alt: 'A flight down an avenue of data towers toward the glass display, still small in the distance, with gold streams of light on the left, blue on the right and loose cubes of data rushing past.', caption: 'The arrival: one flight down the avenue to the display.' },
-      { src: '/media/work/crypto-dex-app-2.webp', alt: 'The Bitcoin test coin up close in antique gold: a polished mark, rings of fine circuit lines and a beaded border, beside the words 01 / 07, Bitcoin, Test coin.', caption: 'Each coin face is baked from the project\'s published outline.' },
-      { src: '/media/work/crypto-dex-app-3.webp', alt: 'Blue cubes pour out of the ring into the Ethereum coin under the number 15.896, beside the words In block 70,561,540.', caption: 'The coin lands when the network seals the block.' },
-      { src: '/media/work/crypto-dex-app-4.webp', alt: 'A gold glass block with its lid open, on a chain of clear blocks, holds the two coins above a card that reads 0.50 BTC for 15.90 ETH, Block 70,561,540, View on explorer.', caption: 'The block that holds the swap, open to anyone.' },
-      { src: '/media/work/crypto-dex-app-5.webp', alt: 'The coin chooser on the glass display: seven metal coins in a row, Bitcoin, Ethereum, Solana, Dogecoin, Cardano, Litecoin and Test Dollar, each above its balance in the wallet, with Dogecoin ticked as the coin to receive, beside the words All 42 pairs swapped and verified.', caption: 'Seven coins, any pair, either direction: 42 pairs in all.' },
+      { src: '/media/work/crypto-dex-app-poster.webp', alt: 'The whole film: 64 seconds, from a flight down an avenue of data towers to the glass display, through free test coins and a swap of Bitcoin for Ethereum, to the block that holds the swap, a second swap of Solana for Dogecoin and the title Crypto DEX.', caption: 'The film: 64 seconds, following one real visit to the app.', slot: 'video', video: '/media/work/crypto-dex-app-video.mp4' },
+      { src: '/media/work/crypto-dex-app-1.webp', alt: 'A flight down an avenue of data towers toward the glass display, still small in the distance, with gold streams of light on the left, blue on the right and loose cubes of data rushing past.', caption: 'The fly-in, down an avenue of data towers to the swap screen.' },
+      { src: '/media/work/crypto-dex-app-2.webp', alt: 'The Bitcoin test coin up close in antique gold: a polished mark, rings of fine circuit lines and a beaded border, beside the words 01 / 07, Bitcoin, Test coin.', caption: 'The Bitcoin test coin up close. Each coin’s face is made from the logo its project publishes.' },
+      { src: '/media/work/crypto-dex-app-3.webp', alt: 'Blue cubes pour out of the ring into the Ethereum coin under the number 15.896, beside the words In block 70,561,540.', caption: 'A coin lands only when the network confirms the block.' },
+      { src: '/media/work/crypto-dex-app-4.webp', alt: 'A gold glass block with its lid open, on a chain of clear blocks, holds the two coins above a card that reads 0.50 BTC for 15.90 ETH, Block 70,561,540, View on explorer.', caption: 'The block that holds the swap, open for anyone to look up.' },
+      { src: '/media/work/crypto-dex-app-5.webp', alt: 'The coin chooser on the glass display: seven metal coins in a row, Bitcoin, Ethereum, Solana, Dogecoin, Cardano, Litecoin and Test Dollar, each above its balance in the wallet, with Dogecoin ticked as the coin to receive, beside the words All 42 pairs swapped and verified.', caption: 'The coin chooser: seven coins, and any one trades for any other.' },
     ],
     why: [
-      'Swap apps move real value, yet most of them look like a form: two boxes and a button. Nothing on the screen shows that a swap leaves your wallet, crosses a network and is sealed in a block. The few sites that do build a 3D world tend to be showpieces that cannot swap anything.',
-      'The brief was to make both true at once: the best looking swap app that could be built in a browser, and proof that it really works.',
+      'I wanted to see how good a crypto swap app could look if it were a 3D world instead of a flat screen. But a design that only looks like it swaps coins wasn’t the goal. It had to work for real, with smart contracts on a public blockchain, where anyone can check every swap.',
     ],
     what: [
-      'A swap app that is a place. The screen is a curved sheet of glass standing in a city made of moving data. Two metal coins hang in front of it, with a frosted Swap key between them. Press the key and the coin pours into a ring of light, a transaction climbs to an arch of blocks overhead, and the block that seals it lights up and names its number.',
-      'Under the picture are real contracts on the Base Sepolia public test network: one pool that holds all seven coins and prices any pair in a single step, a tap that hands a new visitor test coins once a day, and a reader that gives the app everything it shows in one call. A visitor needs no wallet and no sign-up. The app makes a guest wallet in the browser, pays the network fee for it, and links every receipt to the public record of that transaction.',
-      'The showcase film is drawn from one recorded visit to that network, one frame at a time. Every swap in it happened, and every line of text that claims something was checked against the recording or the repository on the day.',
+      'Crypto DEX App is a decentralized exchange, or DEX: an app for swapping one crypto coin for another with no company in the middle. It has seven coins, and any of them trades for any other. The swap screen is a curved sheet of glass in a 3D city made of moving data.',
+      'It isn’t a mock-up. The app runs on four smart contracts, programs that live on the blockchain itself. They were written for this app, tested, and deployed on Base Sepolia, a public blockchain made for testing. The coins are test coins, so nothing here is worth money. Every swap is still a real transaction that anyone can look up.',
+      'The film follows one real visit: test coins arrive, test Bitcoin is swapped for test Ethereum, and the block that holds the swap opens up. Every transaction in it is real, and the How it’s made page links to each one on the public record.',
     ],
     how: [
-      { title: 'One pool for seven coins', text: 'A single contract prices any coin against any other from one set of reserves, so all 42 directions work in one step and the pool screen can show every store at once.' },
-      { title: 'The network decides the picture', text: 'Nothing on the display is scripted. The coin lands when the block is sealed, so a slow block is a long wait and a refused swap is shown as refused.' },
-      { title: 'A guest wallet by default', text: 'The first swap takes under a minute in a brand-new browser, with a wallet of your own as an option for people who have one.' },
-      { title: 'Logos from their sources', text: 'Each coin face is baked from the project\'s own published outline, and coins owned by companies were left out.' },
-      { title: 'Practice mode says so', text: 'If the network does not answer, the app runs on its own practice chain, labels itself in every place that names the mode, and shows no link to a public record.' },
-      { title: 'A film that cannot drift from the app', text: 'The film replays the recorded visit through the app\'s own code, and the render stops if a frame differs from what the recording says happened.' },
+      { title: 'One pool for all seven coins', text: 'A single smart contract holds every coin and prices any two from how much of each it holds. That makes any swap a single step. It keeps 0.30% of every swap, and it refuses a swap that would pay out less than the limit you set.' },
+      { title: 'Nothing on screen is scripted', text: 'The picture follows the network, not a script. A coin lands only when the block that holds the swap is confirmed, so a slow block means a longer wait, and a swap the pool refuses is shown as refused.' },
+      { title: 'Tested, then proven in public', text: 'The smart contracts pass 15 automated checks, three of which run 2,000 random cases each. After that, every coin was swapped for every other on the public blockchain, 42 swaps in all, and all 42 were then found on the public record, exactly as the app recorded them.' },
     ],
     built: [
-      ['Picture', ['three.js', 'WebGL shaders written for this build', 'a baking tool for the coin faces']],
-      ['Network', ['Solidity contracts built and checked with Foundry', 'viem in the page', 'Base Sepolia', 'a public block explorer']],
-      ['Site', ['Vite', 'plain JavaScript and CSS', 'no interface framework']],
-      ['Checks', ['a gate per build phase that drives the built site in a headless browser', 'a pixel-for-pixel repeat test', 'an acceptance list run by keyboard alone']],
+      ['3D', ['three.js', 'custom WebGL shaders']],
+      ['Blockchain', ['Solidity', 'viem', 'Base Sepolia']],
+      ['Site', ['Vite', 'plain JavaScript and CSS']],
+      ['Testing', ['Foundry', 'Playwright']],
     ],
   },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2). Its
@@ -719,7 +711,7 @@ export const projects: ProjectPage[] = [
       { title: 'Accessibility is enforced', text: 'The studio sold accessibility, so its own site is tested for it automatically. Every change is checked on four pages, and it fails if the accessibility score comes in under 90 out of 100. The standard doesn’t depend on anyone remembering to check.' },
     ],
     built: [
-      ['Front end', ['Next.js 15', 'React 19', 'TypeScript']],
+      ['Front end', ['Next.js', 'React', 'TypeScript']],
       ['Motion', ['GSAP']],
       ['Content', ['MDX']],
       ['Email', ['Resend']],
@@ -750,7 +742,7 @@ export const projects: ProjectPage[] = [
       { title: 'Readable in any color', text: 'The text stays legible whatever accent you choose. Button labels switch between white and dark to suit it, and an accent too dark to read on the page is lightened until it passes a contrast test.' },
     ],
     built: [
-      ['Front end', ['Next.js 16', 'React 19', 'TypeScript']],
+      ['Front end', ['Next.js', 'React', 'TypeScript']],
       ['Graphics', ['SVG', 'CSS 3D Transforms']],
       ['Color', ['react-colorful']],
       ['Delivery', ['Vercel']],
