@@ -15,7 +15,8 @@
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -155,6 +156,19 @@ for (const slug of kept) {
   const project = projectOf(slug);
   const packed = page ? await compactMakingOf(page, dir) : '';
   const built = project && packed ? sharedMakingOf(packed, project.item, project.page.sub) : '';
+  // A returning visitor can still have the old title cached. Both players must ask for the
+  // same cut by its own stamp, even when a later edit keeps the film's name.
+  if (slug === 'fantasy-weapon-pack-2') {
+    const file = `/media/work/${slug}-video.mp4`;
+    const hash = createHash('sha256');
+    for await (const bytes of createReadStream(path.join(PUBLIC, file))) hash.update(bytes);
+    const cut = `${file}?v=${hash.digest('hex').slice(0, 12)}`;
+    const films = project?.page.shots.filter((shot) => shot.video) ?? [];
+    const sources = [...built.matchAll(/<source\b[^>]*\bsrc="([^"]+)"/g)];
+    check(`${slug}: both pages ask for the current film by its stamp`,
+      films.length === 1 && films[0].video === cut && sources.length === 1 && sources[0][1] === cut,
+      `expected ${cut} on both pages`);
+  }
   // Check the paths as the browser now reads them: relative to the page, not the original sheet.
   const paths = [...packed.matchAll(/<style>([^]*?)<\/style>/g)].flatMap(
     ([, style]) => [...style.matchAll(/url\((['"]?)([.\w/-]+)\1\)/g)].map((match) => match[2]));
