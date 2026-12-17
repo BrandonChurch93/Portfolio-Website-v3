@@ -13,9 +13,22 @@ import { catalog, stood, type WorkItem } from './work';
 // shows `src` as its picture and says it is a stand in.
 // standIn: a place kept for a picture or a video that is not here yet. A real project's page does not draw it
 // (drawn, below). It stays in the list, and comes back on the page when the real one is written in its place.
-// thumb: a small copy for the rail when the full picture should wait until it is selected.
-// playWidth: the space a poster leaves for its play sign, as a share of its width. The whole poster takes a press.
-export interface Shot { src: string; thumb?: string; alt: string; caption: string; slot?: 'video'; video?: string; playWidth?: `${number}%`; standIn?: boolean }
+// thumb: the rail's copy. For a video this is the in-page cover too; the large view uses the original poster.
+// playWidth and playAt: space for the sign, not the button. The whole poster takes a press.
+// pale: warm a bright, frame-filling screen while it rests on the page, never in the film or the large view.
+type Percent = `${number}%`;
+export interface Shot {
+  src: string;
+  thumb?: string;
+  alt: string;
+  caption: string;
+  slot?: 'video';
+  video?: string;
+  playWidth?: Percent;
+  playAt?: [left: Percent, top: Percent];
+  pale?: boolean;
+  standIn?: boolean;
+}
 export interface ProjectStep { title: string; text: string }
 interface Base {
   slug: string;
@@ -47,10 +60,9 @@ export type ProjectPage = StudyPage | GalleryPage;
 
 const STAND_IN = 'Stand in';
 const still = (set: string, n: number, caption: string): Shot => ({ src: `/media/work/stand-in-${set}-${((n - 1) % 4) + 1}.webp`, alt: 'A plain picture standing in for a real one', caption, standIn: true });
-const video = (src: string, alt: string): Shot => ({ src, alt, caption: 'A video of the project plays here once there is one.', slot: 'video', standIn: true });
 
-// The other seven came from the live site's pages (brandonchurchportfolio.com/projects/<slug>): their pictures and
-// their stack, grouped here. Their words were the live site's own until his words of Dec 16 took their place.
+// The seven earlier software entries now have their own films. The descriptions of their pictures come from
+// their portfolio entries; the words of the studies are his approved copy.
 export const projects: ProjectPage[] = [
   // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff). Its line under
   // the name and its why, what and how are his own words of Dec 16. The entry's other words are kept. The film's
@@ -569,11 +581,11 @@ export const projects: ProjectPage[] = [
     slug: 'proactive-ui-for-ai-glasses',
     sub: 'Walk a city block through AI glasses that show you what you need, then get out of your way.',
     shots: [
-      video('/media/work/glasses.webp', 'A still from a video of Proactive UI for AI Glasses'),
-      { src: '/media/work/glasses.webp', alt: 'The view through the glasses on a city street: a card for the Grace Theater pinned at its storefront, with a label for Trattoria da Lia beside it', caption: 'A theater’s card and a restaurant’s label on a city street.' },
-      still('photo', 1, 'A screenshot goes here: the inspector, a decision with its reason.'),
-      still('art', 2, 'A screenshot goes here: a crossing, with the glass stepped back.'),
-      still('game', 3, 'A screenshot goes here: the eval report.'),
+      { src: '/media/work/proactive-ui-for-ai-glasses-poster.webp', thumb: '/media/work/proactive-ui-for-ai-glasses-cover.avif', alt: 'A first-person city walk follows a held gaze, lunch plans, a crossing and the decision that brings back a saved restaurant.', caption: 'Three simulated walks through the eyes of the wearer.', slot: 'video', video: '/media/work/proactive-ui-for-ai-glasses-video.mp4', playWidth: '17%', playAt: ['13%', '78%'] },
+      { src: '/media/work/proactive-ui-for-ai-glasses-1.webp', thumb: '/media/work/proactive-ui-for-ai-glasses-1-thumb.webp', alt: 'A thin gold line pins a two-line label to the illuminated theater across the street.', caption: 'The first look leaves the view almost clear.' },
+      { src: '/media/work/proactive-ui-for-ai-glasses-2.webp', thumb: '/media/work/proactive-ui-for-ai-glasses-2-thumb.webp', alt: 'The inspector beside the saved restaurant records why it resurfaced when the wearer stopped.', caption: 'The inspector explains why the restaurant came back.' },
+      { src: '/media/work/proactive-ui-for-ai-glasses-3.webp', thumb: '/media/work/proactive-ui-for-ai-glasses-3-thumb.webp', alt: 'Pedestrians cross the striped roadway under a short note explaining why the display is paused.', caption: 'At the crossing, the glasses clear the view.' },
+      { src: '/media/work/proactive-ui-for-ai-glasses-4.webp', thumb: '/media/work/proactive-ui-for-ai-glasses-4-thumb.webp', alt: 'A line of light runs along the sidewalk and the corner map shows the turn to the Big Bean.', caption: 'A reply changes the route under your feet.' },
     ],
     why: [
       'Glasses that can see what you see are nearly here, and this is what I think wearing them should be like. Glance at a restaurant and you learn what it serves and whether there’s a seat. Look away and it closes. The assistant I designed anticipates what you need, and it knows when to say nothing.',
@@ -599,11 +611,10 @@ export const projects: ProjectPage[] = [
     slug: 'ask-the-claude-docs',
     sub: 'A documentation chatbot that shows its search, cites its sources and admits what it doesn’t know.',
     shots: [
-      { src: '/media/work/claude-docs-full.webp', alt: 'A still from a video of Ask the Claude Docs', caption: 'A video of the project plays here once there is one.', slot: 'video', standIn: true },
-      { src: '/media/work/claude-docs-full.webp', alt: 'The Ask the Claude Docs type specimen: an answer set in a serif with a citation, a question set in a sans, and a receipt set in a mono', caption: 'The design language: one typeface for the answer, one for the interface, one for the receipt.' },
-      still('art', 1, 'A screenshot goes here: an answer with its citations.'),
-      still('art', 3, 'A screenshot goes here: a refusal, with its receipt.'),
-      still('photo', 2, 'A screenshot goes here: the public eval scoreboard.'),
+      { src: '/media/work/ask-the-claude-docs-poster.webp', thumb: '/media/work/ask-the-claude-docs-cover.avif', alt: 'A sample replay follows a formatter question from search to citation, then shows why the chatbot declines a pizza dough question.', caption: 'A sample replay of an answer and an honest refusal.', slot: 'video', video: '/media/work/ask-the-claude-docs-video.mp4', playWidth: '11%', playAt: ['51.5%', '57.3%'], pale: true },
+      { src: '/media/work/ask-the-claude-docs-1.webp', thumb: '/media/work/ask-the-claude-docs-1-thumb.webp', alt: 'Each of the two lines about formatting after a file edit ends in a numbered citation.', caption: 'Each line points to the passage that supports it.', pale: true },
+      { src: '/media/work/ask-the-claude-docs-2.webp', thumb: '/media/work/ask-the-claude-docs-2-thumb.webp', alt: 'A highlighted sentence in the open source card explains how an Edit or Write match limits the hook to file edits.', caption: 'The highlighted sentence explains when the hook will run.', pale: true },
+      { src: '/media/work/ask-the-claude-docs-3.webp', thumb: '/media/work/ask-the-claude-docs-3-thumb.webp', alt: 'The chatbot declines a pizza dough question and shows three excluded sections and topics it does cover.', caption: 'Nothing cleared the cutoff, so no answer was generated.', pale: true },
     ],
     why: [
       'A RAG chatbot looks up passages in a set of documents before it answers. I designed this one so you never have to take its word for it. You watch the search happen, every answer points to its sources, and when the documentation doesn’t cover your question it says so instead of guessing.',
@@ -629,11 +640,11 @@ export const projects: ProjectPage[] = [
     slug: 'design-system-extractor',
     sub: 'Give it a website’s address and get back the design system behind it, components included.',
     shots: [
-      video('/media/work/dse.webp', 'A still from a video of the Design System Extractor'),
-      { src: '/media/work/dse.webp', alt: 'A Design System Extractor run: the counts of colors, type styles and components it found, the palette it extracted, and three of the components', caption: 'A run’s counts, its palette and three of its components.' },
-      still('art', 4, 'A screenshot goes here: a component in every state, with its pixel check.'),
-      still('photo', 3, 'A screenshot goes here: the drift report.'),
-      still('game', 1, 'A screenshot goes here: the MCP server answering in an editor.'),
+      { src: '/media/work/design-system-extractor-poster.webp', thumb: '/media/work/design-system-extractor-cover.avif', alt: 'A recorded Tidewater run goes from the source page through token discovery, a button preview and a drift report to two exports.', caption: 'From a website’s address to CSS and reusable design tokens.', slot: 'video', video: '/media/work/design-system-extractor-video.mp4', playWidth: '11%', playAt: ['50%', '25%'], pale: true },
+      { src: '/media/work/design-system-extractor-1.webp', thumb: '/media/work/design-system-extractor-1-thumb.webp', alt: 'Twelve captured pages from the same site fill a grid.', caption: 'The pages behind a single set of results.', pale: true },
+      { src: '/media/work/design-system-extractor-2.webp', thumb: '/media/work/design-system-extractor-2-thumb.webp', alt: 'The Start free button has a blue focus ring, with the Focus control selected and the outline width shown.', caption: 'The original button’s two-pixel focus outline, reproduced in isolation.', pale: true },
+      { src: '/media/work/design-system-extractor-3.webp', thumb: '/media/work/design-system-extractor-3-thumb.webp', alt: 'Lines connect fourteen observed grays to nine proposed values, with a note that the source remains unchanged.', caption: 'Nine grays are a recommendation, not an automatic change.' },
+      { src: '/media/work/design-system-extractor-4.webp', thumb: '/media/work/design-system-extractor-4-thumb.webp', alt: 'Paired code panels show the same color values as CSS variables and W3C design tokens.', caption: 'Two formats for the same set of proposed colors.' },
     ],
     why: [
       'I designed this tool to read a website and hand its design back in a form you can use: the colors, type, spacing and motion as named values, and the components rebuilt so you can hover them, press them and take them into your own work. It ran in public until it drew more use than I could afford to pay for, so I took it offline.',
@@ -662,11 +673,11 @@ export const projects: ProjectPage[] = [
     slug: 'generative-ui-github',
     sub: 'Ask about any public GitHub repository and the answer comes back as a screen built for your question.',
     shots: [
-      video('/media/work/genui.webp', 'A still from a video of Generative UI for GitHub'),
-      { src: '/media/work/genui.webp', alt: 'A composed answer about a GitHub repo: a sentence that sums it up, then open pull requests, pull requests awaiting review, failing checks, a list of the longest waiting and a chart of CI duration', caption: 'An answer composed for a repo: counts, a list and a chart.' },
-      still('photo', 4, 'A screenshot goes here: the screen rewriting itself after a click.'),
-      still('art', 1, 'A screenshot goes here: one component in its five states.'),
-      still('game', 2, 'A screenshot goes here: the public eval results.'),
+      { src: '/media/work/generative-ui-github-poster.webp', thumb: '/media/work/generative-ui-github-cover.avif', alt: 'The React sample answers questions about release blockers, contributors and work hours. A panel opens to show the components behind the last answer.', caption: 'Three questions about the same sample project, each answered with a different screen.', slot: 'video', video: '/media/work/generative-ui-github-video.mp4', playWidth: '18%', pale: true },
+      { src: '/media/work/generative-ui-github-1.webp', thumb: '/media/work/generative-ui-github-1-thumb.webp', alt: 'Three status cards sit above a queue of pull requests and a chart of CI duration and failed runs.', caption: 'An answer composed for a repo: counts, a list and a chart.', pale: true },
+      { src: '/media/work/generative-ui-github-2.webp', thumb: '/media/work/generative-ui-github-2-thumb.webp', alt: 'A ranked list of commit authors sits beside a comparison of merged pull requests and a smaller activity grid.', caption: 'See who contributed and how the split between core and community changed.', pale: true },
+      { src: '/media/work/generative-ui-github-3.webp', thumb: '/media/work/generative-ui-github-3-thumb.webp', alt: 'The pointer highlights the darkest square at 08:00 on Wednesday, with a tooltip showing 353 commits.', caption: 'Wednesday at 08:00 MDT has the most commits of any single weekday and hour.', pale: true },
+      { src: '/media/work/generative-ui-github-4.webp', thumb: '/media/work/generative-ui-github-4-thumb.webp', alt: 'The open panel lists an insight, two metrics, a heatmap and a person list beside the activity screen.', caption: 'See the components selected for this answer.', pale: true },
     ],
     why: [
       'Generative UI means the screen is put together for your question at the moment you ask it. An AI model works out what you’re after and chooses the layout that answers it. Mine also follows what you click: choose a person or a pull request in an answer, and that becomes your next question.',
@@ -694,11 +705,11 @@ export const projects: ProjectPage[] = [
     slug: 'modern-softworks',
     sub: 'The website for my software studio, with every component designed and built from scratch.',
     shots: [
-      video('/media/work/softworks.webp', 'A still from a video of the Modern Softworks site'),
-      { src: '/media/work/softworks.webp', alt: 'The Modern Softworks mark, a green hexagon, over the studio’s name and the words Development Studio on a dark ground', caption: 'The studio’s mark and name on a dark ground.' },
-      still('art', 3, 'A screenshot goes here: a service page with its consultation form.'),
-      still('photo', 1, 'A screenshot goes here: a guide from the MDX pipeline.'),
-      still('game', 4, 'A screenshot goes here: a case study page.'),
+      { src: '/media/work/modern-softworks-poster.webp', thumb: '/media/work/modern-softworks-cover.avif', alt: 'An emerald focus ring follows the keyboard through a service menu, a guide, the studio process, a case study and a consultation form.', caption: 'Follow keyboard focus from the homepage to a consultation.', slot: 'video', video: '/media/work/modern-softworks-video.mp4', playWidth: '17%', playAt: ['13%', '78%'] },
+      { src: '/media/work/modern-softworks-1.webp', thumb: '/media/work/modern-softworks-1-thumb.webp', alt: 'Three emerald hexagons sit over the Modern Softworks name and the words Development Studio.', caption: 'Three layers form the studio’s mark on a dark ground.' },
+      { src: '/media/work/modern-softworks-2.webp', thumb: '/media/work/modern-softworks-2-thumb.webp', alt: 'The consultation form includes an Accessibility Audits label, a calendar option and a message form.', caption: 'The form remembers which service brought the visitor here.' },
+      { src: '/media/work/modern-softworks-3.webp', thumb: '/media/work/modern-softworks-3-thumb.webp', alt: 'An accessibility guide explains how to audit a website for WCAG 2.2 AA compliance.', caption: 'An audit guide from the studio’s MDX publishing system.' },
+      { src: '/media/work/modern-softworks-4.webp', thumb: '/media/work/modern-softworks-4-thumb.webp', alt: 'The Genius case study describes a mortgage product and its design system overhaul.', caption: 'A case study introduces the brief and the work.' },
     ],
     why: [
       'Modern Softworks is the studio I founded in 2020 and led for six years as CEO. We built software for clients on one promise: beautiful and accessible, never one at the cost of the other. The studio’s own website had to meet the standard we sold.',
@@ -785,14 +796,10 @@ export const projects: ProjectPage[] = [
     slug: 'micro-interactions-library',
     sub: 'Fifteen small interface animations for React, each with its code one click away.',
     shots: [
-      video('/media/work/micro-interactions-library.webp', 'A still from a video of the Micro-Interactions Library'),
-      // The live site's own first screen (micro-interactions-library.vercel.app), taken on Dec 4 in a window 2048 by
-      // 1152, where its three demos stand whole, with the three finished, and kept 1600 wide. It has no caption
-      // until he writes one: its page's name stands beside it, and a caption in his voice is his to write.
-      { src: '/media/work/micro-interactions-library.webp', alt: 'The Micro-Interactions Library’s own site: its heading, 15 Copy-Paste Micro-Interactions, over three of its demos, a button that reads Success, a progress bar at 100% and a card with its content loaded', caption: '' },
-      still('photo', 3, 'A screenshot goes here: the library’s fifteen components.'),
-      still('game', 2, 'A screenshot goes here: a demo beside its code, ready to copy.'),
-      still('photo', 1, 'A screenshot goes here: the command palette search.'),
+      { src: '/media/work/micro-interactions-library-poster.webp', thumb: '/media/work/micro-interactions-library-cover.avif', alt: 'A blue Send button becomes a spinner, the gallery opens, and the loading button\'s two source files are copied.', caption: 'Try the interaction, then take the component and its stylesheet.', slot: 'video', video: '/media/work/micro-interactions-library-video.mp4', playWidth: '17%', playAt: ['13%', '78%'] },
+      { src: '/media/work/micro-interactions-library-1.webp', thumb: '/media/work/micro-interactions-library-1-thumb.webp', alt: 'The library shows interactive examples beneath the category filters and motion comparison.', caption: 'Try the examples right where you find them.', pale: true },
+      { src: '/media/work/micro-interactions-library-2.webp', thumb: '/media/work/micro-interactions-library-2-thumb.webp', alt: 'The live Send button appears beside its highlighted TSX and a separate CSS tab.', caption: 'The button and the code that runs it, side by side.', pale: true },
+      { src: '/media/work/micro-interactions-library-3.webp', thumb: '/media/work/micro-interactions-library-3-thumb.webp', alt: 'The search palette lists a loading button and a loading card for the query loading.', caption: 'Search from the keyboard and open a matching component.' },
     ],
     why: [
       'This is my own set of interface details: the loading button, the toast, the ripple under a click. I wanted each one written plainly enough that a developer can copy it into a React project and change it to fit, with no animation library to install first.',

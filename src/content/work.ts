@@ -1,6 +1,4 @@
-// The projects on the Work cards. The words are the live site's own (brandonchurchportfolio.com), and the pictures
-// are its screenshots, cropped to one telling part. Brandon is retaking the pictures, says which category a project
-// is in, and rewrites the words.
+// The projects on the Work cards. A card with a loop opens on the same view as its first frame.
 import { ALL_WORK } from './work-links';
 export { ALL_WORK, cardLinks, mainLinks } from './work-links';
 
@@ -87,28 +85,7 @@ export const software: WorkItem[] = [
     year: '2025',
     line: 'Walk a city block through near-future AI glasses, in your browser. The glasses decide what to show you, how much, and when to stay quiet. Rules make every decision, not an AI model, so each one can be replayed and checked.',
     tags: ['Decision Engine', 'Walking Rules', 'Three.js', 'Scenario Evals'],
-    picture: {
-      src: '/media/work/glasses.webp',
-      alt: 'The view through the glasses on a city street: a card for the Grace Theater pinned at its storefront, with a label for Trattoria da Lia beside it',
-      // Wider than its window: its right side, cropped in by a hundredth, so that no word is cut through. The
-      // buttons at its right edge are whole and the clock at its left edge is left out whole. About its middle
-      // the window cut Pause through its last letter, and at its right side with no crop it cut through the clock.
-      focus: [1, 0.5],
-      zoom: 1.01,
-      // Wider than a link preview: its right side, where the buttons at its right edge are whole and the clock at
-      // its left edge is left out whole. Not cropped in as the card is: a link preview's shape leaves the clock
-      // out by itself.
-      share: { focus: [1, 0.5], zoom: 1 },
-      // On its side the window shows 1,164 of the picture's 1,600 across. Held at the picture's right side as the
-      // upright card holds it, its left edge would cut through the letters of the street's shop sign. About the
-      // picture's middle, with no crop, no word is cut through: the sign's letters are inside, and the buttons at
-      // the right edge and the clock at the left edge are both left out whole.
-      beside: { focus: [0.5, 0.5], zoom: 1 },
-      // With no wall the window begins at 136.6 of the picture's 1,600 across, where the clock's last digit ends,
-      // and on an iPad the way on showed a speck of that digit at its left edge. Cropped in by half a hundredth
-      // more it begins at 143.8, with six clear pixels of the street between the digit and the window.
-      flat: { zoom: 1.015 },
-    },
+    picture: { src: '/media/work/proactive-ui-for-ai-glasses-card.webp', alt: 'A small label for Grace Theater floats above a lighted marquee as pedestrians walk by.', focus: [0.5, 0.5], loop: '/media/work/proactive-ui-for-ai-glasses-loop.mp4' },
     page: `${ALL_WORK}/proactive-ui-for-ai-glasses`,
     links: [
       { label: 'View it live', href: 'https://proactive-ui-for-ai-glasses.vercel.app' },
@@ -122,28 +99,7 @@ export const software: WorkItem[] = [
     year: '2025',
     line: 'A chatbot that answers questions about the Claude Code docs. Every answer cites the passages it came from, and when the docs don’t cover a question it says so instead of guessing. Its test results are public and rerun on every change.',
     tags: ['RAG Pipeline', 'pgvector', 'Cited Answers'],
-    picture: {
-      src: '/media/work/claude-docs.webp',
-      alt: 'The Ask the Claude Docs type specimen: an answer set in a serif with a cited passage, and a question set in a sans',
-      // The window's right edge falls in the space after "a design language", and the words after it on that
-      // line, "in three voices", are left out whole. At 0.43 it cut the last letter of "language".
-      focus: [0.44, 0.4],
-      // Wider than a link preview by a quarter: cut to it, the words at its right edge are cut through. Its page's
-      // own picture is the same specimen with all three voices, and fills the frame from its top.
-      share: { src: '/media/work/claude-docs-full.webp', focus: [0.5, 0] },
-      // On its side the window shows 1,014 of the picture's 1,600 across, and its longest line is 1,132. Here every
-      // line begins with its first letter and the window's right edge falls in the space after "with": the last
-      // word of that line, "receipts.", is left out whole, and so are the words at the right of the top line.
-      // That is so on a card at its full width of 640, which a window from 740 wide has. A narrower card's window
-      // is less wide again, and this one place does not keep every word whole there: in a window 667 wide it
-      // shows 145 to 965, and cuts through the lines' first words and through "with".
-      beside: { focus: [0.347, 0.4] },
-      // With no wall the window ends at 1,348, on the first pixel of "in", and showed a speck of it at its right
-      // edge. "language" ends at 1,337 and "in" begins at 1,348: here the window shows 54.4 to 1,342.4, and its
-      // edge falls in the middle of the space between them. The lit card cannot take this place: its wall hides
-      // as much as the last 12 pixels, and on a phone it would cut "language".
-      flat: { focus: [0.4365, 0.4] },
-    },
+    picture: { src: '/media/work/ask-the-claude-docs-card.webp', alt: 'A sample answer recommends a PostToolUse hook and cites two passages above a one-line receipt.', focus: [0.5, 0.5], loop: '/media/work/ask-the-claude-docs-loop.mp4' },
     page: `${ALL_WORK}/ask-the-claude-docs`,
     links: [
       { label: 'View it live', href: 'https://ask-the-claude-docs.vercel.app' },
@@ -158,14 +114,7 @@ export const software: WorkItem[] = [
     year: '2025',
     line: 'Give it a website’s address and get that site’s design system back as data: its tokens, its motion, and every component in every state. It reads the running page in a real browser and gives each component a live preview.',
     tags: ['Live Component Capture', 'MCP Server', 'Stripe Billing'],
-    picture: {
-      src: '/media/work/dse.webp',
-      alt: 'A Design System Extractor run: the counts of colors, type styles and components it found, and the palette it extracted',
-      focus: [0.67, 0.3],
-      zoom: 1.75,
-      // The card's view at 1200 across would be enlarged past the picture's own pixels: the whole page's top.
-      share: { focus: [0.5, 0.3], zoom: 1 },
-    },
+    picture: { src: '/media/work/design-system-extractor-card.webp', alt: 'Tidewater’s blue, teal, green, amber and red swatches sit above a Start free button and its state controls.', focus: [0.5, 0.5], loop: '/media/work/design-system-extractor-loop.mp4' },
     page: `${ALL_WORK}/design-system-extractor`,
     links: [{ label: 'Code', href: `${GITHUB}/design-system-extractor` }],
   },
@@ -176,14 +125,7 @@ export const software: WorkItem[] = [
     year: '2025',
     line: 'Paste a public GitHub repository and ask a question about it. An AI model picks the components that answer it and my code draws them, so the screen is built for your question. Every number the model writes is checked against the data.',
     tags: ['Generative UI', 'Live Rewrites', 'Public Evals'],
-    picture: {
-      src: '/media/work/genui.webp',
-      alt: 'A composed answer about a GitHub repo: a sentence that sums it up, then open pull requests, pull requests awaiting review and failing checks',
-      focus: [0.36, 0.6],
-      zoom: 1.3,
-      // The card's view leaves out the sentence that says what it is: the top of the page, which has it.
-      share: { focus: [0.5, 0], zoom: 1 },
-    },
+    picture: { src: '/media/work/generative-ui-github-card.webp', alt: 'A ranking of React contributors beside a line chart comparing core and community contributions and a grid showing when commits land.', focus: [0.5, 0.5], loop: '/media/work/generative-ui-github-loop.mp4' },
     page: `${ALL_WORK}/generative-ui-github`,
     links: [
       { label: 'View it live', href: 'https://generative-ui-github.vercel.app' },
@@ -194,8 +136,7 @@ export const software: WorkItem[] = [
 ];
 
 // The rest of what he has built in code: software, films drawn in code and 3D pieces. Which categories each stands
-// in is set at the foot of this file (BAR). The words are the live site's and the pictures are its screenshots. The
-// years are a guess until he says: the live site gives none.
+// in is set at the foot of this file (BAR). The years are his choices.
 export const more: WorkItem[] = [
   // From the project's own portfolio entry (Snow Globe Seasons - Portfolio Entry.md in the portfolio folder of its
   // repository, at its commit `aa33b04` of Dec 4), each figure with its source there. A draft of his to rewrite. The
@@ -344,9 +285,7 @@ export const more: WorkItem[] = [
     year: '2023',
     line: 'The website for my development studio, with service pages, case studies and a blog. I designed and built every component from scratch, with no component library, and a check on every change fails if accessibility scores under 90.',
     tags: ['Design System', 'GSAP', 'Security Headers'],
-    // share: its middle, a little closer. Its mark and name sit in the middle of a picture taller than a link
-    // preview, with a small mark in two of its corners: cut from the top, the name sat low and one mark was gone.
-    picture: { src: '/media/work/softworks.webp', alt: 'The home page of the Modern Softworks studio site', focus: [0.5, 0.3], share: { focus: [0.5, 0.5], zoom: 1.06 } },
+    picture: { src: '/media/work/modern-softworks-card.avif', alt: 'The studio homepage shows a white headline and an emerald consultation button beneath the navigation.', focus: [0.5, 0.5], loop: '/media/work/modern-softworks-loop.mp4' },
     page: `${ALL_WORK}/modern-softworks`,
     links: [{ label: 'View it live', href: 'https://www.modernsoftworks.com' }],
   },
@@ -386,9 +325,7 @@ export const more: WorkItem[] = [
     year: '2024',
     line: 'Fifteen small interface animations that front end developers can copy into their own work. Each one runs on the page with its code one click away. There is no animation library behind them, only CSS and the browser.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
-    // The live site's own first screen, taken on Dec 4 (projects.ts says how). The card keeps its three demos and
-    // the words over them. On its side, and in a link's preview, it keeps the heading over them as well.
-    picture: { src: '/media/work/micro-interactions-library.webp', alt: 'Three demos on the Micro-Interactions Library’s own site, under the words See Them in Action: a button that reads Success, a progress bar at 100% and a card with its content loaded', focus: [0.5, 0.7], zoom: 1.5, beside: { focus: [0.5, 1], zoom: 1.12 }, share: { focus: [0.5, 1], zoom: 1.05 } },
+    picture: { src: '/media/work/micro-interactions-library-card.webp', alt: 'A blue Send button and a partly filled export bar sit beside a print of an alpine sunset.', focus: [0.5, 0.5], loop: '/media/work/micro-interactions-library-loop.mp4' },
     page: `${ALL_WORK}/micro-interactions-library`,
     links: [
       { label: 'View it live', href: 'https://micro-interactions-library.vercel.app/' },

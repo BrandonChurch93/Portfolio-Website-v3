@@ -44,7 +44,10 @@ if (!items.length) throw new Error('share: no project of that name has a picture
 // cover the frame, zoomed, centered on the focus but never past the picture's edge.
 async function view(item) {
   const own = item.picture.share ?? {};
-  const src = path.join('public', own.src ?? item.picture.src);
+  // Where the decoded first frame is kept, cut it once rather than enlarging or repacking the card's web copy.
+  const card = path.join('public', own.src ?? item.picture.src);
+  const frame = card.replace(/-card\.(?:avif|webp)$/, '-frame.webp');
+  const src = !own.src && frame !== card && existsSync(frame) ? frame : card;
   const { width: iw, height: ih } = await sharp(src).metadata();
   const focus = own.focus ?? item.picture.focus ?? [0.5, 0.3], zoom = Math.max(own.zoom ?? item.picture.zoom ?? 1, 1);
   const wa = SIZE.w / SIZE.h, pa = iw / ih;
