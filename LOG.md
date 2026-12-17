@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-16 · The approved Work, mobile, project and sharing updates go live
+
+- **Brandon, 8:12 PM MT.** "Everything looks good, I approve everything that's in the waiting to approve queue. It could all be moved over to the actual live version of the site"
+- **Release.** All six decisions and the earlier approvals in `PLAN.md`. The site files match preview `91bc215`. The core join, portrait, resume file, contact delivery, domain and search settings are unchanged.
+- **Checked.** 1,106 tests passed and 101 pages built. Checked 440 project layouts, sharing on 37 pages, film playback and fast scrolling in both simulated tablet orientations. Initial HTML, scripts and styles were smaller on 35 of 36 comparable pages; home grew by 9,899 compressed bytes. The stream tests passed. The fresh visual check stopped before the pour; the Dec 14 stills show it with the same stream and smelter files.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-14 · Stronger strikes wherever the stream hits the page go live (Fable, web chat)
 
 - **What it is.** Three commits of the preview picked onto `main` in the preview's order. Stronger strikes wherever the stream hits the page: the strike a Work card gets, as strong, at every place where the stream lands on a thing: the word WORK, both ends of Work's filter bar, the two rails at Work's foot, the lamp on the desk and the three small things in Skills, the reflector and the studio light in About, and the Sun stone under the rocket. Where the pool of sparks is full a place keeps what it threw before. A narrow page gets it at the word WORK and at the stone under the rocket. It changes `src/stream` (`config.ts`, `route.ts`, `route-skills.ts`, `route-contact.ts`, `sim.ts`, `stream.ts`: 56 lines in, 13 out), `src/skills/stage.ts` and the rules in `scripts/check-strikes.mjs`.

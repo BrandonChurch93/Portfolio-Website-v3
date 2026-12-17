@@ -65,26 +65,17 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Work's filter: one filter in three layouts with his eight categories in his order, of which six show today because two hold no project yet. Under 700 px wide it is a row that turns, from 700 px a plate of names, and on the home page from 1400 px wide the Glow row: one slim row of names with no count, the chosen name lit. The Work page keeps the plate and, from 1600 px, a column with the counts (his words, Dec 9, 10:55 AM: "Yes, I like the filtering on the work section."; Dec 11, 10:45 AM: "I don't think we need the number of projects in each category there"; Dec 12, 11:08 AM: "For the work filtering, I think my favorite is Glow row let's go ahead and get that added on page so I can see what it looks like"; 1:10 PM: "The work filter looks great. Glow row is approved."). Dec 12.
 - [x] The resume choice: the word is spelled resume wherever a visitor reads it, the choice says his new words, the band under each picture carries no word, and the two pictures are the lit bench (his words, Dec 11, 10:07 AM: "The resume model component all of the textual content, and the animations are approved. They look great.", and of the pictures then: "they're just a bit too plain for me"; 1:58 PM: "for Resume cards lets go with: lit bench"; Dec 12, 11:07 AM: "I approve all the wording changes that we made" and "the new résumé pictures look great they're approved"). The bare band is read as part of his yes to the words: it stood on the preview when he gave it. Dec 12.
 - [x] Contact's words: the first button reads "Book a call", and a message that does not send shows his own line (his words, Dec 11, 10:07 AM: "The contact sections wording looks good and is approved"; Dec 12, 11:07 AM: "I approve all the wording changes that we made"). Dec 12.
-- [x] Stronger strikes wherever the stream hits the page: the strike a Work card gets, as strong, at every place where the stream lands on a thing: the word WORK, both ends of Work's filter bar, the two rails at Work's foot, the lamp on the desk and the three small things in Skills, the reflector and the studio light in About, and the Sun stone under the rocket. Where the pool of sparks is full a place keeps what it threw before. A narrow page gets it at the word WORK and at the stone under the rocket. It changes `src/stream` (`config.ts`, `route.ts`, `route-skills.ts`, `route-contact.ts`, `sim.ts`, `stream.ts`: 56 lines in, 13 out), `src/skills/stage.ts` and the rules in `scripts/check-strikes.mjs` (his words, Dec 11, 10:07 AM: "pretty much anywhere where the stream hit something on the site. It should have that powerful filling, lightning, strike in my opinion."; Dec 12, 11:12 AM: "more of the powerful strikes that happen on the cards"; 1:10 PM: "I still don't see the strikes on the rest of the page where the stream hits it"; and, after he saw them on the preview, Dec 14, 10:20 AM: "The strikes look good let's add them to the actual site"). Dec 14. `LOG.md`, top entry.
+- [x] Stronger strikes wherever the stream hits the page: the strike a Work card gets, as strong, at every place where the stream lands on a thing: the word WORK, both ends of Work's filter bar, the two rails at Work's foot, the lamp on the desk and the three small things in Skills, the reflector and the studio light in About, and the Sun stone under the rocket. Where the pool of sparks is full a place keeps what it threw before. A narrow page gets it at the word WORK and at the stone under the rocket. It changes `src/stream` (`config.ts`, `route.ts`, `route-skills.ts`, `route-contact.ts`, `sim.ts`, `stream.ts`: 56 lines in, 13 out), `src/skills/stage.ts` and the rules in `scripts/check-strikes.mjs` (his words, Dec 11, 10:07 AM: "pretty much anywhere where the stream hit something on the site. It should have that powerful filling, lightning, strike in my opinion."; Dec 12, 11:12 AM: "more of the powerful strikes that happen on the cards"; 1:10 PM: "I still don't see the strikes on the rest of the page where the stream hits it"; and, after he saw them on the preview, Dec 14, 10:20 AM: "The strikes look good let's add them to the actual site"). Dec 14. `LOG.md`, the entry on stronger strikes.
+- [x] The approved preview of Dec 16 goes to the live link together, on Brandon's word at 8:12 PM MT. See `LOG.md`, the entry for Dec 16.
+- [x] Work on the home page: the ruins, bronze Sun stones and the smelter. The stream fills the bowl, holds and pours. On a phone and an upright iPad mini it appears at Work, the smelter and lamp, then below the form for the launch. The opening plays on return.
+- [x] The phone resume choice and the home sharing picture with the whole night sky lit.
+- [x] The 21 existing project cards and pages have his approved words. The row of figures is gone. Crypto DEX App joins them. The project years and software names follow his corrections. Seven software projects have their films, loops, galleries and sharing pictures.
+- [x] The six decisions of Dec 16: the front-facing Crypto DEX App card and loop, desktop titles beside the picture, Work tags that wrap, the shorter Fantasy Weapon Pack 2 address with redirects, sharing on all 37 public pages and a steady All Work background and light on touch screens.
 
-### To the preview, `look/next` (waits for his yes)
+### Preview and future work
 
-On the preview, waiting for his yes:
+Nothing is waiting for approval. New work goes to `look/next` first.
 
-- [~] The picture a shared link to the home page shows, with his new words: taken again with the whole night sky lit (his words, Dec 12, 1:10 PM: "I haven't looked at the small picture yet. Let's keep that open waiting for approval."; 3:08 PM: "I kind of wish the whole night sky was lit up").
-
-On the preview, approved, and going live with the smelter:
-
-- [~] A place behind Work on the home page: the ruins of an ancient city, kept back from the cards (his words, Dec 9, 10:16 PM, of the pictures to build from: "The new work background here looks great!"; Dec 12, 11:07 AM: "I approve the contact in the work background"). The ruins and the smelter at Work's foot are one piece, so they go to `main` together.
-
-On the preview and being made again:
-
-- [~] The smelter at Work's foot, where the stream comes together again (his words, Dec 9, 4:46 PM: "I think my favorite is the crucible"; Dec 12, 11:06 AM: "Do the smelter next, with real lava and a fill before the pour"). With it, the bronze rails are not drawn where it stands (his word, Dec 10, 9:25 PM: "Go with your recommendation regarding the bronze rails").
-- [~] The Sun stones in Work stand in front of the ruins, a bronze disc on a deeper pier, and a trial in which they keep their bronze under the stream's light. Not ruled on.
-
-Asked for, being made:
-
-- [ ] A phone and an iPad mini held upright get an experience of their own, the one he picked, "gates": the stream shows at three staged places (the word WORK, the smelter and the desk lamp, the launch) and between them the page is calm and runs the full width (his words, Dec 12, 1:10 PM: "propose me a good plan for each"; Dec 14, 10:20 AM: "let's go ahead and lock in with option one please gates" and "go ahead and build that entire experience out from start to finish"). His one change: "I just don't want the stream to be right next to the contact form because it's distracting I'd rather it like come out of the bottom of the contact form as you scroll below it or something". It changes `src/stream`, so the preview comes first.
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.
 
@@ -95,9 +86,9 @@ Asked for, being made:
 
 ### His alone
 
-- [ ] His words for About, each card and each page. Stand ins until then.
-- [ ] Where the contact form delivers, his two résumé files and the words of the choice between them, his real pictures.
-- [ ] The domain and the launch.
+- [ ] Any further changes to About and the project words. New project copy comes back here after his approval.
+- [ ] Where the contact form delivers, his real pictures and the two resume files. Both choices still open the same file.
+- [ ] The domain and opening the site to search engines. These are separate from publishing to the current live link.
 
 ## History: "Now" as it stood until Dec 4, 2026
 
