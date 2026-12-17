@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto DEX App: how it’s made · Brandon Church</title>
+<link rel="canonical" href="https://www.brandonchurchportfolio.com/work/crypto-dex-app/how-its-made">
+<meta name="description" content="A swap app built as a living 3D city of data. The showcase film, the build, the versions on the way, the decisions and the design system.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon Church">
+<meta property="og:title" content="Crypto DEX App: how it’s made · Brandon Church">
+<meta property="og:description" content="A swap app built as a living 3D city of data. The showcase film, the build, the versions on the way, the decisions and the design system.">
+<meta property="og:url" content="https://www.brandonchurchportfolio.com/work/crypto-dex-app/how-its-made">
+<meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/crypto-dex-app.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#03060d">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preload" href="./fonts/Satoshi-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/Satoshi-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/Satoshi-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="brand" aria-label="Crypto DEX">CRYPTO <span>DEX</span></div>
+  <nav class="tabs" aria-label="Sections of this page">
+    <a class="tab is-active" href="#film">Film</a>
+    <a class="tab" href="#build">Build</a>
+    <a class="tab" href="#versions">Versions</a>
+    <a class="tab" href="#decisions">Decisions</a>
+    <a class="tab" href="#system">System</a>
+    <a class="tab" href="#proof">Proof</a>
+  </nav>
+  <div class="right"><span class="pill"><i></i>Base Sepolia</span></div>
+</header>
+
+<main id="main">
+
+<!-- ───────────────────────────── the film ───────────────────────────── -->
+<section class="sec sec-film" id="film" aria-labelledby="filmTitle">
+  <div class="backdrop" aria-hidden="true"></div>
+  <figure class="player" id="player" data-chapters='[["Fly in",0],["Free test coins",8],["The coins",16],["The swap",24],["The proof",36],["Any pair",52],["Title",60]]'>
+    <div class="frame">
+      <video id="filmVideo" playsinline preload="metadata" poster="./media/poster.webp" src="/media/work/crypto-dex-app-video.mp4" width="1920" height="1080"></video>
+      <button class="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Play the film</span></button>
+    </div>
+    <div class="deck">
+      <button class="ctl pp" type="button" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <div class="line" role="slider" tabindex="0" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0" aria-valuetext="0:00 of 1:04">
+        <i class="loaded"></i><i class="played"></i><b class="knob"></b>
+      </div>
+      <span class="time" aria-hidden="true">0:00 / 1:04</span>
+      <button class="ctl snd" type="button" aria-label="Sound off" aria-pressed="false">
+        <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+      </button>
+    </div>
+    <ol class="chapters" aria-label="Parts of the film"></ol>
+    <p class="note" aria-live="polite"></p>
+  </figure>
+
+  <div class="wrap intro">
+    <div class="intro-head">
+      <p class="idx"><b>00</b> Showcase film</p>
+      <h1 id="filmTitle">Crypto DEX App</h1>
+      <p class="sub">A 3D swap app that really swaps</p>
+    </div>
+    <div class="say">
+      <p class="lede">A swap app built as a living 3D city of data. Seven test coins trade in any direction through real contracts on a public test network, and every swap is sealed in a block that anyone can look up.</p>
+    </div>
+    <dl class="figures">
+      <div><dt>test coins, each a solid 3D coin</dt><dd>7</dd></div>
+      <div><dt>coin pairs swapped through the app, every one on the public record</dt><dd>42</dd></div>
+      <div><dt>screens, wide and phone</dt><dd>27</dd></div>
+      <div><dt>contract checks, three of them run 2,000 times each on random amounts</dt><dd>15</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ───────────────────────────── the build ───────────────────────────── -->
+<section class="sec" id="build" aria-labelledby="buildTitle">
+  <div class="wrap">
+    <p class="idx"><b>01</b> Build</p>
+    <h2 id="buildTitle">Six phases, and a gate at the end of each</h2>
+    <div class="cols">
+      <p>Swap apps move real value, yet most of them look like a form: two boxes and a button. Nothing on the screen shows that a swap leaves your wallet, crosses a network and is sealed in a block. The brief was to make both things true at once: the best looking swap app that could be built in a browser, and proof that it really works.</p>
+      <p>The app was built in six phases. Each phase ended at a gate: a script that opens the finished site in a browser with nobody at the controls, uses it the way a visitor would, and reads what is on the screen. A phase stayed open until its gate reported no failed check.</p>
+    </div>
+
+    <ol class="chain" aria-label="The six build phases and the checks each gate passed">
+      <li><span class="tag">B0</span><b>Set-up</b><span class="what">Repository, settings, the commands that draw pictures and clips</span><span class="n"><i></i>11 checks</span></li>
+      <li><span class="tag">B1</span><b>Coins and chooser</b><span class="what">Seven solid coins, the swap screen, the coin chooser</span><span class="n"><i></i>24 checks</span></li>
+      <li><span class="tag">B2</span><b>Arrival and wallet</b><span class="what">Loading, the fly-in, a guest wallet, free test coins</span><span class="n"><i></i>43 checks</span></li>
+      <li><span class="tag">B3</span><b>The real network</b><span class="what">Contracts on a public test network, real swaps, refused swaps</span><span class="n"><i></i>102 checks</span></li>
+      <li><span class="tag">B4</span><b>Record and pool</b><span class="what">Activity, the block that holds a swap, the inside of the pool</span><span class="n"><i></i>28 checks</span></li>
+      <li><span class="tag">B5</span><b>The whole app</b><span class="what">About, settings, your own wallet, practice mode, phone layout</span><span class="n"><i></i>174 checks</span></li>
+    </ol>
+    <p class="cap">Checks passed by each gate on the finished build, 13 December 2026. The contract checks and the build of the site are counted once, in the first gate.</p>
+
+    <h3>Every screen was drawn before it was built</h3>
+    <div class="cols">
+      <p>Each screen began as a picture. The finished screen was then captured from the running app and laid beside its picture, and the differences were worked on until the two agreed. The pairs below are those comparisons: the picture first, the app second.</p>
+    </div>
+
+    <div class="pairs">
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/pair-swap-a.webp"><img src="./media/pair-swap-a.webp" alt="Drawn picture of the swap screen: two metal coins in front of a curved sheet of glass, with a frosted key marked Swap between them." width="1600" height="893" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+          <button class="zoom" type="button" data-full="./media/pair-swap-b.webp"><img src="./media/pair-swap-b.webp" alt="The swap screen in the running app, with a Bitcoin coin and an Ethereum coin in front of the glass and the Swap key between them." width="1600" height="900" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        </div>
+        <figcaption><b>The swap screen.</b> Glass, two coins and one key, in a city that never stops moving. The app is shown in practice mode, which needs no network.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/pair-chooser-a.webp"><img src="./media/pair-chooser-a.webp" alt="Drawn picture of the coin chooser: a row of metal coins on the glass with the chosen coin lit." width="1600" height="893" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+          <button class="zoom" type="button" data-full="./media/pair-chooser-b.webp"><img src="./media/pair-chooser-b.webp" alt="The coin chooser in the running app, showing all seven test coins in a row." width="1600" height="900" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        </div>
+        <figcaption><b>Choose a coin.</b> All seven coins come forward, and any of them can be paid or received.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/pair-sealed-a.webp"><img src="./media/pair-sealed-a.webp" alt="Drawn picture of a confirmed swap: the received coin lit, with a receipt that names the block." width="1600" height="893" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+          <button class="zoom" type="button" data-full="./media/pair-sealed-b.webp"><img src="./media/pair-sealed-b.webp" alt="A real swap confirmed in the running app, with its receipt and the number of the block that holds it." width="1600" height="900" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        </div>
+        <figcaption><b>A swap, sealed.</b> The coin lands when the network seals the block, not before.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/pair-block-a.webp"><img src="./media/pair-block-a.webp" alt="Drawn picture of a flight to one block in the arch of blocks, opened to show the swap inside." width="1600" height="893" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+          <button class="zoom" type="button" data-full="./media/pair-block-b.webp"><img src="./media/pair-block-b.webp" alt="The running app after flying to the block that holds a swap, with the swap shown inside the block." width="1600" height="900" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        </div>
+        <figcaption><b>The block that holds the swap.</b> Any row in the activity list flies to its block and back.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/pair-pool-a.webp"><img src="./media/pair-pool-a.webp" alt="Drawn picture of the inside of the pool: seven glass stores, one for each coin." width="1600" height="893" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+          <button class="zoom" type="button" data-full="./media/pair-pool-b.webp"><img src="./media/pair-pool-b.webp" alt="The inside of the pool in the running app, with seven stores filled to the level the contract reports." width="1600" height="900" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        </div>
+        <figcaption><b>Inside the pool.</b> One contract holds all seven coins, and every store shows what the contract reports.</figcaption>
+      </figure>
+    </div>
+
+    <figure class="pair pair-up">
+      <div class="two upright">
+        <button class="zoom" type="button" data-full="./media/pair-phone-a.webp"><img src="./media/pair-phone-a.webp" alt="Drawn picture of the app on a phone held upright: the two coins stacked, with the Swap key at the bottom." width="800" height="1433" loading="lazy" decoding="async"><span class="tagline">The picture</span></button>
+        <button class="zoom" type="button" data-full="./media/pair-phone-b.webp"><img src="./media/pair-phone-b.webp" alt="The swap screen of the running app on a phone, with the coins stacked and the Swap key at the bottom." width="780" height="1387" loading="lazy" decoding="async"><span class="tagline is-app">The app</span></button>
+        <button class="zoom" type="button" data-full="./media/pair-phone-c.webp"><img src="./media/pair-phone-c.webp" alt="The coin chooser of the running app on a phone, with the seven coins in rows of two and three." width="780" height="1387" loading="lazy" decoding="async"><span class="tagline is-app">Choosing a coin</span></button>
+        <button class="zoom" type="button" data-full="./media/pair-phone-d.webp"><img src="./media/pair-phone-d.webp" alt="The inside of the pool in the running app on a phone, with three stores above the ring and four below it." width="780" height="1387" loading="lazy" decoding="async"><span class="tagline is-app">The pool</span></button>
+      </div>
+      <figcaption><b>On a phone.</b> The same world turned upright: the coins stack, the key sits under a thumb, and the chooser and the pool set their coins in short rows.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ───────────────────────────── versions ───────────────────────────── -->
+<section class="sec" id="versions" aria-labelledby="versionsTitle">
+  <div class="wrap">
+    <p class="idx"><b>02</b> Versions</p>
+    <h2 id="versionsTitle">What it looked like on the way</h2>
+
+    <h3>Finding the place</h3>
+    <div class="cols">
+      <p>The look was settled in rounds of sketches before the build began. The first round put ten different places side by side, from a white studio to a desert gateway. Later rounds moved the swap to the center of a living city, then tried that city six ways. The last round kept one interface and changed only the world behind it. The first of those six became the app.</p>
+    </div>
+    <div class="rounds">
+<!-- rounds:start -->
+      <div class="round">
+        <p class="round-head"><b>Round one</b><span>Ten places, one sketch each. The same two stand-in coins trade in every picture.</span></p>
+        <div class="round-grid" style="--n:5">
+          <button class="zoom" type="button" data-full="./media/look-1-01-full.webp" data-cap="Round one: Neon City"><img src="./media/look-1-01.webp" alt="Sketch: Neon City." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-02-full.webp" data-cap="Round one: White Studio"><img src="./media/look-1-02.webp" alt="Sketch: White Studio." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-03-full.webp" data-cap="Round one: The Vault"><img src="./media/look-1-03.webp" alt="Sketch: The Vault." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-04-full.webp" data-cap="Round one: Orbit"><img src="./media/look-1-04.webp" alt="Sketch: Orbit." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-05-full.webp" data-cap="Round one: Inside the Chain"><img src="./media/look-1-05.webp" alt="Sketch: Inside the Chain." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-06-full.webp" data-cap="Round one: Liquid Chrome"><img src="./media/look-1-06.webp" alt="Sketch: Liquid Chrome." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-07-full.webp" data-cap="Round one: Toy Machine"><img src="./media/look-1-07.webp" alt="Sketch: Toy Machine." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-08-full.webp" data-cap="Round one: Synthwave"><img src="./media/look-1-08.webp" alt="Sketch: Synthwave." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-09-full.webp" data-cap="Round one: Desert Monolith"><img src="./media/look-1-09.webp" alt="Sketch: Desert Monolith." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-1-10-full.webp" data-cap="Round one: Anime Skyport"><img src="./media/look-1-10.webp" alt="Sketch: Anime Skyport." width="640" height="357" loading="lazy" decoding="async"></button>
+        </div>
+      </div>
+      <div class="round">
+        <p class="round-head"><b>Round three</b><span>The swap moves to the center of a living city. Data City is the one that held.</span></p>
+        <div class="round-grid" style="--n:4">
+          <button class="zoom" type="button" data-full="./media/look-2-01-full.webp" data-cap="Round three: Neon Megacity"><img src="./media/look-2-01.webp" alt="Sketch: Neon Megacity." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-2-02-full.webp" data-cap="Round three: Sky Lanes"><img src="./media/look-2-02.webp" alt="Sketch: Sky Lanes." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-2-03-full.webp" data-cap="Round three: Cockpit"><img src="./media/look-2-03.webp" alt="Sketch: Cockpit." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-2-04-full.webp" data-cap="Round three: Living Model City"><img src="./media/look-2-04.webp" alt="Sketch: Living Model City." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom is-pick" type="button" data-full="./media/look-2-05-full.webp" data-cap="Round three: Data City"><img src="./media/look-2-05.webp" alt="Sketch: Data City, the look that was kept." width="640" height="357" loading="lazy" decoding="async"><span class="tagline is-app">Kept</span></button>
+          <button class="zoom" type="button" data-full="./media/look-2-06-full.webp" data-cap="Round three: Ring World"><img src="./media/look-2-06.webp" alt="Sketch: Ring World." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-2-07-full.webp" data-cap="Round three: The Drop"><img src="./media/look-2-07.webp" alt="Sketch: The Drop." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-2-08-full.webp" data-cap="Round three: Anime Skyport"><img src="./media/look-2-08.webp" alt="Sketch: Anime Skyport." width="640" height="357" loading="lazy" decoding="async"></button>
+        </div>
+      </div>
+      <div class="round">
+        <p class="round-head"><b>Round four</b><span>Data City six ways. The display came from Light Display, the place of the key from The Core.</span></p>
+        <div class="round-grid" style="--n:3">
+          <button class="zoom" type="button" data-full="./media/look-3-01-full.webp" data-cap="Round four: Bent Crystal"><img src="./media/look-3-01.webp" alt="Sketch: Bent Crystal." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-3-02-full.webp" data-cap="Round four: Light Display"><img src="./media/look-3-02.webp" alt="Sketch: Light Display." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-3-03-full.webp" data-cap="Round four: Three Panes"><img src="./media/look-3-03.webp" alt="Sketch: Three Panes." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-3-04-full.webp" data-cap="Round four: In Flight"><img src="./media/look-3-04.webp" alt="Sketch: In Flight." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-3-05-full.webp" data-cap="Round four: Above the City"><img src="./media/look-3-05.webp" alt="Sketch: Above the City." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-3-06-full.webp" data-cap="Round four: The Core"><img src="./media/look-3-06.webp" alt="Sketch: The Core." width="640" height="357" loading="lazy" decoding="async"></button>
+        </div>
+      </div>
+      <div class="round">
+        <p class="round-head"><b>Round five</b><span>One interface, six living worlds. The first became the app.</span></p>
+        <div class="round-grid" style="--n:3">
+          <button class="zoom is-pick" type="button" data-full="./media/look-4-01-full.webp" data-cap="Round five: Data City"><img src="./media/look-4-01.webp" alt="Sketch: Data City, the look that was kept." width="640" height="357" loading="lazy" decoding="async"><span class="tagline is-app">Kept</span></button>
+          <button class="zoom" type="button" data-full="./media/look-4-02-full.webp" data-cap="Round five: Relay Field"><img src="./media/look-4-02.webp" alt="Sketch: Relay Field." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-4-03-full.webp" data-cap="Round five: Block Stream"><img src="./media/look-4-03.webp" alt="Sketch: Block Stream." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-4-04-full.webp" data-cap="Round five: Signal Sea"><img src="./media/look-4-04.webp" alt="Sketch: Signal Sea." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-4-05-full.webp" data-cap="Round five: Consensus Ring"><img src="./media/look-4-05.webp" alt="Sketch: Consensus Ring." width="640" height="357" loading="lazy" decoding="async"></button>
+          <button class="zoom" type="button" data-full="./media/look-4-06-full.webp" data-cap="Round five: Light Lanes"><img src="./media/look-4-06.webp" alt="Sketch: Light Lanes." width="640" height="357" loading="lazy" decoding="async"></button>
+        </div>
+      </div>
+<!-- rounds:end -->
+    </div>
+
+    <h3>The swap screen, four times</h3>
+    <ol class="steps four">
+      <li><button class="zoom" type="button" data-full="./media/swap-1.webp"><img src="./media/swap-1.webp" alt="First engine test of the swap screen, with two flat stand-in coins on the glass." width="1408" height="792" loading="lazy" decoding="async"></button><p><b>First engine test.</b> Stand-in coins, a bright stage, towers as flat lights.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/swap-2.webp"><img src="./media/swap-2.webp" alt="The swap screen with antique gold and navy coins and a frosted key on a darker stage." width="1408" height="792" loading="lazy" decoding="async"></button><p><b>Metal and frost.</b> Antique gold and navy coins, a frosted key, a darker stage.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/swap-3.webp"><img src="./media/swap-3.webp" alt="The swap screen with Bitcoin and Ethereum faces on the coins and solid cubes passing between them." width="1408" height="792" loading="lazy" decoding="async"></button><p><b>Real names.</b> Bitcoin and Ethereum replace the stand-ins, and solid cubes carry the trade.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/swap-4.webp"><img src="./media/swap-4.webp" alt="The swap screen today, with solid metal coins whose faces stand up from the surface and a key cut as a thick block of glass." width="1408" height="792" loading="lazy" decoding="async"></button><p><b>Today.</b> Solid coins with raised faces, each baked from its project's own outline, and a key cut as a thick block of glass.</p></li>
+    </ol>
+
+    <h3>One coin, three times</h3>
+    <ol class="steps three">
+      <li><button class="zoom" type="button" data-full="./media/coin-1.webp"><img src="./media/coin-1.webp" alt="An early Bitcoin coin: a flat disc with a printed face." width="640" height="640" loading="lazy" decoding="async"></button><p><b>A printed disc.</b> The face was a flat picture on a thin coin.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/coin-2.webp"><img src="./media/coin-2.webp" alt="The Bitcoin face as a height map baked from the official outline." width="800" height="800" loading="lazy" decoding="async"></button><p><b>Baked from the outline.</b> A tool turns the project's published outline into height, so the mark stands up from the metal.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/coin-3.webp"><img src="./media/coin-3.webp" alt="The finished Bitcoin coin up close: a solid gold coin with a raised mark and a grooved edge." width="800" height="800" loading="lazy" decoding="async"></button><p><b>Solid metal.</b> A raised mark that catches a moving light, and a grooved edge when the coin turns.</p></li>
+    </ol>
+    <figure class="wide">
+      <button class="zoom" type="button" data-full="./media/coins-seven.webp"><img src="./media/coins-seven.webp" alt="All seven finished coins up close: Bitcoin, Ethereum, Solana, Dogecoin, Cardano, Litecoin and Test Dollar." width="1600" height="900" loading="lazy" decoding="async"></button>
+      <figcaption><b>The set.</b> Bitcoin, Ethereum, Solana, Dogecoin, Cardano, Litecoin and a Test Dollar made for this build.</figcaption>
+    </figure>
+
+    <h3>The film, four drafts</h3>
+    <div class="cols">
+      <p>The film was cut four times before its final render. The first draft ran on a stand-in app to fix the length and the beat. The second was drawn from a recorded visit to the finished app. The third moved the cameras lower and closer, and put every line of text on a clean corner of the frame. The fourth held the display back during the fly-in until the opening words had left, and re-framed two shots where words and picture crowded each other.</p>
+    </div>
+    <ol class="steps four drafts">
+      <li><div class="player mini" data-silent><div class="frame"><video playsinline preload="none" poster="./media/draft-1.webp" src="./media/draft-1.mp4" width="960" height="540"></video><button class="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Play</span></button></div><div class="deck"><button class="ctl pp" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button><div class="line" role="slider" tabindex="0" aria-label="Position in the first draft" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><i class="loaded"></i><i class="played"></i><b class="knob"></b></div><span class="time" aria-hidden="true">0:00</span></div></div><p><b>First draft.</b> Silent, on a stand-in app, to settle the length and the beat.</p></li>
+      <li><div class="player mini" data-silent><div class="frame"><video playsinline preload="none" poster="./media/draft-2.webp" src="./media/draft-2.mp4" width="960" height="540"></video><button class="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Play</span></button></div><div class="deck"><button class="ctl pp" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button><div class="line" role="slider" tabindex="0" aria-label="Position in the second draft" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><i class="loaded"></i><i class="played"></i><b class="knob"></b></div><span class="time" aria-hidden="true">0:00</span></div></div><p><b>Second draft.</b> Drawn from one recorded visit to the finished app.</p></li>
+      <li><div class="player mini" data-silent><div class="frame"><video playsinline preload="none" poster="./media/draft-3.webp" src="./media/draft-3.mp4" width="960" height="540"></video><button class="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Play</span></button></div><div class="deck"><button class="ctl pp" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button><div class="line" role="slider" tabindex="0" aria-label="Position in the third draft" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><i class="loaded"></i><i class="played"></i><b class="knob"></b></div><span class="time" aria-hidden="true">0:00</span></div></div><p><b>Third draft.</b> Lower, closer cameras and text on clean corners.</p></li>
+      <li><div class="player mini" data-silent><div class="frame"><video playsinline preload="none" poster="./media/draft-4.webp" src="./media/draft-4.mp4" width="960" height="540"></video><button class="big" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Play</span></button></div><div class="deck"><button class="ctl pp" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg></button><div class="line" role="slider" tabindex="0" aria-label="Position in the fourth draft" aria-valuemin="0" aria-valuemax="64" aria-valuenow="0"><i class="loaded"></i><i class="played"></i><b class="knob"></b></div><span class="time" aria-hidden="true">0:00</span></div></div><p><b>Fourth draft.</b> A later brake in the fly-in, and two shots re-framed.</p></li>
+    </ol>
+    <div class="pairs">
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/cam-seal-a.webp"><img src="./media/cam-seal-a.webp" alt="Second draft: the moment a swap is sealed, seen from the front of the display." width="960" height="540" loading="lazy" decoding="async"><span class="tagline">Second draft</span></button>
+          <button class="zoom" type="button" data-full="./media/cam-seal-b.webp"><img src="./media/cam-seal-b.webp" alt="Third draft: the same moment from a camera close to the Ethereum coin as it lands." width="960" height="540" loading="lazy" decoding="async"><span class="tagline is-app">Third draft</span></button>
+        </div>
+        <figcaption><b>Sealed.</b> The same moment of the same visit, from close to the coin that lands.</figcaption>
+      </figure>
+      <figure class="pair">
+        <div class="two">
+          <button class="zoom" type="button" data-full="./media/cam-pool-a.webp"><img src="./media/cam-pool-a.webp" alt="Second draft: the inside of the pool seen from above, with the first label under the words." width="960" height="540" loading="lazy" decoding="async"><span class="tagline">Second draft</span></button>
+          <button class="zoom" type="button" data-full="./media/cam-pool-b.webp"><img src="./media/cam-pool-b.webp" alt="Third draft: the inside of the pool from a low camera, with every store named and the arch of blocks whole." width="960" height="540" loading="lazy" decoding="async"><span class="tagline is-app">Third draft</span></button>
+        </div>
+        <figcaption><b>Inside the pool.</b> A low camera names every store and keeps the arch of blocks whole.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────────── decisions ───────────────────────────── -->
+<section class="sec" id="decisions" aria-labelledby="decisionsTitle">
+  <div class="wrap">
+    <p class="idx"><b>03</b> Decisions</p>
+    <h2 id="decisionsTitle">Six decisions that shaped it</h2>
+    <ol class="reasons">
+      <li><h3>One pool for seven coins</h3><p>A single contract prices any coin against any other from one set of reserves. All 42 directions work in one step, and the pool screen can show every store at once.</p></li>
+      <li><h3>The network decides the picture</h3><p>Nothing on the display is scripted. The coin lands when the block is sealed, so a slow block is a long wait and a refused swap is shown as refused.</p></li>
+      <li><h3>A guest wallet by default</h3><p>The app makes a wallet in the browser and pays the network fee for it, so a first swap needs no sign-up and nothing installed. A wallet of your own is an option for people who have one.</p></li>
+      <li><h3>Logos from their sources</h3><p>Each coin face is baked from the outline its project publishes. Coins owned by companies were left out, and the dollar coin is a Test Dollar made for this build.</p></li>
+      <li><h3>Practice mode says so</h3><p>If the network does not answer, the app runs on a practice chain of its own. It labels itself in every place that names the mode and shows no link to a public record.</p></li>
+      <li><h3>A film that cannot drift from the app</h3><p>The film replays one recorded visit through the app's own code, one frame at a time. The render stops if a frame differs from what the recording says happened.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────────────────────── design system ───────────────────────────── -->
+<section class="sec" id="system" aria-labelledby="systemTitle">
+  <div class="wrap">
+    <p class="idx"><b>04</b> Design system</p>
+    <h2 id="systemTitle">Glass, metal and something always being sent</h2>
+
+    <div class="sys">
+      <div class="sys-block">
+        <h3>Palette</h3>
+        <ul class="swatches">
+          <li><i style="background:#03060d"></i><b>Night</b><span>#03060d</span><em>The world behind everything</em></li>
+          <li><i style="background:#e9f1fc"></i><b>Ink</b><span>#e9f1fc</span><em>Words and numbers</em></li>
+          <li><i style="background:#a3c4ee"></i><b>Label</b><span>#a3c4ee</span><em>Names of things on the glass</em></li>
+          <li><i style="background:#2fd9c6"></i><b>Teal</b><span>#2fd9c6</span><em>The mark, and where the keyboard is</em></li>
+          <li><i style="background:#3df0a6"></i><b>Live</b><span>#3df0a6</span><em>A real network is answering</em></li>
+          <li><i style="background:#ffb84d"></i><b>Practice</b><span>#ffb84d</span><em>Practice mode, never an alarm</em></li>
+          <li><i style="background:linear-gradient(180deg,#f6f9ff 0%,#dfe6f7 44%,#c9d3ec 56%,#e9eefb 100%)"></i><b>Key</b><span>#f6f9ff to #c9d3ec</span><em>The frosted key, the one thing to press</em></li>
+        </ul>
+      </div>
+
+      <div class="sys-block">
+        <h3>Type</h3>
+        <div class="type">
+          <p class="t-amount"><span>You pay</span>0.10</p>
+          <p class="t-row"><b class="w4">Satoshi Regular</b><span>Amounts and balances, always in figures of equal width</span></p>
+          <p class="t-row"><b class="w5">Satoshi Medium</b><span>Labels, tabs and panel titles</span></p>
+          <p class="t-row"><b class="w7">Satoshi Bold</b><span>The mark and the words on a key</span></p>
+        </div>
+      </div>
+
+      <div class="sys-block">
+        <h3>Controls</h3>
+        <div class="ctrls">
+          <div class="row"><span class="pill"><i></i>Base Sepolia</span><span class="pill is-practice"><i></i>Practice mode</span></div>
+          <div class="row"><span class="key-demo">Swap</span><span class="line-demo">Back</span></div>
+          <dl class="facts">
+            <div><dt>Network</dt><dd>Base Sepolia</dd></div>
+            <div><dt>Coins</dt><dd>Test coins with no value</dd></div>
+            <div><dt>Price</dt><dd>Set by the pool</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="sys-block sys-rules">
+        <h3>Look rules</h3>
+        <ul class="rules">
+          <li>Real metal on the coins: raised marks that catch a moving light, and a grooved edge when a coin turns.</li>
+          <li>Frosted glass that blurs the moving world behind it, with thin bright edges.</li>
+          <li>Something is always being sent: cubes between the coins, packets on the beams, blocks joining the arch.</li>
+          <li>Depth you can see: near cubes pass in front of far towers, and the camera drifts.</li>
+          <li>A press changes the whole world, and the block that seals the swap is one you can fly to.</li>
+        </ul>
+        <p class="never"><b>Never:</b> flat icons where a coin should be, a painted backdrop, a dashboard look, red alarms.</p>
+      </div>
+    </div>
+
+    <h3>Materials at full size</h3>
+    <ol class="steps four plain">
+      <li><button class="zoom" type="button" data-full="./media/detail-1.webp"><img src="./media/detail-1.webp" alt="A piece of the Bitcoin coin at full size: beads and grooves in gold metal." width="794" height="447" loading="lazy" decoding="async"></button><p><b>Coin metal.</b> Beads, grooves and a raised mark.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/detail-2.webp"><img src="./media/detail-2.webp" alt="A piece of the block that holds a swap at full size: a glass cube with lit edges." width="794" height="447" loading="lazy" decoding="async"></button><p><b>The block.</b> Glass with lit edges, and the swap inside.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/detail-3.webp"><img src="./media/detail-3.webp" alt="A piece of the Swap key at full size: a thick block of frosted glass with dark letters." width="794" height="447" loading="lazy" decoding="async"></button><p><b>The key.</b> A thick block of frosted glass, the one thing to press.</p></li>
+      <li><button class="zoom" type="button" data-full="./media/detail-4.webp"><img src="./media/detail-4.webp" alt="A piece of the pool at full size: glass stores filled with coins." width="794" height="447" loading="lazy" decoding="async"></button><p><b>The pool.</b> Glass stores, filled to what the contract reports.</p></li>
+    </ol>
+    <p class="cap">Pieces of frames drawn at 3840 by 2160, cut out without scaling. Open one to see it at its real size.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────────── proof ───────────────────────────── -->
+<section class="sec" id="proof" aria-labelledby="proofTitle">
+  <div class="wrap">
+    <p class="idx"><b>05</b> Proof</p>
+    <h2 id="proofTitle">This is not a mock-up</h2>
+    <div class="cols">
+      <p>Under the picture are three contracts on Base Sepolia, a public test network: one pool that holds all seven coins and prices any pair in a single step, a tap that hands a new visitor test coins once a day, and a reader that gives the app everything it shows in one call.</p>
+      <p>The film is one visit to that network. Its three transactions are below, each with a link to its public record on a block explorer.</p>
+    </div>
+
+    <div class="proof">
+      <dl class="facts facts-wide">
+        <div><dt>Network</dt><dd>Base Sepolia, chain 84532</dd></div>
+        <div><dt>Pool contract</dt><dd><a href="https://base-sepolia.blockscout.com/address/0xba30830e92dc066e1661af8df5ee3f1d63aa8511" target="_blank" rel="noopener noreferrer">0xba30…8511</a></dd></div>
+        <div><dt>Test coins issued</dt><dd><a href="https://base-sepolia.blockscout.com/tx/0x5594c67b07d0c4df922519ce1cc1577b3cfc690347cb8a99f0a69c2180d3f6e2" target="_blank" rel="noopener noreferrer">Block 70,561,456</a></dd></div>
+        <div><dt>Bitcoin for Ethereum</dt><dd><a href="https://base-sepolia.blockscout.com/tx/0xc8eb03533b95cbb4bb1468ef403861e7267239713401498c4c75540b5acbf2c1" target="_blank" rel="noopener noreferrer">Block 70,561,540</a></dd></div>
+        <div><dt>Solana for Dogecoin</dt><dd><a href="https://base-sepolia.blockscout.com/tx/0x9c448692bc30be624d8bb05fc56f047f21f6bd82582c75237c9bb1eb28f4fec8" target="_blank" rel="noopener noreferrer">Block 70,561,648</a></dd></div>
+        <div><dt>Pairs swapped through the app</dt><dd>42 of 42</dd></div>
+        <div><dt>Same frame drawn twice</dt><dd>0 of 518,400 pixels differ</dd></div>
+        <div><dt>Coins</dt><dd>Test coins with no value</dd></div>
+      </dl>
+
+      <div class="checks">
+        <h3>What the fifteen contract checks say</h3>
+        <ul>
+          <li>The pool never loses value. <span>2,000 random swaps</span></li>
+          <li>There and back never makes a profit. <span>2,000 random swaps</span></li>
+          <li>A loop through three coins never makes a profit. <span>2,000 random loops</span></li>
+          <li>Any coin swaps for any other in one step.</li>
+          <li>The price moves with the size of the swap.</li>
+          <li>Prices start at the market ratio.</li>
+          <li>A swap refuses a worse price than its limit.</li>
+          <li>Someone else moving the price trips the limit.</li>
+          <li>A refused swap leaves no record.</li>
+          <li>The same coin and an unknown coin are refused.</li>
+          <li>One claim hands out every coin once a day.</li>
+          <li>The tap counts its claims.</li>
+          <li>Only the owner stocks the pool, and only the tap issues coins.</li>
+          <li>The pool keeps a list of its swaps, newest first.</li>
+          <li>One look gives everything the app shows.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="built">
+      <h3>Built with</h3>
+      <dl class="facts facts-wide">
+        <div><dt>Picture</dt><dd>three.js, shaders written for this build, a baking tool for the coin faces</dd></div>
+        <div><dt>Network</dt><dd>Solidity contracts checked with Foundry, viem in the page</dd></div>
+        <div><dt>Site</dt><dd>Vite, plain JavaScript and CSS, no interface framework</dd></div>
+        <div><dt>Checks</dt><dd>A gate for each phase, a pixel-for-pixel repeat test, an acceptance list run by keyboard alone</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="brand">CRYPTO <span>DEX</span></p>
+    <div class="fine">
+      <p>Test coins on a public test network. No real money. Logos belong to their projects. Not affiliated with any coin shown.</p>
+      <p class="made"><a href="/work/crypto-dex-app">Back to the portfolio</a></p>
+    </div>
+    <p class="year">2026</p>
+  </div>
+</footer>
+
+<dialog class="view" id="view" aria-label="Larger picture">
+  <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg></button>
+  <img alt="">
+  <p></p>
+</dialog>
+
+<script src="./page.js" defer></script>
+</body>
+</html>
