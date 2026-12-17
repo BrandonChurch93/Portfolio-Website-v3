@@ -69,7 +69,7 @@ const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
 export const ALL_WORK = '/work';
 // A project's own How it’s made page. Its files are public/how-its-made/<slug>/, as the project's own build made
 // them and fitted for this site by nothing but their film's address, their head and a way back, and the page is
-// served at this address (next.config.ts). `npm test` holds every such folder to its link and to the site's rules
+// built at this address by the how-its-made route. `npm test` holds every folder to its link and the site's rules
 // (scripts/check-made.mjs). A button knows such a page by the end of its address (MetalButton.tsx).
 const howMade = (slug: string): WorkLink => ({ label: 'How it’s made', href: `${ALL_WORK}/${slug}/how-its-made` });
 
@@ -96,7 +96,7 @@ export const software: WorkItem[] = [
     slug: 'proactive-ui-for-ai-glasses',
     name: 'Proactive UI for AI Glasses',
     kind: 'Interactive UX study',
-    year: '2026',
+    year: '2025',
     line: 'Walk a city block through near-future AI glasses, in your browser. The glasses decide what to show you, how much, and when to stay quiet. Rules make every decision, not an AI model, so each one can be replayed and checked.',
     tags: ['Decision Engine', 'Walking Rules', 'Three.js', 'Scenario Evals'],
     picture: {
@@ -131,7 +131,7 @@ export const software: WorkItem[] = [
     slug: 'ask-the-claude-docs',
     name: 'Ask the Claude Docs',
     kind: 'Documentation chatbot',
-    year: '2026',
+    year: '2025',
     line: 'A chatbot that answers questions about the Claude Code docs. Every answer cites the passages it came from, and when the docs don’t cover a question it says so instead of guessing. Its test results are public and rerun on every change.',
     tags: ['RAG Pipeline', 'pgvector', 'Cited Answers'],
     picture: {
@@ -167,7 +167,7 @@ export const software: WorkItem[] = [
     slug: 'design-system-extractor',
     name: 'Design System Extractor',
     kind: 'Developer tool',
-    year: '2026',
+    year: '2025',
     line: 'Give it a website’s address and get that site’s design system back as data: its tokens, its motion, and every component in every state. It reads the running page in a real browser and gives each component a live preview.',
     tags: ['Live Component Capture', 'MCP Server', 'Stripe Billing'],
     picture: {
@@ -185,7 +185,7 @@ export const software: WorkItem[] = [
     slug: 'generative-ui-github',
     name: 'Generative UI for GitHub',
     kind: 'Generative UI app',
-    year: '2026',
+    year: '2025',
     line: 'Paste a public GitHub repository and ask a question about it. An AI model picks the components that answer it and my code draws them, so the screen is built for your question. Every number the model writes is checked against the data.',
     tags: ['Generative UI', 'Live Rewrites', 'Public Evals'],
     picture: {
@@ -226,18 +226,15 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/snow-globe-seasons`,
     links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
   },
-  // From the project's own portfolio entry (Crypto DEX App - Portfolio Entry.md, as it came to this site from the
-  // project's own build on Dec 14), each figure with its source there. A draft of his to rewrite. The entry's words
-  // are kept. It has no link out: the app has no public address yet, by the entry's own word, and whether it gets
-  // one is his to say. It has no Code link: its repository is private. Its link opens the page that shows how the
-  // app and its film were made.
+  // His approved card wording of Dec 16. The app has no public address and its code is private.
+  // The link opens the page showing how the app and its film were made.
   {
     slug: 'crypto-dex-app',
     name: 'Crypto DEX App',
-    kind: '3D swap app',
+    kind: 'On a public blockchain',
     year: '2026',
-    line: 'A coin swap app built as a living 3D city of data. Seven test coins trade in any direction through smart contracts that are live and tested on a public blockchain, and every swap is sealed in a block anyone can look up.',
-    tags: ['Real-time 3D', 'Solidity', 'Interface'],
+    line: 'A working crypto swap app. Any of seven test coins trades for any other through smart contracts written for it, tested, and deployed on a public blockchain. Every swap is a real transaction that anyone can look up.',
+    tags: ['Three.js', 'Solidity', 'Base Sepolia'],
     // The loop's first frame is the picture.
     picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen seen head on, on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5 on the left, a navy Ethereum coin under 15.896 on the right, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
     page: `${ALL_WORK}/crypto-dex-app`,
@@ -356,7 +353,7 @@ export const more: WorkItem[] = [
     slug: 'modern-softworks',
     name: 'Modern Softworks',
     kind: 'My studio’s website',
-    year: '2026',
+    year: '2023',
     line: 'The website for my development studio, with service pages, case studies and a blog. I designed and built every component from scratch, with no component library, and a check on every change fails if accessibility scores under 90.',
     tags: ['Design System', 'GSAP', 'Security Headers'],
     // share: its middle, a little closer. Its mark and name sit in the middle of a picture taller than a link
@@ -369,7 +366,7 @@ export const more: WorkItem[] = [
     slug: 'hero-animation-builder',
     name: 'Hero Animation Builder',
     kind: 'Design tool',
-    year: '2026',
+    year: '2024',
     line: 'Design an animated arc of light for the top of a website. Sliders and color pickers change it while you move them, and a sample product site shows your design in place. Every design saves as a link you can share.',
     tags: ['Live Controls', 'Shareable State', 'APCA Contrast'],
     picture: { src: '/media/work/hero-builder.webp', alt: 'The builder: a layered arc hero beside its panel of controls', focus: [0.5, 0.4] },
@@ -398,7 +395,7 @@ export const more: WorkItem[] = [
     slug: 'micro-interactions-library',
     name: 'Micro-Interactions Library',
     kind: 'Component library',
-    year: '2025',
+    year: '2024',
     line: 'Fifteen small interface animations that front end developers can copy into their own work. Each one runs on the page with its code one click away. There is no animation library behind them, only CSS and the browser.',
     tags: ['Zero Animation Libs', 'React Aria', 'Reduced Motion'],
     // The live site's own first screen, taken on Dec 4 (projects.ts says how). The card keeps its three demos and
