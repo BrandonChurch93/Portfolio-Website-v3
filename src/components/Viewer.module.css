@@ -435,13 +435,12 @@
   animation: shown var(--dur-2) var(--ease-settle) both;
 }
 
-/* A pale picture's sheet (Viewer.tsx, PALE; number 148): one flat colour over the picture and under the play sign,
+/* A pale picture's sheet (Viewer.tsx, tint; number 148): one flat colour over the picture and under the play sign,
    which dims the picture a little and warms it. Nothing is blended, and no sums are set on the picture: under
    those it was drawn softer than today while the frame turned under the pointer, in two engines. The colour is
    78, 50, 0 and 36 parts in 255 of it show, the least that keeps the picture's blue where the pick has it: white
    then stands at 230, 226, 219 (the pick on Still 288) and black at 11, 7, 0.
-   Viewer.tsx gives it the picture's shape, which is the size of what it holds and not of its box. It comes in by
-   the picture's own fade, takes no press, and the keyboard's ring is drawn over it. */
+   Marked pictures fill the frame. The sheet comes in with them, takes no press, and never covers a playing film. */
 .dim {
   position: absolute;
   inset: 0;
