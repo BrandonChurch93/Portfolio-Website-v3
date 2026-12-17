@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { Shot } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
@@ -26,39 +26,20 @@ const FEW = 6, MANY = 10;
 // at most to a column, and never fewer than four shares, which would be thumbnails taller than they are wide.
 const RAIL = { least: 4, most: 6 };
 const rows = (n: number, most: number) => Math.ceil(n / Math.ceil(n / most));
-// A poster can leave less room for the sign, especially where its title reaches towards the middle on a phone.
-// Leave the thumbnail's sign alone. The stylesheet sets the same upper limit on all of them.
-const play = (width?: Shot['playWidth']) => <span className={styles.play} aria-hidden="true" style={{ width }} />;
-// The pictures that are near white all over (number 148): three project pages open on one. In the frame such a
-// picture stands a little dimmed and warmed, under the page's own type, so it is not the brightest thing on the
-// page (the pick on Still 288): a flat sheet lies over it and under the play sign, in the stylesheet's colour
-// (.dim). The picture itself is drawn as every other picture is. Dimmed by sums of the browser's own it was
-// drawn softer than today while the frame turned under the pointer, in two engines (measured, number 148). Its
-// thumbnail, the picture opened large and a film are as their files have them. A new picture that is near white
-// is named here.
-const PALE = new Set(['/media/work/claude-docs-full.webp', '/media/work/dse.webp', '/media/work/genui.webp']);
-// A pale picture as it came: its file's own width and height, and how long its fade had then run, in milliseconds.
-type Come = { wide: number; tall: number; late: number };
-// Where the sheet lies: on the picture alone. A picture is fitted whole into the frame's window, so one that is
-// narrower than the window has a dark band on each side of it and one that is wider has one above and below, and
-// those stay as dark as they are. The sheet takes the picture's shape from the picture's file, and the browser
-// sizes it by the sums it sizes the picture by. On the sides where a band stands it reaches a thirty-second of a
-// pixel past the picture (REACH): a browser rounds the sheet's edge and the picture's to whole screen pixels each
-// by itself, and where the two came out a pixel apart a line of the picture would stand undimmed at its edge.
-// A picture of the window's own shape fills it, and so does its sheet. The sheet's fade begins where the
-// picture's had got to.
-const REACH = '0.04px';
-const lie = ({ wide, tall, late }: Come, aspect: number): CSSProperties => {
-  const shape = wide / tall, animationDelay = `${-late}ms`, aspectRatio = `${wide} / ${tall}`;
-  if (Math.abs(shape / aspect - 1) < 0.001) return { animationDelay };
-  return shape < aspect ? { animationDelay, aspectRatio, height: '100%', paddingInline: REACH } : { animationDelay, aspectRatio, width: '100%', paddingBlock: REACH };
+// Keep the sign off a poster's subject without shrinking the hit target or moving the rail's signs.
+const play = (shot?: Shot) => {
+  const [left, top] = shot?.playAt ?? [];
+  return <span className={styles.play} aria-hidden="true" style={{ width: shot?.playWidth, left, top }} />;
 };
+// The pale screens (Still 288) and their posters now fill the frame exactly. No size read or late redraw.
+const tint = <span className={styles.dim} aria-hidden="true" />;
 
 export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: Shot[]; aspect: number; rail?: 'side' | 'under'; label: string; under?: ReactNode }) {
   const [at, setAt] = useState(0);
   const [large, setLarge] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const now = shots[at], n = shots.length, alone = n < 2;
+  const poster = now.thumb ?? now.src;
   const list = useRef<HTMLUListElement>(null);
   // The browser's controls show only while the film is watched (his pick 7). Before that and after its end the
   // film wears the site's play sign: the controls were the one white thing on the page, over the film's picture.
@@ -83,22 +64,6 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     met.current = [e.clientX, e.clientY];
     if (was && (was[0] !== e.clientX || was[1] !== e.clientY)) setMeant(true);
   };
-  // A pale picture's sheet (PALE, above) is on the page only while its picture shows. While the picture is on its
-  // way the frame's window is dark, and a sheet there would warm the dark. So the sheet waits for its picture: the
-  // picture is asked at once, since one that had come before the page woke says nothing more, and one that comes
-  // later tells of itself. born is when the picture's fade began, as near as the page knows it.
-  const pale = PALE.has(now.src);
-  const picture = useRef<HTMLImageElement>(null);
-  const born = useRef(0);
-  const [come, setCome] = useState<Come | null>(null);
-  const came = () => {
-    const i = picture.current;
-    if (pale && i?.complete && i.naturalWidth > 0 && i.naturalHeight > 0) setCome((was) => was ?? { wide: i.naturalWidth, tall: i.naturalHeight, late: Math.round(performance.now() - born.current) });
-  };
-  useLayoutEffect(() => {
-    born.current = performance.now();
-    came();
-  }, [pale, at]);
   // The focus goes with the controls, so the key that started the film can stop it, and comes back with the sign.
   const start = () => {
     setStarted(true);
@@ -124,7 +89,6 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     setMoved(false);
     setMeant(false);
     met.current = null;
-    setCome(null);
     setAt(to);
   };
   // An arrow key moves to the next one, and takes the keyboard's focus with it when the focus was on a thumbnail.
@@ -228,20 +192,21 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
               // film that fills a screen of another shape, a line of it showed beside the film's own picture.
               ? (
                 <>
-                  <video ref={film} key={now.video} src={now.video} poster={now.src} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
-                    style={started && !moved ? { background: `url(${JSON.stringify(now.src)}) center / contain no-repeat` } : undefined}
+                  <video ref={film} key={now.video} src={now.video} poster={poster} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                    style={started && !moved ? { background: `url(${JSON.stringify(poster)}) center / contain no-repeat` } : undefined}
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />
                   {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={onPage} aria-label={`${words.play}: ${now.alt}`}
-                    onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>{play(now.playWidth)}</button>}
+                    onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>
+                    {now.pale && tint}
+                    {play(now)}
+                  </button>}
                 </>
               )
               : (
                 <button ref={open} type="button" className={styles.open} onClick={() => setLarge(true)} onKeyDown={onPage} aria-label={`${words.open}: ${now.alt}`}>
-                  {/* At once, when a pale picture comes late: left to React's own time the picture could be drawn a
-                      frame before its sheet. */}
-                  <img ref={picture} key={`${now.src}-${at}`} src={now.src} alt={now.alt} decoding="async" onLoad={pale ? () => flushSync(came) : undefined} />
-                  {pale && come && <span className={styles.dim} style={lie(come, aspect)} aria-hidden="true" />}
+                  <img key={`${now.src}-${at}`} src={now.src} alt={now.alt} decoding="async" />
+                  {now.pale && tint}
                   {now.slot === 'video' && play()}
                 </button>
               )}

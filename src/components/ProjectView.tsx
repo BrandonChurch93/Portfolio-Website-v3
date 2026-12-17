@@ -131,7 +131,7 @@ const SEEK_WAIT = 2000;
 // before the way woke (ProjectView.module.css says why). It is put back to its start once before it first plays,
 // and watched for a turn before its end (EARLY). Where there is no pointer, and for a visitor who asks for less
 // motion, the way has no film in the page.
-function WayPicture({ to }: { to: WayOn }) {
+function WayPicture({ to, near }: { to: WayOn; near: boolean }) {
   const img = useRef<HTMLImageElement>(null);
   const film = useRef<HTMLVideoElement | null>(null);
   const cover = useRef<HTMLImageElement>(null);
@@ -145,8 +145,6 @@ function WayPicture({ to }: { to: WayOn }) {
     const i = img.current;
     if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
   };
-  // A picture that had loaded before the page woke says nothing more, so it is asked.
-  useEffect(read, []);
   // The rest picture: made once the picture is here, where there is a pointer, and made again when its window has
   // changed size or the window has gone to a finer screen. While the size is still changing it waits.
   useEffect(() => {
@@ -287,7 +285,8 @@ function WayPicture({ to }: { to: WayOn }) {
   const cut = kept(to, shape);
   return (
     <>
-      <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={cut} />
+      <noscript><img src={to.picture.src} alt="" loading="lazy" style={cut} /></noscript>
+      <img ref={img} src={near ? to.picture.src : undefined} alt="" decoding="async" onLoad={read} style={cut} />
       {loop && woken === loop && <video ref={held} className={styles.wayLoop} src={loop} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-hidden="true" style={cut} />}
       {rest && <img ref={cover} className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
     </>
@@ -297,16 +296,31 @@ function WayPicture({ to }: { to: WayOn }) {
 function Ways({ prev, next }: { prev: WayOn | null; next: WayOn | null }) {
   // A page opened with the address's ending keeps it on the way on (./ending.tsx).
   const keep = useCarry();
+  // Native lazy loading can still fetch both cards a full screen below the opening picture on a tablet.
+  // Keep the frames and links in place, and give both pictures a head start as the reader approaches.
+  const row = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!row.current) return;
+    if (!window.IntersectionObserver) { setNear(true); return; }
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      setNear(true);
+    }, { rootMargin: '800px 0px' });
+    seen.observe(row.current);
+    return () => seen.disconnect();
+  }, []);
   const way = (to: WayOn | null, label: string, side: 'prev' | 'next') => to && (
     <a href={keep(reach(to))} className={styles.way} data-side={side}>
-      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} /></Framed>
+      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} near={near} /></Framed>
       <span className={styles.wayLabel}>{side === 'prev' ? '← ' : ''}{label}{side === 'next' ? ' →' : ''}</span>
       <span className={styles.wayName}>{to.name}</span>
     </a>
   );
   if (!prev && !next) return null;
   return (
-    <nav className={styles.ways} aria-label="More work">
+    <nav ref={row} className={styles.ways} aria-label="More work">
       {way(prev, words.prev, 'prev')}
       {way(next, words.next, 'next')}
     </nav>
