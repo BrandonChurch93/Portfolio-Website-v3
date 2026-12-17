@@ -1,6 +1,8 @@
 // The projects on the Work cards. The words are the live site's own (brandonchurchportfolio.com), and the pictures
 // are its screenshots, cropped to one telling part. Brandon is retaking the pictures, says which category a project
 // is in, and rewrites the words.
+import { ALL_WORK } from './work-links';
+export { ALL_WORK, cardLinks, mainLinks } from './work-links';
 
 export interface WorkLink {
   // The first link says what it opens (his word, Nov 26: "Live is pretty ambiguous"). Play it: a game. View it live:
@@ -17,7 +19,7 @@ export interface WorkLink {
   // goes to his own sites on his own host. A project with no such page has no such link, as The Carcass has none.
   // App and Site: a project that is both a product and the site that sells it, each with its own address.
   // Code: only for a repository that is public and stays public.
-  // Evals: a project's eval results, made public. On the project's page only, never on its card (cardLinks, below).
+  // Evals: a project's eval results, made public. On the project's page only, never on its card (work-links.ts).
   label: 'Play it' | 'View it live' | 'Try it out' | 'How it’s made' | 'App' | 'Site' | 'Evals' | 'Code';
   href: string;
 }
@@ -65,8 +67,6 @@ const GITHUB = 'https://github.com/BrandonChurch93';
 // Where Snow Globe Seasons runs today: the address its Try it out opens. It is written here and nowhere else on the
 // site, so that it is swapped in this one line when the globe is given another address.
 const SNOW_GLOBE_LIVE = 'https://snow-globe-perplexity.vercel.app';
-// The page of all his work on this site (src/app/work/page.tsx), where "View all work" goes.
-export const ALL_WORK = '/work';
 // A project's own How it’s made page. Its files are public/how-its-made/<slug>/, as the project's own build made
 // them and fitted for this site by nothing but their film's address, their head and a way back, and the page is
 // built at this address by the how-its-made route. `npm test` holds every folder to its link and the site's rules
@@ -78,18 +78,6 @@ const howMade = (slug: string): WorkLink => ({ label: 'How it’s made', href: `
 // is still a stand in: their links show the hero's picture, never a plain shape.
 export const SHARE_SIZE = { w: 1200, h: 630 } as const;
 export const sharePicture = (item: WorkItem): string | null => (item.standIn || !item.page || item.picture.src.includes('/stand-in-') ? null : `/media/share/${item.slug}.jpg`);
-
-// How many of a project's links are its main ones, counted from the first: two where it is both a product and the
-// site that sells it (App and Site), one on every other. On a project's page a main link's button carries the arrow
-// that says it leaves this site (his word, Nov 27: "we only need to put it on the primary", and of Kestrel "both
-// the main links should probably have the arrow").
-export const mainLinks = (item: WorkItem): number => (item.links[0]?.label === 'App' && item.links[1]?.label === 'Site' ? 2 : Math.min(1, item.links.length));
-
-// The links a card shows at its foot, in the project's own order: every one but Evals (his words, Nov 28: "We can
-// remove the eval link off the project cards. People can still access it from the project page or by visiting the
-// link directly, so it's not needed"). The project's page shows the whole list, and mainLinks counts from it. A
-// card takes its links from here and nowhere else, so its rules for a narrow foot count the links it shows.
-export const cardLinks = (item: WorkItem): WorkLink[] => item.links.filter((l) => l.label !== 'Evals');
 
 export const software: WorkItem[] = [
   {

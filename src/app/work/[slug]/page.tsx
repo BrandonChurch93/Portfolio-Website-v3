@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // "undefined" it would replace that rule, and the real projects alone would be open to a search engine.
     ...(standsIn(page.slug) ? { robots: { index: false } } : {}),
     openGraph: { ...SHARE.openGraph, title, description: page.sub, url, images },
-    twitter: { ...SHARE.twitter, title, description: page.sub, images: own ? [own] : SHARE.twitter.images },
+    twitter: { ...SHARE.twitter, title, description: page.sub, images },
   };
 }
 
