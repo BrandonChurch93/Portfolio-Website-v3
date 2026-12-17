@@ -350,6 +350,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   color: var(--ink);
 }
 
+/* The name is three words where it was one. Beside the readouts it stands in two lines, Working Watch on the first:
+   that pair is 5.58 times the type's size wide, and the column it stands in is never narrower than 9.07 times a
+   hundredth of the window, nor than 694 px. */
+@media (min-width: 900.02px) {
+  .title { font-size: clamp(64px, 8.6vw, 116px); }
+}
+
 .subtitle { margin: 18px 0 0; color: var(--accent); font-weight: 500; }
 
 .lede {

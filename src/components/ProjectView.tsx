@@ -19,9 +19,9 @@ import styles from './ProjectView.module.css';
 
 // A project's own page (BRIEF.md, Open 33), in two kinds.
 // A case study, for software and games: its first screen is a product page's. The viewer at the left, with the
-// video and every picture and the links under them, and at the right the name, one line, and the figures that
-// prove it as a ruled list that fills the rest of the column, so the two sides start and end level whatever is in
-// them. On a narrower screen it is one column: the name, the viewer as wide as the column, the figures in a row. Under
+// video and every picture and the links under them, and at the right the name and one line, at the middle of the
+// viewer's height. No page shows figures since Dec 16: the row of them came off every page by his word of Dec 15.
+// On a narrower screen it is one column: the name, then the viewer as wide as the column. Under
 // that, in one column a person reads down, each part under its own heading: why he built it, what it is, how it
 // works, what it is built with.
 // A gallery, for a shoot and for a 3D piece: the pictures are the content, so the viewer is as wide as the page,
@@ -86,8 +86,6 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 // A link's last word keeps its arrow: an arrow alone on a line is a lone word.
-const lead = (label: string) => label.slice(0, label.lastIndexOf(' ') + 1);
-const last = (label: string) => label.slice(label.lastIndexOf(' ') + 1);
 
 // A project that has no page of its own on this site yet is reached from the page of all his work.
 const reach = (to: WayOn) => (to.page.startsWith('/') || to.page.startsWith('http') ? to.page : ALL_WORK);
@@ -361,14 +359,6 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
             under={item.links.length > 0 ? <div className={styles.links} data-main={mainLinks(item)}>{item.links.map((l, i) => <MetalButton key={l.label} label={l.label} variant={i === 0 ? 'primary' : 'accent'} href={l.href} out={i < mainLinks(item)} />)}</div> : undefined}
           />
         </div>
-        <ul className={styles.figures} style={{ '--figures': page.proved.length } as CSSProperties}>
-          {page.proved.map((f) => (
-            <li key={f.label}>
-              <span className={styles.value}>{f.value}</span>
-              {f.href ? <a href={f.href} target="_blank" rel="noopener noreferrer">{lead(f.label)}<span className={styles.keep}>{last(f.label)} ↗</span></a> : <span>{f.label}</span>}
-            </li>
-          ))}
-        </ul>
       </div>
 
       {(page.why.length > 0 || item.standIn) && <Words id="why" name={words.parts.why} text={page.why} blank={words.why} />}
