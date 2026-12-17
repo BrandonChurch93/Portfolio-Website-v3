@@ -29,8 +29,8 @@ export type LayerName = keyof typeof LAYERS;
 // screen on the page before it comes into sight, so with this reach it is at its pace by then.
 export const REACH = 0.3;
 
-// Where a piece is measured from: the top of Work (the fall under the first screen and the open room over Work's
-// title), the top of Skills or the top of Contact.
+// Where a piece is measured from: the top of Work (the fall under the first screen, down to where the quarry
+// begins at Work's word, ./walls.ts), the top of Skills or the top of Contact.
 export type Anchor = 'work' | 'skills' | 'contact';
 
 // One piece: x from the board's middle and y from its anchor, to the piece's middle; w its width. On a screen wide
@@ -53,25 +53,27 @@ const deep = hung('deep'), far = hung('far'), near = hung('near'), close = hung(
 // stream's sparks fall.
 export const WIDE: readonly Hung[] = [
   // The fall under the first screen. The planet's own debris, drawn with the planet, hangs down it to about 160
-  // units over Work's top at the sides, and goes by at the page's pace; these hang under it, down to Work's title.
+  // units over Work's top at the sides, and goes by at the page's pace; these hang under it, and over the quarry
+  // at Work's sides (./walls.ts), which begins at Work's word and no higher (ruled Dec 10).
   // On Dec 8 he saw the rocks here on his own screen and no depth in them: eight far pieces went by at one pace
   // with the two near ones out at the edges, so no piece passed its neighbour. Now the depths hang side by side
   // at each side of the stream: at the right a far slab with the near pair, whole on the screen and the largest
-  // thing on it, and a deep tooth under them; at the left a far block with a near slab, and a deep chip under
-  // them. For every screen the page scrolls a near piece gains about a third of a screen on the far one beside
-  // it, and both go by the debris over them, which is neither's pace.
-  // A piece is ahead of its place or behind it for as long as it is in sight, a deep one by a quarter of the
-  // screen's height and more, so each rests where the whole of its pass is clear: under the planet's debris,
-  // which a far or a deep piece would show through; 280 units or more from the middle, where the stream falls;
-  // the two far ones, within reach of the stream's arms round the title (440 units either side, from 377 under
-  // Work's top), high enough never to come down on them; the rest outside that reach and over Work's rock. No
+  // thing on it; at the left a far block with a near slab. For every screen the page scrolls a near piece gains
+  // about a third of a screen on the far one beside it, and both go by the debris over them, which is neither's
+  // pace.
+  // A piece is ahead of its place or behind it for as long as it is in sight, so each rests where the whole of
+  // its pass is clear: under the planet's debris, which a far piece would show through; 280 units or more from
+  // the middle, where the stream falls; over the quarry's upper end, which is 382 units under Work's top at the
+  // least, for a piece that came down past it would lie on the quarry's stone; and the two far ones, within
+  // reach of the stream's arms round the title (440 units either side, from 377 under Work's top), high enough
+  // never to come down on them. No deep piece hangs here: one is behind its place by a quarter of the screen's
+  // height and more as it leaves, and the two that hung here (a tooth and a chip) were carried down past the
+  // quarry's upper end in every window; the quarry, slower than any piece, is the deepest thing in sight. No
   // close piece hangs here: its pass is longer than the room. No rock is used twice on one side.
   far('f1', 'slab', 'work', 400, 170, 130, 14, true),
   near('n1', 'pair', 'work', 590, 116, 240, -6, true),
-  deep('d5', 'tooth', 'work', 600, 255, 58, 20),
   far('f2', 'block', 'work', -420, 176, 96, -10),
   near('n2', 'slab', 'work', -600, 170, 150, -12),
-  deep('d4', 'chip', 'work', -520, 273, 66, 5, true),
 
   // Between Work and Skills, where the stream leaves Work's rail by the middle and bears left for the desk: the
   // open dark at its right, and the corner at its left over the desk's far end. The same again, a far piece with
@@ -116,3 +118,10 @@ export const WIDE: readonly Hung[] = [
 // Hung.tsx). A room stands only on a computer: a handheld laid out wide has none, and there these hang as they
 // always did. `at` says whose room: the one behind Skills (./room.ts) or the night ridge behind Contact (./ridge.ts).
 export const ROOMED: readonly string[] = ['d1', 'g5', 'd2', 'g7', 'g8', 'd3', 'm5', 'g9', 'm4'];
+
+// The pieces the Crucible stands in for (./crucible.ts). The four that hang between Work and Skills rest where
+// its piers end, and each would go by over a pier's foot. They are hung as ever and carry a mark (data-yields,
+// src/components/Hung.tsx): while the page carries the stone's own mark they are not shown (Hung.module.css), and
+// where no stone stands, or while it is down, they hang as they always did. The close piece at the right edge
+// hangs clear of the stone's outer block and stays.
+export const STONED: readonly string[] = ['g1', 'm3', 'g2', 'm1'];

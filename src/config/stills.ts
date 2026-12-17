@@ -43,8 +43,9 @@ export const STILLS = {
   studio: { file: '/media/studio-still.webp', route: '/lab/piece/studio-light?size=300&wide=300&label=0&ui=0&stream=1', screen: [1440, 900], top: '', t: 6, keep: { x: 570, y: 300, w: 300, h: 300 }, scale: 2, quality: 0.88, least: 0, clear: true },
   studioDark: { file: '/media/studio-dark-still.webp', route: '/lab/piece/studio-light?size=300&wide=300&label=0&ui=0', screen: [1440, 900], top: '', t: 6, keep: { x: 570, y: 300, w: 300, h: 300 }, scale: 2, quality: 0.88, least: 0, clear: true },
   // What a shared link shows: the hero's first screen at the size link previews ask for. A JPEG, which every
-  // service that makes a preview can read.
-  share: { file: '/media/share.jpg', route: '/lab/hero?ui=0', screen: [1200, 630], top: '', t: 6, keep: { x: 0, y: 0, w: 1200, h: 630 }, scale: 1, quality: 0.86, least: 0 },
+  // service that makes a preview can read. `sky: 'whole'` shows the hidden sky over the whole picture, where on
+  // the page the pointer shows it in places (his word of Dec 12: "I kind of wish the whole night sky was lit up").
+  share: { file: '/media/share.jpg', route: '/lab/hero?ui=0', screen: [1200, 630], top: '', t: 6, keep: { x: 0, y: 0, w: 1200, h: 630 }, scale: 1, quality: 0.86, least: 0, sky: 'whole' },
 } as const;
 export type StillName = keyof typeof STILLS;
 

@@ -124,7 +124,7 @@
    the screen, and it loses `--lag` of the way the page goes all the way through its pass, which runs from three
    tenths of a screen before the picture's box comes in to three tenths after it has gone. The picture is about as
    tall as the screen, so each end of the pass is half its own height and 80vh away, where a small piece's is
-   80vh (Walls.module.css). Where the browser cannot tie a movement to the scroll a listener writes `--pass`
+   80vh (Hung.module.css). Where the browser cannot tie a movement to the scroll a listener writes `--pass`
    (passing.ts), which is the 80vh part of the same sum, and `--gain` makes it the whole of it; the block carries
    the listener's mark. */
 @supports (animation-timeline: view(block -20%)) {

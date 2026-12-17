@@ -414,6 +414,10 @@ export interface WorkPlan {
   // How far across the page it begins, where that is not over the title's middle: on a narrow screen it begins
   // under the fall in the world's picture.
   at?: number;
+  // Where the page may hang a bowl under the meeting for the one stream to pour into: from the meeting down it
+  // falls plumb, with no sway, so that it goes into the bowl and leaves by the middle of the bowl's foot wherever
+  // the bowl is hung on that line.
+  plumb?: boolean;
 }
 
 // The route through Work, the same on both sides, mirrored. Down the middle, parting on the title and round its
@@ -604,7 +608,7 @@ export function routeThroughWork(P: WorkPlan): Route {
   let lines: number[][], marks: Mark[][], bolt: [number, number] | null = null;
   if (two) {
     const w = whole();
-    const tail = wander([w.mid, w.end, w.mid, P.bottom], S, u, 0, 0, narrow, [0]);
+    const tail = wander([w.mid, w.end, w.mid, P.bottom], S, u, 0, 0, narrow, [0], P.plumb ? 0 : Infinity);
     marks = w.marks;
     lines = w.lines.map((line, b) => { join[b] = (line.length / 2 - 1) * step; return [...line, ...tail.slice(2)]; });
     bolt = [w.bar, Math.min(join[0], join[1])];
