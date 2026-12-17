@@ -350,6 +350,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   color: var(--ink);
 }
 
+/* The name is three words where it was one. Beside the readouts it stands in two lines, Working Watch on the first:
+   that pair is 5.58 times the type's size wide, and the column it stands in is never narrower than 9.07 times a
+   hundredth of the window, nor than 694 px. */
+@media (min-width: 900.02px) {
+  .title { font-size: clamp(64px, 8.6vw, 116px); }
+}
+
 .subtitle { margin: 18px 0 0; color: var(--accent); font-weight: 500; }
 
 .lede {
@@ -673,6 +680,10 @@ code.hash { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.78em
   .table-wrap td { padding: 0; border: 0; }
   .table-wrap td + td { margin-top: 6px; }
   .table-wrap td::before { content: attr(data-label); display: block; font-family: var(--mono); font-weight: 400; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+}
+
+@media (max-width: 359.98px) {
+  .swatches { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

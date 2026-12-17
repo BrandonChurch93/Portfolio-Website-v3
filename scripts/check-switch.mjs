@@ -66,18 +66,32 @@ import { fileURLToPath } from 'node:url';
 // taken away again, and the check reads those (as scripts/check-back.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-switch-'));
-let rule, catalog, lineOf;
+let rule, catalog, lineOf, wallProbe;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   // The line to the worker is written out with them where the tree has it: a tree without it is told so below.
   const line = path.join(root, 'src/metal/line.ts');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work.ts'), ...(existsSync(line) ? [line] : [])], { stdio: 'inherit' });
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work.ts'), path.join(root, 'src/lamp/workWall.ts'), ...(existsSync(line) ? [line] : [])], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   const at = (name) => [`./${name}.js`, `./components/${name}.js`, `./content/${name}.js`, `./metal/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   rule = load(at('switch'));
   ({ catalog } = load(at('work')));
   lineOf = at('line') ? load(at('line')).lineOf : null;
+
+  // The real light and the real clock, with only the kind of device and the nearest wall supplied here.
+  const device = load('./world/device.js'), { clock } = load('./world/clock.js');
+  const { workLight } = load('./lamp/workWall.js');
+  const host = { closest: (s) => s === '[data-work-wall]' ? host : null };
+  const desktop = workLight(host);
+  device.handheld = () => true;
+  const other = workLight({ closest: () => null }), light = workLight(host);
+  const atView = (w, h, y) => {
+    Object.assign(clock.view, { w, h, y });
+    return light && [light.px, light.py, light.led];
+  };
+  wallProbe = { desktop, other, top: atView(744, 1133, 0), down: atView(744, 1070, 705),
+    up: atView(744, 1133, 80), side: atView(1133, 744, 80) };
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
@@ -339,6 +353,16 @@ else {
 // whether its work can be called off and, where it can, when it is no longer wanted and when it stands aside.
 const exists = (file) => existsSync(path.join(root, file));
 const sdf = read('src/metal/sdf.ts'), metal = read('src/metal/renderer.ts');
+const room = read('src/atmosphere/atmosphere.ts');
+const { top, down, up, side } = wallProbe;
+check('only the handheld All Work wall has a fixed light',
+  wallProbe.desktop === null && wallProbe.other === null && top && page.includes("data-work-wall={look === 'wall' ? '' : undefined}"), wallProbe);
+check('scroll reversals and a moving browser bar leave that light still; turning the screen seats it again',
+  top && same(top, down) && same(top, up) && top[2] === 0 && side[0] > top[0] && side[1] > top[1], wallProbe);
+check('the plaster stays put and the wall and copper take one light, without changing the other rooms',
+  room.includes('const steady = workLight(host)') && room.includes('const light = steady ?? lamp.get()')
+  && room.includes('gl.uniform1f(U.scroll, steady ? 0 : scrollY)') && metal.includes('steady: workLight(entry.host)')
+  && metal.includes('const L = p.steady ??'), 'the two lights or the offset differ');
 const through = [
   ['the worker is handed its work by the line alone', /const line = lineOf<Job, Float32Array>\(\(id, \{ a, b, w, h \}\) => \{\s+try \{\s+if \(!worker\) throw new Error\('no worker'\);\s+worker\.postMessage\(\{ id, w, h, a, b, clamp: CLAMP \}\);\s+\} catch \{\s+fail\(\);\s+\}\s+\}, \(look\) => \{ setTimeout\(look, ASIDE\); \}\);/.test(sdf) && (sdf.match(/postMessage\(/g) ?? []).length === 1],
   ['its answer goes to the line', /worker\.onmessage = \(e: MessageEvent<\{ id: number; rg: Float32Array \}>\) => line\.answer\(e\.data\.id, e\.data\.rg\);/.test(sdf)],

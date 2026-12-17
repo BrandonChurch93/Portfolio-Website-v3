@@ -2,6 +2,7 @@ import { HANDHELD, LAMP, PHONE_SIDE } from '../config/site';
 import { STILLS_UNDER } from '../config/stills';
 import { registry, stats } from '../hooks/registry';
 import { lamp } from '../lamp/lamp';
+import { workLight } from '../lamp/workWall';
 import { clock } from '../world/clock';
 import { handheld, webgl } from '../world/device';
 import { tiers } from '../world/tier';
@@ -36,6 +37,7 @@ export interface PlateEntry {
 }
 
 interface Plate extends PlateEntry {
+  steady: ReturnType<typeof workLight>;
   ctx: CanvasRenderingContext2D;
   cssW: number;
   cssH: number;
@@ -429,6 +431,7 @@ class PlateRenderer {
     const ctx = entry.canvas.getContext('2d');
     if (!ctx) { entry.onState?.('failed'); return () => undefined; }
     const p: Plate = {
+      steady: workLight(entry.host),
       ...entry, ctx, cssW: 0, cssH: 0, dpr: 1, mask: null, b0: null, b1: null, photoTex: null, photoAspect: 1, photoIn: 1, videoEl: null, loopEl: null, loopTex: null, loopRuns: false, loopShows: false,
       lap: { el: null, t: -1, at: 0, from: 0, due: false, n: 0, parked: false, sought: -1, home: false },
       area: entry.spec.kind === 'card' ? entry.host.closest<HTMLElement>('[data-plate-area]') : null,
@@ -1206,8 +1209,9 @@ class PlateRenderer {
     const up = lift ? [mask.w / p.mask!.w, mask.h / p.mask!.h, mask.S / p.mask!.S] : [1, 1, 1];
     const b0 = lift ? lift.b0 : p.b0, b1 = lift ? lift.b1 : p.b1;
     const r = rect ?? p.host.getBoundingClientRect();
-    // A Work card takes the light that rests. Every other plate takes the lamp itself.
-    const L = p.spec.kind === 'card' && p.spec.window ? lamp.plates() : lamp.get();
+    // On the steady wall the rim passes through the same light as its shadow. Elsewhere a Work
+    // card takes the light that rests and every other plate takes the lamp itself.
+    const L = p.steady ?? (p.spec.kind === 'card' && p.spec.window ? lamp.plates() : lamp.get());
     const video = p.videoEl && p.videoEl.readyState >= 2;
     // The loop is in the window once it runs and has moved on from its start (frame). Until then the card's own
     // picture is there, which is the loop's first frame: no browser is asked for a frame of a film that waits. A

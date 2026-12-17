@@ -4,7 +4,9 @@
 // piece was a picture the browser kept by itself all the way down the page, with the page's own content pushed
 // into one more, as tall as the page, because the far ones lay under it. And on Dec 8, on his own screen, the
 // rocks in the fall under the hero were there and had no depth: the far ones all hung together and the near ones
-// out at the edges, so no piece went by its neighbour. This is where any of the three turns red again.
+// out at the edges, so no piece went by its neighbour. This is where any of the three turns red again. (Since
+// Dec 10 the quarry at Work's sides begins at Work's word, and the fall under the hero is the planet's again: no
+// step of a piece's pass may bring it down on the quarry, and scripts/check-walls.mjs holds where that begins.)
 //
 //   node scripts/check-hung.mjs
 //
@@ -21,13 +23,13 @@ import { fileURLToPath } from 'node:url';
 // again, and the check reads that (as scripts/check-sides.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-hung-'));
-let LAYERS, REACH, WIDE, ROOMED, ROCKS;
+let LAYERS, REACH, WIDE, ROOMED, STONED, ROCKS;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/config/hung.ts'), path.join(root, 'src/config/debris.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(plain, 'check.cjs'));
-  ({ LAYERS, REACH, WIDE, ROOMED } = need('./hung.js'));
+  ({ LAYERS, REACH, WIDE, ROOMED, STONED } = need('./hung.js'));
   ({ ROCKS } = need('./debris.js'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
@@ -85,7 +87,11 @@ check('a near piece beside a section hangs at the screen\'s edge: a quarter of i
 const beside = (list) => list.filter((p) => p.layer === 'near' && shown(p) === p.w && list.some((q) => q.layer === 'far' && Math.sign(q.x) === Math.sign(p.x) && Math.abs(q.x - p.x) <= 200 && Math.abs(q.y - p.y) <= 120));
 const pairs = FALLS.map(([, list]) => beside(list));
 check('in each fall a near piece hangs whole on the screen beside a far one, at each side of the stream', pairs.every((list) => new Set(list.map((p) => Math.sign(p.x))).size === 2), FALLS.map(([name], i) => `${pairs[i].map((p) => p.id).join(' ') || 'none'} ${name}`).join(', '));
-check('the fall under the hero holds the deep, the far and the near, and the fall under Work the far, the near and the close', ['deep', 'far', 'near'].every((l) => FALLS[0][1].some((p) => p.layer === l)) && ['far', 'near', 'close'].every((l) => FALLS[1][1].some((p) => p.layer === l)), FALLS.map(([name, list]) => `${[...new Set(list.map((p) => p.layer))].join(' ')} ${name}`).join(', '));
+// Under the hero the quarry at Work's sides is the deepest thing in sight: it begins at Work's word and goes by
+// more slowly than any piece (src/config/walls.ts). A deep piece is behind its place by a quarter of the screen's
+// height and more as it leaves, and comes down past the quarry's upper end wherever it rests under the planet's debris:
+// so none hangs there.
+check('the fall under the hero holds the far and the near and no deep piece, and the fall under Work the far, the near and the close', ['far', 'near'].every((l) => FALLS[0][1].some((p) => p.layer === l)) && FALLS[0][1].every((p) => p.layer === 'far' || p.layer === 'near') && ['far', 'near', 'close'].every((l) => FALLS[1][1].some((p) => p.layer === l)), FALLS.map(([name, list]) => `${[...new Set(list.map((p) => p.layer))].join(' ')} ${name}`).join(', '));
 // His widest screen is 3840 px and the board stops growing at 2400, so a tenth of that screen is 234 units.
 check('the largest piece whole on the screen under the hero is a tenth of the screen\'s width or more, on every screen', Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w)) >= 234, `${Math.max(0, ...FALLS[0][1].filter((p) => shown(p) === p.w).map((p) => p.w))} units`);
 // A turned piece is wider than its width: the room is measured from the box round it as it hangs.
@@ -108,8 +114,12 @@ const inner = (p) => Math.abs(p.x) - wide(p) / 2;
 const FIELD = [[-730, -480, -158], [-480, -280, -24], [280, 440, -33], [440, 480, -235], [480, 520, -133], [520, 730, -249]];
 const under = (p) => FIELD.every(([a, b, low]) => p.x + wide(p) / 2 <= a || p.x - wide(p) / 2 >= b || top(p) >= low + 15);
 check('under the hero no step of a pass brings a piece up into the planet\'s own debris', !bad(FALLS[0][1], under), bad(FALLS[0][1], under));
-// Work's rock begins 586 units either side of the middle and 706 under Work's top.
-check('under the hero no step of a pass brings a piece down on Work\'s rock', !bad(FALLS[0][1], (p) => foot(p) <= 706 - 15), bad(FALLS[0][1], (p) => foot(p) <= 706 - 15));
+// The quarry at Work's sides begins 100 units of its own over Work's word (src/config/walls.ts), from 213 units
+// either side of the middle, at the nearest, out to the screen's edge. How far under Work's top that is goes with the screen's
+// width: it is this many units at the least, on a screen 3840 px wide (scripts/check-walls.mjs reads it on
+// Work's own sheet at every width, and holds it to this number).
+const RUINS = 382;
+check('under the hero no step of a pass brings a piece down on the quarry at Work\'s sides: every piece that hangs from Work\'s top hangs in that fall', !bad(FALLS[0][1], (p) => foot(p) <= RUINS - 15) && WIDE.every((p) => p.at !== 'work' || inFall(p)), bad(WIDE.filter((p) => p.at === 'work'), (p) => inFall(p) && foot(p) <= RUINS - 15));
 check('under the hero no step of a pass brings a piece down on the stream\'s arms round the title', !bad(FALLS[0][1], (p) => inner(p) >= 440 + 15 || foot(p) <= 377 - 15), bad(FALLS[0][1], (p) => inner(p) >= 440 + 15 || foot(p) <= 377 - 15));
 check('under Work no step of a pass brings a piece up on the rail or down on the desk', !bad(FALLS[1][1], (p) => inner(p) >= 616 + 15 || (top(p) >= -6 + 15 && foot(p) <= 434 - 15)), bad(FALLS[1][1], (p) => inner(p) >= 616 + 15 || (top(p) >= -6 + 15 && foot(p) <= 434 - 15)));
 check('the depth costs no more pieces than it did: 26 or fewer', WIDE.length <= 26, `${WIDE.length}`);
@@ -139,6 +149,14 @@ const strays = ROOMED.filter((id) => !WIDE.some((p) => p.id === id && p.at !== '
 check('the pieces a room stands in for are pieces of the list below Work, and they are left out only where a room may stand: never on a handheld, and not before the page knows', !strays.length && new Set(ROOMED).size === ROOMED.length
   && /setRooms\(handheld\(\) \? \[\] : /.test(hung) && /ROOMED\.includes\(p\.id\) && \(!rooms \|\| rooms\.includes\(p\.at\)\)/.test(hung) && /p\.layer === layer && !roomed\(p\)/.test(hung),
   strays.length ? `not in the list below Work: ${strays.join(' ')}` : 'Hung.tsx leaves them out by another rule');
+
+// The Crucible at Work's foot stands in for the four pieces that rest where its piers end, while it stands.
+const between = WIDE.filter((p) => p.at === 'skills' && p.y <= 300 && p.layer !== 'close').map((p) => p.id);
+const lost = STONED.filter((id) => !between.includes(id));
+check('the pieces the Crucible stands in for are the far and the near ones between Work and Skills, hung and marked as ever, and only the stone\'s mark on the page hides them: the close one at the edge stays',
+  !lost.length && new Set(STONED).size === STONED.length && STONED.length === between.length && /data-yields=\{STONED\.includes\(p\.id\) \? '' : undefined\}/.test(hung)
+    && /\n\[data-crucible\] > \.hung \.piece\[data-yields\] img \{\s*visibility: hidden;\s*\}/.test(rules) && (rules.match(/data-crucible/g) ?? []).length === 1 && (rules.match(/data-yields/g) ?? []).length === 1,
+  lost.length ? `not between Work and Skills, or close: ${lost.join(' ')}` : 'Hung.tsx does not mark them, the list is not the four, or the stylesheet hides them by another rule');
 
 // What they cost. A piece that moves is a picture the browser keeps by itself.
 check('both halves lie over the page and under the stream\'s drawing: nothing of the page is pushed into a picture of its own', /\.hung \{\s*z-index: 2;\s*\}/.test(rules) && !/data-hung/.test(rules), 'the two halves are not both at z-index 2');

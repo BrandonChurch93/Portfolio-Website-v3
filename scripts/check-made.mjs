@@ -15,25 +15,32 @@
 //
 // Prints PASS or FAIL for each check and exits with 1 on any failure.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { address, destinations } from '../public/share-page.mjs';
 
 // work.ts and site.ts are TypeScript, and not every Node the site builds on runs TypeScript as it stands, so the
 // repository's own TypeScript first writes them out as plain scripts, as scripts/check-way-on.mjs does.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-made-'));
-let madePages, catalog, ALL_WORK, SITE_URL;
+let madePages, catalog, ALL_WORK, SITE_URL, sharedMakingOf, compactMakingOf, projectOf, pictureAt, SHARE;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/work.ts'), path.join(root, 'src/config/site.ts')], { stdio: 'inherit' });
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--types', 'node', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/content/projects.ts'), path.join(root, 'src/config/share-made.ts'), path.join(root, 'src/config/compact-made.ts')], { stdio: 'inherit' });
+  symlinkSync(path.join(root, 'node_modules'), path.join(plain, 'node_modules'), 'junction');
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   const at = (name) => [`./${name}.js`, `./content/${name}.js`, `./config/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   ({ madePages, catalog, ALL_WORK } = load(at('work')));
   ({ SITE_URL } = load(at('site')));
+  ({ sharedMakingOf } = load(at('share-made')));
+  ({ compactMakingOf } = load(at('compact-made')));
+  ({ pictureAt, SHARE } = load(at('share')));
+  ({ projectOf } = load(at('projects')));
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
@@ -50,6 +57,29 @@ const linked = madePages().map((href) => href.slice(ALL_WORK.length + 1, -'/how-
 const kept = existsSync(HOME) ? readdirSync(HOME).filter((name) => statSync(path.join(HOME, name)).isDirectory()).sort() : [];
 const slugs = new Set(catalog.flatMap((c) => c.items).map((i) => i.slug));
 
+check('the default share image has a description in both cards',
+  SHARE.twitter.images[0].alt && SHARE.twitter.images[0].alt === SHARE.openGraph.images[0].alt &&
+  SHARE.twitter.images[0].url === SHARE.openGraph.images[0].url, 'default images differ or the alt is missing');
+check('the chooser is available to all the pages', existsSync(path.join(PUBLIC, 'share-page.mjs')), 'no share-page.mjs');
+// Exercise all choices without sending anything or opening a network connection.
+const title = 'A & B: how it’s made', pathToPage = '/work/kestrel/how-its-made';
+const clean = SITE_URL + pathToPage, shot = '/media/share/kestrel.jpg';
+const current = 'https://current.example', preview = 'https://preview.example';
+for (const [origin, served, expected] of [[preview, current, preview], [current, current, current], [current, SITE_URL, SITE_URL]]) {
+  const result = address(new URL(clean + '?view=review#skip'), new URL(served + shot + '?v=1'), origin);
+  check('Share: clean page and picture on ' + expected,
+    result.url === expected + pathToPage && result.picture === expected + shot && result.preview === (origin === preview),
+    JSON.stringify(result));
+}
+const fields = { Email: 'body', WhatsApp: 'text', LinkedIn: 'url', Facebook: 'u', X: 'url', Bluesky: 'text', Threads: 'url', Pinterest: 'url', Telegram: 'url', Reddit: 'url' };
+const choices = new Map(destinations(title, clean, SITE_URL + shot));
+for (const [label, key] of Object.entries(fields)) {
+  const link = new URL(choices.get(label));
+  check('Share: ' + label + ' carries the page address', link.searchParams.get(key)?.endsWith(clean) &&
+    (label !== 'Pinterest' || link.searchParams.get('media') === SITE_URL + shot) &&
+    (label !== 'Email' || link.searchParams.get('subject') === title), link.href);
+}
+
 check('work.ts links pages about how a project was made', linked.length > 0, 'found none');
 const astray = catalog.flatMap((c) => c.items).flatMap((i) => i.links.filter((l) => l.label === 'How it’s made' && l.href !== `${ALL_WORK}/${i.slug}/how-its-made`).map((l) => `${i.slug} links ${l.href}`));
 check('every How it’s made link is the address of its own project', astray.length === 0, few(astray));
@@ -62,9 +92,10 @@ check('How it’s made is the last link of its project', last.length === 0, few(
 // The addresses a page may name. His own domain and the sites of his own projects, which work.ts lists; the two
 // hosts Galactic War's page takes its type from, as its own build made it; and the licence its typefaces name.
 const mine = new Set([new URL(SITE_URL).host, ...catalog.flatMap((c) => c.items).flatMap((i) => i.links).filter((l) => /^https?:/.test(l.href)).map((l) => new URL(l.href).host)]);
-const others = new Set(['api.fontshare.com', 'cdn.fontshare.com', 'openfontlicense.org']);
+// And the public record of the test network Crypto DEX App runs on, where its page links each swap it shows.
+const others = new Set(['api.fontshare.com', 'cdn.fontshare.com', 'openfontlicense.org', 'base-sepolia.blockscout.com']);
 // A typeface's own licence, kept beside it as its makers ask, names its makers' addresses. Nothing opens them.
-const inLicence = new Set(['github.com', 'scripts.sil.org', 'openfontlicense.org', 'www.apache.org', 'fonts.google.com', 'www.w3.org']);
+const inLicence = new Set(['github.com', 'scripts.sil.org', 'openfontlicense.org', 'www.apache.org', 'fonts.google.com', 'www.fontshare.com', 'www.w3.org']);
 // Names a document's own grammar uses, which are not addresses a page reaches.
 const grammar = new Set(['www.w3.org']);
 
@@ -81,6 +112,28 @@ const asked = (file, text) => {
   if (ext === '.html' || ext === '.css') for (const m of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) add(m[1]);
   if (ext === '.js' || ext === '.mjs') for (const m of text.matchAll(/["'`]([A-Za-z0-9_./-]+\.(?:png|jpe?g|webp|avif|svg|mp4|webm|woff2?|json|css|js|glb|ktx2|bin|wasm|mp3|wav|ogg|vtt))["'`]/g)) add(m[1]);
   return [...out];
+};
+
+// A film keeps its pictures and sound in a box named mdat, and a signed note is never written there: it has a box
+// of its own beside it. Among the millions of bytes of a film's pictures, four can spell a mark by chance, as one
+// draft film of Crypto DEX App's does. So a film is read for the marks in everything but that box. A file whose
+// boxes cannot be followed to its last byte is read whole.
+const FILM = new Set(['.mp4', '.m4v', '.mov']);
+const besideMedia = (bytes) => {
+  const parts = [];
+  let at = 0;
+  while (at + 8 <= bytes.length) {
+    let size = bytes.readUInt32BE(at), head = 8;
+    if (size === 1) {
+      if (at + 16 > bytes.length) return bytes;
+      size = Number(bytes.readBigUInt64BE(at + 8));
+      head = 16;
+    } else if (size === 0) size = bytes.length - at;
+    if (size < head || at + size > bytes.length) return bytes;
+    parts.push(bytes.toString('latin1', at + 4, at + 8) === 'mdat' ? bytes.subarray(at, at + head) : bytes.subarray(at, at + size));
+    at += size;
+  }
+  return at === bytes.length ? Buffer.concat(parts) : bytes;
 };
 
 // A frame's size among a page's figures, held whole on a narrow phone. Each page came from its project's own
@@ -100,6 +153,41 @@ for (const slug of kept) {
   const dir = path.join(HOME, slug), files = walk(dir), rel = (file) => path.relative(dir, file);
   const index = path.join(dir, 'index.html'), page = existsSync(index) ? readFileSync(index, 'utf8') : '';
   const address = `${SITE_URL}${ALL_WORK}/${slug}/how-its-made`;
+  const project = projectOf(slug);
+  const packed = page ? await compactMakingOf(page, dir) : '';
+  const built = project && packed ? sharedMakingOf(packed, project.item, project.page.sub) : '';
+  // A returning visitor can still have the old title cached. Both players must ask for the
+  // same cut by its own stamp, even when a later edit keeps the film's name.
+  if (slug === 'fantasy-weapon-pack-2') {
+    const file = `/media/work/${slug}-video.mp4`;
+    const hash = createHash('sha256');
+    for await (const bytes of createReadStream(path.join(PUBLIC, file))) hash.update(bytes);
+    const cut = `${file}?v=${hash.digest('hex').slice(0, 12)}`;
+    const films = project?.page.shots.filter((shot) => shot.video) ?? [];
+    const sources = [...built.matchAll(/<source\b[^>]*\bsrc="([^"]+)"/g)];
+    check(`${slug}: both pages ask for the current film by its stamp`,
+      films.length === 1 && films[0].video === cut && sources.length === 1 && sources[0][1] === cut,
+      `expected ${cut} on both pages`);
+  }
+  // Check the paths as the browser now reads them: relative to the page, not the original sheet.
+  const paths = [...packed.matchAll(/<style>([^]*?)<\/style>/g)].flatMap(
+    ([, style]) => [...style.matchAll(/url\((['"]?)([.\w/-]+)\1\)/g)].map((match) => match[2]));
+  const lostPaths = paths.filter((file) => !existsSync(path.join(dir, file)));
+  check(`${slug}: all local assets in the page's inline styles resolve`, lostPaths.length === 0, few(lostPaths));
+  const head = built.split('</head>')[0];
+  const tag = (name) => {
+    const found = [...head.matchAll(new RegExp('<meta (?:name|property)="' + name + '" content="([^"]+)"', 'g'))];
+    return found.length === 1 ? found[0][1] : '';
+  };
+  check(`${slug}: a crawler sees the project's own image and the same complete fields on both cards`,
+    tag('og:image') === pictureAt('/media/share/' + slug + '.jpg') && tag('og:url') === address &&
+    ['title', 'description', 'image', 'image:alt'].every((field) => tag('og:' + field) && tag('twitter:' + field) === tag('og:' + field)) &&
+    tag('twitter:card') === 'summary_large_image' && tag('twitter:description').length <= 200,
+    'missing, mismatched or repeated share fields');
+  check(`${slug}: one Share button beside Back, without changing the film`,
+    (built.match(/<button data-share-page /g) || []).length === 1 && built.includes('/share-page.mjs') &&
+    (built.match(/<video\b/g) || []).length === (page.match(/<video\b/g) || []).length,
+    'the shared page lost its controls');
 
   check(`${slug}: the page names its own address`, new RegExp(`<link rel="canonical" href="${address.replace(/[.]/g, '\\.')}"`).test(page) && page.includes(`<meta property="og:url" content="${address}"`), 'its canonical address or og:url is another');
   check(`${slug}: the page has a way back to its project`, new RegExp(`<a [^>]*href="${ALL_WORK}/${slug}"[^>]*>(?:\\s*<[^>]+>)*\\s*Back to the portfolio`).test(page), 'no link "Back to the portfolio" to its project');
@@ -119,7 +207,8 @@ for (const slug of kept) {
     const low = bytes.toString('latin1').toLowerCase();
     if (low.includes('perplexity')) named.push(rel(file));
     // A signed note of where a picture or a film came from (C2PA), by the names its boxes carry in each kind of file.
-    if (['c2pa', 'C2PA', 'jumb', 'caBX'].some((mark) => bytes.includes(mark))) signed.push(rel(file));
+    const read = FILM.has(ext) ? besideMedia(bytes) : bytes;
+    if (['c2pa', 'C2PA', 'jumb', 'caBX'].some((mark) => read.includes(mark))) signed.push(rel(file));
     if (!TEXT.has(ext)) continue;
     const text = bytes.toString('utf8'), licence = ext === '.txt' || ext === '.md';
     if (/pplx/i.test(text) && !named.includes(rel(file))) named.push(rel(file));

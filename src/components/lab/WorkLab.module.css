@@ -318,3 +318,110 @@
     padding-top: calc(min(100vw, 2400px) / 1460 * 200);
   }
 }
+
+/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word;
+   scripts/check-gates.mjs holds the two together). The stream is not drawn beside the cards there, so nothing is
+   kept clear for it: the cards run the screen's width, 350 px of a phone's 390, and stand two to a row on an iPad
+   mini held upright. Between two cards is room enough for what stands behind them to show
+   (src/components/Places.tsx). */
+.gate {
+  display: none;
+}
+
+@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+  .page[data-embed] .section {
+    --grid: min(40rem, 100vw - 2.5rem);
+    --room: clamp(8.5rem, 40vw, 10.5rem);
+    /* A Sun stone at the word's side: the first row's stone on a phone, and no smaller than the panel painted for
+       it behind (9% of the screen's width, public/media/gates/head-*). Its middle is 7.4% of the screen's width
+       in from the screen's edge, where the panel's is. */
+    --gate: max(var(--stone), 9vw);
+    --gate-in: 7.4vw;
+    /* How far under the top of the word's line its letters stand, of the word's size (3.2rem under the gates):
+       the stone's middle is a little under that. On a screen under 360 px the word reaches the stones' sides, and
+       the stones stand lower, under its ends. */
+    --gate-top: calc(3.2rem * 0.86 + 4px + max(0px, (360px - 100vw) * 0.6) - var(--gate) / 2);
+  }
+
+  .page[data-embed] .bar {
+    width: min(calc(var(--grid) + 2.4rem), 100vw - 1.25rem);
+  }
+
+  .page[data-embed] .grid,
+  .page[data-embed] .layer {
+    gap: var(--room);
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .gate {
+    display: block;
+    top: calc(44vh + var(--gate-top));
+    top: calc(44svh + var(--gate-top));
+    bottom: auto;
+    width: var(--gate);
+    height: var(--gate);
+  }
+
+  .page[data-embed] .gate[data-side='left'] {
+    right: auto;
+    left: calc(var(--gate-in) - var(--gate) / 2);
+  }
+
+  .page[data-embed] .gate[data-side='right'] {
+    left: auto;
+    right: calc(var(--gate-in) - var(--gate) / 2);
+  }
+
+  /* Work's foot is the smelter, which the page lays over it: the rail's box runs the screen's width, so the two
+     channels come in from the screen's edges, and it is as tall as gives them the slope they were cut at. The
+     box the button's place is read from is the bowl's mouth, at the foot of the rail's box, and the button itself
+     stands over it, clear of the channels. Under the rail is the room the bowl hangs in, down to Skills. */
+  :global(html:not([data-plain])) .page[data-embed] .section {
+    --drop: 7vw;
+    padding-bottom: 34vw;
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .foot {
+    display: block;
+    width: 100vw;
+    height: var(--drop);
+    margin-top: 9.5rem;
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .grid:has(> .row:last-child > .layer[data-current='true']:empty) + .foot {
+    margin-top: calc(9.5rem - var(--room));
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .rail {
+    display: block;
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .button {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 17vw;
+    height: 1px;
+    translate: -50% 0;
+  }
+
+  :global(html:not([data-plain])) .page[data-embed] .button > * {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--drop) + 2rem);
+    width: max-content;
+    translate: -50% 0;
+  }
+}
+
+/* An iPad mini held upright, and any screen of the gates from 742 px wide: two cards to a row, as on a wide
+   screen, across the screen's width. */
+@media (min-width: 742px) and (max-width: 799.98px) and (orientation: portrait) {
+  .page[data-embed] .section {
+    --grid: calc(100vw - 2.5rem);
+  }
+
+  .page[data-embed] .layer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+}

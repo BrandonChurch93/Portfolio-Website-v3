@@ -309,6 +309,18 @@ check('the room is never seen before the desk: every sheet is clear until the de
     && count(rules, '--desk') === 1 && !/--desk/.test(read('src/config/room.ts')),
   'the mark is not the desk the page hands over, the desk is handed over before it is drawn, or a sheet is seen without the mark');
 
+const cover = read('src/skills/deskCover.ts');
+check('a late desk can show its picture only after its cue, while in sight, and only on the wide desktop page',
+  stage.includes('host ? deskCover(parts.skills, desk) : undefined') && stage.includes('coverDesk?.show(near > 0 && !bench)')
+    && cover.includes('if (handheld() ||') && cover.includes('!entries[entries.length - 1].isIntersecting')
+    && cover.includes('window.setTimeout(') && cover.includes('image.src = STILLS.desk.file')
+    && read('src/components/lab/SkillsLab.module.css').includes('.still[data-cover] img'),
+  'a picture may be asked for before the desk or on a screen with pictures of its own');
+check('the late picture leaves as the live desk comes in, at once for reduced motion, and nothing waits after leaving',
+  cover.includes('prefers-reduced-motion: reduce') && cover.includes('duration: PIECE_MOUNT.fade')
+    && /dispose\(\)[^}]+watch\.disconnect\(\);[^}]+clearTimeout\(timer\);[^}]+clear\(\);/.test(cover)
+    && stage.includes('coverDesk?.dispose()'), 'a picture or a request can survive the page');
+
 // ---- what it costs. A sheet that moves is a picture the browser keeps by itself: there are two, and the floor,
 // the kerb and the left wall with the room's four ends are what the block itself is painted with.
 check('two sheets are moved and no more, and neither is shown, moved or kept until it is marked as near',

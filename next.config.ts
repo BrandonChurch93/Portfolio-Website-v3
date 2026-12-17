@@ -29,6 +29,7 @@ const CSP_SATOSHI_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-
 const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['esbuild'],
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
@@ -44,23 +45,33 @@ const nextConfig: NextConfig = {
     const moved = OLD_PROJECTS.map((slug) => ({ source: `/projects/${slug}`, destination: `/work/${slug}`, permanent: true }));
     const rest = [{ source: '/projects', destination: '/work', permanent: true }, { source: '/projects/:path*', destination: '/work', permanent: true }];
     // The folder a page about a project's making is kept in is not an address of its own: it goes to the page.
-    const made = [{ source: '/how-its-made/:slug', destination: '/work/:slug/how-its-made', permanent: false }];
+    const made = ['/how-its-made/:slug', '/how-its-made/:slug/index.html', '/work/:slug/index.html']
+      .map((source) => ({ source, destination: '/work/:slug/how-its-made', permanent: false }));
     // The older portfolio named one link picture and one icon on every page, at these two addresses (read on Dec 4).
     // A link he sent before the move keeps the preview that was drawn then, and the service that drew it may ask
     // for the picture again: it gets this site's link picture and its icon, and not a page that is not here.
     const kept = [{ source: '/opengraph-image', destination: '/media/share.jpg', permanent: false }, { source: '/favicon.svg', destination: '/icon.svg', permanent: false }];
-    return [...lab, ...moved, ...rest, ...made, ...kept];
+    // The second pack kept the shorter name. Bookmarks, embedded media and previously shared pictures keep
+    // working, including the relative files under both old addresses of the making-of page.
+    const former = 'fantasy-rpg-weapon-pack-2';
+    const pack = 'fantasy-weapon-pack-2';
+    const packMoves = [
+      { source: `/work/${former}/:file*`, destination: `/work/${pack}/:file*`, permanent: true },
+      { source: `/how-its-made/${former}`, destination: `/work/${pack}/how-its-made`, permanent: true },
+      { source: `/how-its-made/${former}/index.html`, destination: `/work/${pack}/how-its-made`, permanent: true },
+      { source: `/how-its-made/${former}/:file+`, destination: `/how-its-made/${pack}/:file+`, permanent: true },
+      { source: `/media/share/${former}.jpg`, destination: `/media/share/${pack}.jpg`, permanent: true },
+      { source: `/media/work/${former}-:asset`, destination: `/media/work/${pack}-:asset`, permanent: true },
+    ];
+    return [...lab, ...packMoves, ...moved, ...rest, ...made, ...kept];
   },
-  // A project's page about how it was made is a plain page with a design of its own, kept whole in
-  // public/how-its-made/<slug>/ and shown at /work/<slug>/how-its-made. It asks for its own files beside itself
-  // (media/still.webp), which from that address is /work/<slug>/media/still.webp, so both are answered from its
-  // folder. The two are tried last, after every page and every file of the site, and can take nothing from it.
+  // Each making-of page is built as plain HTML at its own address. Its relative files are served from the
+  // project's folder as before, tried last so that the rule cannot take another page's address.
   async rewrites() {
     return {
       beforeFiles: [],
       afterFiles: [],
       fallback: [
-        { source: '/work/:slug/how-its-made', destination: '/how-its-made/:slug/index.html' },
         { source: '/work/:slug/:file+', destination: '/how-its-made/:slug/:file+' },
       ],
     };

@@ -1,0 +1,292 @@
+/* The quarry at Work's sides (Walls.tsx, src/config/walls.ts). Nothing here takes the pointer.
+   The block has no level of its own and no height: its pieces hang from its top edge, down the page. All of them
+   lie where the hung pieces lie (Hung.module.css), over the page and under the stream's drawing (3), so nothing
+   of the quarry can stand between the stream and the eye. A piece that moves is a picture the browser keeps by
+   itself, and whatever of the page is drawn over such a picture has to be kept by itself too: under the page's
+   sections that was the page, as one more picture nearly as tall as the page (measured on Dec 9 in a window 1728
+   px wide: 1728 by 8249 px). So nothing of the page is drawn over the quarry, and the quarry is seen only where
+   the page is empty. */
+.walls {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  display: none;
+  pointer-events: none;
+  /* Never the box a browser holds the page to when the layout changes: the pieces move as the page scrolls
+     (Hung.module.css says what Firefox does then). */
+  overflow-anchor: none;
+}
+
+/* A window wide enough for the two columns and the stones. A narrower one has no quarry. */
+@media (min-width: 1100px) {
+  .walls {
+    display: block;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no stream and no stones, and is given no quarry: Walls.tsx
+   builds none there and asks for none of its pictures. This keeps it out of such a page should the mark ever come
+   after it was built. */
+:global(html[data-plain]) .walls {
+  display: none;
+}
+
+/* Where each piece stands is measured by Walls.tsx and written on it, in px on whole pixels of the screen: a
+   box's upper end, its height and its width, and --in, how far its outer side stands from the page's edge on its
+   own side; a pier's place and size. On the block as a whole: --wide and --tall, the quarry picture's size, and
+   --out, how far its outer edge stands from the page's edge (0, or less in a window too narrow for all of it). */
+.box,
+.pier {
+  position: absolute;
+  z-index: 2;
+  transition: opacity var(--arrive) var(--ease-settle);
+}
+
+/* A side's five boxes, from over Work's word to short of its last block: at the page's edge down to the cards,
+   over the bar further in, beside the bar, under the bar's foot, and at the page's edge beside the cards
+   (seenIn in src/config/walls.ts). They go with the page, and each cuts what is in it to itself: so the quarry
+   is seen only in them, right up to the bar and short of the cards (BACK), the browser knows where the moving
+   picture can be, and the picture is never over the bar or a card. Without the cut a browser takes a moving
+   picture to be anywhere on the page, and keeps what the page draws after it as pictures of their own. A box
+   has nothing of its own to show. */
+.box {
+  overflow: clip;
+}
+
+.box[data-side='left'] {
+  left: var(--in);
+}
+
+.box[data-side='right'] {
+  right: var(--in);
+}
+
+/* The part of the quarry's picture a box can ever show: its own box goes with the page, and is the box its pass
+   is measured by. Walls.tsx writes where it begins against the box and how tall it is; --first, the row of the
+   picture it begins with, as how far the picture is put up in it; and --off, how far its place at the picture's
+   own moment is from that box. */
+.piece {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+/* What moves: a piece's part of the quarry picture. Its own box is the piece's. It cuts what is in it to itself,
+   so the picture the browser keeps is no larger than what is moved. Not shown, and no picture the browser keeps,
+   until the piece is within reach of the window (data-near, passing.ts). */
+.moved {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.piece > .moved {
+  overflow: clip;
+}
+
+.walls img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+/* A picture and its lit copy lie in the same box, the copy over the picture. */
+.stone,
+.lit {
+  position: absolute;
+  inset: 0;
+}
+
+/* Each of a side's pieces holds the one quarry picture at the same place of the quarry, so the five show one
+   quarry. Its outer edge is the page's, or out past it, wherever its box begins. */
+.piece img {
+  top: var(--first);
+  width: var(--wide);
+  height: var(--tall);
+}
+
+.box[data-side='left'] img {
+  left: calc(var(--out) - var(--in));
+}
+
+.box[data-side='right'] img {
+  right: calc(var(--out) - var(--in));
+}
+
+.pier img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The pier under a Sun stone. It goes with the page. The right one is the left one's picture turned over. */
+.pier[data-side='right'] {
+  scale: -1 1;
+}
+
+/* The stream's light (LIGHT in src/config/walls.ts). A lit copy is clear at rest. While all of the light is on
+   the block is marked data-light and the copy lies on its stone at the hold, steady; on the way between the two
+   Walls.tsx writes on the copy itself how much of it is on, and it lifts it at a strike. A copy cuts its picture
+   to itself, so a changing light keeps no more than the piece. */
+.lit {
+  overflow: clip;
+  opacity: 0;
+}
+
+.walls[data-light='on'] .lit {
+  opacity: var(--hold);
+}
+
+/* The quarry's two ends (ENDS in src/config/walls.ts). The lower end goes with the page, as the boxes do, and
+   lies across all of the quarry's width: a box holds its part of it, and Walls.tsx writes where. It is the
+   ground's own colour over the picture, whole at the quarry's lower end and clear toward the quarry: a band.
+   The upper end has nothing laid on it and nothing worked out for it: the quarry's first row is never over it
+   (the pass, below), so the stone ends there by the towers' own outline, and whatever the page shows behind it
+   is neither dimmed nor cut.
+   The rim over the first row of cards (BACK) is a band too, in every box that reaches down to it: there the
+   stone is eased into the ground down to the rim, round the cards' upper outer corner. */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+/* The ground's own colour laid in the moving picture itself, where what it eases or dims goes with the picture
+   or runs all the way down it: the picture's own last rows; the inner side of the box beside the cards; and,
+   over all of that box's picture, what dims it (BACK in src/config/walls.ts): the box beside the cards ends
+   short of them, and what it shows is dimmed, torches and lit copy with it. It is part of what is moved, so the
+   browser keeps nothing more for it and works nothing out for it. The picture is not made part clear to dim
+   it: a browser may draw a part clear picture a level off the ground's own colour, and the box's inner side
+   would then show as a line on the ground. The stream's drawing, which lies over the quarry, is as it was. The
+   band over the rim eases the same dimming in, so the stone goes dim by degrees. Walls.tsx writes where each
+   lies. */
+.eased {
+  position: absolute;
+}
+
+/* The arrival. As it is built the quarry is clear and nothing of it is drawn: the block is marked data-arrived
+   (Walls.tsx) only when every picture of it is read into memory, on both sides. So no piece comes in before
+   another and none comes in part drawn. Then all of it comes in as one, by how clear it is and by nothing else,
+   over --arrive (ARRIVE in src/config/walls.ts, which Walls.tsx writes on the block) on the site's own curve. It
+   is a change that is eased and not a fade that is played: it comes once, when the mark comes, and cannot come
+   again while the quarry stands. */
+.walls:not([data-arrived]) .box,
+.walls:not([data-arrived]) .pier {
+  opacity: 0;
+}
+
+/* The pass. A piece gains `--lag` of the way the page goes (it loses: --lag is under 0, the quarry goes by more
+   slowly than the page), all the way through its pass, which runs from a whole screen before its box comes in to
+   a whole screen after it has gone: each end of the pass is half the piece's own height and 150vh away. A piece
+   so passed would be where it rests when its box's middle is in the middle of the screen: `--reg` puts all of the
+   pass up or down, so every piece is where the frame has it beside the word at the picture's own moment.
+   How it comes in (TURN in src/config/walls.ts). That pass would have the quarry's first rows over its upper end
+   as the word comes up, where the box cuts them on a line. So a piece marked data-ride first stays where the
+   quarry's first row is on its upper end (`--stay`), and goes with the page: up to `--ride` of its pass. From
+   there to `--meet` it comes away from the end by the square of the way gone, as far as `--turn`, which is where
+   its pass has it by then and at the pass's own pace: so from `--meet` on the pass alone moves it. The two are
+   laid over the pass, which is as it was.
+   What is seen. A moving picture is one the browser keeps, so a piece is shown only for the part of its pass in
+   which it has anything to show, from `--from` of the pass to `--till`: a part of the quarry is cut to a box that
+   goes with the page, and has nothing to show while that box is out of sight or the first of its rows has gone
+   under the box's foot. A band holds nothing to read in, at the lower end or over the rim: it is shown only
+   while it is within a tenth of a screen of the window (CLOSE).
+   Where the browser cannot tie a movement to the scroll a listener writes `--pass` (passing.ts), which is the
+   150vh part of the same sum, and `--gain` makes it the whole of it; the block carries the listener's mark, and
+   every piece near the window is shown, and a band is simply there. A piece marked data-ride is
+   there at the lowest of five lines: where it stays, where its pass has it, and three between them that touch
+   the rounding at a quarter, a half and three quarters of its way. That is the stylesheet's own rounding to
+   within a 64th of `--turn`, under a pixel. */
+@supports (animation-timeline: view(block -20%)) {
+  @media not (prefers-reduced-motion: reduce) {
+    .walls[data-arrived] [data-near] > .moved {
+      animation: quarry-pass linear both, quarry-seen linear none;
+      animation-timeline: view(block -100%), view(block -100%);
+      animation-range: cover 0% cover 100%, cover var(--from, 0%) cover var(--till, 100%);
+    }
+
+    .walls[data-arrived] [data-near][data-ride] > .moved {
+      animation: quarry-pass linear both, quarry-seen linear none, quarry-stay linear backwards, quarry-turn cubic-bezier(0.3333, 0, 0.6667, 0.3333) none;
+      animation-timeline: view(block -100%), view(block -100%), view(block -100%), view(block -100%);
+      animation-range: cover 0% cover 100%, cover var(--from, 0%) cover var(--till, 100%), cover 0% cover var(--ride), cover var(--ride) cover var(--meet);
+    }
+
+    .walls[data-arrived] .band {
+      visibility: hidden;
+      animation: quarry-seen linear none;
+      animation-timeline: view(block -10%);
+      animation-range: cover 0% cover 100%;
+    }
+  }
+
+  @keyframes quarry-pass {
+    from {
+      translate: 0 calc(var(--lag) * (50% + 150vh) + var(--reg));
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * (-50% - 150vh) + var(--reg));
+    }
+  }
+
+  @keyframes quarry-stay {
+    from,
+    to {
+      translate: 0 var(--stay);
+    }
+  }
+
+  @keyframes quarry-turn {
+    from {
+      translate: 0 var(--stay);
+    }
+
+    to {
+      translate: 0 calc(var(--stay) + var(--turn));
+    }
+  }
+
+  @keyframes quarry-seen {
+    from,
+    to {
+      visibility: visible;
+    }
+  }
+}
+
+.walls[data-passing] .band {
+  animation: none;
+  visibility: visible;
+}
+
+.walls[data-passing][data-arrived] [data-near] > .moved {
+  --own: calc(var(--pass, 0px) * var(--gain, 1) + var(--reg));
+  animation: none;
+  visibility: visible;
+  translate: 0 var(--own);
+  will-change: translate;
+}
+
+.walls[data-passing][data-arrived] [data-near][data-ride] > .moved {
+  --ahead: calc(var(--own) - var(--stay));
+  translate: 0 calc(var(--stay) + max(0px, var(--ahead) / 4 + var(--turn) * 3 / 16, var(--ahead) / 2 + var(--turn) / 4, var(--ahead) * 3 / 4 + var(--turn) * 3 / 16, var(--ahead)));
+}
+
+/* With reduced motion nothing slides, nothing is watched for and nothing comes in by degrees: the quarry is there
+   at once when its pictures are read, every piece where it stands, which is with the quarry's first row on its
+   upper end by the word, and dim as it is at rest. The piers are lit, as the stream stands on their stones. */
+@media (prefers-reduced-motion: reduce) {
+  .walls .moved {
+    visibility: visible;
+    translate: 0 var(--off, 0px);
+  }
+
+  .walls .box .lit {
+    opacity: 0;
+  }
+
+  .box,
+  .pier {
+    transition: none;
+  }
+}

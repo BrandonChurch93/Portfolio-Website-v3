@@ -97,6 +97,11 @@ export interface Frame {
   // it makes the core, and which way it runs. G.SWELLS of them to a side, three numbers each.
   swell?: [Float32Array, Float32Array];
   hush?: [number, number];
+  // What stands in a bowl hung on the stream's way: the bowl's opening (its middle, half its width, half its height,
+  // px of the page); how full it is (0 to 1), how far under the rim its surface is when empty, how much narrower it
+  // is there, the stream's energy; and where the stream falls in across the page, how much of it does (0 to 1), and
+  // how far under the rim the full surface is. time: the surface's own clock.
+  pool?: { open: [number, number, number, number]; fill: [number, number, number, number]; entry: [number, number, number]; time: number };
 }
 
 const lin = (name: PaletteName): [number, number, number] => {
@@ -232,7 +237,7 @@ export class StreamRenderer {
   // Programs that depend on the budget, or on how many things stand on the page, are built again when those change.
   // ends: the two sides of the stream meet again.
   configure(budget: StreamBudget, shapes: G.Shapes = { cards: 1, posts: 0, rails: 0 }, ends = false): void {
-    const same = this.budget === budget && this.ends === ends && !this.shapes.swell === !shapes.swell && this.shapes.cards === shapes.cards && this.shapes.posts === shapes.posts && this.shapes.rails === shapes.rails && !this.shapes.plates === !shapes.plates && !this.shapes.drawn === !shapes.drawn && !this.shapes.born === !shapes.born && !this.shapes.small === !shapes.small;
+    const same = this.budget === budget && this.ends === ends && !this.shapes.swell === !shapes.swell && this.shapes.cards === shapes.cards && this.shapes.posts === shapes.posts && this.shapes.rails === shapes.rails && !this.shapes.plates === !shapes.plates && !this.shapes.drawn === !shapes.drawn && !this.shapes.born === !shapes.born && !this.shapes.small === !shapes.small && !this.shapes.pool === !shapes.pool;
     if (!this.ok || same) return;
     const gl = this.gl, f = this.float;
     for (const old of Object.values(this.prog)) gl.deleteProgram(old.p);
@@ -254,6 +259,7 @@ export class StreamRenderer {
       light: compile(gl, G.FULL_VERT, G.lightFrag(f), ['aPos']),
       final: compile(gl, G.FULL_VERT, G.finalFrag(f, shapes), ['aPos']),
     };
+    if (shapes.pool) this.prog.pool = compile(gl, G.POOL_VERT, G.POOL_FRAG, ['aPos']);
     for (const [name, key] of [['core', 'core'], ['streak', 'streaks'], ['solid', 'shards'], ['clear', 'shards'], ['copper', 'shards'], ['glass', 'shards']] as [string, FeedKey][]) {
       gl.useProgram(this.prog[name].p);
       gl.uniform1i(this.prog[name].u('uFeed'), FEEDS[key].unit);
@@ -536,6 +542,26 @@ export class StreamRenderer {
       gl.uniform4fv(P.streak.u('uView'), f.view);
       gl.bindVertexArray(this.bare);
       gl.drawArrays(gl.TRIANGLES, 0, f.streakCount);
+    }
+    // What stands in the bowl. Where the stream falls in it is behind the surface, so its light is taken out there
+    // first; then the surface is laid in as an amount of light, kept where it is the larger.
+    if (f.pool && P.pool && f.pool.fill[0] > 0) {
+      const o = f.pool.open, pad = 4;
+      gl.useProgram(P.pool.p);
+      gl.uniform4fv(P.pool.u('uView'), f.view);
+      gl.uniform4f(P.pool.u('uBox'), o[0] - o[2] - pad, o[1] - o[3] - pad, (o[2] + pad) * 2, (o[3] + pad) * 2);
+      gl.uniform4fv(P.pool.u('uPool'), o);
+      gl.uniform4fv(P.pool.u('uFill'), f.pool.fill);
+      gl.uniform3fv(P.pool.u('uEntry'), f.pool.entry);
+      gl.uniform1f(P.pool.u('uTime'), f.pool.time);
+      gl.uniform1f(P.pool.u('uDpr'), this.dpr);
+      gl.bindVertexArray(this.quad);
+      gl.disable(gl.BLEND);
+      gl.uniform1f(P.pool.u('uCut'), 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.enable(gl.BLEND);
+      gl.uniform1f(P.pool.u('uCut'), 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     gl.blendEquation(gl.FUNC_ADD);
     gl.disable(gl.BLEND);

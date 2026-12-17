@@ -1,11 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GATES } from '../../config/gates';
 import { BOARD } from '../../hero/board';
-import { createHub, type Hub } from '../../whole/hub';
+import { createHub, type Whole } from '../../whole/hub';
+import { Crucible } from '../Crucible';
 import { Hung } from '../Hung';
+import { Places } from '../Places';
 import { SiteFoot } from '../SiteFoot';
 import { MAIN, SiteNav } from '../SiteNav';
+import { Walls } from '../Walls';
 import { ContactLab } from './ContactLab';
 import { HeroLab } from './HeroLab';
 import { SkillsLab } from './SkillsLab';
@@ -22,9 +26,18 @@ export function WholeLab() {
   const page = useRef<HTMLElement>(null);
   // Made with the page and not after it, so the sections are in the page's own HTML: made in an effect, the page
   // was sent with no words in it at all.
-  const [hub] = useState<Hub>(() => createHub(() => page.current, () => ({ hero: matchMedia(`(min-width: ${BOARD.least}px)`).matches })));
+  const [hub] = useState<Whole>(() => createHub(() => page.current, () => ({ hero: matchMedia(`(min-width: ${BOARD.least}px)`).matches })));
   const [ui, setUi] = useState(true);
   const at = useCallback(() => page.current, []);
+  // Whether this is a screen of the gates (src/config/gates.ts). The Crucible asks once whether it may be built:
+  // it is made anew when a screen is turned into the gates or out of them, and asks again.
+  const [gates, setGates] = useState(false);
+  useEffect(() => {
+    const narrow = matchMedia(GATES), is = () => setGates(narrow.matches);
+    is();
+    narrow.addEventListener('change', is);
+    return () => narrow.removeEventListener('change', is);
+  }, []);
 
   useEffect(() => {
     setUi(new URLSearchParams(location.search).get('ui') !== '0');
@@ -52,10 +65,16 @@ export function WholeLab() {
     <main ref={page} id={MAIN} className={styles.page}>
       {/* The planet's pieces down the page, at four depths (src/components/Hung.tsx): here the two behind the page's own. */}
       <Hung page={at} part="back" />
+      {/* The painted places behind the page on a screen of the gates (src/components/Places.tsx): under everything the page says. */}
+      <Places page={at} hub={hub} />
+      {/* The quarry at Work's sides (src/components/Walls.tsx): it lies over the page, where the hung pieces lie. */}
+      <Walls page={at} told={hub.told()} />
       <HeroLab hub={hub} />
       <WorkLab hub={hub} under />
       <SkillsLab hub={hub} />
       <ContactLab hub={hub} />
+      {/* The Crucible at Work's foot (src/components/Crucible.tsx): over the page and under the two nearer depths of the hung pieces. */}
+      <Crucible key={gates ? 'gates' : 'wide'} page={at} hub={hub} />
       <Hung page={at} part="front" />
     </main>
     <SiteFoot here="home" />

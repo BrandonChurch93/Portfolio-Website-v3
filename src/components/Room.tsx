@@ -9,7 +9,7 @@ import { follow, tied } from './passing';
 
 // The place Skills' desk stands in (src/config/room.ts): the picture of it, in sheets by depth, behind the desk's
 // own picture. The fall under the ledge and the far wall are moved by their transforms as the page scrolls, each
-// at its own pace, as the hung pieces and Work's near wall are (./Hung.tsx, ./Walls.tsx): by the stylesheet where
+// at its own pace, as the hung pieces and Work's quarry are (./Hung.tsx, ./Walls.tsx): by the stylesheet where
 // it can tie a movement to the scroll, and by the one small listener of ./passing.ts where it cannot. The floor,
 // the kerb and the left wall stand with the page, as the desk on them does. Where the room rests, with the
 // picture's middle in the middle of the window, every sheet is exactly where the picture has it.

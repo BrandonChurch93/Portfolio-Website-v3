@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ALL_WORK, categories, standIns } from '../../content/work';
 import { mountStream } from '../../stream/stream';
 import { mountSwap, type Swap } from '../../stream/surge';
@@ -79,7 +79,7 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
     swap.current = cards;
     const was = hub ? left() : 0;
     if (was && categories[was].items.length >= ROWS.length * 2) pick(was);
-    const parts = { title: title.current, work: { bar: bar.current, rows, sets, swap: cards, posts: all('[data-part="stone"]'), rail: rail.current, button: button.current } };
+    const parts = { title: title.current, work: { bar: bar.current, rows, sets, swap: cards, posts: all('[data-part="stone"]', bar.current.closest('section') ?? grid.current), rail: rail.current, button: button.current } };
     const mounted = hub ? hub.work(parts) : mountStream(page.current, parts).dispose;
     return () => { swap.current = null; mounted(); cards.dispose(); };
   }, [hub]);
@@ -105,7 +105,8 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
         <p className="visually-hidden" role="status">Showing {categories[category].name}{standIns(categories[category].items) ? `, ${standIns(categories[category].items)} stand in cards` : ''}</p>
         <div ref={grid} className={styles.grid} data-shades="">
           {ROWS.map((row) => (
-            <div key={row} className={styles.row} data-part="row">
+            <Fragment key={row}>
+            <div className={styles.row} data-part="row">
               {categories.map((cat, index) => (
                 <div key={cat.id} className={styles.layer} data-part="layer" data-current={index === 0}>
                   {cat.items.slice(row * 2, row * 2 + 2).map((item) => <WorkCard key={item.slug} item={item} beside />)}
@@ -114,6 +115,12 @@ export function WorkLab({ hub, under }: { hub?: Hub; under?: boolean }) {
               {row === 0 && <span className={styles.stone} data-part="stone" data-side="left" aria-hidden="true" />}
               {row === 0 && <span className={styles.stone} data-part="stone" data-side="right" aria-hidden="true" />}
             </div>
+            {/* On a screen of the gates (src/config/gates.ts) a Sun stone stands at each side of the word, and the
+                stream's two sides end on them. They are placed from the section and not from the grid they are
+                written in, after the first row's own stones, which every other screen has and they do not. */}
+            {row === 0 && <span className={`${styles.stone} ${styles.gate}`} data-part="stone" data-gate="" data-side="left" aria-hidden="true" />}
+            {row === 0 && <span className={`${styles.stone} ${styles.gate}`} data-part="stone" data-gate="" data-side="right" aria-hidden="true" />}
+            </Fragment>
           ))}
         </div>
         <div className={styles.foot}>

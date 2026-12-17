@@ -5,7 +5,8 @@ import type { Look, Quiet } from '../atmosphere/atmosphere';
 import { useRoom } from '../atmosphere/useRoom';
 import type { GalleryPage, ProjectPage, StudyPage, WayOn } from '../content/projects';
 import { projectPage as words } from '../content/site-pages';
-import { ALL_WORK, mainLinks, type WorkItem } from '../content/work';
+import type { WorkItem } from '../content/work';
+import { ALL_WORK, mainLinks } from '../content/work-links';
 import { lamp } from '../lamp/lamp';
 import { useCarry } from './ending';
 import { Framed } from './Framed';
@@ -19,9 +20,9 @@ import styles from './ProjectView.module.css';
 
 // A project's own page (BRIEF.md, Open 33), in two kinds.
 // A case study, for software and games: its first screen is a product page's. The viewer at the left, with the
-// video and every picture and the links under them, and at the right the name, one line, and the figures that
-// prove it as a ruled list that fills the rest of the column, so the two sides start and end level whatever is in
-// them. On a narrower screen it is one column: the name, the viewer as wide as the column, the figures in a row. Under
+// video and every picture and the links under them, and at the right the name and one line, at the middle of the
+// viewer's height. No page shows figures since Dec 16: the row of them came off every page by his word of Dec 15.
+// On a narrower screen it is one column: the name, then the viewer as wide as the column. Under
 // that, in one column a person reads down, each part under its own heading: why he built it, what it is, how it
 // works, what it is built with.
 // A gallery, for a shoot and for a 3D piece: the pictures are the content, so the viewer is as wide as the page,
@@ -43,7 +44,7 @@ type Found = { page: ProjectPage; item: WorkItem; prev: WayOn | null; next: WayO
 // three apart.
 const QUIET: Quiet = { fall: 1.5, lamp: 0.45, film: 0.25 };
 
-function Page({ children }: { children: ReactNode }) {
+function Page({ children, shareable }: { children: ReactNode; shareable: boolean }) {
   const page = useRef<HTMLElement>(null);
   const [room, setRoom] = useState<{ look: Look | null; quiet: Quiet | null }>({ look: 'wall', quiet: QUIET });
   useEffect(() => {
@@ -80,14 +81,12 @@ function Page({ children }: { children: ReactNode }) {
     <>
       <SiteNav here="project" />
       <main ref={page} id={MAIN} className={styles.page} data-room={room.look ?? undefined}>{children}</main>
-      <SiteFoot />
+      <SiteFoot shareable={shareable} />
     </>
   );
 }
 
 // A link's last word keeps its arrow: an arrow alone on a line is a lone word.
-const lead = (label: string) => label.slice(0, label.lastIndexOf(' ') + 1);
-const last = (label: string) => label.slice(label.lastIndexOf(' ') + 1);
 
 // A project that has no page of its own on this site yet is reached from the page of all his work.
 const reach = (to: WayOn) => (to.page.startsWith('/') || to.page.startsWith('http') ? to.page : ALL_WORK);
@@ -132,7 +131,7 @@ const SEEK_WAIT = 2000;
 // before the way woke (ProjectView.module.css says why). It is put back to its start once before it first plays,
 // and watched for a turn before its end (EARLY). Where there is no pointer, and for a visitor who asks for less
 // motion, the way has no film in the page.
-function WayPicture({ to }: { to: WayOn }) {
+function WayPicture({ to, near }: { to: WayOn; near: boolean }) {
   const img = useRef<HTMLImageElement>(null);
   const film = useRef<HTMLVideoElement | null>(null);
   const cover = useRef<HTMLImageElement>(null);
@@ -146,8 +145,6 @@ function WayPicture({ to }: { to: WayOn }) {
     const i = img.current;
     if (i?.naturalWidth && i.naturalHeight) setShape(i.naturalWidth / i.naturalHeight);
   };
-  // A picture that had loaded before the page woke says nothing more, so it is asked.
-  useEffect(read, []);
   // The rest picture: made once the picture is here, where there is a pointer, and made again when its window has
   // changed size or the window has gone to a finer screen. While the size is still changing it waits.
   useEffect(() => {
@@ -288,7 +285,8 @@ function WayPicture({ to }: { to: WayOn }) {
   const cut = kept(to, shape);
   return (
     <>
-      <img ref={img} src={to.picture.src} alt="" decoding="async" onLoad={read} style={cut} />
+      <noscript><img src={to.picture.src} alt="" loading="lazy" style={cut} /></noscript>
+      <img ref={img} src={near ? to.picture.src : undefined} alt="" decoding="async" onLoad={read} style={cut} />
       {loop && woken === loop && <video ref={held} className={styles.wayLoop} src={loop} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="auto" aria-hidden="true" style={cut} />}
       {rest && <img ref={cover} className={styles.wayRest} src={rest} alt="" decoding="sync" onLoad={() => setRested(true)} style={cut} data-rested={rested || undefined} />}
     </>
@@ -298,16 +296,31 @@ function WayPicture({ to }: { to: WayOn }) {
 function Ways({ prev, next }: { prev: WayOn | null; next: WayOn | null }) {
   // A page opened with the address's ending keeps it on the way on (./ending.tsx).
   const keep = useCarry();
+  // Native lazy loading can still fetch both cards a full screen below the opening picture on a tablet.
+  // Keep the frames and links in place, and give both pictures a head start as the reader approaches.
+  const row = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!row.current) return;
+    if (!window.IntersectionObserver) { setNear(true); return; }
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      setNear(true);
+    }, { rootMargin: '800px 0px' });
+    seen.observe(row.current);
+    return () => seen.disconnect();
+  }, []);
   const way = (to: WayOn | null, label: string, side: 'prev' | 'next') => to && (
     <a href={keep(reach(to))} className={styles.way} data-side={side}>
-      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} /></Framed>
+      <Framed aspect={WAY_ASPECT} className={styles.wayPicture}><WayPicture to={to} near={near} /></Framed>
       <span className={styles.wayLabel}>{side === 'prev' ? '← ' : ''}{label}{side === 'next' ? ' →' : ''}</span>
       <span className={styles.wayName}>{to.name}</span>
     </a>
   );
   if (!prev && !next) return null;
   return (
-    <nav className={styles.ways} aria-label="More work">
+    <nav ref={row} className={styles.ways} aria-label="More work">
       {way(prev, words.prev, 'prev')}
       {way(next, words.next, 'next')}
     </nav>
@@ -346,7 +359,7 @@ const held = (page: ProjectPage) => {
 function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
   const [all, setAll] = useState(false);
   return (
-    <Page>
+    <Page shareable={!item.standIn}>
       <div className={styles.first}>
         <header className={styles.head}>
           <p className={styles.kind}><span>{item.kind}</span><span>{item.year}</span></p>
@@ -361,14 +374,6 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
             under={item.links.length > 0 ? <div className={styles.links} data-main={mainLinks(item)}>{item.links.map((l, i) => <MetalButton key={l.label} label={l.label} variant={i === 0 ? 'primary' : 'accent'} href={l.href} out={i < mainLinks(item)} />)}</div> : undefined}
           />
         </div>
-        <ul className={styles.figures} style={{ '--figures': page.proved.length } as CSSProperties}>
-          {page.proved.map((f) => (
-            <li key={f.label}>
-              <span className={styles.value}>{f.value}</span>
-              {f.href ? <a href={f.href} target="_blank" rel="noopener noreferrer">{lead(f.label)}<span className={styles.keep}>{last(f.label)} ↗</span></a> : <span>{f.label}</span>}
-            </li>
-          ))}
-        </ul>
       </div>
 
       {(page.why.length > 0 || item.standIn) && <Words id="why" name={words.parts.why} text={page.why} blank={words.why} />}
@@ -406,7 +411,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
 
 function Gallery({ page, item, prev, next }: Found & { page: GalleryPage }) {
   return (
-    <Page>
+    <Page shareable={!item.standIn}>
       <header className={styles.name}>
         <p className={styles.kind}><span>{item.kind}</span><span>{item.year}</span></p>
         <h1 className={styles.title}>{item.name}</h1>
