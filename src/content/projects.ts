@@ -13,7 +13,9 @@ import { catalog, stood, type WorkItem } from './work';
 // shows `src` as its picture and says it is a stand in.
 // standIn: a place kept for a picture or a video that is not here yet. A real project's page does not draw it
 // (drawn, below). It stays in the list, and comes back on the page when the real one is written in its place.
-export interface Shot { src: string; alt: string; caption: string; slot?: 'video'; video?: string; standIn?: boolean }
+// thumb: a small copy for the rail when the full picture should wait until it is selected.
+// playWidth: the space a poster leaves for its play sign, as a share of its width. The whole poster takes a press.
+export interface Shot { src: string; thumb?: string; alt: string; caption: string; slot?: 'video'; video?: string; playWidth?: `${number}%`; standIn?: boolean }
 export interface ProjectStep { title: string; text: string }
 interface Base {
   slug: string;
@@ -723,10 +725,10 @@ export const projects: ProjectPage[] = [
     slug: 'hero-animation-builder',
     sub: 'Design the animated arc of light at the top of a website, then see it on a finished sample site.',
     shots: [
-      video('/media/work/hero-builder.webp', 'A still from a video of the Hero Animation Builder'),
-      { src: '/media/work/hero-builder.webp', alt: 'The builder: a glowing violet arc under a headline, beside its panel of presets and sliders for the line', caption: 'A glowing arc beside the builder’s panel of controls.' },
-      still('game', 1, 'A screenshot goes here: the staged fintech site, lit by a design.'),
-      still('art', 2, 'A screenshot goes here: the five glow layers in the panel.'),
+      { src: '/media/work/hero-animation-builder-poster.webp', alt: 'A designer widens a glow, changes presets, copies the design and opens the matching sample site.', caption: 'The light moves from the editor to the sample site.', slot: 'video', video: '/media/work/hero-animation-builder-video.mp4', playWidth: '20%' },
+      { src: '/media/work/hero-animation-builder-1.webp', thumb: '/media/work/hero-animation-builder-1-thumb.webp', alt: 'A blue arc and headline share the screen with an adjustable sidebar.', caption: 'A glowing arc beside the builder’s panel of controls.' },
+      { src: '/media/work/hero-animation-builder-2.webp', thumb: '/media/work/hero-animation-builder-2-thumb.webp', alt: 'The sample card site uses the selected cyan accent for its main action.', caption: 'Try the color against a real heading and buttons.' },
+      { src: '/media/work/hero-animation-builder-3.webp', thumb: '/media/work/hero-animation-builder-3-thumb.webp', alt: 'A measurement line shows the width of the Upper Near glow.', caption: 'One slider broadens the band of light around the line.' },
     ],
     why: [
       'A hero animation is the first thing a website shows you. I designed this tool so you can make your own: an arc of light where every color, glow and timing is a control, and the arc changes as you move each one. Then you open your design on a complete sample site, which picks up your accent color.',

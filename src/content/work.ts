@@ -357,7 +357,7 @@ export const more: WorkItem[] = [
     year: '2024',
     line: 'Design an animated arc of light for the top of a website. Sliders and color pickers change it while you move them, and a sample product site shows your design in place. Every design saves as a link you can share.',
     tags: ['Live Controls', 'Shareable State', 'APCA Contrast'],
-    picture: { src: '/media/work/hero-builder.webp', alt: 'The builder: a layered arc hero beside its panel of controls', focus: [0.5, 0.4] },
+    picture: { src: '/media/work/hero-animation-builder-card.webp', alt: 'A violet arc sits above the preset controls with Neon selected.', focus: [0.5, 0.5], loop: '/media/work/hero-animation-builder-loop.mp4' },
     page: `${ALL_WORK}/hero-animation-builder`,
     links: [
       { label: 'View it live', href: 'https://hero-animation-builder.vercel.app' },
@@ -571,14 +571,17 @@ const named = (slug: string): WorkItem => {
   if (!item) throw new Error(`work.ts: the bar names "${slug}", and no project is called that`);
   return item;
 };
-for (const { id, slugs } of BAR) {
-  const twice = slugs.filter((slug, at) => slugs.indexOf(slug) !== at);
-  if (twice.length) throw new Error(`work.ts: named twice under ${id}: ${twice.join(', ')}`);
+// The list comes with the build. Check it there, not again in every visitor's browser.
+if (typeof window === 'undefined') {
+  for (const { id, slugs } of BAR) {
+    const twice = slugs.filter((slug, at) => slugs.indexOf(slug) !== at);
+    if (twice.length) throw new Error(`work.ts: named twice under ${id}: ${twice.join(', ')}`);
+  }
+  // Where a project lives: the one home category that names it.
+  const homes = (slug: string) => BAR.filter((c) => c.kind === 'home' && c.slugs.includes(slug));
+  const astray = real.filter((item) => homes(item.slug).length !== 1);
+  if (astray.length) throw new Error(`work.ts: each project has one home category: ${astray.map((i) => `${i.slug} has ${homes(i.slug).length}`).join(', ')}`);
 }
-// Where a project lives: the one home category that names it.
-const homes = (slug: string) => BAR.filter((c) => c.kind === 'home' && c.slugs.includes(slug));
-const astray = real.filter((item) => homes(item.slug).length !== 1);
-if (astray.length) throw new Error(`work.ts: each project has one home category: ${astray.map((i) => `${i.slug} has ${homes(i.slug).length}`).join(', ')}`);
 
 // Everything, for the page of all his work: each category that holds a project, with all it holds, in his order.
 // Its count is how many it holds. Featured has none (WorkCategory, above).

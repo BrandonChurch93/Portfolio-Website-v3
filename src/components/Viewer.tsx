@@ -26,13 +26,9 @@ const FEW = 6, MANY = 10;
 // at most to a column, and never fewer than four shares, which would be thumbnails taller than they are wide.
 const RAIL = { least: 4, most: 6 };
 const rows = (n: number, most: number) => Math.ceil(n / Math.ceil(n / most));
-// The strip shares its row between as many as there are, and never between fewer than a narrow screen's row holds:
-// two or three thumbnails would each be most of a picture wide.
-const strip = (n: number) => Math.max(rows(n, MANY), FEW);
-// How many columns the rail is. The stylesheet makes the rail that many thumbnails wide by rule and does not take
-// its width from the thumbnails in it: a browser can draw the page before it has read as far as them, and the
-// large one was then drawn wider for that frame and narrower when they came (number 246).
-const columns = (n: number) => Math.ceil(n / Math.min(Math.max(n, RAIL.least), RAIL.most));
+// A poster can leave less room for the sign, especially where its title reaches towards the middle on a phone.
+// Leave the thumbnail's sign alone. The stylesheet sets the same upper limit on all of them.
+const play = (width?: Shot['playWidth']) => <span className={styles.play} aria-hidden="true" style={{ width }} />;
 // The pictures that are near white all over (number 148): three project pages open on one. In the frame such a
 // picture stands a little dimmed and warmed, under the page's own type, so it is not the brightest thing on the
 // page (the pick on Still 288): a flat sheet lies over it and under the play sign, in the stylesheet's colour
@@ -122,10 +118,13 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
     return () => document.removeEventListener('fullscreenchange', back);
   }, []);
   const show = (to: number) => {
-    if (to !== at) { setStarted(false); setPlays(false); }
-    if (to !== at) setMoved(false);
-    if (to !== at) { setMeant(false); met.current = null; }
-    if (to !== at) setCome(null);
+    if (to === at) return;
+    setStarted(false);
+    setPlays(false);
+    setMoved(false);
+    setMeant(false);
+    met.current = null;
+    setCome(null);
     setAt(to);
   };
   // An arrow key moves to the next one, and takes the keyboard's focus with it when the focus was on a thumbnail.
@@ -210,9 +209,11 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   }, [large]);
 
   const pill = <span className={styles.pill}>{words.standIn}</span>;
-  const play = <span className={styles.play} aria-hidden="true" />;
+  // The strip never has fewer places than a narrow screen's row holds. Size the rail from its row count, not
+  // the thumbnails themselves: the frame must have its final width before the browser reads them (number 246).
+  const many = rows(n, MANY), railRows = Math.min(Math.max(n, RAIL.least), RAIL.most);
   return (
-    <div className={styles.viewer} data-rail={rail} data-alone={alone || undefined} data-strip={(rail === 'side' && !alone && !under) || undefined} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': rows(n, MANY), '--strip': strip(n), '--rail': Math.min(Math.max(n, RAIL.least), RAIL.most), '--columns': columns(n), '--frame': frame(aspect), '--shape': aspect, '--edge': EDGE } as CSSProperties}>
+    <div className={styles.viewer} data-rail={rail} data-alone={alone || undefined} data-strip={(rail === 'side' && !alone && !under) || undefined} role="group" aria-label={label} style={{ '--few': rows(n, FEW), '--many': many, '--strip': Math.max(many, FEW), '--rail': railRows, '--columns': Math.ceil(n / railRows), '--frame': frame(aspect), '--shape': aspect, '--edge': EDGE } as CSSProperties}>
       <div className={styles.stage}>
         <Framed aspect={aspect} light={now.slot === 'video' && now.video ? { on: plays, film } : undefined}>
           <div className={styles.window}>
@@ -232,7 +233,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />
                   {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={onPage} aria-label={`${words.play}: ${now.alt}`}
-                    onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>{play}</button>}
+                    onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>{play(now.playWidth)}</button>}
                 </>
               )
               : (
@@ -241,7 +242,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
                       frame before its sheet. */}
                   <img ref={picture} key={`${now.src}-${at}`} src={now.src} alt={now.alt} decoding="async" onLoad={pale ? () => flushSync(came) : undefined} />
                   {pale && come && <span className={styles.dim} style={lie(come, aspect)} aria-hidden="true" />}
-                  {now.slot === 'video' && play}
+                  {now.slot === 'video' && play()}
                 </button>
               )}
           </div>
@@ -266,8 +267,8 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
           {shots.map((s, i) => (
             <li key={`${s.src}-${i}`}>
               <button type="button" className={styles.thumb} aria-pressed={i === at} aria-label={`${s.slot === 'video' ? words.video : words.picture} ${i + 1}${s.caption && `: ${s.caption}`}`} onClick={() => show(i)}>
-                <img src={s.src} alt="" decoding="async" />
-                {s.slot === 'video' && play}
+                <img src={s.thumb ?? s.src} alt="" decoding="async" />
+                {s.slot === 'video' && play()}
               </button>
             </li>
           ))}
