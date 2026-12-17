@@ -101,12 +101,42 @@ export function Still({ name, className, style, below = false, shown = false, ch
         <source media={`(max-width: ${STILLS_UNDER - 0.02}px)`} srcSet={s.file} suppressHydrationWarning={!!other} />
         {other && <span hidden dangerouslySetInnerHTML={{ __html: `<script>${swap(STILLS[name].file)}</script>` }} />}
         {/* loading stands before src: a page made in the browser sets them in this order, and Firefox fetches at once where it meets src first. It is told to fetch by the word eager, not by taking the mark away: Chromium, until lately, fetched a picture it had held back only at that word. */}
-        <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain || shown ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
+        <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} fetchPriority={name === 'world' ? 'high' : undefined} src={plain || shown ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
       </picture>
       {/* What a page lays over the picture, in the picture's own box (the desk in the room's light alone, over the lit desk, on a screen of the gates). */}
       {children}
     </div>
   );
+}
+
+// Wait on the actual image selected by <picture>, not a second request for it. In particular the
+// one-pixel substitute can still be current during a turn or while the plain page is being selected.
+export function waitForWorld(img: HTMLImageElement, ready: () => void): () => void {
+  let live = true, frame = 0, reading = '';
+  const stop = () => {
+    live = false;
+    cancelAnimationFrame(frame);
+    img.removeEventListener('load', read);
+    img.removeEventListener('error', finish);
+  };
+  const finish = () => { if (live) { stop(); ready(); } };
+  const read = () => {
+    const src = img.currentSrc;
+    if (!live || !img.complete || !src || src === BLANK || src === reading) return;
+    if (!img.naturalWidth) { finish(); return; }
+    reading = src;
+    const paint = () => {
+      if (!live || reading !== src || img.currentSrc !== src) return;
+      // Leave a paint between decode and the lift. A failed decode may still have a usable image.
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(finish); });
+    };
+    if (img.decode) void img.decode().then(paint, paint);
+    else paint();
+  };
+  img.addEventListener('error', finish);
+  img.addEventListener('load', read);
+  read();
+  return stop;
 }
 
 // Where what a still of one piece alone keeps lies against that piece's host, in its pixels: across from the host's

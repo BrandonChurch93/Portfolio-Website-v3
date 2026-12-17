@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { AHEAD, ARRIVE, BLOCK, BOARD, BOWL, CHANNEL, CUTS, DIR, FILES, FOOT, LIGHT, MARK, OPEN, PIECES, PIER, POOL, VERSION, type Name } from '../config/crucible';
-import { gated } from '../config/gates';
+import { AHEAD, ARRIVE, BLOCK, BOARD, BOWL, CHANNEL, CUTS, DIR, FILES, FOOT, LIGHT, MARK, OPEN, PIECES, PIER, POOL, VERSION, pierCut, type Name } from '../config/crucible';
 import { STREAM, unitFor } from '../stream/config';
 import type { Bowl, Whole } from '../whole/hub';
 import { clock } from '../world/clock';
-import { handheld, webgl } from '../world/device';
+import { webgl } from '../world/device';
 import { loading } from '../world/loading';
 import styles from './Crucible.module.css';
 
@@ -32,9 +31,8 @@ import styles from './Crucible.module.css';
 // built only once the visitor has scrolled a page that is not covered (src/world/loading.ts) and Work is near.
 // Nothing is shown as it is built: the block is marked (data-arrived) when every picture is read into memory, and
 // the stylesheet then brings all of it in as one, once.
-// There is none in a window under 1100 px wide or on a handheld, but on a screen of the gates
-// (src/config/gates.ts), in a browser with no WebGL, while the stream is
-// off, where Work has no rail, or in a window too low for the bowl to hang clear of the room behind Skills.
+// The wide board and the gates both have a smelter, including a tablet turned on its side. There is none
+// without WebGL, with the stream off, where Work has no rail or where the bowl cannot clear Skills.
 // There the page is as it was, rails and all. With reduced motion the stream is a still that goes with the
 // scroll, its leading end where the scroll puts it (src/stream/stream.ts): the Crucible's light goes by that
 // same place, written at once as the page is scrolled, and nothing of it is eased or moves by itself.
@@ -117,9 +115,9 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
   }, []);
 
   // Whether it may be built yet: never before the visitor's first scroll, and never while the page is covered.
-  // Never on a plain page, and on a handheld only on a screen of the gates (src/config/gates.ts).
+  // Never on a plain page. The layout, not the input device, decides where it hangs.
   useEffect(() => {
-    if (shown || !webgl() || (handheld() && !gated())) return;
+    if (shown || !webgl()) return;
     let scrolled = scrollY > 0;
     const look = () => { if (scrolled && !loading.covered()) setShown(true); };
     const moved = () => { scrolled = true; look(); };
@@ -161,7 +159,7 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
     const room = host.querySelector<HTMLElement>(ROOM);
     const place = () => {
       const work = document.getElementById(WORK), foot = work?.lastElementChild, rail = foot?.firstElementChild, button = foot?.children[1], skills = room?.parentElement;
-      // The stream lays its two rails only where Work stands in two columns with both stones, its rail and its
+      // The stream lays its two rails only where Work has both stones, its rail and its
       // button (`two` in routeThroughWork): the Crucible stands nowhere else.
       const stones = work ? [...work.querySelectorAll(STONES)].filter(there).length : 0;
       const cards = work ? [...work.querySelectorAll(ROWS)].reduce((n, row) => n + (row.querySelector(LAYER)?.querySelectorAll('article').length ?? 0), 0) : 0;
@@ -191,7 +189,9 @@ export function Crucible({ page, hub }: { page: () => HTMLElement | null; hub: W
       // The room behind Skills begins at its block's upper end; where there is no room, at Skills' own.
       const ground = (there(room) ? room : skills).getBoundingClientRect().top - box.top;
       const end = ground - FOOT.short * u, over = FOOT.ease * u;
-      const pier = (left: number, top: number): Pier => ({ left: snap(left), top: snap(top), wide: snap(P.w * k), tall: Math.max(0, snap(end - top)), rows: snap(P.h * k), from: Math.round((end - over - top) * 100) / 100 });
+      const pier = (left: number, top: number): Pier => ({
+        left: snap(left), top: snap(top), wide: snap(P.w * k), ...pierCut(snap(end - top), snap(P.h * k), over),
+      });
       const piers = [pier(px(P.x + PIER.outer), py(BLOCK.on, BLOCK.foot) - (PIER.seat - P.y + PIER.under) * k), pier(px(P.x), py(PIER.at, P.y) - PIER.tuck * k)];
       // The bowl: as large as puts its rear chains under the channels' ends, and no larger than hangs clear of
       // the room.

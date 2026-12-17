@@ -503,6 +503,8 @@
   .still {
     --glow: calc(max(100vw, 540px) * 0.2);
     position: relative;
+    /* Keep the masked picture on the same layer during the lift and fast reversals. */
+    transform: translateZ(0);
     z-index: 1;
     display: block;
     overflow: hidden;
@@ -527,13 +529,18 @@
     }
   }
 
+  /* Centre by layout, not by translating a second masked layer inside the moving one. */
+  .still picture {
+    display: flex;
+    justify-content: center;
+  }
+
   /* The picture's own top gives way to the glow drawn behind it, so there is no line where the picture begins. */
   .still img {
     display: block;
+    flex: none;
     width: 100%;
     height: auto;
-    margin-left: 50%;
-    translate: -50% 0;
     -webkit-mask-image: linear-gradient(transparent, #000 13%);
     mask-image: linear-gradient(transparent, #000 13%);
   }

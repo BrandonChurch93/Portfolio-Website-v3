@@ -1264,9 +1264,10 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     stepped = dt;
     // The page hangs the bowl, moves it or takes it away while the stream runs.
     const hangs = opts.bowl ? opts.bowl() : null;
-    if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }
-    const began = performance.now();
     const top = clock.view.y - hostTop;
+    const inView = !!hangs && hangs.open[1] + hangs.open[3] > top && hangs.open[1] - hangs.open[3] < top + clock.view.h;
+    if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate, inView); }
+    const began = performance.now();
     // What a change of category is doing this frame: which cards show and where each surge is.
     Z = opts.work ? opts.work.swap.at(t) : null;
     surging = !!Z && Z.busy && !still;
@@ -1331,7 +1332,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       }
     } else {
       settled = '';
-      if (t - sim.time > 0.3 || t < sim.time - STREAM_STEP) { sim.settle(line, t); reading = false; readPace = 0; }
+      if (t - sim.time > 0.3 || t < sim.time - STREAM_STEP) { sim.afterGap(line, t, inView); reading = false; readPace = 0; }
       let pace = 0, bySteps = false;
       if (dt <= 0) {
         // Time has not moved on, so this is no scroll: what the page moved by is left out of the reading.
