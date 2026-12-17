@@ -65,10 +65,16 @@ check('the chooser is available to all the pages', existsSync(path.join(PUBLIC, 
 const title = 'A & B: how it’s made', pathToPage = '/work/kestrel/how-its-made';
 const clean = SITE_URL + pathToPage, shot = '/media/share/kestrel.jpg';
 const current = 'https://current.example', preview = 'https://preview.example';
-for (const [origin, served, expected] of [[preview, current, preview], [current, current, current], [current, SITE_URL, SITE_URL]]) {
+for (const [origin, served, expected, warn] of [
+  [preview, current, preview, true],
+  [current, current, current, false],
+  [SITE_URL, current, SITE_URL, false],
+  [current, SITE_URL, SITE_URL, false],
+  [preview, SITE_URL, SITE_URL, false],
+]) {
   const result = address(new URL(clean + '?view=review#skip'), new URL(served + shot + '?v=1'), origin);
-  check('Share: clean page and picture on ' + expected,
-    result.url === expected + pathToPage && result.picture === expected + shot && result.preview === (origin === preview),
+  check('Share: clean page and picture from ' + origin + ' with artwork on ' + served,
+    result.url === expected + pathToPage && result.picture === expected + shot && result.preview === warn,
     JSON.stringify(result));
 }
 const fields = { Email: 'body', WhatsApp: 'text', LinkedIn: 'url', Facebook: 'u', X: 'url', Bluesky: 'text', Threads: 'url', Pinterest: 'url', Telegram: 'url', Reddit: 'url' };

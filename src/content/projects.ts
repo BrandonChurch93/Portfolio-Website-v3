@@ -489,7 +489,7 @@ export const projects: ProjectPage[] = [
       'The first Halation already played the way I wanted. This version pushes its look as far as I could take it. The goal was the best-looking game of its kind that runs in a browser tab, and it had to stay just as much fun to play. So the rules stayed exactly as they were, and everything you see was rebuilt.',
     ],
     what: [
-      'Halation v2 is a twin-stick shooter: one hand flies the ship and the other aims. You get one ship and a walled arena, and ten kinds of enemy warp in without end, first alone and then in surges. Enemies you shoot drop shards, which raise your multiplier and upgrade your weapon, and a bomb clears the arena but scores nothing. It plays with a mouse and keyboard, a keyboard alone, a gamepad or touch.',
+      'Halation 2 is a twin-stick shooter: one hand flies the ship and the other aims. You get one ship and a walled arena, and ten kinds of enemy warp in without end, first alone and then in surges. Enemies you shoot drop shards, which raise your multiplier and upgrade your weapon, and a bomb clears the arena but scores nothing. It plays with a mouse and keyboard, a keyboard alone, a gamepad or touch.',
       'Where the first game was flat neon lines, this one is a deck of dark steel plates under a film of water, with light in the seams and every enemy a solid machine hovering over its own reflection. Nothing lights the scene except what’s in it: the seams, the shots, the sparks and the blasts.',
       'The film at the top of this page is a single run of the game, drawn by the game itself and cut on the beats of the music. At its peak, 379 enemies are on screen at once.',
     ],
@@ -609,7 +609,7 @@ export const projects: ProjectPage[] = [
   {
     kind: 'study',
     slug: 'ask-the-claude-docs',
-    sub: 'A documentation chatbot that shows its search, cites its sources and admits what it doesn’t know.',
+    sub: 'A RAG Chatbot that shows its search, cites its sources and admits what it doesn’t know.',
     shots: [
       { src: '/media/work/ask-the-claude-docs-poster.webp', thumb: '/media/work/ask-the-claude-docs-cover.avif', alt: 'A sample replay follows a formatter question from search to citation, then shows why the chatbot declines a pizza dough question.', caption: 'A sample replay of an answer and an honest refusal.', slot: 'video', video: '/media/work/ask-the-claude-docs-video.mp4', playWidth: '11%', playAt: ['51.5%', '57.3%'], pale: true },
       { src: '/media/work/ask-the-claude-docs-1.webp', thumb: '/media/work/ask-the-claude-docs-1-thumb.webp', alt: 'Each of the two lines about formatting after a file edit ends in a numbered citation.', caption: 'Each line points to the passage that supports it.', pale: true },
@@ -652,7 +652,7 @@ export const projects: ProjectPage[] = [
     what: [
       'A browser opens the site at desktop and phone widths, then hovers, focuses and presses its controls to record every state. The results fill in while you watch: the palette, the type, the spacing, the motion, and then the components.',
       'Each component is rebuilt from the site’s own markup and CSS, and a rebuild that matches the original can be hovered and pressed like the original. Copy a component’s HTML and CSS, or download the whole system in formats that include CSS variables, a Tailwind config and W3C design tokens.',
-      'It also reports where a site’s design has drifted, such as fourteen grays that could be five. And it takes five accessibility measurements on every component: contrast, visible focus, tap target size, names for inputs and icon buttons, and reduced motion.',
+      'It also reports where a site’s design has drifted, such as fourteen grays that could be nine. And it takes five accessibility measurements on every component: contrast, visible focus, tap target size, names for inputs and icon buttons, and reduced motion.',
     ],
     how: [
       { title: 'The only color is the site’s', text: 'The tool’s own interface is black, white and gray. The only color on the page belongs to the site you gave it, so the palette you’re looking at is never mixed up with the tool’s.' },

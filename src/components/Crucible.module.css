@@ -14,16 +14,16 @@
   overflow-anchor: none;
 }
 
-/* A window wide enough for Work's two columns and its rail. A narrower one has no Crucible. */
+/* The wide board's two columns and rail. */
 @media (min-width: 1100px) {
   .crucible {
     display: block;
   }
 }
 
-/* And a screen of the gates, under 800 px wide and held upright (src/config/gates.ts, whose rule this is): Work's
+/* On a screen of the gates (src/config/gates.ts), in either orientation, Work's
    foot is laid out for the Crucible there, across the screen's width (WorkLab.module.css). */
-@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+@media (max-width: 1099.98px) {
   .crucible {
     display: block;
   }

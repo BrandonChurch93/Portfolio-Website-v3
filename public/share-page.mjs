@@ -22,7 +22,9 @@ export function destinations(title, url, picture) {
 export function address(canonical, image, origin) {
   const live = canonical.origin === image.origin;
   const url = new URL(canonical.pathname, live ? canonical.origin : origin).href;
-  return { url, picture: new URL(image.pathname, url).href, preview: !live && origin !== image.origin };
+  // The public domain can already serve this build while pictures still point at the project host.
+  const preview = !live && origin !== canonical.origin && origin !== image.origin;
+  return { url, picture: new URL(image.pathname, url).href, preview };
 }
 
 // A shadow root isolates the controls from the individual films' button, link and player styles.

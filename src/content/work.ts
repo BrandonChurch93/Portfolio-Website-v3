@@ -95,7 +95,7 @@ export const software: WorkItem[] = [
   {
     slug: 'ask-the-claude-docs',
     name: 'Ask the Claude Docs',
-    kind: 'Documentation chatbot',
+    kind: 'RAG Chatbot',
     year: '2025',
     line: 'A chatbot that answers questions about the Claude Code docs. Every answer cites the passages it came from, and when the docs don’t cover a question it says so instead of guessing. Its test results are public and rerun on every change.',
     tags: ['RAG Pipeline', 'pgvector', 'Cited Answers'],
@@ -183,7 +183,7 @@ export const more: WorkItem[] = [
     line: 'A narrated three minute film through six places in a land that should not exist, ending on one unbroken rise to orbit. I directed it, and code draws every frame in 3D. None of it is filmed, and none of it is generated video.',
     tags: ['Three.js', 'Narrated Film', '4K 60 fps'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/the-carcass-card.webp', alt: 'A giant skeleton lying across a continent, seen from orbit in daylight: a skull with two dark sockets, pale ribs and long limbs like mountain ranges, a red patch in white just past its ribs, and ocean, cloud and the spiral of a storm around it.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
+    picture: { src: '/media/work/the-carcass-card.avif', alt: 'A giant skeleton lying across a continent, seen from orbit in daylight: a skull with two dark sockets, pale ribs and long limbs like mountain ranges, a red patch in white just past its ribs, and ocean, cloud and the spiral of a storm around it.', focus: [0.5, 0.5], loop: '/media/work/the-carcass-loop.mp4' },
     page: `${ALL_WORK}/the-carcass`,
     links: [],
   },
@@ -230,7 +230,7 @@ export const more: WorkItem[] = [
     line: 'A 46 second film of a supercar on a rooftop parking deck at night, in heavy rain, in a neon city. The water on the deck jumps with every bass hit. I directed it, and code draws every frame. There is no image or video generation in it.',
     tags: ['WebGL', 'Rain Physics', 'Music Sync'],
     // The loop's first frame is the picture.
-    picture: { src: '/media/work/cyberpunk-car-showcase-card.webp', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
+    picture: { src: '/media/work/cyberpunk-car-showcase-card.avif', alt: 'A dark supercar with white running lights stands in heavy rain on a wet rooftop deck, under neon signs and a pink and violet billboard.', focus: [0.5, 0.5], loop: '/media/work/cyberpunk-car-showcase-loop.mp4' },
     page: `${ALL_WORK}/cyberpunk-car-showcase`,
     links: [howMade('cyberpunk-car-showcase')],
   },
@@ -355,11 +355,11 @@ export const standIns = (items: WorkItem[]): number => items.filter((i) => i.sta
 
 // His games. From each project's own session, a draft of his to rewrite.
 export const played: WorkItem[] = [
-  // Halation v2, a project of its own beside the first (his word, Nov 26). From its repository's README and kit.
+  // Halation 2, a project of its own beside the first (his word, Nov 26). From its repository's README and kit.
   // Play it opens the game's own site: the address he gave on Nov 26 asks a visitor to sign in (`BRIEF.md`, Open 33).
   {
     slug: 'halation-v2',
-    name: 'Halation v2',
+    name: 'Halation 2',
     kind: '3D arena shooter',
     year: '2026',
     line: 'A twin-stick arena shooter you can play in your browser. One ship, a walled arena, and machines that warp in without end over a wet metal deck. This is the second version: every rule of the first, rebuilt as a real 3D world.',
@@ -469,7 +469,7 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // letters or its length (his words: "Don't design around exact word lengths").
 // Three kinds (his words, Dec 7):
 //   pick: Featured, "a handful of projects I hand pick". It is the one a visitor lands on, and there is no "All".
-//     The four here are his stand ins until he has picked.
+//     Work keeps its pick. The home page has its own four below.
 //   home: "Every project has one home category out of Software, Cinematics, Games, 3D Assets and Physical Products."
 //   across: "AI and Virtual & Augmented Reality pull from every category. One press shows every project of that
 //     kind, wherever its home is." So a project shows under its home and under each of these it belongs to.
@@ -481,8 +481,7 @@ export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D 
 // under 3D Assets, where it stood before: its home is his to say.
 // Cultist Leader came on Dec 9 and stands after the two packs under 3D Assets, by his word of that day ("a
 // standalone project within the 3-D category section"). Where it stands among the three is his to say.
-// A category's first four are the ones the home page shows. The first on the bar must hold four: the stream plans
-// its route through Work round the cards a visitor lands on (src/stream/stream.ts).
+// Keep the full lists and their order separate from the smaller selection on the landing page.
 const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string[] }[] = [
   { id: 'featured', name: 'Featured', kind: 'pick', slugs: ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2'] },
   {
@@ -524,33 +523,27 @@ if (typeof window === 'undefined') {
 // Its count is how many it holds. Featured has none (WorkCategory, above).
 export const catalog: WorkCategory[] = BAR.filter((c) => c.slugs.length).map(({ id, name, kind, slugs }) => ({ id, name, kind, items: slugs.map(named), ...(kind === 'pick' ? {} : { count: slugs.length }) }));
 
-// The four places of the home page, and what a category shows there: its first four. A category that holds fewer
-// leaves its last places empty (Games holds two).
-// No place there holds the same project under two categories where that can be helped, so a press changes every
-// card. A project now shows under several by his own rule: Featured picks from every home, and AI is found in
-// every home. So a category's four are set in the order nearest to his in which no place holds what an earlier
-// category of the bar holds there: every order of the four is tried, the one with the fewest such places wins, then
-// the one that moves its projects the least, then the one that keeps his first ones first. Featured is first and
-// stands as he picked it. On the page of all his work every category is in his order (catalog, above).
+// The home page's running order. Never reshuffle when two categories share a project.
+// Other categories, including Games and 3D Assets, keep their order on Work.
 export const PLACES = 4;
-const orders = (n: number): number[][] => (n < 2 ? [[...Array(n).keys()]] : orders(n - 1).flatMap((rest) => [...Array(n).keys()].map((at) => [...rest.slice(0, at), n - 1, ...rest.slice(at)])));
-const first = (a: number[], b: number[]): number => { const at = a.findIndex((n, i) => n !== b[i]); return at < 0 ? 0 : a[at] - b[at]; };
-// Each list's first four as the home page is to place them, the lists in the bar's order.
-export function placed(lists: readonly (readonly string[])[]): string[][] {
-  const set: string[][] = [];
-  for (const slugs of lists) {
-    const four = slugs.slice(0, PLACES);
-    const cost = (order: number[]): number[] => [order.filter((from, place) => set.some((earlier) => earlier[place] === four[from])).length, order.reduce((sum, from, place) => sum + Math.abs(from - place), 0), ...order];
-    const [best] = orders(four.length).map((order) => ({ order, cost: cost(order) })).sort((a, b) => first(a.cost, b.cost));
-    set.push(best.order.map((from) => four[from]));
-  }
-  return set;
-}
+const landing: Partial<Record<string, string[]>> = {
+  featured: ['solar-system-fly-through', 'desktop-pc-builder', 'halation-v2', 'fantasy-weapon-pack-2'],
+  software: ['generative-ui-github', 'ask-the-claude-docs', 'snow-globe-seasons', 'crypto-dex-app'],
+  films: ['sunflower', 'cyberpunk-car-showcase', 'the-carcass', 'galactic-war'],
+  ai: ['ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'proactive-ui-for-ai-glasses'],
+};
 
-// The home page: the same categories, each with the four it shows there. The first must fill all four: they are
-// the places the stream is planned round.
-const fours = placed(catalog.map((c) => c.items.map((i) => i.slug)));
-export const categories: WorkCategory[] = catalog.map((category, at) => ({ ...category, items: fours[at].map(named) }));
+// The stream is planned round the four places in the first category.
+export const categories: WorkCategory[] = catalog.map((category) => {
+  const picks = landing[category.id];
+  if (!picks) return { ...category, items: category.items.slice(0, PLACES) };
+  const items = picks.map(named);
+  if (new Set(items).size !== PLACES || items.length !== PLACES ||
+    (category.kind !== 'pick' && items.some((item) => !category.items.includes(item)))) {
+    throw new Error(`work.ts: check the home page selection for ${category.id}`);
+  }
+  return { ...category, items };
+});
 if (categories[0].items.length < PLACES) throw new Error(`work.ts: ${categories[0].name} is first on the bar and must hold four projects`);
 
 // Every How it’s made page on this site, by its address, each once.

@@ -316,11 +316,11 @@
   }
 }
 
-/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word).
+/* The gates: a screen under 1100 px wide (src/config/gates.ts, whose rule this is, word for word).
    On the whole page no stream is drawn beside the plate there (src/contact/stage.ts: it first shows at the plate's
    lower edge), so the plate keeps nothing clear for it: it runs the screen's width, as Work's cards do. The pad
    stands in the middle under it as it did, at the size it had. */
-@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+@media (max-width: 1099.98px) {
   .page[data-embed] .board {
     padding-inline: 1.25rem;
   }

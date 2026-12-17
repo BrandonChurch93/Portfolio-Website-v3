@@ -1,14 +1,14 @@
-// The gates (src/config/gates.ts): how the whole page is laid out on a screen under 800 px wide held upright. The
+// The gates (src/config/gates.ts): how the whole page is laid out on a screen under 1100 px wide. The
 // stream is drawn at three places there and nowhere between them: at Work's head, where it strikes the word and
 // each side ends on a Sun stone; at the smelter under the button, where the two sides come in on the channels,
 // meet over the bowl and one stream falls to the desk lamp; and at the launch, where it comes out from under the
 // form's lower edge and comes down onto the pad's stone. Between them it is planned and not drawn, and what
 // stands there are the cards, the list and the form at the screen's width, over painted places that pass at
-// paces of their own (src/components/Places.tsx). From 800 px wide, and on a phone held on its side, none of it
+// paces of their own (src/components/Places.tsx). From 1100 px wide none of it
 // is used. Nothing in the page turns red when a stretch between two gates is drawn after all, when a wider
 // screen is given the gates' plan, or when a sheet's rule and the config's part ways. This turns red then:
 //
-//   the rule is anything but under 480 px wide whichever way the window lies, or under 800 px wide and upright;
+//   the rule is not the full narrow layout up to the wide board, in either orientation;
 //   a style sheet writes a rule of the gates that is not the config's, word for word, or its narrower half for two
 //   cards to a row; one of the four sheets that lay the gates out has none;
 //   Work is planned by the gates' route anywhere but on a screen of the gates that has what the route needs: off
@@ -88,32 +88,35 @@ const holds = (rule, w, h) => rule.split(',').some((part) => part.trim().split(/
   const max = /^\(max-width: ([\d.]+)px\)$/.exec(term), min = /^\(min-width: ([\d.]+)px\)$/.exec(term);
   if (max) return w <= Number(max[1]);
   if (min) return w >= Number(min[1]);
+  const height = /^\(min-height: ([\d.]+)px\)$/.exec(term);
+  if (height) return h >= Number(height[1]);
   if (term === '(orientation: portrait)') return h >= w;
   if (term === '(orientation: landscape)') return w > h;
   throw new Error(`a term this check cannot read: ${term}`);
 }));
-// Phones upright, a small phone and a phone with its keyboard up, an iPad mini and older iPads upright.
-const ON = [[320, 568], [360, 780], [375, 667], [390, 844], [393, 852], [430, 932], [479, 300], [390, 320], [600, 960], [744, 1133], [768, 1024], [799, 1200], [799.5, 1200]];
-// From 800 wide, and a phone on its side: an iPad Air and larger upright, every iPad on its side, phones on their sides, and computers.
-const OFF = [[800, 1280], [810, 1080], [820, 1180], [834, 1194], [1024, 1366], [1133, 744], [1024, 768], [1180, 820], [480, 320], [568, 320], [667, 375], [844, 390], [932, 430], [799, 700], [1100, 800], [1440, 900], [1728, 1117], [2560, 1440]];
+// Phones, keyboard heights and both tablet layouts right up to the board, with no missing range.
+const ON = [[320, 568], [360, 780], [375, 667], [390, 844], [393, 852], [430, 932], [479, 300], [390, 320], [600, 960], [744, 1133], [768, 1024], [799, 1200], [799.5, 1200],
+  [800, 1280], [810, 1080], [820, 1180], [834, 1194], [1024, 1366], [1024, 768], [480, 320], [568, 320], [667, 375], [844, 390], [932, 430], [799, 700], [1099.98, 639]];
+const OFF = [[1100, 800], [1133, 744], [1180, 820], [1440, 900], [1728, 1117], [2560, 1440]];
 let reads = true, wrongOn = [], wrongOff = [];
 try { wrongOn = ON.filter(([w, h]) => !holds(G.GATES, w, h)); wrongOff = OFF.filter(([w, h]) => holds(G.GATES, w, h)); } catch { reads = false; }
-check('the gates are a screen under 480 px wide whichever way it lies, or under 800 px wide and upright: every phone upright, an iPad mini and an older iPad upright; never a screen 800 px wide or wider, and never a phone on its side',
-  reads && G.GATES === '(max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait)' && !wrongOn.length && !wrongOff.length,
+check('the gates cover every narrow size up to the wide board, regardless of orientation',
+  reads && G.GATES === '(max-width: 1099.98px)' && !wrongOn.length && !wrongOff.length,
   `the rule is ${G.GATES}; it leaves out ${wrongOn.map((s) => s.join(' by ')).join(', ') || 'none it should hold'} and takes in ${wrongOff.map((s) => s.join(' by ')).join(', ') || 'none it should not'}`);
 
-// Every style sheet that lays the gates out writes the rule itself: a sheet cannot read the config. Any rule in
-// any sheet that speaks of the gates' own width (under 800 px) is the rule, word for word, or its narrower half for
-// two cards to a row (an iPad mini upright, and any screen of the gates from 742 px wide).
-const MINI = '(min-width: 742px) and (max-width: 799.98px) and (orientation: portrait)';
+// Each gate block uses exactly this common rule. Other narrow-page styles legitimately use the same width.
+const MINI = '(min-width: 742px) and (max-width: 1099.98px) and (min-height: 640px)';
 const SHEETS = ['src/components/lab/WorkLab.module.css', 'src/components/lab/SkillsLab.module.css', 'src/components/lab/ContactLab.module.css', 'src/components/Crucible.module.css'];
-const sheets = under('src', /\.css$/).map((file) => ({ file, rules: [...read(file).matchAll(/^\s*@media ([^{]*?)\s*\{/gm)].map((m) => m[1]).filter((rule) => /max-width: 799\.98px/.test(rule)) })).filter((s) => s.rules.length);
-const stray = sheets.flatMap((s) => s.rules.filter((rule) => rule !== G.GATES && rule !== MINI).map((rule) => `${s.file}: ${rule}`));
+const sheets = SHEETS.map((file) => {
+  const block = read(file).split(/\/\* (?:The gates:|On a screen of the gates)/)[1] ?? '';
+  const first = /@media ([^{]*?)\s*\{/.exec(block)?.[1];
+  return { file, rules: [first, ...(block.includes('@media ' + MINI + ' {') ? [MINI] : [])] };
+});
+const stray = sheets.filter((s) => s.rules[0] !== G.GATES).map((s) => s.file);
 let miniIn = true;
-try { miniIn = [[742, 1100], [744, 1133], [768, 1024], [799, 1200]].every(([w, h]) => holds(MINI, w, h) && holds(G.GATES, w, h)) && ![[741, 1100], [800, 1280], [744, 700]].some(([w, h]) => holds(MINI, w, h)); } catch { miniIn = false; }
-check('each style sheet that lays the gates out writes the config\'s rule, word for word, and no sheet writes another for that width but the rule for two cards to a row, which holds only inside the gates',
-  !stray.length && miniIn && SHEETS.every((file) => sheets.some((s) => s.file === file && s.rules.includes(G.GATES))) && sheets.filter((s) => s.rules.includes(MINI)).map((s) => s.file).join() === SHEETS[0]
-    && sheets.every((s) => SHEETS.includes(s.file)),
+try { miniIn = [[742, 640], [744, 1133], [768, 1024], [800, 1280], [1024, 768], [1099, 640]].every(([w, h]) => holds(MINI, w, h) && holds(G.GATES, w, h)) && ![[741, 1100], [844, 390], [1024, 639], [1100, 700]].some(([w, h]) => holds(MINI, w, h)); } catch { miniIn = false; }
+check('the four gate blocks match the route; only Work uses the two-column rule, not on short sideways screens',
+  !stray.length && miniIn && sheets.filter((s) => s.rules.includes(MINI)).map((s) => s.file).join() === SHEETS[0],
   `${stray.join('; ') || 'no stray rule'}; the rule is written in ${sheets.map((s) => s.file).join(', ') || 'no sheet'}`);
 
 // ---- who is given the gates' plan
@@ -127,7 +130,7 @@ check('Work is planned by the gates\' route only on a screen of the gates whose 
     && hub.includes("        const desk = gated() && gatesFit(P) ? host.querySelector('[data-still=\"desk\"] img') : null, top = desk?.closest('section');\n")
     && hub.includes('        if (!d || !top || !(d.r - d.l > 1 && d.b - d.t > 1)) return routeThroughWork(P);\n')
     && hub.includes('        return hidden(routeThroughGates(P, {') && count(hub, 'routeThroughGates(') === 1 && count(hub, 'through') === 4 && count(hub, 'gated()') === 1
-    && takers.join() === [STAGE, HUB].join() && askers.join() === ['src/components/Crucible.tsx', STAGE, HUB].join()
+    && takers.join() === [STAGE, HUB].join() && askers.join() === [STAGE, HUB].join()
     && planner.includes('export const gatesFit = (P: WorkPlan): boolean => P.posts.length === 2 && !!P.rail && !!P.button && P.cards.length >= 4;'),
   `the gates' route is taken by ${takers.join(', ') || 'no file'}; gated() is asked in ${askers.join(', ') || 'no file'}; the stream names opts.through ${count(stream, 'opts.through')} times and routeThroughWork ${count(stream, 'routeThroughWork(')} times; or one of the lines has changed`);
 // A stretch that is quiet on both sides is the gates' own: Work's route, the hero's, Skills' and Contact's make none,
@@ -153,20 +156,20 @@ const page = (W, H) => {
   const u = config.unitFor(W, 16), vw = W / 100, top = 1400 + 0.44 * H;
   const size = Math.max(51.2, Math.min(99.2, 6.4 * vw)), tw = size * 4.84;
   const title = { l: W / 2 - tw / 2, t: top + size * 0.14, r: W / 2 + tw / 2, b: top + size * 0.86 };
-  const grid = W >= 742 ? W - 40 : Math.min(640, W - 40), barW = Math.min(grid + 38.4, W - 20);
+  const two = W >= 742 && H >= 640, grid = two ? W - 40 : Math.min(640, W - 40), barW = Math.min(grid + 38.4, W - 20);
   const barT = top + size + Math.max(57.6, Math.min(89.6, 6.6 * vw)), bar = { l: W / 2 - barW / 2, t: barT, r: W / 2 + barW / 2, b: barT + (W >= 700 ? 107 : 56) };
   const room = Math.max(136, Math.min(168, 40 * vw)), gap = Math.max(20, Math.min(40, 2.8 * vw)), tall = 520, cards = [];
   let y = bar.b + Math.max(70.4, Math.min(105.6, 8 * vw));
-  if (W >= 742) { const cw = (grid - gap) / 2; for (let r = 0; r < 2; r++) { for (let c = 0; c < 2; c++) cards.push({ l: 20 + c * (cw + gap), t: y, r: 20 + c * (cw + gap) + cw, b: y + tall }); y += tall + (r ? 0 : gap); } }
+  if (two) { const cw = (grid - gap) / 2; for (let r = 0; r < 2; r++) { for (let c = 0; c < 2; c++) cards.push({ l: 20 + c * (cw + gap), t: y, r: 20 + c * (cw + gap) + cw, b: y + tall }); y += tall + (r ? 0 : gap); } }
   else for (let r = 0; r < 4; r++) { cards.push({ l: W / 2 - grid / 2, t: y, r: W / 2 + grid / 2, b: y + tall }); y += tall + (r < 3 ? room : 0); }
   const drop = 7 * vw, rail = { l: 0, t: y + 152, r: W, b: y + 152 + drop }, button = { l: W / 2 - 8.5 * vw, t: rail.b - 1, r: W / 2 + 8.5 * vw, b: rail.b };
   const stone = Math.max(Math.max(46.4, Math.min(72, 5.2 * vw)) * 1.15, 9 * vw), sy = top + 51.2 * 0.86 + 4 + Math.max(0, (360 - W) * 0.6);
   const posts = [{ x: 7.4 * vw, y: sy, r: stone / 2 }, { x: W - 7.4 * vw, y: sy, r: stone / 2 }];
-  const ground = rail.b + 34 * vw + 24, wide = Math.max(430, W), d = { l: W / 2 - wide / 2, t: ground, r: W / 2 + wide / 2, b: ground + (wide * 744) / 968 };
+  const ground = rail.b + 34 * vw + 24, wide = W >= 640 && H < 640 ? Math.min(W, (H - 20) / 0.86 * 968 / 744) : Math.max(430, W), d = { l: W / 2 - wide / 2, t: ground, r: W / 2 + wide / 2, b: ground + (wide * 744) / 968 };
   const lamp = { x: d.l + G.LAMP.x * (d.r - d.l), y: d.t + G.LAMP.y * (d.b - d.t), face: G.LAMP.face };
   return { W, H, u, P: { title, bar, cards, posts, rail, button, width: W, bottom: button.b + 26, unit: u, from: top - 160, at: W / 2 }, plan: { lamp, board: (d.r - d.l) / G.LAMP.wide, ground } };
 };
-const SCREENS = [[320, 568], [360, 780], [390, 844], [430, 932], [479, 300], [600, 960], [744, 1133], [768, 1024], [799, 1200]];
+const SCREENS = [[320, 568], [360, 780], [390, 844], [430, 932], [479, 300], [600, 960], [744, 1133], [768, 1024], [799, 1200], [667, 375], [844, 390], [932, 430], [820, 1180], [1024, 768], [1099, 640]];
 const made = SCREENS.map(([W, H]) => { const p = page(W, H); let got = null, why = ''; try { got = gates.unseen(gates.routeThroughGates(p.P, p.plan)); } catch (e) { why = String(e?.message ?? e); } return { ...p, route: got, why }; });
 const name = (m) => `${m.W} by ${m.H}`;
 const planned = made.every((m) => m.route);

@@ -1,7 +1,7 @@
 import { STREAM } from './config';
 import { UP, measure, railFrame, rides, roam, strikeAt, trace, wander, type Branch, type Corner, type Dark, type Landing, type Rail, type Route, type Solids, type WorkPlan } from './route';
 
-// The route through Work under the gates (src/config/gates.ts): a screen under 800 px wide held upright. It is one
+// The route through Work under the gates (src/config/gates.ts): the narrow board in either orientation. It is one
 // route from the hero to the desk lamp, and it is drawn at two places only.
 //   Gate 1, Work's head. It comes down onto the word and strikes it, parts in two, and each side runs along the
 //   word's top, is thrown from the word's end and lands on the Sun stone at that side of the screen. The stone

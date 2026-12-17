@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Halation v2: how it’s made · Brandon Church</title>
+<title>Halation 2: how it’s made · Brandon Church</title>
 <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/halation-v2/how-its-made">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brandon Church">
-<meta property="og:title" content="Halation v2: how it’s made · Brandon Church">
-<meta property="og:description" content="The film of Halation, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
+<meta property="og:title" content="Halation 2: how it’s made · Brandon Church">
+<meta property="og:description" content="The film of Halation 2, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
 <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/halation-v2/how-its-made">
 <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/halation-v2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="The film of Halation, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
+<meta name="description" content="The film of Halation 2, a twin-stick arena shooter redrawn as solid machines over a wet steel deck, and the process behind it: the still and the loop, target and result, iterations, reasoning, design system, checks and known limits.">
 <meta name="theme-color" content="#000D29">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-1.3%20-1.3%202.6%202.6%22%3E%3Crect%20x%3D%22-1.3%22%20y%3D%22-1.3%22%20width%3D%222.6%22%20height%3D%222.6%22%20rx%3D%220.5%22%20fill%3D%22%23000D29%22%2F%3E%3Cpath%20d%3D%22M0.71%20-0.71L-1%200.1L-0.45%200.17L-0.57%200.36L-0.36%200.57L-0.17%200.45L-0.1%201ZM-0.45%200.17L0.03%20-0.03L-0.17%200.45M0.18%20-0.18L-0.02%20-0.06L-0.13%200.13L0.06%200.02ZM-0.64%200.06L-0.1%20-0.21L-0.37%200ZM-0.06%200.64L0.21%200.1L0%200.37ZM-0.36%20-0.08L-0.3%20-0.06M0.08%200.36L0.06%200.3M-0.46%200.34L-0.38%200.26L-0.26%200.38L-0.34%200.46ZM-0.42%200.3L-0.3%200.42M-0.32%200.32L-0.25%200.25%22%20fill%3D%22none%22%20stroke%3D%22%23EAFBFF%22%20stroke-width%3D%220.11%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preload" href="fonts/body-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +26,7 @@
 <header class="film">
   <div class="film-stage">
     <div class="film-frame">
-      <video id="film" poster="media/poster.jpg" controls muted loop playsinline preload="metadata" width="1920" height="1080" data-bytes="84506046" aria-label="The Halation film: 79 seconds of one run of the game, with its music and the game's own sound">
+      <video id="film" poster="media/poster.jpg" controls muted loop playsinline preload="metadata" width="1920" height="1080" data-bytes="84506046" aria-label="The Halation 2 film: 79 seconds of one run of the game, with its music and the game's own sound">
         <source src="/media/work/halation-v2-video.mp4" type="video/mp4">
         <a href="/media/work/halation-v2-video.mp4">Download the film (MP4, 84.5 MB)</a>
       </video>
@@ -35,7 +35,7 @@
   </div>
   <div class="film-bar">
     <div class="wrap bar">
-      <span class="bar-name" aria-hidden="true"><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></span>
+      <span class="bar-name" aria-hidden="true"><span class="vh">Halation 2</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 56.8 9.2" style="width:min(9.47em,100%);height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0M51.1 1.25L51.1 0.75L51.85 0L54.85 0L55.6 0.75L55.6 2.15L54.85 2.9L51.85 2.9L51.1 3.65L51.1 6L55.6 6"/></svg></span></span>
       <button type="button" id="play" aria-pressed="false">Play</button>
       <button type="button" id="sound" aria-pressed="false">Unmute</button>
       <span class="clock" id="clock" aria-hidden="true" hidden>0:00 / 1:19</span>
@@ -45,7 +45,7 @@
     </div>
   </div>
   <div class="intro wrap">
-    <h1><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></h1>
+    <h1><span class="vh">Halation 2</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 56.8 9.2" style="width:min(9.47em,100%);height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0M51.1 1.25L51.1 0.75L51.85 0L54.85 0L55.6 0.75L55.6 2.15L54.85 2.9L51.85 2.9L51.1 3.65L51.1 6L55.6 6"/></svg></span></h1>
     <p class="lede">A twin-stick arena shooter that plays in the browser, given a second look: the same game, rule for rule, redrawn from flat neon outlines into solid machines over a wet steel deck. The film is one run of the game itself, drawn frame by frame by the game's own renderer and cut to its track.</p>
     <dl class="facts">
       <div><dt>Length</dt><dd><span class="vh">79.38</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 30.1 9.2" style="width:5.02em;height:1.53em" focusable="false"><path d="M0 0L4.5 0L4.5 0.9L1.7 6M6.1 5.25L6.85 6L9.85 6L10.6 5.25L10.6 0.75L9.85 0L6.85 0L6.1 0.75L6.1 2.65L6.85 3.4L10.6 3.4M14.17 6L14.73 6L14.73 5.44L14.17 5.44L14.17 6M18.3 0.75L19.05 0L22.05 0L22.8 0.75L22.8 2.15L22.05 2.9L19.8 2.9M22.05 2.9L22.8 3.65L22.8 5.25L22.05 6L19.05 6L18.3 5.25M25.15 2.9L24.4 2.15L24.4 0.75L25.15 0L28.15 0L28.9 0.75L28.9 2.15L28.15 2.9L25.15 2.9L24.4 3.65L24.4 5.25L25.15 6L28.15 6L28.9 5.25L28.9 3.65L28.15 2.9"/></svg></span><span class="unit">seconds</span></dd></div>
@@ -424,7 +424,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p class="foot-name"><span class="vh">Halation</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 48.4 9.2" style="width:8.07em;height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0"/></svg></span></p>
+    <p class="foot-name"><span class="vh">Halation 2</span><span class="letters" aria-hidden="true"><svg class="w" viewBox="-0.6 -1.6 56.8 9.2" style="width:min(9.47em,100%);height:1.53em" focusable="false"><path d="M0 6L0 0M4.5 6L4.5 0M0 2.9L4.5 2.9M6.1 6L6.1 1.5L7.6 0L9.1 0L10.6 1.5L10.6 6M6.1 3.7L10.6 3.7M12.2 0L12.2 6L16.7 6M18.3 6L18.3 1.5L19.8 0L21.3 0L22.8 1.5L22.8 6M18.3 3.7L22.8 3.7M24.4 0L28.9 0M26.65 0L26.65 6M32.75 6L32.75 0M31.2 6L34.3 6M31.2 0L34.3 0M37.35 6L40.35 6L41.1 5.25L41.1 0.75L40.35 0L37.35 0L36.6 0.75L36.6 5.25L37.35 6M42.7 6L42.7 0L47.2 6L47.2 0M51.1 1.25L51.1 0.75L51.85 0L54.85 0L55.6 0.75L55.6 2.15L54.85 2.9L51.85 2.9L51.1 3.65L51.1 6L55.6 6"/></svg></span></p>
     <ul class="foot-links">
       <li><a href="https://space-shooter-game-v2-rust.vercel.app/" target="_blank" rel="noopener">Play the game <svg class="arr" viewBox="0 0 16 12" aria-hidden="true" focusable="false"><path d="M1 6h13M9 1l5 5-5 5"/></svg></a></li>
       <li><a href="/media/work/halation-v2-video.mp4" download="halation-film.mp4">Download the film (MP4, 84.5 MB)</a></li>
