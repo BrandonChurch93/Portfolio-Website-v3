@@ -10,7 +10,7 @@ import { tiers } from '../world/tier';
 import { STREAM, STREAM_BUDGET, STREAM_BUDGET_HELD, STREAM_STEP, unitFor, type StreamBudget } from './config';
 import { hash, seeded } from './rand';
 import { CORE_FLOATS, INSTANCE_FLOATS, KINDS, LAYERS, STREAK_FLOATS, StreamRenderer, type Bar, type CardShape, type Frame, type PlateCard, type PostShape, type RailShape, type TitleField } from './renderer';
-import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Dark, type Route } from './route';
+import { along, at, bladeFor, buildRoute, railFrame, riddenAt, routeThroughWork, UP, type Box, type Dark, type Route, type WorkPlan } from './route';
 import { join } from './join';
 import { CORE_HALF, NECK, SWELLS } from './shaders';
 import { buildShards, facetKind, FIRST_KINDS, type Look } from './shards';
@@ -101,6 +101,9 @@ interface Options {
   // A bowl the page hangs on the stream's way under Work, for it to pour into. Asked each frame: the page may hang
   // it, move it or take it away while the stream runs, and the route is not planned again for it.
   bowl?: () => Bowl | null;
+  // Another planner for Work's route, given what Work's own is given: the page's, where Work is laid out some other
+  // way (src/whole/hub.ts hands the gates' in, route-gates.ts). Without it Work's route is routeThroughWork's.
+  through?: (P: WorkPlan, box: (el: Element) => Box) => Route;
   // Open with the frame held: nothing moves but the cursor's light. The test shot only.
   hold?: boolean;
   look?: Look;
@@ -483,7 +486,8 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
       const barBox = boxOf(W.bar);
       const pre = opts.before ? opts.before({ box: (el) => boxOf(el as HTMLElement), width: w, bottom, unit, view: clock.view.h }) : null, above = pre?.route.branches[0];
       const begun = opts.begins?.((el) => boxOf(el as HTMLElement));
-      route = routeThroughWork({ title: ink, bar: barBox, cards: places, posts, rail: shown(W.rail) ? boxOf(W.rail) : null, button: shown(W.button) ? boxOf(W.button) : null, width: w, bottom: opts.until && (opts.plan || opts.begins) ? opts.until((el) => boxOf(el as HTMLElement)) : bottom, unit, from: above ? above.y[above.n - 1] : typeof begun === 'object' ? begun.y : begun, at: typeof begun === 'object' ? begun.x : undefined, plumb: !!opts.bowl });
+      const asked: WorkPlan = { title: ink, bar: barBox, cards: places, posts, rail: shown(W.rail) ? boxOf(W.rail) : null, button: shown(W.button) ? boxOf(W.button) : null, width: w, bottom: opts.until && (opts.plan || opts.begins) ? opts.until((el) => boxOf(el as HTMLElement)) : bottom, unit, from: above ? above.y[above.n - 1] : typeof begun === 'object' ? begun.y : begun, at: typeof begun === 'object' ? begun.x : undefined, plumb: !!opts.bowl };
+      route = opts.through ? opts.through(asked, (el) => boxOf(el as HTMLElement)) : routeThroughWork(asked);
       if (pre) route = join(pre.route, route);
       else if (opts.begins) route.dark = [...(route.dark ?? []), { from: 0, to: unit, core: true, ease: [0, 0], source: true }];
       const landed = places.map((box) => route!.landings.flatMap((L, i) => ((L.kind === 'land' || L.kind === 'side') && Math.hypot(Math.max(box.l - L.x, 0, L.x - box.r), Math.max(box.t - L.y, 0, L.y - box.b)) < 10 * unit ? [i] : [])));
@@ -537,7 +541,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulses = [];
       }
       const under = planned?.rails?.(sinceOf) ?? [];
-      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length, pool: !!opts.bowl }, route.join[0] < Infinity);
+      renderer.configure(budget, { cards: base.reliefs.length + places.length, posts: route.posts.length, rails: base.bars.length + more, plates: cards.length, drawn: drawn.length + more, swell: !!(A && B), born: !!route.dark?.some((d) => d.source), small: !!planned?.falls?.length, pool: !!opts.bowl && route.join[0] < Infinity }, route.join[0] < Infinity);
       renderer.resize(Math.round(cssW * dpr), Math.round(cssH * dpr), dpr);
       renderer.setRelief(made ? made.field : null, base.reliefs, base.posts, [...base.rails, ...under], [], [...base.bars, ...under]);
       stones = route.landings.flatMap((L, i) => (L.kind === 'post' ? [i] : []));
@@ -586,7 +590,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     gate = bowl ? gateOf(route, bowl, unit, clock.view.h) : null;
     if (gate) sim.hang(gate);
     // Nothing is thrown along a stretch the stream runs unseen, nor inside the bowl.
-    if (hush.length || opts.bowl) sim.mute = (side, s) => route!.branches[side] === whole && (hush.some((d) => s >= d.from && s < d.to) || (!!gate && s >= gate.enter && s < gate.to));
+    if (hush.length || opts.bowl) sim.mute = (side, s) => hush.some((d) => (d.both || route!.branches[side] === whole) && s >= d.from && s < d.to) || (route!.branches[side] === whole && !!gate && s >= gate.enter && s < gate.to);
     handed = -1;
     const most = riders.n + budget.loose;
     shards = new Float32Array(most * INSTANCE_FLOATS);

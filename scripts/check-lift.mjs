@@ -199,7 +199,7 @@ check('a timer set at the lift stands behind each, no shorter than what it stand
     && WAIT.order >= city.ends && WAIT.order <= WAS && WAIT.lift >= words.ends && WAIT.opens >= picture.ends && WAIT.late > 0,
   `the short order ${WAIT.order} ms for ${city.ends}, part way down ${WAIT.lift} for ${words.ends}, the opening ${WAIT.opens} for ${picture.ends}, and ${WAIT.late} more`);
 
-// Preloader.tsx: his heading is told, a hand ends it, the opening plays once, and a still holds either.
+// Preloader.tsx: his heading is told, a hand ends it, the opening plays at every lift, and a still holds either.
 check('his heading is told where the screen is at every lift where his name is on the screen, and what it was told is taken off when the lift is over',
   /\n      centred = !still && !root\.current\?\.hasAttribute\('data-away'\) && centre\(\);\n/.test(mover) && /\n      if \(host && centred\) \{\n        centred = false;\n        for \(const k of TOLD\) host\.style\.removeProperty\(`--open-\$\{k\}`\);/.test(mover)
     && ['left', 'top', 'wide', 'tall'].every((k) => new RegExp(`\\nconst TOLD = \\[[^\\]]*'${k}'`).test(mover)),
@@ -208,8 +208,10 @@ check('a visitor\'s hand ends the short order as it ends the opening: a scroll, 
   /\n      if \(centred\) watch\(\);\n    \};\n    const tick = /.test(mover) && /\nconst HAND = \['wheel', 'keydown', 'pointerdown', 'scroll'\] as const;/.test(mover)
     && /\n      for \(const n of HAND\) addEventListener\(n, end, \{ capture: true, passive: true \}\);/.test(mover) && /\n      unwatch\(\);\n      loading\.opened\(\);\n      flushSync\(done\);\n    \};/.test(mover),
   'the lift, watch or end is not written so');
-check('the opening still plays: at the first lift of a page\'s load where his name is on the screen and the browser has WebGL2, and once',
-  /\n      playing = [^\n;]*!opened && webgl\(\)[^\n;]*;\n/.test(mover) && /\n      if \(playing\) \{ opened = true; pace\(\);/.test(mover) && /\nlet opened = false;\n/.test(mover) && /flushSync\(\(\) => \{ setPlays\(playing\); setState\('lift'\); \}\);/.test(mover)
+// He asked for it on Dec 14: the home page come back to from Contact's page or from All Work opened in the short
+// order, which he took for the old opening. Nothing keeps count of the openings played.
+check('the opening plays at every lift where his name is on the screen and the browser has WebGL2: the home page come back to has it as the first load has',
+  /\n      playing = centred && webgl\(\);\n/.test(mover) && /\n      if \(playing\) pace\(\);\n/.test(mover) && !/\bopened\s*=[^=]/.test(mover) && !/!opened\b/.test(mover) && /flushSync\(\(\) => \{ setPlays\(playing\); setState\('lift'\); \}\);/.test(mover)
     && /data-opens=\{plays \? '' : undefined\}/.test(mover) && picture.name === 'open' && step(`${NAME}::before`, LIFTS.short).name === 'none',
   `the lift is not written so, or the picture plays ${said(picture)} in the opening and ${said(step(`${NAME}::before`, LIFTS.short))} after it`);
 check('a still holds the short order as it holds the opening (the opening tool)',

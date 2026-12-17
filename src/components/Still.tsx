@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BLANK, DRAWN_STILLS, STILLS, STILLS_UNDER, type StillName } from '../config/stills';
 import { isDrawn } from '../pieces/world/layout';
 import { webgl } from '../world/device';
@@ -68,7 +68,7 @@ if (typeof window !== 'undefined') loading.subscribe(() => {
   gone = is;
 });
 
-export function Still({ name, className, style, below = false, shown = false }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean; shown?: boolean }) {
+export function Still({ name, className, style, below = false, shown = false, children }: { name: StillName; className?: string; style?: CSSProperties; below?: boolean; shown?: boolean; children?: ReactNode }) {
   const other = DRAWN_STILLS[name];
   // Since Dec 4 the page arrives holding the new look's picture, and the few words above put the first one back
   // where the address asks for the site as it stood before (?look=was).
@@ -103,6 +103,8 @@ export function Still({ name, className, style, below = false, shown = false }: 
         {/* loading stands before src: a page made in the browser sets them in this order, and Firefox fetches at once where it meets src first. It is told to fetch by the word eager, not by taking the mark away: Chromium, until lately, fetched a picture it had held back only at that word. */}
         <img ref={img} loading={below ? (near ? 'eager' : 'lazy') : undefined} src={plain || shown ? s.file : below ? undefined : BLANK} alt="" width={s.keep.w} height={s.keep.h} decoding="async" style={{ minWidth: s.least }} />
       </picture>
+      {/* What a page lays over the picture, in the picture's own box (the desk in the room's light alone, over the lit desk, on a screen of the gates). */}
+      {children}
     </div>
   );
 }

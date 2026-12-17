@@ -1,0 +1,160 @@
+/* The painted places behind the page under the gates (Places.tsx, src/config/gates.ts). Nothing here takes the
+   pointer. The block has no height: every stretch hangs from its top edge, down the page, where Places.tsx
+   measures it to be. It is laid before the page's sections, so everything the page says is drawn over it, and it
+   is under the stream's drawing. */
+.places {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+  pointer-events: none;
+  /* Never the box a browser holds the page to when the layout changes (Hung.module.css). */
+  overflow-anchor: none;
+}
+
+/* A stretch of the page one picture shows in. What of the picture lies outside it is not drawn: a picture that
+   passes slower than the page is laid longer than its stretch. The stretch is cut and not masked, so the browser
+   keeps no picture of the whole of it. */
+.zone {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: clip;
+}
+
+/* The picture's box at rest, and in it the picture, which is all that moves. */
+.rest,
+.moved {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+.moved {
+  top: 0;
+  height: 100%;
+}
+
+.picture {
+  display: block;
+}
+
+/* A tile's copies, one under another. Each lies a pixel over the one before, so no line of the ground shows
+   between two where a height falls between two rows of the screen. */
+.zone[data-kind='tile'] .picture + .picture {
+  margin-top: -1px;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity var(--arrive) ease-out;
+}
+
+.picture img[data-here] {
+  opacity: var(--dim, 1);
+}
+
+/* Where a stretch ends the picture is let go into the page's ground over its last pixels: the ground's own color
+   laid over it, by the steps the quarry's and the room's ends go by. A picture is light over that ground and
+   nothing else lies under it, so this is the picture fading, and the browser keeps nothing for it. */
+.end {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: var(--fade);
+  --go: var(--bg) 0%, color-mix(in srgb, var(--bg) 95.7%, transparent) 12.5%, color-mix(in srgb, var(--bg) 84.4%, transparent) 25%,
+    color-mix(in srgb, var(--bg) 68.4%, transparent) 37.5%, color-mix(in srgb, var(--bg) 50%, transparent) 50%, color-mix(in srgb, var(--bg) 31.6%, transparent) 62.5%,
+    color-mix(in srgb, var(--bg) 15.6%, transparent) 75%, color-mix(in srgb, var(--bg) 4.3%, transparent) 87.5%, transparent 100%;
+}
+
+.end[data-end='top'] {
+  top: 0;
+  background: linear-gradient(to bottom, var(--go));
+}
+
+.end[data-end='foot'] {
+  bottom: 0;
+  background: linear-gradient(to top, var(--go));
+}
+
+/* The seat of a Sun stone at Work's head: the quarry's pier, front on, and over it the same pier lit. It goes
+   with the page, as its stone does. The lit copy comes up when the stream lights the stone (Places.tsx). */
+.seat {
+  position: absolute;
+}
+
+.stone,
+.lit {
+  position: absolute;
+  inset: 0;
+}
+
+.seat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lit {
+  opacity: 0;
+  transition: opacity var(--light) ease-out;
+}
+
+.seat[data-lit] > .lit {
+  opacity: var(--hold);
+}
+
+/* The pass. A picture's box lies where it is at the moment its place is on the stream's line, and the picture is
+   moved in it by `--lag` of how far the box's middle is from the screen's: a picture further off than the page
+   loses that much of the way the page goes. The pass runs from three tenths of a screen before the box comes in
+   to three tenths after it has gone, so each end of it is half the box's height and 80vh away. Where the browser
+   cannot tie a movement to the scroll a listener writes `--pass` (passing.ts), which is the 80vh part of the same
+   sum, and `--gain` makes it the whole of it; the block carries the listener's mark. */
+@supports (animation-timeline: view(block -20%)) {
+  .rest[data-near] > .moved {
+    animation: places-pass linear both;
+    animation-timeline: view(block -30%);
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes places-pass {
+    from {
+      translate: 0 calc(var(--lag) * (50% + 80vh));
+    }
+
+    to {
+      translate: 0 calc(var(--lag) * (-50% - 80vh));
+    }
+  }
+}
+
+.places[data-passing] .moved {
+  animation: none;
+}
+
+.places[data-passing] .rest[data-near] > .moved {
+  translate: 0 calc(var(--pass, 0px) * var(--gain, 1));
+  will-change: translate;
+}
+
+/* With reduced motion nothing passes and nothing comes up: each picture stands where it is laid, whole from the
+   moment it is read, and the seats are lit from the start. */
+@media (prefers-reduced-motion: reduce) {
+  .moved {
+    animation: none !important;
+    translate: none !important;
+  }
+
+  .picture img,
+  .lit {
+    transition: none;
+  }
+}
+
+/* A browser with no WebGL (data-plain on <html>) has no stream and no gates: Places.tsx builds nothing there. This
+   keeps it out of such a page should the mark ever come after it was built. */
+:global(html[data-plain]) .places {
+  display: none;
+}

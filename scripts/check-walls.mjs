@@ -739,9 +739,12 @@ check('nothing of it is built, and no picture asked for, before the visitor has 
     && count(part, 'setNear(true)') === 1 && AHEAD > 0 && AHEAD <= 1 && says('if (!host || !wide || !near) return;') && count(built, 'dangerouslySetInnerHTML={') === 4 && count(built, '{plan && up && ') === 2
     && built.indexOf('{plan && up && ') < built.indexOf('dangerouslySetInnerHTML') && !/<img|<picture|<source/.test(built),
   'a gate is open from the start, or a picture stands outside the gates');
-const named = under('src').filter((file) => /media\/walls|from '[^']*config\/walls'/.test(read(file)) && file !== PLAN);
-check('its pictures are named in one place and built by one part: nothing else can ask for one, no sheet draws one, and none is fetched ahead',
-  named.join() === PART && DIR === '/media/walls' && !/url\(/.test(rules) && !/preload|fetchpriority|loading="eager"/i.test(part) && !/^import /m.test(read(PLAN)), named.join(', ') || 'no part builds them');
+// On a screen of the gates (src/config/gates.ts) the two Sun stones at Work's head sit in the quarry's own pier, front on:
+// src/components/Places.tsx builds those two seats from the same plan, and it is the only other part that may.
+const named = under('src').filter((file) => /media\/walls|from '[^']*config\/walls'/.test(read(file)) && file !== PLAN), SEATS = 'src/components/Places.tsx';
+check("its pictures are named in one place and built by two parts, the quarry and the gates' two seats: nothing else can ask for one, no sheet draws one, and none is fetched ahead",
+  named.join() === [SEATS, PART].join() && DIR === '/media/walls' && !/url\(/.test(rules) && !/preload|fetchpriority|loading="eager"/i.test(part) && !/preload|fetchpriority|loading="eager"/i.test(read(SEATS))
+    && !/^import /m.test(read(PLAN)), named.join(', ') || 'no part builds them');
 
 // ---- the pictures
 // A picture's own width and height are in its head: an AVIF's in its first `ispe`, a WebP's in its VP8X.
@@ -1217,8 +1220,8 @@ check(`with reduced motion nothing slides, nothing is watched for and nothing fa
 
 // ---- how it is joined to the page
 const every = read('src/styles/every-page.ts');
-check('the home page builds it straight after the back half of the hung pieces, before its sections, and the block carries the mark Hung.tsx counts the sections past',
-  /<Hung page=\{at\} part="back" \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Walls page=\{at\} told=\{hub\.told\(\)\} \/>\n\s*<HeroLab hub=\{hub\} \/>/.test(wholeLab) && count(wholeLab, '<Walls ') === 1 && /className=\{styles\.walls\} data-hung="walls"/.test(part) && /aria-hidden="true"/.test(built) && /alt=""/.test(part),
+check("the home page builds it after the back half of the hung pieces and the gates' painted places, straight before its sections, and the block carries the mark Hung.tsx counts the sections past",
+  /<Hung page=\{at\} part="back" \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Places page=\{at\} hub=\{hub\} \/>\n(\s*\{\/\*[^\n]*\*\/\}\n)?\s*<Walls page=\{at\} told=\{hub\.told\(\)\} \/>\n\s*<HeroLab hub=\{hub\} \/>/.test(wholeLab) && count(wholeLab, '<Walls ') === 1 && /className=\{styles\.walls\} data-hung="walls"/.test(part) && /aria-hidden="true"/.test(built) && /alt=""/.test(part),
   'WholeLab.tsx builds it elsewhere, or the block has lost its mark');
 check("every page has its sheet: its line stands straight after the hung pieces' in src/styles/every-page.ts", every.includes("import '../components/Hung.module.css';\nimport '../components/Walls.module.css';\n"), 'the line is missing or stands elsewhere');
 

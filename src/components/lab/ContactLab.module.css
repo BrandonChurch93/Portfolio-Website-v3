@@ -316,6 +316,28 @@
   }
 }
 
+/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word).
+   On the whole page no stream is drawn beside the plate there (src/contact/stage.ts: it first shows at the plate's
+   lower edge), so the plate keeps nothing clear for it: it runs the screen's width, as Work's cards do. The pad
+   stands in the middle under it as it did, at the size it had. */
+@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+  .page[data-embed] .board {
+    padding-inline: 1.25rem;
+  }
+
+  .page[data-embed] .contact {
+    max-width: none;
+  }
+
+  .page[data-embed] .plate.plate {
+    margin-right: 0;
+  }
+
+  .page[data-embed] .still {
+    max-width: min(26rem, var(--narrow));
+  }
+}
+
 /* A browser with no WebGL (data-plain on <html>): no stream and no live pad. The title is there, the plate is in
    plain paint (Plate.module.css) and awake, so its form can be used, and on a wide screen the pad's picture stands
    where the pad would, with less room above it, which was the stream's. The picture stands the same way on the

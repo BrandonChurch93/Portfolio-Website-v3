@@ -143,16 +143,22 @@ check("the hero's, Skills', About's and Contact's routes and the joined page's n
 // strikeAt of their own, which shows the piece as it is a time after its strike, and the lamp's shader has one:
 // they are not the stream's. The stream's is asked under src/stream alone, and only its routes take it.)
 const SKILLS = 'src/stream/route-skills.ts', CONTACT = 'src/stream/route-contact.ts', skills = read(SKILLS), contact = read(CONTACT);
+// On a screen of the gates (src/config/gates.ts) Work's route is another's (route-gates.ts), which asks for the
+// word, for each of the two Sun stones at the word's sides, for each landing on a channel and for the desk lamp.
+const GATES = 'src/stream/route-gates.ts', gates = read(GATES);
 const marking = under('src/stream').filter((file) => /\bfull(: true| = true)/.test(read(file)));
 const asking = under('src/stream').flatMap((file) => { const n = count(read(file), 'strikeAt('); return n ? [`${file} ${n}`] : []; }).sort();
 const takers = under('src').filter((file) => /import \{[^}]*\bstrikeAt\b[^}]*\} from '[^']*route'/.test(read(file))).sort();
-check("a landing is marked as struck in full on the bolt and in strikeAt, and nowhere else; strikeAt is asked for the word, for the bar and for each landing on a channel in Work's route, for the lamp, the three things, the reflector and the studio light in Skills' and About's, for the Sun stone in Contact's, and nowhere else",
+check("a landing is marked as struck in full on the bolt and in strikeAt, and nowhere else; strikeAt is asked for the word, for the bar and for each landing on a channel in Work's route, for the word, the two stones at its sides, each landing on a channel and the desk lamp in the gates' route, for the lamp, the three things, the reflector and the studio light in Skills' and About's, for the Sun stone in Contact's, and nowhere else",
   marking.join() === ROUTE && count(route, 'full: true') === 1 && count(route, 'L.full = true') === 1 && count(route, '.full') === 2 && count(route, '.plain') === 1
     && route.includes('for (const L of found) { if (!L.full) L.plain = L.force; L.full = true; L.force = Math.max(L.force, W.contact.card[0] * W.bolt.force); }')
-    && asking.join() === [`${CONTACT} 1`, `${SKILLS} 1`, `${ROUTE} 4`].join() && takers.join() === [CONTACT, SKILLS].join() && route.includes("export function strikeAt(route: Pick<Route, 'landings' | 'unit'>, place: { x: number; y: number } | Box): number {")
+    && asking.join() === [`${CONTACT} 1`, `${GATES} 4`, `${SKILLS} 1`, `${ROUTE} 4`].join() && takers.join() === [CONTACT, GATES, SKILLS].join() && route.includes("export function strikeAt(route: Pick<Route, 'landings' | 'unit'>, place: { x: number; y: number } | Box): number {")
     && route.includes('  strikeAt({ landings, unit: u }, { x: cx, y: P.title.t });\n  marks.forEach((own, b) => {') && route.includes('\n  strikeAt({ landings, unit: u }, P.bar);\n') && route.includes("\n  for (const L of landings.filter((l) => l.kind === 'rail')) strikeAt({ landings, unit: u }, L);\n")
     && skills.includes('  for (const p of [P.lamp, ...P.rows, P.reflector, P.light.strike]) strikeAt({ landings, unit: u }, p);')
-    && contact.includes('  strikeAt({ landings: [stone], unit: u }, P.land);'),
+    && contact.includes('  strikeAt({ landings: [stone], unit: u }, P.land);')
+    && gates.includes('  strikeAt({ landings, unit: u }, { x: cx, y: P.title.t });\n') && gates.includes("\n  for (const L of landings.filter((l) => l.kind === 'post')) strikeAt({ landings, unit: u }, L);\n")
+    && gates.includes("\n  for (const L of landings.filter((l) => l.kind === 'rail')) strikeAt({ landings, unit: u }, L);\n") && gates.includes('\n  strikeAt({ landings, unit: u }, { x: lampAt[0], y: lampAt[1] });\n')
+    && !/\bfull\b\s*[:=]/.test(gates),
   `marked in ${marking.join(', ') || 'no file'}; strikeAt named under src/stream in ${asking.join(', ') || 'no file'} (its own line in route.ts is one of those), and taken from route.ts by ${takers.join(', ') || 'no file'}; or one of the askings has changed`);
 // strikeAt itself, on landings made up for it: six in a row 100 apart, at a unit of 2, so its one distance is twice
 // STREAM.route.near.

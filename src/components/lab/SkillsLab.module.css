@@ -744,6 +744,56 @@
   }
 }
 
+/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word), on
+   the whole page. No stream is drawn in Skills there. The smelter's pour comes down onto the desk lamp at the
+   section's head, so the desk stands close under Work's foot; it is in the room's light alone until the pour
+   strikes the lamp (the picture laid over it, which goes at the strike: src/skills/gate.ts says when); and each
+   row's thing stands dim until the page has brought its row up to the stream's line, and comes up quietly then.
+   About is as it was. */
+@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+  :global(html:not([data-plain])) .page[data-embed] .board {
+    padding-top: var(--space-5);
+  }
+
+  /* The list runs the screen's width, as Work's cards do: the room the stream had beside it is the list's. */
+  .page[data-embed] .rows {
+    max-width: none;
+    margin: var(--space-6) calc(1.25rem - var(--gut)) 0 !important;
+  }
+
+  .page[data-embed] .still {
+    position: relative;
+  }
+
+  .page[data-embed] .unlit {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transition: opacity var(--desk-ms, 520ms) ease-out;
+  }
+
+  .page[data-embed] .skills[data-lamp='on'] .unlit {
+    opacity: 0;
+  }
+
+  .page[data-embed] .skills[data-gate] .thingStill {
+    opacity: var(--quiet, 0.3);
+    transition: opacity var(--quiet-ms, 900ms) ease-out;
+  }
+
+  .page[data-embed] .skills[data-gate] .row[data-lit] .thingStill {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlit,
+  .thingStill {
+    transition: none !important;
+  }
+}
+
+
 /* A phone held sideways, and any small window that lies on its side. The one column of an upright phone opened
    this section on the desk alone there: its picture was taller than the screen, with the title on its floor off
    the screen's foot, a screen further down on a phone.
