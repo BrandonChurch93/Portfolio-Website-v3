@@ -554,7 +554,7 @@
   }
 }
 
-/* The desk as one picture, for a narrow screen. Not there at all on a wide one. */
+/* The desk as one picture. On a wide screen only in plain view or while the live desk is late. */
 .still {
   display: none;
 }
@@ -915,6 +915,7 @@
 
 @media (min-width: 1100px) {
   :global(html[data-plain]) .still,
+  .still[data-cover],
   .pictures {
     position: absolute;
     left: calc(var(--u) * var(--still-x));
@@ -930,7 +931,8 @@
     mask-composite: intersect;
   }
 
-  :global(html[data-plain]) .still img {
+  :global(html[data-plain]) .still img,
+  .still[data-cover] img {
     display: block;
     width: 100%;
     height: auto;
@@ -999,7 +1001,8 @@
 /* A forced palette with a light ground, in a browser with no WebGL: drawn lighter only, the desk's picture was lost
    against that ground. There it is drawn as it is. A forced palette with a dark ground keeps the rule above. */
 @media (forced-colors: active) and (prefers-color-scheme: light) {
-  :global(html[data-plain]) .still {
+  :global(html[data-plain]) .still,
+  .still[data-cover] {
     mix-blend-mode: normal;
   }
 }
