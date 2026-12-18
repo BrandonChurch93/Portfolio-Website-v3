@@ -99,7 +99,7 @@ export const OPEN = { x: 835.32, y: 548.64, rx: 166.55, ry: 34.82 } as const;
 // What is in the bowl, in dots. top: how far under the middle of the opening the surface lies when the bowl is
 // full. deep: and when it is empty. shrink: how much narrower the surface is there than the opening. hide: the
 // row behind the bronze at which the stream's leading end waits while the bowl fills.
-export const POOL = { top: 7, deep: 80, shrink: 0.12, hide: 640 } as const;
+export const POOL = { top: 3, deep: 56, shrink: 0.13, hide: 640 } as const;
 
 // Its foot. The Crucible belongs to Work's foot and ends before the room behind Skills begins, on no line.
 // short: the piers end this far above the room's top, in units, and ease: over this many units they thin to
@@ -109,6 +109,13 @@ export const POOL = { top: 7, deep: 80, shrink: 0.12, hide: 640 } as const;
 // which its chains still come out from under the channels; in one lower still there is no Crucible, and the
 // stream draws its rails as it always did.
 export const FOOT = { short: 30, ease: 100, clear: 6, least: 0.9, steps: [1, 0.957, 0.844, 0.684, 0.5, 0.316, 0.156, 0.043, 0] } as const;
+
+// There can be more room under a channel than there is stone in the picture. Keep the picture
+// at its own scale, and end the fade at the nearer of its last row and the space above Skills.
+export function pierCut(space: number, rows: number, over: number) {
+  const tall = Math.max(0, Math.min(space, rows));
+  return { rows, tall, from: tall - over };
+}
 
 // The stream's light. At rest the Crucible is cold, dark, dry and empty: nothing of it glows. The stream is the
 // only light, and the lit copies go with its leading end, which the page is told of (src/whole/hub.ts).
@@ -120,9 +127,7 @@ export const FOOT = { short: 30, ease: 100, clear: 6, least: 0.9, steps: [1, 0.9
 // many frames it is let go into the stone's picture again.
 export const LIGHT = { hold: 1, steps: 100, rest: 12, ahead: 14, soft: 34 } as const;
 
-// A window wide enough for Work's two columns, its stones and its rail (WorkLab.module.css): a narrower one has
-// no rail and no Crucible, and is asked for none of its pictures. There the stream ends in the button, as it did.
-// And a screen of the gates (src/config/gates.ts), where Work's foot is laid out for it across the screen's width.
+// Both layouts have a rail: on the wide board it runs under the grid, on the gates across the screen.
 export const BOARD = `(min-width: 1100px), ${GATES}`;
 // How near Work has to be before anything of the Crucible is in the page or asked for: its section within this
 // much of the screen's height. And never before the visitor's first scroll.

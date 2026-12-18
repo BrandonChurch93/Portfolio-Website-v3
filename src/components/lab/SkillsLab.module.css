@@ -744,13 +744,13 @@
   }
 }
 
-/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word), on
+/* The gates: a screen under 1100 px wide (src/config/gates.ts, whose rule this is, word for word), on
    the whole page. No stream is drawn in Skills there. The smelter's pour comes down onto the desk lamp at the
    section's head, so the desk stands close under Work's foot; it is in the room's light alone until the pour
    strikes the lamp (the picture laid over it, which goes at the strike: src/skills/gate.ts says when); and each
    row's thing stands dim until the page has brought its row up to the stream's line, and comes up quietly then.
    About is as it was. */
-@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+@media (max-width: 1099.98px) {
   :global(html:not([data-plain])) .page[data-embed] .board {
     padding-top: var(--space-5);
   }
@@ -895,8 +895,11 @@
 }
 
 @media (min-width: 1100px) {
+  /* The bronze under Work scales with the button, not the desk. Keep its 12.5 rem clear even when
+     the board shrinks in a short window. The lamp's turn starts 270 board units above Skills
+     (150 lead and 120 of rounding). Leave it below the spout, including the last sampled step. */
   .page[data-embed] .board {
-    padding: calc(var(--u) * 420) 0 0;
+    padding: max(var(--u) * 420, 12.5rem + var(--u) * 275) 0 0;
   }
 }
 

@@ -24,8 +24,7 @@
 //   a piece is moved as the page scrolls, or is held to the window;
 //   its piers end on a line, by other steps than the quarry and the room end by, or a colour is laid on them;
 //   anything of it is in the page, or asked for, before the visitor has scrolled an uncovered page and Work is
-//   near, in a window under 1100 px wide that is not a screen of the gates (src/config/gates.ts), on a handheld
-//   anywhere but on such a screen, with no WebGL, or while the stream is off;
+//   near, with no WebGL or while the stream is off; or a tablet is wrongly excluded;
 //   the mark by which the stream draws no rail is written before the stone is whole, is left on after the stone
 //   is taken down, or is read by the stream more than once; or anything else of the stream's names the Crucible;
 //   anything of it is lit at rest, or its light goes with anything but the stream's leading end;
@@ -75,15 +74,19 @@ const { PIECES, FILES, DIR, CUTS, VERSION, CHANNEL, BLOCK, PIER, BOWL, FOOT, LIG
 // The stream's own steps are TypeScript too, and are written out the same way: the rules of how the bowl fills and
 // how long the stream waits in it run them (as scripts/check-strikes.mjs runs them for the strikes).
 const steps = mkdtempSync(path.join(tmpdir(), 'check-crucible-steps-'));
-let SIM, ROUTES, CONFIG;
+let SIM, ROUTES, CONFIG, routeThroughSkills, join, desk;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', steps, path.join(root, 'src/stream/sim.ts')], { stdio: 'inherit' });
+  const sources = ['stream/sim', 'stream/route-skills', 'stream/join', 'skills/plan'].map((name) => path.join(root, 'src', name + '.ts'));
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', steps, ...sources], { stdio: 'inherit' });
   writeFileSync(path.join(steps, 'package.json'), '{ "type": "commonjs" }\n');
   const need = createRequire(path.join(steps, 'check.cjs'));
   SIM = need('./stream/sim.js');
   ROUTES = need('./stream/route.js');
   CONFIG = need('./stream/config.js');
+  ({ routeThroughSkills } = need('./stream/route-skills.js'));
+  ({ join } = need('./stream/join.js'));
+  desk = need('./skills/plan.js');
 } finally {
   rmSync(steps, { recursive: true, force: true });
 }
@@ -317,19 +320,30 @@ check(`it ends before the room behind Skills begins, on no line: its piers thin 
     && part.includes('const size = Math.min(reach, (ground - FOOT.clear * u - rim) / deep);') && part.includes('if (!(size >= FOOT.least * reach)) { keep(null); return; }')
     && !/background|box-shadow|filter|mix-blend|backdrop|border/.test(rules),
   'the steps are not the quarry\'s and the room\'s, the piers end another way, or a colour is laid');
+// On a sideways tablet the room leaves 372 and 402 px, but the scaled picture ends at 302.
+// The fade must end on that picture even when the lamp needs more headroom below it.
+{
+  const sizes = [[372, 302], [402, 302], [238, 302], [301.5, 302], [-1, 302], [390, 390]];
+  const over = FOOT.ease * CONFIG.unitFor(1133, 16);
+  const good = sizes.every(([space, rows]) => {
+    const p = C.pierCut?.(space, rows, over);
+    return p && p.rows === rows && p.tall === Math.max(0, Math.min(space, rows)) && Math.abs(p.from + over - p.tall) < 1e-6;
+  });
+  check('the last transparent row of a pier is never below the last row of its picture',
+    good && part.includes('...pierCut(snap(end - top), snap(P.h * k), over)') && part.includes('thin(p.from, plan.over)'),
+    'the pillar ends abruptly before the mask runs out');
+}
 
 // ---- when it is there
-// Since Dec 14 it is built on a screen of the gates too (src/config/gates.ts: under 800 px wide and held upright,
-// which is a handheld's), where Work's foot is laid out for it across the screen's width. Its rule is the wide
-// window's and the gates', the gates' written word for word in its style sheet; anywhere else a handheld has none.
-check('it is built only in a window 1100 px wide or wider or on a screen of the gates, on a handheld nowhere but there and never with no WebGL, never before the first scroll of an uncovered page, only once Work is near and only while the stream says it is on',
+// The gates meet the wide layout. Either may be a tablet, depending on its orientation.
+check('both layouts allow the bowl on touch as well as desktop, only with WebGL and the stream on, after the first scroll of an uncovered page and once Work is near',
   BOARD === `(min-width: 1100px), ${G.GATES}` && BOARD === `${W.BOARD}, ${G.GATES}` && W.BOARD === '(min-width: 1100px)' && AHEAD === W.AHEAD && /@media \(min-width: 1100px\) \{\s*\.crucible \{\s*display: block;\s*\}\s*\}/.test(rules)
     && rules.includes(`@media ${G.GATES} {\n  .crucible {\n    display: block;\n  }\n}`) && count(rules, '@media') === 3
     && /:global\(html\[data-plain\]\) \.crucible \{\s*display: none;\s*\}/.test(rules) && part.includes('const board = matchMedia(BOARD), less = matchMedia(CALM);')
-    && part.includes('if (shown || !webgl() || (handheld() && !gated())) return;') && count(part, 'gated') === 2 && part.includes("import { gated } from '../config/gates';") && part.includes('const look = () => { if (scrolled && !loading.covered()) setShown(true); };')
+    && part.includes('if (shown || !webgl()) return;') && !/handheld\(|gated\(/.test(part) && part.includes('const look = () => { if (scrolled && !loading.covered()) setShown(true); };')
     && part.includes("const is = () => setRuns(host.dataset.stream === 'on');") && part.includes('rootMargin: `${AHEAD * 100}% 0px`')
     && part.includes('const up = plan !== null && shown && wide && near && runs;') && count(part, '{plan && up && (') === 1,
-  'it is built in a window that is neither, on a handheld off the gates, on a plain page, before the first scroll, far from Work or with the stream off');
+  'a screen is excluded, or it is built on a plain page, before the first scroll, far from Work or with the stream off');
 // It stands only where the stream lays its two rails (`two` in routeThroughWork, src/stream/route.ts), and by
 // the stream's own numbers: the rail's, the meeting's and the stream's unit. No number of the route is written
 // here a second time.
@@ -372,7 +386,7 @@ const hub = read(HUB).replace(/^\s*\/\/.*$/gm, '');
 check('the stream is told of the bowl by the page\'s hub and only while the mark stands: the Crucible tells the hub where the bowl hangs when it is whole and takes its word back when it is taken down, the hub hands it on under the mark on a wide page and on a screen of the gates alike, and the stream asks once a frame and plans nothing again for it',
   part.includes('hub.hang(plan.hung);') && part.includes('return () => hub.hang(null);') && part.includes('}, [hub, up, arrived, plan]);') && count(part, 'hub.hang(') === 2 && /useLayoutEffect\(\(\) => \{\s*if \(!up \|\| !arrived \|\| !plan\) return;\s*hub\.hang\(plan\.hung\);/.test(part)
     && hub.includes("import { MARK } from '../config/crucible';") && hub.includes('const bowl = () => (hung && host.hasAttribute(MARK) ? hung : null);') && count(hub, 'bowl,') === 1 && hub.includes('through, bowl });') && count(hub, 'MARK') === 2 && hub.includes('hang: (bowl) => { hung = bowl; },') && count(hub, 'hung') === 4
-    && stream.includes('const hangs = opts.bowl ? opts.bowl() : null;') && stream.includes('if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate); }') && count(stream, 'opts.bowl') === 6 && count(stream, 'gateOf(') === 2,
+    && stream.includes('const hangs = opts.bowl ? opts.bowl() : null;') && stream.includes('if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate, inView); }') && count(stream, 'opts.bowl') === 6 && count(stream, 'gateOf(') === 2,
   'the bowl is handed to the stream another way, or without the mark');
 
 // ---- the light
@@ -394,6 +408,51 @@ check(`its light goes with the stream's leading end and with nothing else: asked
     && /\n\.wipe\[data-open\] \{\s*visibility: visible;\s*mask-image: linear-gradient\(to right, #000 calc\(100% - var\(--soft\)\), transparent\);\s*will-change: transform;\s*\}/.test(rules)
     && count(rules, 'will-change') === 2 && LIGHT.steps === 100 && LIGHT.rest > 0 && LIGHT.ahead >= 0 && LIGHT.soft > 0,
   'the light is asked for another way, by another clock, or while nothing of it is in the window');
+
+// A check of Work alone cannot catch the turn towards the lamp starting inside the bronze. Run both
+// routes, joined where the page joins them. Coordinates measured with the tablet on its side, in CSS
+// pixels. The height added under Work must move Skills and its lamp together, not the bowl or its spout.
+{
+  const css = read('src/components/lab/SkillsLab.module.css');
+  const pad = css.match(/\.page\[data-embed\] \.board\s*\{\s*padding: max\(var\(--u\) \* (\d+), ([\d.]+)rem \+ var\(--u\) \* (\d+)\) 0 0;/);
+  const space = (u, rem) => pad ? Math.max(u * +pad[1], rem * +pad[2] + u * +pad[3]) : 420 * u;
+  const width = 1133, view = 744, unit = CONFIG.unitFor(width, 16), board = width / desk.BOARD.w;
+  const top = 3507.88 + 32 + space(board, 16), leaves = top - desk.SKILLS.lead * board;
+  const seam = Number(hub.match(/const SEAM = \{ skills: (\d+),/)?.[1]);
+  const work = ROUTES.routeThroughWork({
+    title: { l: 390, t: 1973, r: 743, b: 2046 }, bar: { l: 274, t: 2120, r: 859, b: 2227 },
+    cards: [2318, 2874].flatMap(t => [199, 582].map(l => ({ l, t, r: l + 352, b: t + 488 }))),
+    posts: [{ x: 82, y: 2794, r: 34 }, { x: 1051, y: 2794, r: 34 }],
+    rail: { l: 107.75, t: 3460.3, r: 1025.23, b: 3507.88 }, button: { l: 473.21, t: 3400.5, r: 659.76, b: 3456.09 },
+    width, unit, bottom: leaves - seam * board, plumb: true,
+  });
+  const last = work.branches[0], from = { x: last.x[last.n - 1], y: last.y[last.n - 1] };
+  const lamp = { x: 268, y: top + 160.65, face: -2.2 };
+  const skills = routeThroughSkills({
+    width, unit, view, board, from, leaves, x: width / 2, title: top + desk.SKILLS.cue * board, lamp, spine: 96, bottom: top + 2400,
+    rows: [780, 932, 1084].map(y => ({ x: 138, y: top + y })), rules: [],
+    reflector: { x: 96, y: top + 1240, face: -0.6 }, light: { strike: { x: 1014, y: top + 1320 }, face: 2.4, lens: { x: 970, y: top + 1370 } },
+    enter: { x: 760, y: top + 1460 }, shows: { x: 690, y: top + 1690 }, out: { x: 665, y: top + 1820 },
+  });
+  const path = join(work, skills), br = path.branches[0], land = path.landings.find(p => p.name === 'lamp');
+  const bowl = { x: 566.49, open: [566.49, 3564.07, 91.21, 19.1], top: 1.65, deep: 30.73, shrink: POOL.shrink, hide: 3614.19, foot: 3732.43 };
+  const gate = SIM.gateOf(path, bowl, unit, view), offset = gate ? Math.abs(br.x[Math.ceil(gate.to / br.step)] - bowl.x) : Infinity;
+  check('a sideways tablet fills, holds and pours on the joined route, centred through the spout before turning for the lamp',
+    !!pad && !!gate && offset < 2 && gate.enter < gate.at && gate.at < gate.to && gate.to < land?.s && land.x === lamp.x && land.y === lamp.y,
+    'no passage through the bowl or offset at its foot: ' + offset + ' px');
+
+  // Width, height, root type and distance from the end of Work to the bottom of the full-size bowl.
+  // The desk on a computer has a room that reaches higher than the desk picture on the tablet.
+  const screens = [[1100, 680, 16, 192.03], [1133, 744, 16, 192.54], [1280, 900, 16, 194.82],
+    [1728, 1117, 17.44, 215.56], [1900, 450, 18.3, 226.64], [2560, 744, 21.6, 266.98],
+    [2560, 1440, 21.6, 266.98], [3840, 2160, 28, 346.08]];
+  const tight = screens.filter(([w, h, rem, foot]) => {
+    const k = Math.min(w, desk.BOARD.most, Math.max(desk.BOARD.least, 2.05 * h)) / desk.BOARD.w;
+    const clear = space(k, rem) - foot, room = -(R.PICTURE.y + R.SHEETS.near.y * R.PICTURE.unit);
+    return clear < Math.max(room * k + FOOT.clear * CONFIG.unitFor(w, rem), (desk.SKILLS.lead + CONFIG.STREAM.skills.lamp.leave) * k);
+  });
+  check('wide and short windows leave space for the whole bowl before the room and the first bend', !tight.length, JSON.stringify(tight));
+}
 
 // ---- the fill and the wait
 // The stream pours into the bowl, the bowl fills as the page is scrolled, and the stream's leading end waits out of
@@ -477,6 +536,40 @@ check(`its light goes with the stream's leading end and with nothing else: asked
     check('a page opened part way down, and the still the stream is with reduced motion, show the bowl as the scroll leaves it, at once: empty above it, as full as the page is scrolled while it fills, full with the leading end waiting until the line it is let go at, and past that line the stream is where the scroll puts it',
       right(opened) && right(still),
       `opened: ${JSON.stringify(opened)}; still: ${JSON.stringify(still)}`);
+
+    // A fast scroll outruns the plate. In sight it must not start full. Even a string of pauses
+    // between frames must show the rise, not spend it warming up the simulation out of sight.
+    const late = new SIM.StreamSim(route, BUDGET, S.seed, S.sizes.facets);
+    late.settle(lines[3], 20);
+    const past = late.head[0];
+    late.hang(G, true);
+    const caught = past > G.to && late.head[0] === G.at && late.level === 0 && !late.tapped;
+    const slow = (s, target) => {
+      const t = s.time + 0.48;
+      s.afterGap(target, t, true);
+      for (let k = 0; k < 12 && s.time + STEP <= t + 1e-9; k++) s.step(target, 0);
+    };
+    const levels = [];
+    let skipped = false;
+    for (let i = 0; i < 22; i++) {
+      slow(late, lines[3]);
+      if (late.level < 1 && (late.tapped || late.head[0] > G.at)) skipped = true;
+      levels.push(late.level);
+    }
+    check('a late visible bowl fills before it pours even through missed frames',
+      caught && !skipped && levels.filter((n) => n > 0 && n < 1).length >= 5 && late.tapped && late.head[0] > G.to && stream.includes('sim.afterGap(line, t, inView)'),
+      `caught: ${caught}, skipped: ${skipped}, levels: ${levels.join(', ')}`);
+    const deepVisit = new SIM.StreamSim(route, BUDGET, S.seed, S.sizes.facets);
+    deepVisit.settle(lines[3], 20);
+    deepVisit.hang(G, false);
+    const kept = deepVisit.tapped && deepVisit.level === 1 && deepVisit.head[0] === past;
+    deepVisit.settle(lines[0], 21);
+    slow(deepVisit, lines[2]);
+    const began = deepVisit.level > 0 && deepVisit.level < 1 && !deepVisit.tapped;
+    deepVisit.afterGap(lines[3], 24, false);
+    check('a deep arrival stays past the spout, while a first jump into view starts the rise',
+      kept && began && deepVisit.tapped && deepVisit.level === 1 && deepVisit.head[0] === past,
+      `kept: ${kept}, began: ${began}, let go: ${deepVisit.tapped}, level: ${deepVisit.level}`);
 
     // With no bowl the stream's leading end goes exactly as it did: to the bit, in every step.
     const plain = new SIM.StreamSim(swayed, BUDGET, S.seed, S.sizes.facets), hungOnce = new SIM.StreamSim(swayed, BUDGET, S.seed, S.sizes.facets);

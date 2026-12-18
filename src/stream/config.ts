@@ -89,7 +89,7 @@ export const STREAM = {
     // over which the stream falling in is taken up and let go. pace: the seconds the leading end takes from where
     // it waits, out of sight, to the bowl's foot. near: the route counts as going through the bowl when it passes
     // within this of the bowl's middle line, in units.
-    pool: { wait: 160, most: 0.18, rise: 0.5, on: 0.25, pace: 0.4, near: 12 },
+    pool: { wait: 160, most: 0.18, rise: 0.82, on: 0.2, pace: 0.4, near: 12 },
     // How strongly the stream's leading end lights a sleeping card's blank as it comes near.
     nearBlank: 3.6,
     // The path as a bolt: the route through Work from where the stream lands on the category bar to where its two

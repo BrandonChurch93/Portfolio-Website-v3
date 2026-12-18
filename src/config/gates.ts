@@ -1,6 +1,5 @@
-// The gates: how the whole page is laid out on a screen under 800 px wide held upright (every phone, an iPad mini
-// upright, an older iPad upright). From 800 wide, and on a phone held on its side, nothing here is used and the
-// page is as it was.
+// The gates: every narrow layout, right up to the wide board. Turning a phone or tablet must not
+// leave a gap between the gate at the smelter and the wide board's rails.
 //
 // Under the gates the stream is drawn at three places and nowhere between them:
 //   1. Work's head: it strikes the word, parts in two, and each side runs to a Sun stone at its side of the screen
@@ -15,9 +14,8 @@
 // places behind them that pass at paces of their own (src/components/Places.tsx).
 
 // The one rule for all of it: the style sheets write these same words, and scripts/check-gates.mjs holds them to
-// it. Its first half is by width alone, whichever way the window lies: on some phones the keyboard makes an
-// upright window wider than it is tall, and the page is not to change under a visitor who is typing in the form.
-export const GATES = '(max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait)';
+// it. Width alone decides, so even a keyboard changing the window's height keeps the same route.
+export const GATES = '(max-width: 1099.98px)';
 
 export const gated = (): boolean => typeof matchMedia === 'function' && matchMedia(GATES).matches;
 
