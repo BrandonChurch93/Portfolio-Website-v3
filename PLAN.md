@@ -72,10 +72,11 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] The 21 existing project cards and pages have his approved words. The row of figures is gone. Crypto DEX App joins them. The project years and software names follow his corrections. Seven software projects have their films, loops, galleries and sharing pictures.
 - [x] The six decisions of Dec 16: the front-facing Crypto DEX App card and loop, desktop titles beside the picture, Work tags that wrap, the shorter Fantasy Weapon Pack 2 address with redirects, sharing on all 37 public pages and a steady All Work background and light on touch screens.
 - [x] Dec 17. The smelter's lava fills the bowl, holds and pours at half and full width. The stream turns toward the lamp below the spout. Brandon approved this release at 8:30 PM MT. See `LOG.md`, Dec 17.
+- [x] Dec 18. Working Watch Movement uses the Apart and back animation, matching stills, sharing image and updated section on How it’s made. The full film stays. See `LOG.md`, Dec 18.
 
 ### Preview and future work
 
-No design decision is outstanding. The Dec 17 homepage card order, names, copy, planet return and sharing notice remain on `look/next`, separate from the smelter release. The order on the full Work page stays as it was.
+No design decision is outstanding. The Dec 17 homepage card order, names, copy, planet return and sharing notice remain on `look/next`, separate from the smelter and watch releases. The order on the full Work page stays as it was.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

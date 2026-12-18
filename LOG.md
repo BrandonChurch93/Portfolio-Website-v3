@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-18 · Working Watch Movement comes apart and back together
+
+- **Brandon, 11:03 AM MT.** "Yes, let's publish the watch animation new video to our live site."
+- **Release.** The eight-second Apart and back loop, its stills, sharing image and the matching How it’s made section. Only the six watch files from `cb3914a`. The full film, gallery, homepage choices and all other projects stay as they were.
+- **Checked.** 1,111 checks passed and 101 pages built. Verified both themes, playback and the five frame marks at laptop, wide desktop and phone sizes. No extra initial scripts or sheets on 38 paths. The Work card's still and loop together are 6,650 bytes smaller.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-17 · The smelter fills before it pours in a split window
 
 - **Brandon, 8:30 PM MT.** "Approve the smelter lava animation and send it to the live site"
