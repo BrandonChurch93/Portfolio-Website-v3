@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-17 · The smelter fills before it pours in a split window
+
+- **Brandon, 8:30 PM MT.** "Approve the smelter lava animation and send it to the live site"
+- **Release.** The lava rises to the rim, holds, then pours. The turn toward the desk lamp starts below the spout, even in a half-width window. The narrow and wide layouts meet at 1100 px. Only the smelter and its routing from preview `4a5a798` are included. The stream leaving the core and the order of the cards are unchanged.
+- **Checked.** 1,111 checks passed and 101 pages built. The surface and outlet were measured separately, including after rotating simulated phone and tablet screens. No increase in initial compressed HTML, scripts or styles across 38 paths.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-16 · The approved Work, mobile, project and sharing updates go live
 
 - **Brandon, 8:12 PM MT.** "Everything looks good, I approve everything that's in the waiting to approve queue. It could all be moved over to the actual live version of the site"

@@ -191,7 +191,7 @@
 /* Too narrow for two cards of at least 340 px side by side with the stream's room and the margin kept: under 1100 px
    a card would be narrower than that. One column, no stones and no rail: a stand in until the route for a narrow
    screen is designed. */
-@media (max-width: 1099px) {
+@media (max-width: 1099.98px) {
   /* On a phone a card is as wide as the screen leaves it once each side of the stream has its room: the stream
      falls about 22 px in from the screen's edge and clear of the bar and the cards (`narrow` in STREAM.work). At
      9.2rem a card on a 390 px phone was 243 px, narrower than its own foot. */
@@ -319,7 +319,7 @@
   }
 }
 
-/* The gates: a screen under 800 px wide held upright (src/config/gates.ts, whose rule this is, word for word;
+/* The gates: a screen under 1100 px wide (src/config/gates.ts, whose rule this is, word for word;
    scripts/check-gates.mjs holds the two together). The stream is not drawn beside the cards there, so nothing is
    kept clear for it: the cards run the screen's width, 350 px of a phone's 390, and stand two to a row on an iPad
    mini held upright. Between two cards is room enough for what stands behind them to show
@@ -328,7 +328,7 @@
   display: none;
 }
 
-@media (max-width: 479.98px), (max-width: 799.98px) and (orientation: portrait) {
+@media (max-width: 1099.98px) {
   .page[data-embed] .section {
     --grid: min(40rem, 100vw - 2.5rem);
     --room: clamp(8.5rem, 40vw, 10.5rem);
@@ -350,6 +350,11 @@
   .page[data-embed] .grid,
   .page[data-embed] .layer {
     gap: var(--room);
+  }
+
+  /* Short windows have a single sideways card, even where Work on its own has two columns. */
+  .page[data-embed] .layer {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   :global(html:not([data-plain])) .page[data-embed] .gate {
@@ -413,9 +418,8 @@
   }
 }
 
-/* An iPad mini held upright, and any screen of the gates from 742 px wide: two cards to a row, as on a wide
-   screen, across the screen's width. */
-@media (min-width: 742px) and (max-width: 799.98px) and (orientation: portrait) {
+/* From an upright iPad mini up, two cards fit when there is height for the upright cards. */
+@media (min-width: 742px) and (max-width: 1099.98px) and (min-height: 640px) {
   .page[data-embed] .section {
     --grid: calc(100vw - 2.5rem);
   }

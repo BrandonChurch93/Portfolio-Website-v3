@@ -195,17 +195,10 @@ void main(){
 
 // ---- the pool: what stands in a bowl the stream pours into, where the page hangs one on its way
 
-// It is an amount of light, as the core is, kept where it is the larger, and it is given its color by the same
-// ramp. Its surface is worked out in the surface's own round, so what is even on it lies flat in the bowl as the
-// bowl is seen: a little from above. around, out: the plates round the surface, and from its middle to the wall.
-// tall: how much longer a plate is toward the eye than across. speed: how fast the surface runs out from where the
-// stream falls in, of its half width a second. crack: a crack's half width, in a plate, at the middle. seam: a
-// crack's amount at the middle, and seamWall at the wall. molten: the molten surface's amount where it begins to
-// set, and moltenIn by the heart. young: a plate's amount as it sets, and old once it is cold. setFrom, setTo: how
-// far from the middle the skin begins to set, and where it is set. heart: the amount where the stream falls in,
-// and heartR how wide that is. wall: the light on the bowl's inner wall just over the surface, and wallFall how
-// fast it dies above it.
-export const POOL = { around: 9, out: 2.6, tall: 1.6, speed: 0.035, crack: 0.1, seam: 1.1, seamWall: 0.34, molten: 0.34, moltenIn: 0.8, young: 0.15, old: 0.028, setFrom: 0.3, setTo: 0.62, heart: 2.1, heartR: 0.2, wall: 0.2, wallFall: 3.2 } as const;
+// One small pass inside the rim. The same light ramp as the stream, in the surface's own round.
+// drift: the speed of the folds. ember and seam: the cooled skin and the hot cuts through it.
+// heart, heartR: the heat and radius of the falling stream's imprint. wall: reflected light on the bronze.
+export const POOL = { drift: 0.38, ember: 0.022, seam: 0.96, heart: 2.08, heartR: 0.129, wall: 0.16 } as const;
 const fx = (n: number, d = 4) => n.toFixed(d);
 
 // The pool is drawn on a box round the bowl's opening and nowhere else: uBox, its left, top, width and height.
@@ -226,18 +219,11 @@ uniform vec3 uEntry;    // where the stream falls in, across the page; how much 
 uniform float uTime, uCut, uDpr;
 out vec4 frag;
 ${NOISE}
-vec2 hash22(vec2 p){ float n = hash2(p); return vec2(n, hash2(p + n * 37.1 + 11.7)); }
 // Signed distance to an ellipse, px, near its edge.
 float edge(vec2 p, vec2 c, vec2 r){
   vec2 e = (p - c) / r;
   float len = max(length(e), 1e-4);
   return (len - 1.0) * len / max(length(e / r), 1e-6);
-}
-const float N = ${fx(POOL.around, 1)}, M = ${fx(POOL.out, 3)}, TALL = ${fx(POOL.tall, 3)}, TAU = 6.2831853;
-// How far a plate whose middle is at (around, outward) is from the surface's middle, in the surface's own round.
-float away(vec2 c, float t){
-  float rr = c.y / M + t * ${fx(POOL.speed)}, th = c.x / N * TAU;
-  return length(vec2(cos(th), sin(th) * TALL) * rr);
 }
 void main(){
   float level = uFill.x;
@@ -259,54 +245,41 @@ void main(){
   vec2 q = (vP - cs) / rs;
   vec2 qe = vec2(q.x - (uEntry.x - cs.x) / rs.x, q.y);
   float r = length(q), re = length(qe);
-  // The surface runs out from where the stream falls in, and its plates go with it: so they are laid round that
-  // place and outward from it, drawn out toward the eye.
-  vec2 qs = vec2(qe.x, qe.y / TALL);
-  float rr = length(qs), th = atan(qs.y, qs.x);
-  vec2 ab = vec2(th / TAU * N, (rr - t * ${fx(POOL.speed)}) * M);
-  ab += (vec2(noise2(qs * 3.1 + 7.0), noise2(qs * 3.1 + 19.0)) - 0.5) * 0.55;
-  vec2 ci = floor(ab), cf = fract(ab);
-  float d1 = 9.0, d2 = 9.0;
-  vec3 p1 = vec3(0.0), p2 = vec3(0.0);     // a plate: its middle (around, outward) and its own number
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++){
-    vec2 g = vec2(float(x), float(y)), c = ci + g;
-    vec2 h = hash22(vec2(mod(c.x, N), c.y));
-    vec2 o = 0.5 + 0.36 * (h * 2.0 - 1.0);
-    float d = length(g + o - cf);
-    if (d < d1){ d2 = d1; p2 = p1; d1 = d; p1 = vec3(c + o, h.x); }
-    else if (d < d2){ d2 = d; p2 = vec3(c + o, h.x); }
-  }
-  // The skin sets as the surface runs out: near the middle it is molten, and the plates come out of it. Where it
-  // sets is uneven, a little by the plate and a little by the place, so no plate is cut out of the molten whole.
-  float far = smoothstep(0.2, 1.0, r);
-  float lump = noise2(qs * 2.6 + vec2(3.0, t * 0.05)) - 0.5;
-  float where = re + 0.3 * lump + 0.1 * (p1.z - 0.5);
-  float set1 = smoothstep(${fx(POOL.setFrom, 3)}, ${fx(POOL.setTo, 3)}, where);
-  float out1 = away(p1.xy, t);
-  float grain = 0.7 + 0.6 * noise2(qs * 11.0 + p1.z * 31.0);
-  // Molten: hottest by the heart, with slow streaks that run out from it.
-  float streak = noise2(vec2(th * 2.2 + lump * 3.0, rr * 5.0 - t * 0.5));
-  float molten = mix(${fx(POOL.moltenIn, 3)}, ${fx(POOL.molten, 3)}, smoothstep(0.1, ${fx(POOL.setTo, 3)}, re)) * (0.78 + 0.44 * streak) * mix(0.45, 1.0, on);
-  float crust = mix(${fx(POOL.young, 3)}, ${fx(POOL.old, 3)}, smoothstep(${fx(POOL.setFrom, 3)}, 1.0, where)) * grain;
-  float plate = mix(molten, crust, set1);
-  // A crack between two plates: wide and pale near the middle, a hair at the wall, never under a pixel.
-  float gap = d2 - d1, fw = fwidth(gap);
-  float wide = mix(${fx(POOL.crack, 3)}, ${fx(POOL.crack * 0.5, 3)}, far);
-  float line = 1.0 - smoothstep(max(wide * 0.4 - fw, 0.0), wide + fw, gap);
-  float hot = mix(${fx(POOL.seam, 3)}, ${fx(POOL.seamWall, 3)}, far) * (0.75 + 0.5 * noise2(ab * 1.7 + 3.0)) * mix(0.55, 1.0, on);
-  float seam = (line + 0.2 * exp(-gap / (wide * 2.2))) * hot * smoothstep(0.15, 0.7, set1);
-  float a = max(plate, seam);
-  // Where the stream falls in: a pale heart, and rings that run out from it.
-  float heart = ${fx(POOL.heart, 3)} * (0.75 + 0.5 * uFill.w) * exp(-re * re / ${fx(POOL.heartR * POOL.heartR, 5)}) * on;
-  float ring = 0.2 * exp(-re * 2.6) * (0.5 + 0.5 * sin(re * 26.0 - t * 5.0)) * on;
-  a = max(a + ring, heart);
-  // The surface darkens against the bronze, with a thin bright line where it touches.
-  a *= 1.0 - 0.5 * smoothstep(0.8, 1.0, r);
-  a = max(a, 0.2 * mix(1.0, 0.3, far) * exp(-pow((1.0 - r) / 0.035, 2.0)));
-  a *= seen * (0.93 + 0.07 * sin(t * 1.7));
-  // The inner wall over the surface takes its light, most just over it.
+  // The stream pushes a hot front outwards. Warp the folds twice, once at the scale of the
+  // rolling mass, once for the slag that tears off its edges. No angular seam across the bowl.
+  float age = t * ${fx(POOL.drift)} + 0.32 * level;
+  float drive = on * (0.8 + 0.28 * uFill.w);
+  vec2 p = qe * vec2(3.35, 2.55);
+  vec2 turn = vec2(-p.y, p.x);
+  vec2 rolls = vec2(noise2(p + vec2(age, -0.54 * age)), noise2(p + vec2(8.1 - age, 3.7 + 0.73 * age))) - 0.5;
+  vec2 fold = p + 0.87 * rolls + turn * (0.42 - 0.34 * re);
+  float push = re * 8.2 + 0.9 * rolls.x - 1.75 * age;
+  float jet = noise2(vec2(push, fold.y * 1.9 + 0.68 * fold.x));
+  float swirl = noise2(2.2 * fold + vec2(0.3 * age, jet - 0.56 * age));
+  float fleck = noise2(fold * 6.7 + vec2(swirl, 0.7 * age));
+  // Hot material wells up between folds. Broader ribbons split into fine glowing threads,
+  // interrupted by islands of cooler skin. Keep the strands legible on a phone.
+  float bed = mix(jet, swirl, 0.48) + 0.13 * (fleck - 0.5);
+  float gap = abs(bed - 0.48);
+  float width = min(0.05, fwidth(bed) * 0.46);
+  float thread = 1.0 - smoothstep(0.006, 0.03 + width, gap);
+  float ribbon = 1.0 - smoothstep(0.019, 0.13, gap);
+  float hot = 1.0 - smoothstep(0.09, 0.87, re + 0.31 * rolls.y);
+  // The glow spreads past the hot cuts in the lighting pass. Keep enough dark skin
+  // between them for the folds to read at the size of a phone's bowl.
+  float crust = ${fx(POOL.ember)} + 0.044 * fleck + 0.12 * hot * hot;
+  float cut = (${fx(POOL.seam)} * thread + 0.27 * ribbon) * (0.42 + 0.61 * swirl + 0.19 * hot);
+  float a = (crust + cut + hot * 0.11 * jet) * mix(0.46, 1.0, on);
+  // An irregular raised collar at impact. The outgoing crests break up rather than
+  // running to the wall as perfect rings. At the back the bronze catches the moving light.
+  float crest = max(0.0, sin(2.55 * push - 0.9 * t + 2.8 * swirl));
+  float impact = re + 0.09 * rolls.y;
+  float heart = ${fx(POOL.heart)} * exp(-impact * impact / ${fx(POOL.heartR * POOL.heartR, 5)});
+  a += drive * (heart + (0.15 + 0.35 * jet) * crest * crest * hot);
+  float lip = exp(-abs(0.965 - r) * 57.0) * (0.14 + 0.45 * jet);
+  a = (a * (1.0 - 0.63 * smoothstep(0.79, 1.0, r)) + lip) * seen;
   float over = max(ds, 0.0) / r0.y;
-  float wall = ${fx(POOL.wall, 3)} * exp(-over * ${fx(POOL.wallFall, 3)}) * in0 * (1.0 - inS) * mix(0.5, 1.0, on);
+  float wall = ${fx(POOL.wall)} * exp(-over * 3.6) * in0 * (1.0 - inS) * (0.34 + jet) * mix(0.44, 1.0, on);
   a = max(a, wall) * smoothstep(0.0, 0.06, level);
   frag = vec4(sqrt(min(a, ${LIGHT_MAX}.0) / ${LIGHT_MAX}.0), 0.0, 0.0, 1.0);
 }`;

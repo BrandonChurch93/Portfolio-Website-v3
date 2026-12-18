@@ -188,17 +188,35 @@ export class StreamSim {
     this.feed = G && line >= G.from ? 1 : 0;
   }
 
-  // The bowl is hung, taken away or moved while the stream runs (the page says so, src/stream/stream.ts). A bowl
-  // newly hung is empty and fills at its own pace, and a leading end already past its waiting place is not called
-  // back. A bowl that only moved keeps what is in it.
-  hang(gate: Gate | null): void {
+  // A bowl that only moved keeps what is in it. Its pictures can first arrive after the leading end has
+  // crossed the opening. Catch it behind the bronze then, but never pull it back from a later landing or
+  // make someone already past the bowl wait for it to fill off screen.
+  hang(gate: Gate | null, inView = false): void {
     const had = !!this.gate;
     this.gate = gate;
     if (!gate) { this.level = this.feed = 0; this.tapped = false; return; }
     if (had) return;
-    // One the stream has already run through is full, and is not seen to fill.
+    if (inView && this.head[0] > gate.at && !this.route.landings.some((l) => l.side === 0 && l.s >= gate.to && l.s <= this.head[0])) {
+      this.head[0] = gate.at;
+      this.speed[0] = 0;
+      this.joined();
+    }
     this.level = this.feed = this.head[0] >= gate.to ? 1 : 0;
     this.tapped = this.head[0] > gate.at;
+  }
+
+  // After a missed frame the usual warm-up puts everything at its final height. While the opening is
+  // on screen, keep the rise and the hidden run to the spout instead. Leave one frame's ordinary budget
+  // of steps to run, not an unbounded replay of the pause. Still frames and a restored page use settle.
+  afterGap(line: number, t: number, inView: boolean): void {
+    const g = this.gate;
+    if (!g || !inView || t < this.time || line < g.from || (this.tapped && this.head[0] >= g.to)) {
+      this.settle(line, t);
+      return;
+    }
+    const from = t - 12 * STREAM_STEP;
+    if (this.head[0] < g.enter - 1) this.settle(g.from, from);
+    else this.time = from;
   }
 
   private rnd(emitter: number, k: number, j: number): number {
