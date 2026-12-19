@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-19 · Steady scrolling in an in-app browser
+
+- **Brandon, 3:20 PM MT.** "As soon as that fix is in place he needs to go ahead and push that to the live side immediately"
+- **Scrolling.** The page, parallax and stream keep their measurements as a phone's browser bar moves. Rotation and window resizing still update the layout. Galactic War reserves room for its process pictures as they load.
+- **Checked.** 1,149 checks passed and 105 pages built. The Work heading's 108 px jump fell to 0 px in simulated toolbar tests in Chromium and WebKit. All 42 paths held steady in Chromium on a phone upright, a phone sideways and a tablet. These were browser simulations, not runs inside Facebook or LinkedIn.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-19 · Christmas Tree Builder on Work
 
 - **Brandon, 12:54 PM MT.** "Yes it’s approved and can be added to the live site under work > software not on the landing page"

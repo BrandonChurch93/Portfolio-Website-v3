@@ -306,7 +306,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
   if (!webgl()) return NONE;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = `position:absolute;left:0;top:0;width:100%;height:calc(100vh + ${S.margin * 2}px);height:calc(100lvh + ${S.margin * 2}px);pointer-events:none;will-change:transform;z-index:3`;
+  canvas.style.cssText = `position:absolute;left:0;top:0;width:100%;height:calc(var(--page-max) + ${S.margin * 2}px);pointer-events:none;will-change:transform;z-index:3`;
   host.appendChild(canvas);
   const meshes = buildShards(S.seed);
   let renderer: StreamRenderer | null = new StreamRenderer(canvas, meshes);
@@ -1265,7 +1265,7 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
     // The page hangs the bowl, moves it or takes it away while the stream runs.
     const hangs = opts.bowl ? opts.bowl() : null;
     const top = clock.view.y - hostTop;
-    const inView = !!hangs && hangs.open[1] + hangs.open[3] > top && hangs.open[1] - hangs.open[3] < top + clock.view.h;
+    const inView = !!hangs && hangs.open[1] + hangs.open[3] > top && hangs.open[1] - hangs.open[3] < top + clock.view.visible;
     if (hangs !== bowl) { bowl = hangs; gate = hangs ? gateOf(route, hangs, unit, clock.view.h) : null; sim.hang(gate, inView); }
     const began = performance.now();
     // What a change of category is doing this frame: which cards show and where each surge is.
@@ -1294,7 +1294,10 @@ export function mountStream(host: HTMLElement, opts: Options): StreamHandle {
         pulsing = true;
       }
     }
-    const canvasTop = Math.max(0, Math.min(rideEnd, top - rideMargin));
+    // If more than a margin of screen opens below us, use some of the spare rows above.
+    // Do not resize the drawing buffer or restart the simulation for a browser bar.
+    const above = Math.min(rideMargin, Math.max(0, cssH - clock.view.visible - 1));
+    const canvasTop = Math.max(0, Math.min(rideEnd, top - above));
     canvas.style.transform = `translate3d(0,${canvasTop.toFixed(rideDigits)}px,0)`;
     const frozen = clock.isFrozen();
     const anchorLine = lineAt;

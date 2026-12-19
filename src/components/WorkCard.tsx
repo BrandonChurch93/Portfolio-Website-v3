@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
 import { PHONE_SIDE } from '../config/site';
+import { pageHeight } from '../config/page-height';
 import type { WorkItem } from '../content/work';
 import { cardLinks } from '../content/work-links';
 import { besideWindow, CARD, cardPicture, type CardBeside, type CardEdge } from '../metal/mask';
@@ -105,9 +106,9 @@ function watchTouch(): void {
   let queued = false;
   const pick = () => {
     queued = false;
-    const mid = innerHeight / 2;
+    const height = pageHeight(), mid = height / 2;
     const away = new Map<HTMLElement, number>();
-    let least = innerHeight * 0.32;
+    let least = height * 0.32;
     for (const el of touchCards.keys()) {
       // A card whose category is not the one showing lies out of sight in its row, its top where the top of the
       // card that shows is. A stand in is shorter, so its middle is higher: counted, it was then the nearest, and
@@ -119,7 +120,7 @@ function watchTouch(): void {
       if (d < least) least = d;
     }
     // Cards side by side are as near as each other, so a row wakes together.
-    for (const [el, set] of touchCards) set(away.has(el) && away.get(el)! <= least + 8 && least < innerHeight * 0.32);
+    for (const [el, set] of touchCards) set(away.has(el) && away.get(el)! <= least + 8 && least < height * 0.32);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
   askNearest = ask;

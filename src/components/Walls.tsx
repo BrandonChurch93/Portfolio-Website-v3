@@ -1,5 +1,6 @@
 'use client';
 
+import { pageHeight } from '../config/page-height';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { PAIR } from '../config/front';
 import { AHEAD, ARRIVE, BACK, BOARD, CUTS, DEEP, DIR, ENDS, INNER, LIGHT, OWN, PACE, PICTURE, PIER, QUARRY, REACH, SIGHT, STONE, STRIKE, TURN, WORD, seenIn, type Seen } from '../config/walls';
@@ -198,7 +199,7 @@ export function Walls({ page, told }: { page: () => HTMLElement | null; told: To
       const stones = SIDES.map((side) => posts.find((p) => p.dataset.side === side)?.getBoundingClientRect());
       const unit = (stones[0]?.width ?? 0) / STONE;
       if (!unit || parts.some((p) => !p)) { keep(null); return; }
-      const box = host.getBoundingClientRect(), dense = devicePixelRatio || 1, screen = innerHeight;
+      const box = host.getBoundingClientRect(), dense = devicePixelRatio || 1, screen = pageHeight();
       const snap = (px: number) => Math.round(px * dense) / dense, under = (px: number) => Math.floor(px * dense) / dense, above = (px: number) => Math.ceil(px * dense) / dense;
       const [word, bar, cards, foot] = parts.map((p) => { const b = (p as Element).getBoundingClientRect(); return { top: b.top - box.top, left: b.left - box.left, right: box.right - b.right, tall: b.height }; });
       // A row of the frame, in the page's box: the frame is laid by the middle of the word's letters. k: a pixel of

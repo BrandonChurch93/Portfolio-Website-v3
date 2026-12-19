@@ -55,17 +55,17 @@
 @supports (animation-timeline: view(block -20%)) {
   .piece {
     animation: pass linear both;
-    animation-timeline: view(block -20%);
+    animation-timeline: var(--pass-20, view(block -20%));
     animation-range: cover 0% cover 100%;
   }
 
   @keyframes pass {
     from {
-      translate: -50% calc(-50% + var(--lag) * 70vh);
+      translate: -50% calc(-50% + var(--lag) * 0.7 * var(--page-h, 100vh));
     }
 
     to {
-      translate: -50% calc(-50% - var(--lag) * 70vh);
+      translate: -50% calc(-50% - var(--lag) * 0.7 * var(--page-h, 100vh));
     }
   }
 }

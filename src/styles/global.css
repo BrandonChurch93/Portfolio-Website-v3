@@ -50,6 +50,15 @@
 }
 
 html {
+  --page-min: 100vh;
+  --page-max: 100vh;
+  /* A view timeline looks at the live scrollport. The second inset takes out its change in
+     height so the ends of the pass stay on the same rows of the document. Without --page-h
+     these variables are unset, leaving the original percentage timelines. */
+  --pass-sky: view(block 0px calc(100% - var(--page-h)));
+  --pass-20: view(block calc(-0.2 * var(--page-h)) calc(100% - 1.2 * var(--page-h)));
+  --pass-30: view(block calc(-0.3 * var(--page-h)) calc(100% - 1.3 * var(--page-h)));
+  --pass-100: view(block calc(-1 * var(--page-h)) calc(100% - 2 * var(--page-h)));
   /* Whatever the keyboard or a link brings onto the screen clears the head of the page above it, and does not
      stop against the screen's foot. */
   scroll-padding: calc(var(--nav) + var(--space-4)) 0 var(--space-6);
@@ -64,6 +73,22 @@ html {
      The page answers a press itself: a button goes in, a category changes, a card wakes. The colour is handed
      down, so this one line holds for every link, button and field. */
   -webkit-tap-highlight-color: transparent;
+}
+
+@supports (height: 100svh) {
+  html {
+    --page-min: 100svh;
+    --page-max: 100lvh;
+  }
+}
+
+/* Query the same height as the scenes, not the moving edge of a browser bar. Only the root box
+   has a definite height. The body still grows with its content and the browser scrolls the page. */
+@supports (container-type: size) {
+  html {
+    container: page / size;
+    height: var(--page-h, 100%);
+  }
 }
 
 /* A scroll bar that takes room beside the page is part of the picture (BarMark.tsx marks html where one does). Its
@@ -108,7 +133,7 @@ html[data-ground='one'] main {
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: var(--page-max);
   font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: var(--lead-body);

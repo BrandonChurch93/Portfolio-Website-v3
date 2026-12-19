@@ -146,7 +146,10 @@ const blocks = (text) => {
 };
 const rulesOf = (text) => blocks(text).flatMap((b) => (b.head.startsWith('@') ? blocks(b.body).map((r) => ({ ...r, within: b.head })) : [{ ...b, within: '' }]))
   .map((r) => ({ ...r, names: r.head.split(',').map((n) => n.trim()) }));
-const sheet = bare(SHEET);
+// Resolve only the shared large viewport length, on both sides of the comparison. A raw
+// viewport length on just one side would change the alignment as the browser bar moves.
+const resolveHeight = (css) => css.replaceAll('var(--page-max)', '100vh');
+const sheet = resolveHeight(bare(SHEET));
 const cuts = mark ? rulesOf(sheet).filter((r) => r.head.includes(`[${mark}]`)) : [];
 const HERE = '.foot[data-here=\'home\']';
 const byMark = [`${HERE}[${mark}]::before`, `${HERE}[${mark}] .cut`], byPicture = [`html[data-plain] main + ${HERE}::before`, `html[data-plain] main + ${HERE} .cut`];
@@ -172,7 +175,7 @@ check('the foot\'s stylesheet asks nothing of the page with :has()', !sheet.incl
 const REACH = 157;
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 const board = read(BOARD), wide = Number(board.match(/\bexport const BOARD = \{[^}]*\bw: (\d+)\b/)?.[1]), across = Number(board.match(/\bpad: \{ x: (\d+)\b/)?.[1]);
-const sized = rulesOf(bare(BOARD_SHEET)).filter((r) => r.names.includes('.page[data-embed] .board'));
+const sized = rulesOf(resolveHeight(bare(BOARD_SHEET))).filter((r) => r.names.includes('.page[data-embed] .board'));
 const value = (r, what) => r.body.match(new RegExp(`(?:^|;)\\s*${what}:\\s*([^;]+);`))?.[1];
 const given = Object.fromEntries(['--uw', '--unit-least'].map((what) => [what, sized.map((r) => value(r, what)).find(Boolean)]));
 const units = sized.filter((r) => value(r, '--u')).map((r) => ({ within: r.within, unit: flat(value(r, '--u').replace(/var\((--[\w-]+)\)/g, (all, what) => given[what] ?? all)) }));

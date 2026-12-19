@@ -1,8 +1,7 @@
 .page {
   --col: min(78rem, 100vw - 2 * var(--gut));
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--page-min);
   background: var(--bg);
 }
 
@@ -125,7 +124,8 @@
    height. The figures that filled the rest of this column came off every page (his word of Dec 15), and a name
    left at the column's head had the rest of it standing empty under it. A wide screen gets the two columns, and
    so does a short sideways one, where one column's picture would be taller than the screen. */
-@media (min-width: 1100px), (min-width: 960px) and (max-height: 820px) {
+@container page (min-width: 1100px) or
+  ((min-width: 960px) and (max-height: 820px)) {
   .first {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     grid-template-areas: 'media head';
@@ -208,8 +208,7 @@
 /* As wide as the page allows and never taller than the screen has room for: the picture, its caption and its
    thumbnails are seen together. */
 .wide {
-  --col: min(68rem, 100vw - 2 * var(--gut), (100vh - 25.5rem) * var(--shape, 1.5));
-  --col: min(68rem, 100vw - 2 * var(--gut), max(20rem, (100svh - 25.5rem) * var(--shape, 1.5)));
+  --col: min(68rem, 100vw - 2 * var(--gut), max(20rem, (var(--page-min) - 25.5rem) * var(--shape, 1.5)));
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 

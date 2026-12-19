@@ -16,8 +16,7 @@
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--page-min);
   /* The block clears the site's bar by the room a page's first line has under it, and keeps as much over the
      section's foot: the same above and below, so the middle of what is left is the middle of the room between the
      bar's foot and the window's foot. */
@@ -112,7 +111,7 @@
 
 /* A window as short as a phone held sideways, under 520 px tall: the plate stands closer under the word, as the
    home page's does there, and keeps less room round its parts (ContactForm.module.css). */
-@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
   .plate.plate {
     margin-top: var(--space-5);
   }

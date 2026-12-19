@@ -49,8 +49,7 @@
   position: relative;
   display: grid;
   justify-items: center;
-  padding: 98vh 0 92vh;
-  padding: 98svh 0 92svh;
+  padding: calc(0.98 * var(--page-min)) 0 calc(0.92 * var(--page-min));
   /* A row changes height when the category changes. The page under it moves with it, and the browser is not to
      scroll the page to hide that. */
   overflow-anchor: none;
@@ -248,7 +247,7 @@
    rem because the stream's unit follows the type: in px the line would stand nearer the edge than 48 for a
    visitor who has set larger type. 919 is the least width at which a card is then 340 px wide (340.18; at 918,
    339.70). The widest is the block above's own. */
-@media (min-width: 919px) and (max-width: 1099px) and (min-height: 480px) {
+@container page (min-width: 919px) and (max-width: 1099px) and (min-height: 480px) {
   .section {
     --grid: calc(100vw - 2 * (48px + 0.4375rem + 2.015625rem + 1.2rem));
   }
@@ -264,7 +263,7 @@
 }
 
 /* The stream's unit steps up at 1000 px wide (unitFor in src/stream/config.ts). */
-@media (min-width: 1000px) and (max-width: 1099px) and (min-height: 480px) {
+@container page (min-width: 1000px) and (max-width: 1099px) and (min-height: 480px) {
   .section {
     --grid: calc(100vw - 2 * (48px + 0.375rem + 2.34375rem + 1.2rem));
   }
@@ -293,8 +292,8 @@
    and not the whole screen above and below that the section has when it is a page by itself. */
 @media (max-width: 1099.98px) {
   .page[data-embed] .section {
-    padding-top: 44vh;
-    padding-top: 44svh;
+    --lead: calc(0.44 * var(--page-min));
+    padding-top: var(--lead);
     padding-bottom: var(--space-8);
   }
 }
@@ -359,8 +358,7 @@
 
   :global(html:not([data-plain])) .page[data-embed] .gate {
     display: block;
-    top: calc(44vh + var(--gate-top));
-    top: calc(44svh + var(--gate-top));
+    top: calc(var(--lead) + var(--gate-top));
     bottom: auto;
     width: var(--gate);
     height: var(--gate);
@@ -419,7 +417,7 @@
 }
 
 /* From an upright iPad mini up, two cards fit when there is height for the upright cards. */
-@media (min-width: 742px) and (max-width: 1099.98px) and (min-height: 640px) {
+@container page (min-width: 742px) and (max-width: 1099.98px) and (min-height: 640px) {
   .page[data-embed] .section {
     --grid: calc(100vw - 2.5rem);
   }

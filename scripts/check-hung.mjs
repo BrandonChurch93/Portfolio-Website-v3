@@ -55,7 +55,7 @@ check('slowest to fastest are at least 0.7 of the page apart (a phone has 0.45)'
 const lead = (pace) => ((1 - pace) * 0.5) / pace;
 check('the slowest piece is at its pace before any of it is in sight', lead(deep.pace) <= REACH, `it is ${lead(deep.pace).toFixed(3)} of a screen ahead and the pass begins ${REACH} off`);
 const pct = Math.round(REACH * 100), half = Math.round((0.5 + REACH) * 100);
-check(`the stylesheet's pass has the list's reach: view(block -${pct}%) and ${half}vh either way`, rules.includes(`animation-timeline: view(block -${pct}%)`) && rules.includes(`calc(var(--lag) * ${half}vh)`) && rules.includes(`calc(var(--lag) * -${half}vh)`), 'Hung.module.css has another reach than REACH');
+check(`the stylesheet's pass has the list's reach: view(block -${pct}%) and ${half}vh either way`, rules.includes(`animation-timeline: var(--pass-${pct}, view(block -${pct}%));`) && rules.includes(`calc(var(--lag) * ${half / 100} * var(--page-h, 100vh))`) && rules.includes(`calc(var(--lag) * -${half / 100} * var(--page-h, 100vh))`), 'Hung.module.css has another reach than REACH');
 check('Hung.tsx hands the same reach to the listener that moves them where the stylesheet cannot', /follow\(root\.current, \{ reach: REACH, mark: true \}\)/.test(hung), 'follow() is not given REACH and the mark');
 
 // The list.

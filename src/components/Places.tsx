@@ -6,6 +6,7 @@ import { CUTS as PIER_CUTS, DIR as PIER_DIR, PICTURE, PIER, STONE } from '../con
 import { HOST } from '../pieces/pad/layout';
 import type { Whole } from '../whole/hub';
 import { clock } from '../world/clock';
+import { pageHeight } from '../config/page-height';
 import { webgl } from '../world/device';
 import { loading } from '../world/loading';
 import { follow } from './passing';
@@ -98,7 +99,7 @@ export function Places({ page, hub }: { page: () => HTMLElement | null; hub: Who
     const keep = (next: Plan | null) => { const said = JSON.stringify(next); if (said !== last.current) { last.current = said; setPlan(next); } };
     const there = (el: Element | null | undefined): el is Element => !!el && el.getClientRects().length > 0;
     const place = () => {
-      const box = host.getBoundingClientRect(), wide = box.width, tall = innerHeight;
+      const box = host.getBoundingClientRect(), wide = box.width, tall = pageHeight();
       if (!(wide > 0 && tall > 0)) { keep(null); return; }
       const at = (el: Element) => { const r = el.getBoundingClientRect(); return { l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top }; };
       const high = (name: Place) => (wide * PICTURES[name].h) / PICTURES[name].w;

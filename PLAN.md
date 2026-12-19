@@ -76,6 +76,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Dec 19. The homepage lists for Featured, Software, Cinematics and AI follow Brandon’s Dec 17 order. Games and 3D Assets stay as they were. Halation 2, RAG Chatbot, the copy corrections, the planet on return and the sharing notice go live together.
 - [x] Dec 19. Slow Motion Film follows Sunflower on Work under Cinematics, without displacing any homepage selection. Its ornament card, project page, gallery, film, How it’s made and sharing picture are approved.
 - [x] Dec 19, 12:54 PM MT. Brandon approved Christmas Tree Builder for Work under Software only, after Generative UI for GitHub. The project includes the interactive decorator, film, gallery and How it’s made. All homepage selections keep their order.
+- [x] Dec 19, 3:20 PM MT. Brandon authorized publishing the in-app browser scrolling fix as soon as it was ready. The page and stream keep their place as the bottom bar moves. Galactic War reserves space for its process pictures before they load.
 
 ### Preview and future work
 
