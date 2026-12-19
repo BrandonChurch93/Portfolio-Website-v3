@@ -115,17 +115,17 @@
 @supports (animation-timeline: view(block -20%)) {
   .rest[data-near] > .moved {
     animation: places-pass linear both;
-    animation-timeline: view(block -30%);
+    animation-timeline: var(--pass-30, view(block -30%));
     animation-range: cover 0% cover 100%;
   }
 
   @keyframes places-pass {
     from {
-      translate: 0 calc(var(--lag) * (50% + 80vh));
+      translate: 0 calc(var(--lag) * (50% + 0.8 * var(--page-h, 100vh)));
     }
 
     to {
-      translate: 0 calc(var(--lag) * (-50% - 80vh));
+      translate: 0 calc(var(--lag) * (-50% - 0.8 * var(--page-h, 100vh)));
     }
   }
 }

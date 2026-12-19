@@ -32,8 +32,7 @@
   position: relative;
   width: calc(var(--u) * 1460);
   margin: 0 auto;
-  padding-top: 78vh;
-  padding-top: 78svh;
+  padding-top: calc(0.78 * var(--page-min));
 }
 
 /* Laid out wide, the board is centred on the page where it is wider than its room, and left as it was where it is
@@ -59,8 +58,7 @@
   position: absolute;
   top: auto;
   bottom: calc(100% - var(--u) * var(--foot));
-  height: calc((100vh - var(--u) * 13) * 1.06 + 36vh - var(--u) * var(--trim, 0));
-  height: calc((100lvh - var(--u) * 13) * 1.06 + 36lvh - var(--u) * var(--trim, 0));
+  height: calc((var(--page-max) - var(--u) * 13) * 1.06 + 0.36 * var(--page-max) - var(--u) * var(--trim, 0));
   z-index: 1;
   pointer-events: none;
 }
@@ -169,8 +167,7 @@
     width: calc(min(26rem, var(--narrow)) * 1.143) !important;
     margin-left: calc(min(26rem, var(--narrow)) * -0.5715);
     bottom: 0;
-    height: 150vh;
-    height: 150lvh;
+    height: calc(1.5 * var(--page-max));
     z-index: 7;
     /* The rocket climbs out of sight under the plate: it fades as it leaves the room its picture keeps, and is gone
        before the plate's foot. Left to climb, it crossed the form with its fire (in front of the fields), and under
@@ -243,14 +240,13 @@
    WorkCard.module.css): under a finger or under a mouse, the same window has the same layout. An upright phone,
    an iPad held either way and a taller window keep what they had. No size of type is changed. The form's two
    halves are in the plate's own stylesheet (ContactForm.module.css), under the same rule. */
-@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   /* The pad's picture is 700 by 820, and the stream lands 83.9% of the way down it. What its landing throws under
      the stone is as large as on any screen, so a smaller pad left it less room over the foot of the page: the room
      under the pad makes that up, and the landing is as far above the foot's hairline as under the pad at its full
      width. */
   .board {
-    --pad: min(26rem, var(--narrow), calc((100vh - 1.5rem) * 700 / 820));
-    --pad: min(26rem, var(--narrow), calc((100svh - 1.5rem) * 700 / 820));
+    --pad: min(26rem, var(--narrow), calc((var(--page-min) - 1.5rem) * 700 / 820));
     padding-bottom: calc((26rem - var(--pad)) * 0.161 * 820 / 700);
   }
 
@@ -268,7 +264,7 @@
 /* A window as short as a phone held sideways, under 520 px tall: the plate stands closer under its title and keeps
    less room round its parts (ContactForm.module.css), so all of it is on a screen that short. From 520 px tall the
    title and the whole plate are on one screen as they stand above. */
-@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
   .plate.plate {
     margin-top: var(--space-5);
   }
@@ -280,7 +276,7 @@
    room taken back the head lies over the title and the whole plate is on the screen under it, wherever the screen
    is tall enough for the plate. From 480 px tall the title and the whole plate are on the screen together under
    the head, so a link brings up the title as it does everywhere. */
-@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px) {
   .contact {
     scroll-margin-top: calc(-1 * (var(--nav) + var(--space-4)));
   }
@@ -289,7 +285,7 @@
 /* From 700 px wide the plate is as wide as the column again, and on the narrowest phone held sideways (712 px) the
    column's own margin left the stream too little room: the plate's right border lay under it, as it did on an
    upright phone before the rule for that above. The plate keeps 4rem clear at its right on these screens too. */
-@media (orientation: landscape) and (min-width: 700px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+@container page (min-width: 700px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   .plate.plate {
     margin-right: max(0px, calc(4rem - (100vw - var(--narrow)) / 2));
   }
@@ -400,7 +396,7 @@
   .page[data-embed] .board {
     --uw: calc(min(100vw, 2400px) / 1460);
     --unit-least: calc(1rem * 1100 / 23360);
-    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 11rem - 9px) / 705)));
+    --u: min(var(--uw), max(var(--unit-least), calc((var(--page-max) - 11rem - 9px) / 705)));
     padding-top: calc(var(--uw) * 380);
   }
 
@@ -411,19 +407,19 @@
 
 @media (min-width: 1100px) and (pointer: fine) {
   .page[data-embed] .board {
-    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.25rem - 9px) / 705)));
+    --u: min(var(--uw), max(var(--unit-least), calc((var(--page-max) - 7.25rem - 9px) / 705)));
   }
 }
 
 @media (min-width: 1420px) and (max-width: 3599.98px) and (pointer: fine) {
   .page[data-embed] .board {
-    --u: min(var(--uw), max(var(--unit-least), min(calc((100vh - 9px) / 805), calc((100vh - 6.25rem - 9px) / 705))));
+    --u: min(var(--uw), max(var(--unit-least), min(calc((var(--page-max) - 9px) / 805), calc((var(--page-max) - 6.25rem - 9px) / 705))));
   }
 }
 
 @media (min-width: 3600px) and (pointer: fine) {
   .page[data-embed] .board {
-    --u: min(var(--uw), max(var(--unit-least), calc((100vh - 7.5rem - 9px) / 705)));
+    --u: min(var(--uw), max(var(--unit-least), calc((var(--page-max) - 7.5rem - 9px) / 705)));
   }
 }
 
@@ -476,17 +472,10 @@
      (SiteNav.module.css: the same sum). */
   .page[data-alone] .board,
   :global(html[data-plain]) .page[data-alone] .board {
-    --screen: 100vh;
+    --screen: var(--page-min);
     --lead: max(0px, calc(var(--screen) - var(--u) * 881));
     --bar: calc(max(var(--nav), calc(min(100vw, 2400px) / 1460 * 66)) + env(safe-area-inset-top, 0px));
     padding-top: var(--lead);
-  }
-
-  @supports (height: 100svh) {
-    .page[data-alone] .board,
-    :global(html[data-plain]) .page[data-alone] .board {
-      --screen: 100svh;
-    }
   }
 
   /* The pad's host ends at the bar's foot. On the home page it reaches up past the top of the screen, which the

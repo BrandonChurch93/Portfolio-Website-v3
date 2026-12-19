@@ -369,7 +369,7 @@
 /* A phone held sideways, and any small window that lies on its side (lab/ContactLab.module.css has the whole of
    it, with the pad's half): the form is in two halves, the name and the address beside the message and its
    button, so the whole plate is on one screen. */
-@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
   .form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -402,16 +402,18 @@
 }
 
 /* Nothing under a finger there is less than 44 px tall. */
-@media (pointer: coarse) and (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
-  .field :is(input, textarea),
-  .again {
-    min-height: var(--touch);
+@media (pointer: coarse) {
+  @container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 639.98px) {
+    .field :is(input, textarea),
+    .again {
+      min-height: var(--touch);
+    }
   }
 }
 
 /* A window as short as a phone held sideways, under 520 px tall: the plate keeps less room round its parts, so all
    of it is on a screen that short. */
-@media (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
+@container page (min-width: 640px) and (max-width: 1099.98px) and (max-height: 519.98px) {
   .content {
     padding: 1.125rem var(--space-5) var(--space-4) !important;
   }

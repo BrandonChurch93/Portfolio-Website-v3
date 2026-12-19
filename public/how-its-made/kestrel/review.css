@@ -95,7 +95,7 @@ a:hover { color: #c3ccff; }
 
 .film-frame {
   width: 100%;
-  max-width: calc((100svh - 74px) * 16 / 9);
+  max-width: calc((var(--page-min, 100svh) - 74px) * 16 / 9);
   margin-inline: auto;
   aspect-ratio: 16 / 9;
   background: #000;

@@ -103,17 +103,17 @@
 @supports (animation-timeline: view(block -20%)) {
   .piece[data-near] img {
     animation: pass linear both;
-    animation-timeline: view(block -30%);
+    animation-timeline: var(--pass-30, view(block -30%));
     animation-range: cover 0% cover 100%;
   }
 
   @keyframes pass {
     from {
-      translate: 0 calc(var(--lag) * 80vh);
+      translate: 0 calc(var(--lag) * 0.8 * var(--page-h, 100vh));
     }
 
     to {
-      translate: 0 calc(var(--lag) * -80vh);
+      translate: 0 calc(var(--lag) * -0.8 * var(--page-h, 100vh));
     }
   }
 }

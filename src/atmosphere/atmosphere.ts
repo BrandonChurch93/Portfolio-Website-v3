@@ -259,7 +259,7 @@ export function mountAtmosphere(host: HTMLElement, look: Look, cards: () => Elem
     if (gone) return;
     hid = hideLost(gl, hid);
     if (hid || document.hidden) return;
-    if (steady && (w !== clock.view.w || h !== clock.view.h)) size();
+    if (steady && (w !== clock.view.w || h !== clock.view.visible)) size();
     const light = steady ?? lamp.get();
     const to = quiet && film?.isConnected && !film.paused && !film.ended && !film.error ? quiet.film : 1;
     house = still || clock.isFrozen() ? to : to + (house - to) * Math.exp(-HOUSE * dt);

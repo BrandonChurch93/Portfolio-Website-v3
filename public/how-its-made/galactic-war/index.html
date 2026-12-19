@@ -65,6 +65,9 @@ p { margin: 0 0 14px; }
 .step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; align-items: center; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; counter-increment: step; }
 .step:nth-child(even) .pic { order: 2; }
 .step .pic { border-radius: 8px; overflow: hidden; background: #000; }
+/* Keep each step in place as the pictures just below the screen load on scroll. */
+.step .pic img { aspect-ratio: auto 16 / 9; }
+.step .pair img { aspect-ratio: auto 1200 / 676; }
 .step h3::before { content: counter(step, decimal-leading-zero); display: block; margin-bottom: 6px; font-size: 13px; letter-spacing: .14em; color: var(--star); font-weight: 500; }
 .step p { margin: 0; color: var(--text); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

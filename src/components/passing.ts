@@ -1,3 +1,5 @@
+import { pageHeight } from '../config/page-height';
+
 // A piece that is passed at a pace of its own as the page scrolls (Drift.module.css, Hung.module.css): where it
 // rests when it is in the middle of the screen, and from one edge of the screen to the other it gains or loses
 // `--lag` of the way the page has gone. Where the browser can tie an animation to the scroll the stylesheet does
@@ -49,7 +51,7 @@ function measure(p: Piece): void {
 
 function move(): void {
   frame = 0;
-  const y = scrollY, tall = innerHeight;
+  const y = scrollY, tall = pageHeight();
   for (const p of pieces.values()) {
     if (!p.near || !p.moved) continue;
     const k = Math.min(1, Math.max(0, (y + tall * (1 + p.reach) - p.top) / (tall * (1 + 2 * p.reach) + p.tall)));
