@@ -45,13 +45,13 @@ a { color: inherit; }
 .say.plain .h::before { display: none; }
 @keyframes drift { from { transform: translateX(-.14em) scale(1); filter: blur(.30em) hue-rotate(-14deg); } to { transform: translateX(.14em) scale(1.06); filter: blur(.34em) hue-rotate(16deg); } }
 
-.top { padding: clamp(34px, 6.5vh, 84px) 0 clamp(22px, 3.6vh, 40px); text-align: center; }
+.top { padding: clamp(34px, calc(0.065 * var(--page-max, 100vh)), 84px) 0 clamp(22px, calc(0.036 * var(--page-max, 100vh)), 40px); text-align: center; }
 .eyebrow { font-size: 13px; letter-spacing: .34em; text-transform: uppercase; color: var(--faint); margin-bottom: 18px; }
-h1 { font-size: clamp(34px, min(7.2vw, 9.5vh), 92px); line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; }
+h1 { font-size: clamp(34px, min(7.2vw, calc(0.095 * var(--page-max, 100vh))), 92px); line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; }
 .lede { margin-top: 16px; font-size: clamp(18px, 2.3vw, 27px); color: var(--ink); text-wrap: balance; }
 
-.film { padding-bottom: clamp(60px, 10vh, 120px); scroll-margin-top: 18px; }
-.frame { position: relative; width: min(100%, max(560px, calc((100vh - 290px) * 1.7778))); margin: 0 auto; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 40px 160px -30px rgba(124,58,237,.42); }
+.film { padding-bottom: clamp(60px, calc(0.1 * var(--page-max, 100vh)), 120px); scroll-margin-top: 18px; }
+.frame { position: relative; width: min(100%, max(560px, calc((var(--page-max, 100vh) - 290px) * 1.7778))); margin: 0 auto; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 40px 160px -30px rgba(124,58,237,.42); }
 .frame video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; }
 .start { position: absolute; inset: 0; width: 100%; border: 0; padding: 0 0 7% 0; cursor: pointer; color: var(--ink); font: inherit; display: flex; align-items: flex-end; justify-content: center;
   background: linear-gradient(to top, rgba(3,4,10,.62), rgba(3,4,10,0) 46%); }
@@ -78,11 +78,11 @@ h1 { font-size: clamp(34px, min(7.2vw, 9.5vh), 92px); line-height: 1.04; letter-
 .line li.now button::before { background: #fff; border-color: #fff; box-shadow: 0 0 0 5px rgba(139,70,240,.38), 0 0 22px 4px rgba(139,70,240,.9); }
 .note { margin-top: 18px; color: var(--faint); font-size: 15px; text-align: center; }
 
-section { padding: clamp(50px, 9vh, 110px) 0; }
+section { padding: clamp(50px, calc(0.09 * var(--page-max, 100vh)), 110px) 0; }
 h2 { font-size: clamp(30px, 4.6vw, 58px); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
 .intro { margin-top: 22px; max-width: 34em; color: var(--dim); font-size: clamp(17px, 1.5vw, 20px); }
 
-.stop { padding-top: clamp(54px, 9vh, 100px); scroll-margin-top: 10px; }
+.stop { padding-top: clamp(54px, calc(0.09 * var(--page-max, 100vh)), 100px); scroll-margin-top: 10px; }
 .stop header { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; margin-bottom: 20px; }
 .stop .n { font-size: 13px; letter-spacing: .3em; color: var(--faint); font-variant-numeric: tabular-nums; }
 .stop h3 { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.1; flex: 1 1 auto; }
@@ -102,16 +102,16 @@ h2 { font-size: clamp(30px, 4.6vw, 58px); line-height: 1.08; letter-spacing: -.0
 .sw button:hover { color: var(--ink); }
 .sw button[aria-pressed="true"] { color: var(--ink); background: radial-gradient(closest-side, rgba(139,70,240,.75), rgba(139,70,240,.18) 78%, rgba(139,70,240,0)); box-shadow: 0 0 26px rgba(139,70,240,.55); }
 
-.made .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 60px) clamp(24px, 3.4vw, 54px); margin-top: clamp(34px, 6vh, 64px); }
+.made .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 60px) clamp(24px, 3.4vw, 54px); margin-top: clamp(34px, calc(0.06 * var(--page-max, 100vh)), 64px); }
 .made h3 { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
 .made p { color: var(--dim); }
-.count { display: flex; flex-wrap: wrap; gap: 14px clamp(26px, 5vw, 70px); margin-top: clamp(40px, 7vh, 76px); padding-top: 30px; border-top: 1px solid var(--rule); }
+.count { display: flex; flex-wrap: wrap; gap: 14px clamp(26px, 5vw, 70px); margin-top: clamp(40px, calc(0.07 * var(--page-max, 100vh)), 76px); padding-top: 30px; border-top: 1px solid var(--rule); }
 .count div { font-size: 14px; color: var(--faint); letter-spacing: .04em; }
 .count b { display: block; font-weight: 500; font-size: clamp(26px, 3.2vw, 40px); color: var(--ink); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 
-.end { text-align: center; padding: clamp(80px, 16vh, 190px) 0 clamp(60px, 10vh, 110px); }
+.end { text-align: center; padding: clamp(80px, calc(0.16 * var(--page-max, 100vh)), 190px) 0 clamp(60px, calc(0.1 * var(--page-max, 100vh)), 110px); }
 .end .say { font-size: clamp(26px, 4.4vw, 56px); line-height: 1.16; text-wrap: balance; --pace: 150ms; }
-.credit { margin-top: clamp(60px, 11vh, 120px); color: var(--faint); font-size: 14px; }
+.credit { margin-top: clamp(60px, calc(0.11 * var(--page-max, 100vh)), 120px); color: var(--faint); font-size: 14px; }
 .credit p + p { margin-top: 6px; }
 .credit a { text-underline-offset: 3px; }
 .credit a:hover, .credit a:focus-visible { color: var(--ink); }
@@ -308,14 +308,21 @@ mark();
 
 // A quiet sky behind the page: the same stars each time.
 (function () {
-  var c = $('#sky'), x = c.getContext('2d');
+  var c = $('#sky'), x = c.getContext('2d'), last;
   function draw() {
-    var r = Math.min(window.devicePixelRatio || 1, 2), w = c.width = Math.round(innerWidth * r), h = c.height = Math.round(innerHeight * r), seed = 20261127;
+    // Keep the original field and a short extension below it. A toolbar reveals stars instead
+    // of stretching the canvas or reseeding its picture.
+    var r = Math.min(window.devicePixelRatio || 1, 2), tall = window.__pageHeight || innerHeight;
+    var key = innerWidth + ':' + tall + ':' + r;
+    if (key === last) return;
+    last = key;
+    var extra = window.__pageHeight ? 160 : 0, w = c.width = Math.round(innerWidth * r), h = Math.round(tall * r), seed = 20261127;
+    c.height = h + Math.round(extra * r);
+    c.style.height = (tall + extra) + 'px';
     function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    x.clearRect(0, 0, w, h);
-    var n = Math.round(innerWidth * innerHeight / 2600);
-    for (var i = 0; i < n; i++) {
-      var px = rnd() * w, py = rnd() * h, m = Math.pow(rnd(), 5), size = (.35 + m * 1.5) * r, a = .16 + m * .8 + rnd() * .16, tint = rnd();
+    var n = Math.round(innerWidth * tall / 2600), total = n + Math.round(innerWidth * extra / 2600);
+    for (var i = 0; i < total; i++) {
+      var px = rnd() * w, py = i < n ? rnd() * h : h + rnd() * (c.height - h), m = Math.pow(rnd(), 5), size = (.35 + m * 1.5) * r, a = .16 + m * .8 + rnd() * .16, tint = rnd();
       x.fillStyle = tint < .12 ? 'rgba(190,170,255,' + a + ')' : tint < .2 ? 'rgba(255,214,190,' + a + ')' : 'rgba(255,255,255,' + a + ')';
       x.beginPath(); x.arc(px, py, size, 0, 6.2832); x.fill();
     }

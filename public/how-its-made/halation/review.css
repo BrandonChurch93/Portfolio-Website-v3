@@ -66,7 +66,7 @@ h1, h2, h3 { margin: 0; }
 /* The film */
 .film { background: var(--navy); }
 .film-frame { background: #00040f; border-bottom: 1px solid var(--line-strong); }
-.film-video { width: 100%; height: auto; max-height: calc(100svh - 76px); aspect-ratio: 16 / 9; object-fit: contain; margin: 0 auto; background: #00040f; }
+.film-video { width: 100%; height: auto; max-height: calc(var(--page-min, 100svh) - 76px); aspect-ratio: 16 / 9; object-fit: contain; margin: 0 auto; background: #00040f; }
 .film-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); background: var(--navy); }
 .film-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .btn {

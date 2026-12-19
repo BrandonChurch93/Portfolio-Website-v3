@@ -1,3 +1,5 @@
+import { MEASURE_PAGE } from '../config/page-height';
+
 // A scroll bar that takes room beside the page (Windows, Linux, a Mac set to show its bars always) is part of the
 // picture, and the page's stylesheet colours it (html[data-bar] in src/styles/global.css). A bar that floats over
 // the page and takes no room (a Mac as it comes, a phone, an iPad) stays as the system draws it. These few words
@@ -12,5 +14,5 @@ const ASK =
   `(function(d){try{var b=d.createElement('div');b.style.cssText='position:absolute;top:-200px;width:100px;height:100px;overflow:scroll';d.body.appendChild(b);if(b.offsetWidth-b.clientWidth>0)d.documentElement.setAttribute('data-bar','');d.body.removeChild(b)}catch(e){}})(document)`;
 
 export function BarMark() {
-  return <span hidden dangerouslySetInnerHTML={{ __html: `<script>${ASK}</script>` }} />;
+  return <span hidden dangerouslySetInnerHTML={{ __html: `<script>${ASK};${MEASURE_PAGE}</script>` }} />;
 }

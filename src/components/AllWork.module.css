@@ -10,8 +10,7 @@
      and the head, the row under the bar, the count, the cards and the closing line each stood taller too. A lone
      card's page (number 208) is shorter than an upright tablet's window, and this holds it as it holds the rest. */
   align-content: start;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--page-min);
   background: var(--bg);
 }
 
@@ -280,7 +279,7 @@
    another piece's up to that height (number 131, further down this file). At 480 px the two met from 700 px
    wide: the columns were that piece's, one card on its side, while --least was still this rule's, so a lone
    card was halved and stood upright, 290 px wide, in a window whose other categories lay on their side. */
-@media (max-width: 779.98px) and (min-height: 640px) {
+@container page (max-width: 779.98px) and (min-height: 640px) {
   .grid {
     --least: 18.125rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
@@ -379,8 +378,8 @@
    583 px tall, by its width (measured: 523 at 780 wide, 509 at 800, 540 at 900, 565 at 1024, 583 at 1099). Shorter
    than that they are not all whole, as they were not before this rule.
    An upright phone, an iPad and every window from 640 px tall keep what they had. */
-@media (orientation: landscape) and (min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px),
-  (orientation: landscape) and (min-width: 640px) and (max-width: 779.98px) and (max-height: 639.98px) {
+@container page ((min-width: 640px) and (max-width: 1099.98px) and (max-height: 479.98px)) or
+  ((min-width: 640px) and (max-width: 779.98px) and (max-height: 639.98px)) {
   .grid {
     grid-template-columns: min(40rem, 100vw - 6.25rem);
     justify-content: center;

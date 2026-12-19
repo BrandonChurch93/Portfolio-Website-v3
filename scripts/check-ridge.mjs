@@ -136,8 +136,9 @@ const labRules = `\n${bare(LABSHEET)}`, host = block(labRules, '\n.pad {');
 check('where the ridge stands the pad is three quarters its size with its stone 106 units higher, and its box is laid for that: narrower by the same share, its foot higher, and shorter by as much, so its top is where it was',
   FAR.scale === 0.75 && FAR.y === 628 && CONTACT.pad.y - FAR.y === 106 && PAD_FAR.l === 150 && PAD_FAR.w === 600 && PAD_FAR.b === 727 && PAD_FAR.trim === 139 && PAD_FAR.trim === PAD.b - PAD_FAR.b
     && PAD_FAR.l + PAD_FAR.w / 2 === CONTACT.pad.x && PAD_FAR.b - HOST.up * FAR.scale === FAR.y
-    && host.includes('bottom: calc(100% - var(--u) * var(--foot));') && host.includes('height: calc((100vh - var(--u) * 13) * 1.06 + 36vh - var(--u) * var(--trim, 0));') && host.includes('height: calc((100lvh - var(--u) * 13) * 1.06 + 36lvh - var(--u) * var(--trim, 0));')
-    && count(labRules, '--trim') === 2 && lab.includes("const host = (at: { l: number; w: number; b: number; trim?: number }) => ({ left: u(at.l), width: u(at.w), '--foot': at.b, '--trim': at.trim }) as CSSProperties;"),
+    && host.includes('bottom: calc(100% - var(--u) * var(--foot));') && host.includes('height: calc((var(--page-max) - var(--u) * 13) * 1.06 + 0.36 * var(--page-max) - var(--u) * var(--trim, 0));')
+    && ['100vh', '100lvh'].every((height) => bare('src/styles/global.css').includes('--page-max: ' + height + ';'))
+    && count(labRules, '--trim') === 1 && lab.includes("const host = (at: { l: number; w: number; b: number; trim?: number }) => ({ left: u(at.l), width: u(at.w), '--foot': at.b, '--trim': at.trim }) as CSSProperties;"),
   `FAR ${JSON.stringify(FAR)}, PAD_FAR ${JSON.stringify(PAD_FAR)}`);
 // The shelf's picture is laid by the stone: the pixel of it the stone's middle stands on is where the board seats
 // the stone, and a sharp picture's pixel is no larger than a pixel of his MacBook's screen (1728 px wide at 2).

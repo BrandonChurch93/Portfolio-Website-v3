@@ -1,4 +1,5 @@
 import { LAMP } from '../config/site';
+import { pageHeight } from '../config/page-height';
 import { clock } from '../world/clock';
 import { approach, driftAt, type Point } from './drift';
 
@@ -42,7 +43,7 @@ class Lamp {
     this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.hovers = !this.still && matchMedia('(hover: hover)').matches;
     const vw = () => Math.max(1, innerWidth);
-    const vh = () => Math.max(1, innerHeight);
+    const vh = () => Math.max(1, pageHeight());
     addEventListener('pointermove', (e) => {
       const p = { x: e.clientX / vw(), y: e.clientY / vh() };
       if (e.pointerType === 'touch') return;
