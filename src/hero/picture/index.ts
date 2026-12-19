@@ -43,6 +43,7 @@ export function mountPicture(host: HTMLElement, opts: { onReady?: () => void; on
   root.setAttribute('aria-hidden', 'true');
   planet.alt = '';
   planet.decoding = 'async';
+  planet.fetchPriority = 'high';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let disposed = false, ready = false, px = host.offsetWidth / HOST.wide, moves = true, placed = false;
   const stream = { on: 0, long: 0 };
@@ -152,25 +153,28 @@ export function mountPicture(host: HTMLElement, opts: { onReady?: () => void; on
   held.observe(host);
   const off = clock.onFrame(frame);
 
-  // The planet first, which is all of the first screen. Then the list of what broke away and its pages.
+  // Read the planet and the field in parallel. The first lift must include the bottom of the planet,
+  // not just the skyline. The layer list can arrive before the larger planet has decoded.
   const got = (img: HTMLImageElement, src: string): Promise<void> => { img.src = src; return img.decode().catch(() => undefined); };
   void (async () => {
+    const base = got(planet, file(PICTURE.planet)).then(() => { if (!disposed) opts.onProgress?.(0.7); });
     try {
-      const list = fetch(file(PICTURE.layers)).then((r) => { if (!r.ok) throw new Error(`${PICTURE.layers} is missing (${r.status})`); return r.json() as Promise<Layers>; });
-      await got(planet, file(PICTURE.planet));
-      opts.onProgress?.(0.7);
-      opts.onReady?.();
-      const L = await list;
+      const r = await fetch(file(PICTURE.layers));
+      if (!r.ok) throw new Error(`${PICTURE.layers} is missing (${r.status})`);
+      const L = await r.json() as Layers;
+      if (disposed) return;
       const named = L.files;
       if (named) page = (i) => stamped(named[i]);
-      await Promise.all(L.pages.map((_, i) => got(new Image(), page(i))));
+      await Promise.all([base, ...L.pages.map((_, i) => got(new Image(), page(i)))]);
       if (disposed) return;
       build(L);
     } catch (e) {
       console.warn(`world: its pictures could not all be had. ${String(e)}`);
-      opts.onReady?.();
     } finally {
+      await base;
+      if (disposed) return;
       ready = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!disposed) opts.onReady?.(); }));
     }
   })();
 

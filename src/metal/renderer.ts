@@ -19,6 +19,8 @@ export interface PlatePhoto {
   // A card's loop: a short video of the same view, played in place of the picture while the card is awake. Its first
   // frame should be the picture, so nothing jumps when it starts.
   loop?: string;
+  // A return trip in a narrow window: seconds from either end at which to start and finish following the subject.
+  panRight?: [from: number, to: number];
 }
 
 // How a card's picture gets its own colors back as the card wakes: all at once, behind a soft edge that crosses it,
@@ -1244,7 +1246,14 @@ class PlateRenderer {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b1); gl.uniform1i(l.u('uB1'), 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, p.photoTex ?? b0); gl.uniform1i(l.u('uPhoto'), 2);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, loop && p.loopTex ? p.loopTex : b0); gl.uniform1i(l.u('uLoop'), 3);
-    gl.uniform1f(l.u('uLoopOn'), loop && p.loopTex ? 1 : 0);
+    // Use the movie's own time, not a second clock. A pause, seek or restart carries the crop with it.
+    let pan = 0;
+    if (loop && p.photo?.panRight) {
+      const [from, to] = p.photo.panRight, v = p.loopEl!, at = v.currentTime;
+      const t = Math.max(0, Math.min(1, (Math.min(at, v.duration - at) - from) / (to - from)));
+      pan = t * t * (3 - 2 * t);
+    }
+    gl.uniform2f(l.u('uLoopView'), loop && p.loopTex ? 1 : 0, pan);
     this.common(l, p, mask);
     gl.uniform1f(l.u('uDpr'), p.dpr * up[2]);
     gl.uniform2f(l.u('uOrigin'), r.left, r.top);

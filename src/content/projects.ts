@@ -3,7 +3,7 @@ import { catalog, stood, type WorkItem } from './work';
 // A project's own page (BRIEF.md, Open 33). Two kinds. A case study, for software and games: a viewer with the
 // video and the pictures at the top beside a summary, then the problem, what was built, the decisions, and what
 // it is built with. A gallery, for a shoot and for a 3D piece: the pictures first, a short note, and a few facts.
-// On all 22 real project pages the line under the name and the words of why, what and how are his own, approved
+// On the original 22 real project pages the line under the name and the words of why, what and how are his own, approved
 // on Dec 16. Where a part has no words, a stand in's page says so
 // with a stand in, and a real project's page leaves the part out until it is written (drawn, below, and
 // ProjectView.tsx): never words made up in his voice. No page shows figures: the row of them came off every page
@@ -470,6 +470,39 @@ export const projects: ProjectPage[] = [
       ['Checks', ['Vitest', 'The film’s own rule checks']],
     ],
   },
+  {
+    kind: 'study',
+    slug: 'slow-motion-film',
+    sub: 'A 64 second film of glass, water and sparks in slow motion, with every frame drawn by code.',
+    shots: [
+      { src: '/media/work/slow-motion-film-poster.webp', alt: 'A film of 64 seconds with music: in one continuous take along a dark stone slab, a glass of water breaks, a bullet goes through a red glass ornament and a copper wire bursts into sparks, and the camera ends on a wide view of all three.', caption: 'The film, 64 seconds, with its piano and strings score.', slot: 'video', video: '/media/work/slow-motion-film-video.mp4', playAt: ['13%', '78%'] },
+      { src: '/media/work/slow-motion-film-1.webp', thumb: '/media/work/slow-motion-film-1-thumb.webp', alt: 'The thick base of a tumbler sits on dark stone while its walls fly outward in large curved shards, with drops of water between them.', caption: 'The glass opens from the base up, like a crown.' },
+      { src: '/media/work/slow-motion-film-2.webp', thumb: '/media/work/slow-motion-film-2-thumb.webp', alt: 'Clear drops of water hang against black, with warm points of light blurred behind them and the curved edges of two glass shards below.', caption: 'The close look: drops of water, with a shard passing below.' },
+      { src: '/media/work/slow-motion-film-3.webp', thumb: '/media/work/slow-motion-film-3-thumb.webp', alt: 'The torn edge of a red ornament at the left, red flakes and silver dust across black, and the back of a copper bullet at the right edge.', caption: 'Red and silver flakes follow the bullet out.' },
+      { src: '/media/work/slow-motion-film-4.webp', thumb: '/media/work/slow-motion-film-4-thumb.webp', alt: 'Two brass posts on white ceramic bases with a white and violet line of light between them, orange sparks flying outward, and violet smoke.', caption: 'The wire bursts between its two brass posts.' },
+      { src: '/media/work/slow-motion-film-5.webp', thumb: '/media/work/slow-motion-film-5-thumb.webp', alt: 'The stone slab seen wide: the base of the glass in a puddle among shards, red and silver pieces of the ornament, and two smoking brass posts.', caption: 'All three wrecks at rest on the slab.' },
+    ],
+    why: [
+      'I kept this one short so I could push the quality as far as it would go. Slow motion fit that: three small things coming apart, seen from close enough to follow a single drop of water, and real enough that you believe it is happening. I picked the three and directed the whole film.',
+    ],
+    what: [
+      'It is one continuous take along a slab of dark stone. A glass of water drops onto it and breaks open from the base up. A bullet goes through a red glass Christmas ornament. A copper wire as thin as a hair glows, then bursts into sparks. Nothing is cleared away in between, so the last wide view holds all three wrecks.',
+      'Time never runs at full speed. It slows as the camera moves in: 600 times slower than real time with the water in the air, 20,000 times slower with the finest pieces of the ornament. Then it picks up enough for you to watch everything fall and settle. In all, 6.4 seconds of real time fill 64 seconds of film.',
+      'I directed it, and code draws every frame in 3D. Nothing was filmed, and there is no image or video generation in it. The glass, the water, the ornament and the stone are built in code as well, with no downloaded models. The score is piano and strings, made to fit the picture.',
+    ],
+    how: [
+      { title: 'One take, and nothing resets', text: 'The camera moves along one slab from the glass to the ornament to the wire and never cuts. Whatever breaks stays where it landed. The closing wide view shows all of it at once: the puddle and the shards, the red and silver flakes, the two posts still smoking.' },
+      { title: 'Closer means slower', text: 'Speed follows the camera. As it closes in on an event, time slows, and at the slowest point the camera travels with a single piece: one drop of water, one shard of glass, one molten bead. Then it pulls back and time picks up, without ever returning to full speed.' },
+      { title: 'One motion, played slower', text: 'Each event has a single motion, worked out at its true speed: where every drop, shard and spark is at each instant. The film only changes how fast it plays. So when time picks up again, every piece carries on from exactly where the close look left it.' },
+    ],
+    built: [
+      ['Scene', ['JavaScript', 'three.js', 'WebGL 2', 'GLSL shaders']],
+      ['Drawing the frames', ['Node.js', 'Playwright', 'Chrome on a desktop graphics card']],
+      ['Film and pictures', ['ffmpeg', 'H.264', 'AAC', 'WebP']],
+      ['Build and tests', ['esbuild', 'The Node.js test runner']],
+      ['Sound', ['One piano and strings score, fitted to the picture']],
+    ],
+  },
   // From its repository, Nov 26: README.md, kit/ and kit/PROGRESS.md. Its line under the name and its why, what and
   // how are his own words of Dec 16. The film is the cut with no opening, which began on a tool's prompt box
   // (BRIEF.md, Open 33).
@@ -489,7 +522,7 @@ export const projects: ProjectPage[] = [
       'The first Halation already played the way I wanted. This version pushes its look as far as I could take it. The goal was the best-looking game of its kind that runs in a browser tab, and it had to stay just as much fun to play. So the rules stayed exactly as they were, and everything you see was rebuilt.',
     ],
     what: [
-      'Halation v2 is a twin-stick shooter: one hand flies the ship and the other aims. You get one ship and a walled arena, and ten kinds of enemy warp in without end, first alone and then in surges. Enemies you shoot drop shards, which raise your multiplier and upgrade your weapon, and a bomb clears the arena but scores nothing. It plays with a mouse and keyboard, a keyboard alone, a gamepad or touch.',
+      'Halation 2 is a twin-stick shooter: one hand flies the ship and the other aims. You get one ship and a walled arena, and ten kinds of enemy warp in without end, first alone and then in surges. Enemies you shoot drop shards, which raise your multiplier and upgrade your weapon, and a bomb clears the arena but scores nothing. It plays with a mouse and keyboard, a keyboard alone, a gamepad or touch.',
       'Where the first game was flat neon lines, this one is a deck of dark steel plates under a film of water, with light in the seams and every enemy a solid machine hovering over its own reflection. Nothing lights the scene except what’s in it: the seams, the shots, the sparks and the blasts.',
       'The film at the top of this page is a single run of the game, drawn by the game itself and cut on the beats of the music. At its peak, 379 enemies are on screen at once.',
     ],
@@ -609,7 +642,7 @@ export const projects: ProjectPage[] = [
   {
     kind: 'study',
     slug: 'ask-the-claude-docs',
-    sub: 'A documentation chatbot that shows its search, cites its sources and admits what it doesn’t know.',
+    sub: 'A RAG Chatbot that shows its search, cites its sources and admits what it doesn’t know.',
     shots: [
       { src: '/media/work/ask-the-claude-docs-poster.webp', thumb: '/media/work/ask-the-claude-docs-cover.avif', alt: 'A sample replay follows a formatter question from search to citation, then shows why the chatbot declines a pizza dough question.', caption: 'A sample replay of an answer and an honest refusal.', slot: 'video', video: '/media/work/ask-the-claude-docs-video.mp4', playWidth: '11%', playAt: ['51.5%', '57.3%'], pale: true },
       { src: '/media/work/ask-the-claude-docs-1.webp', thumb: '/media/work/ask-the-claude-docs-1-thumb.webp', alt: 'Each of the two lines about formatting after a file edit ends in a numbered citation.', caption: 'Each line points to the passage that supports it.', pale: true },
@@ -652,7 +685,7 @@ export const projects: ProjectPage[] = [
     what: [
       'A browser opens the site at desktop and phone widths, then hovers, focuses and presses its controls to record every state. The results fill in while you watch: the palette, the type, the spacing, the motion, and then the components.',
       'Each component is rebuilt from the site’s own markup and CSS, and a rebuild that matches the original can be hovered and pressed like the original. Copy a component’s HTML and CSS, or download the whole system in formats that include CSS variables, a Tailwind config and W3C design tokens.',
-      'It also reports where a site’s design has drifted, such as fourteen grays that could be five. And it takes five accessibility measurements on every component: contrast, visible focus, tap target size, names for inputs and icon buttons, and reduced motion.',
+      'It also reports where a site’s design has drifted, such as fourteen grays that could be nine. And it takes five accessibility measurements on every component: contrast, visible focus, tap target size, names for inputs and icon buttons, and reduced motion.',
     ],
     how: [
       { title: 'The only color is the site’s', text: 'The tool’s own interface is black, white and gray. The only color on the page belongs to the site you gave it, so the palette you’re looking at is never mixed up with the tool’s.' },

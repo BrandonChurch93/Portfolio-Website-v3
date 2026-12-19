@@ -73,10 +73,12 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] The six decisions of Dec 16: the front-facing Crypto DEX App card and loop, desktop titles beside the picture, Work tags that wrap, the shorter Fantasy Weapon Pack 2 address with redirects, sharing on all 37 public pages and a steady All Work background and light on touch screens.
 - [x] Dec 17. The smelter's lava fills the bowl, holds and pours at half and full width. The stream turns toward the lamp below the spout. Brandon approved this release at 8:30 PM MT. See `LOG.md`, Dec 17.
 - [x] Dec 18. Working Watch Movement uses the Apart and back animation, matching stills, sharing image and updated section on How it’s made. The full film stays. See `LOG.md`, Dec 18.
+- [x] Dec 19. The homepage lists for Featured, Software, Cinematics and AI follow Brandon’s Dec 17 order. Games and 3D Assets stay as they were. Halation 2, RAG Chatbot, the copy corrections, the planet on return and the sharing notice go live together.
+- [x] Dec 19. Slow Motion Film follows Sunflower on Work under Cinematics, without displacing any homepage selection. Its ornament card, project page, gallery, film, How it’s made and sharing picture are approved.
 
 ### Preview and future work
 
-No design decision is outstanding. The Dec 17 homepage card order, names, copy, planet return and sharing notice remain on `look/next`, separate from the smelter and watch releases. The order on the full Work page stays as it was.
+No approved site change remains on the preview alone. The home selections and the full Work lists are independent.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

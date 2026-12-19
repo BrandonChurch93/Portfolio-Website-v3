@@ -25,8 +25,7 @@
 //   a key's number counts from 01;
 //   the bar is his list: his order, the first a pick with no count, every other with the count of what it holds,
 //   none empty, none an "All", and the home page's bar the same as the Work page's;
-//   on the home page a category's four are set so that no place holds what an earlier category holds there,
-//   wherever an order of the four can help it, so a press changes every card;
+//   the home page shows the chosen four in order, independent of the full list on Work;
 //   the filter is one group of keys in the bar's order, each a button that says whether it is lit; the Rail's
 //   arrows and ticks are kept from a reader and from the keyboard, which have the keys;
 //   no rule is written for one name: no width, size or break by a name, an id or a place in the row;
@@ -72,7 +71,7 @@ try {
   rmSync(plain, { recursive: true, force: true });
 }
 const { FILTER, WHEEL, coursesOf, loopOf, leanOf, numberOf, restOf, slideOf, swipeOf, wheelOf } = rule;
-const { catalog, categories, placed, PLACES } = work;
+const { catalog, categories, PLACES } = work;
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const part = read('src/components/WorkFilter.tsx'), sheet = read('src/components/WorkFilter.module.css');
 const list = read('src/content/work.ts');
@@ -361,36 +360,22 @@ const apart = categories.filter((c, at) => c.id !== catalog[at]?.id || c.name !=
 check(`the home page's bar is the same list with the same counts, each category showing up to ${PLACES} of its own`, categories.length === catalog.length && apart.length === 0, few(apart));
 check('each page hands the filter its own list, and the filter draws a key for each and no other', /<WorkFilter [^>]*page="work"[^>]*list=\{catalog\}/.test(read('src/components/AllWork.tsx')) && /<WorkFilter [^>]*page="home"[^>]*list=\{categories\}/.test(read('src/components/lab/WorkLab.tsx')) && (part.match(/<button\b/g) ?? []).length === 1 && part.includes('{list.map((cat, index) => (\n          <button'), 'AllWork.tsx or WorkLab.tsx hands over another list, or the filter writes a key of its own');
 
-// ---- The home page's four places. A project shows under its home category and may show under Featured, AI and
-// Virtual & Augmented Reality as well, so two categories can hold one project. placed (src/content/work.ts) sets
-// each category's four so that a place does not hold it under both, wherever an order of the four can help that.
-const orders = (n) => (n < 2 ? [upTo(n)] : orders(n - 1).flatMap((rest) => upTo(n).map((at) => [...rest.slice(0, at), n - 1, ...rest.slice(at)])));
-const firsts = catalog.map((c) => c.items.slice(0, PLACES).map((i) => i.slug));
-const shown = categories.map((c) => c.items.map((i) => i.slug));
-check('the home page shows what placed sets, and placed never changes the list it is handed', same(placed(catalog.map((c) => c.items.map((i) => i.slug))), shown) && same(firsts, catalog.map((c) => c.items.slice(0, PLACES).map((i) => i.slug))), 'categories is not placed(catalog)');
-check('the first category stands as he picked it', same(shown[0], firsts[0]), `${shown[0]?.join(', ')}`);
-const clashes = (four, earlier) => four.filter((slug, place) => earlier.some((set) => set[place] === slug)).length;
-const moved = (four, own) => four.reduce((sum, slug, place) => sum + Math.abs(own.indexOf(slug) - place), 0);
-const unset = shown.map((four, at) => {
-  const own = firsts[at], earlier = shown.slice(0, at);
-  if (!same([...four].sort(), [...own].sort())) return `${catalog[at].id}: not its own first ${own.length}`;
-  const tries = orders(own.length).map((order) => order.map((from) => own[from]));
-  const least = Math.min(...tries.map((t) => clashes(t, earlier)));
-  if (clashes(four, earlier) !== least) return `${catalog[at].id}: ${clashes(four, earlier)} places hold what an earlier category holds there, and an order with ${least} stands open`;
-  const calm = Math.min(...tries.filter((t) => clashes(t, earlier) === least).map((t) => moved(t, own)));
-  return moved(four, own) === calm ? null : `${catalog[at].id}: moved by ${moved(four, own)}, and ${calm} would do`;
-}).filter(Boolean);
-const twice = shown.reduce((sum, four, at) => sum + clashes(four, shown.slice(0, at)), 0);
-check(`each category's four are its own first four, in the order with the fewest places that hold what an earlier category holds there, and of those the one that moves his order least (as the list stands, ${twice} places hold one project under two categories)`, unset.length === 0, few(unset));
-const cases = [
-  ['a project two categories share is moved off its place by one', [['a', 'b', 'c', 'd'], ['a', 'x', 'y', 'z']], [['a', 'b', 'c', 'd'], ['x', 'a', 'y', 'z']]],
-  ['the same four twice change every place', [['a', 'b', 'c', 'd'], ['a', 'b', 'c', 'd']], [['a', 'b', 'c', 'd'], ['b', 'a', 'd', 'c']]],
-  ['what cannot be helped stands, with no throw', [['a', 'b', 'c', 'd'], ['a']], [['a', 'b', 'c', 'd'], ['a']]],
-  ['a fifth project is not one of the four', [['a', 'b', 'c', 'd', 'e'], ['e', 'a']], [['a', 'b', 'c', 'd'], ['e', 'a']]],
-  ['an empty list is left empty', [[]], [[]]],
-];
-const wrong = cases.filter(([, lists, wanted]) => { try { return !same(placed(lists), wanted); } catch { return true; } }).map(([said]) => said);
-check(`placed, by hand (${cases.length} cases): a shared project is moved off its place, the same four twice change every place, what cannot be helped stands, and nothing throws`, wrong.length === 0, few(wrong));
+// ---- The landing selections have their own order, independent of the Work page.
+const home = (id) => categories.find((c) => c.id === id)?.items.map((i) => i.slug);
+const all = (id) => catalog.find((c) => c.id === id)?.items.map((i) => i.slug);
+for (const [id, slugs] of Object.entries({
+  featured: ['solar-system-fly-through', 'desktop-pc-builder', 'halation-v2', 'fantasy-weapon-pack-2'],
+  software: ['generative-ui-github', 'ask-the-claude-docs', 'snow-globe-seasons', 'crypto-dex-app'],
+  films: ['sunflower', 'cyberpunk-car-showcase', 'the-carcass', 'galactic-war'],
+  ai: ['ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'proactive-ui-for-ai-glasses'],
+  games: ['halation-v2', 'halation'],
+  assets: ['fantasy-weapon-pack-1', 'fantasy-weapon-pack-2', 'cultist-leader'],
+})) {
+  check(`home: ${id} has its chosen cards in order`, same(home(id), slugs), String(home(id)));
+}
+check('Work keeps its Featured selection', same(all('featured'), ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2']), String(all('featured')));
+check('each landing list is unique and draws from its own category except Featured', categories.every((c) => new Set(c.items).size === c.items.length && (c.kind === 'pick' || c.items.every((i) => all(c.id).includes(i.slug)))), 'duplicate or misplaced pick');
+check('the second game and the chatbot use their public labels', catalog.some((c) => c.items.some((i) => i.slug === 'halation-v2' && i.name === 'Halation 2')) && catalog.some((c) => c.items.some((i) => i.slug === 'ask-the-claude-docs' && i.kind === 'RAG Chatbot')), 'project label mismatch');
 
 // ---- One group of keys. A reader and a keyboard have the keys: the Rail's arrows and ticks are for the eye and
 // the finger, and are kept from both.

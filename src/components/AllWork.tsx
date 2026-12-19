@@ -29,8 +29,9 @@ import styles from './AllWork.module.css';
 const AHEAD = { from: 1100, idle: 2000, slow: /2g|3g/ } as const;
 // The pictures that have been asked for, so none is asked for twice, and the ones still on their way.
 const asked = new Set<string>(), coming = new Set<HTMLImageElement>();
-// A category's pictures, in the order its cards stand.
-const picturesOf = (index: number): string[] => catalog[index].items.map((item) => item.picture.src);
+// Only the idle queue can omit a picture. A press and the visible category always include the whole set.
+const picturesOf = (index: number, idle = false): string[] =>
+  catalog[index].items.flatMap(({ picture }) => idle && picture.onDemand ? [] : picture.src);
 // Asks for a picture: fetched and kept by the browser, not read and not held here. low: behind everything else the
 // page asks for. then: called when it has come, or has failed.
 const fetched = (src: string, low: boolean, then?: () => void): void => {
@@ -192,7 +193,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     for (const src of picturesOf(category)) asked.add(src);
     const line = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (handheld() || !matchMedia('(pointer: fine)').matches || innerWidth < AHEAD.from || line?.saveData || AHEAD.slow.test(line?.effectiveType ?? '')) return;
-    const others = catalog.map((_, index) => index).filter((index) => index !== category).sort((a, b) => Math.abs(a - category) - Math.abs(b - category) || a - b).flatMap(picturesOf);
+    const others = catalog.map((_, index) => index).filter((index) => index !== category).sort((a, b) => Math.abs(a - category) - Math.abs(b - category) || a - b).flatMap((index) => picturesOf(index, true));
     const own = picturesOf(category);
     let over = false, idle = 0, timer = 0;
     const soon = () => {
