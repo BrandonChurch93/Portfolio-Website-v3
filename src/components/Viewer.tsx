@@ -66,9 +66,14 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
   };
   // The focus goes with the controls, so the key that started the film can stop it, and comes back with the sign.
   const start = () => {
-    setStarted(true);
-    film.current?.focus({ preventScroll: true });
-    film.current?.play().catch(() => {});
+    // A press-only film has no src yet. Attach it within this gesture so touch browsers can play with sound.
+    if (now.waitForPlay) flushSync(() => setStarted(true));
+    else setStarted(true);
+    const media = film.current;
+    media?.focus({ preventScroll: true });
+    media?.play().catch(() => {
+      if (now.waitForPlay && media.error && film.current === media) rest();
+    });
   };
   // At once: the sign must be on the page to take the focus, and React left the end of a film waiting for seconds.
   const rest = () => {
@@ -192,7 +197,7 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
               // film that fills a screen of another shape, a line of it showed beside the film's own picture.
               ? (
                 <>
-                  <video ref={film} key={now.video} src={now.video} poster={poster} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
+                  <video ref={film} key={now.video} src={now.waitForPlay && !started ? undefined : now.video} poster={poster} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant && !now.waitForPlay ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
                     style={started && !moved ? { background: `url(${JSON.stringify(poster)}) center / contain no-repeat` } : undefined}
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
                     onKeyDownCapture={filmKeys} />

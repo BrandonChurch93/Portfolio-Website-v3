@@ -75,6 +75,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Dec 18. Working Watch Movement uses the Apart and back animation, matching stills, sharing image and updated section on How it’s made. The full film stays. See `LOG.md`, Dec 18.
 - [x] Dec 19. The homepage lists for Featured, Software, Cinematics and AI follow Brandon’s Dec 17 order. Games and 3D Assets stay as they were. Halation 2, RAG Chatbot, the copy corrections, the planet on return and the sharing notice go live together.
 - [x] Dec 19. Slow Motion Film follows Sunflower on Work under Cinematics, without displacing any homepage selection. Its ornament card, project page, gallery, film, How it’s made and sharing picture are approved.
+- [x] Dec 19, 12:54 PM MT. Brandon approved Christmas Tree Builder for Work under Software only, after Generative UI for GitHub. The project includes the interactive decorator, film, gallery and How it’s made. All homepage selections keep their order.
 
 ### Preview and future work
 

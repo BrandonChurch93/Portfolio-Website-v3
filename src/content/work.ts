@@ -140,6 +140,26 @@ export const software: WorkItem[] = [
       { label: 'Code', href: `${GITHUB}/generative-ui-github` },
     ],
   },
+  {
+    slug: 'christmas-tree-builder',
+    name: 'Christmas Tree Builder',
+    kind: '3D builder made in code',
+    year: '2026',
+    line: 'Decorate a Christmas tree in 3D in your browser. String up to 800 lights, hang each ornament where you tap, then turn the room lamps off and watch it glow. Everything on the tree is built in code, and a short film shows it close up.',
+    tags: ['Three.js', 'WebGL', 'TypeScript'],
+    picture: {
+      src: '/media/work/christmas-tree-builder-card.avif',
+      alt: 'A living room at night with a decorated Christmas tree in the middle: warm white lights, red and gold ornaments, strings of white beads and a gold star, with wrapped gifts underneath. A fire burns in a stone fireplace at the left, and snow falls outside the window.',
+      focus: [0.5, 0.5],
+      loop: '/media/work/christmas-tree-builder-loop.mp4',
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/christmas-tree-builder`,
+    links: [
+      { label: 'Try it out', href: '/try/christmas-tree-builder/index.html' },
+      howMade('christmas-tree-builder'),
+    ],
+  },
 ];
 
 // The rest of what he has built in code: software, films drawn in code and 3D pieces. Which categories each stands
@@ -514,7 +534,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     id: 'software',
     name: 'Software',
     kind: 'home',
-    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'],
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder'],
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
