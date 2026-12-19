@@ -178,7 +178,7 @@ for (const slug of kept) {
   // Check the paths as the browser now reads them: relative to the page, not the original sheet.
   const paths = [...packed.matchAll(/<style>([^]*?)<\/style>/g)].flatMap(
     ([, style]) => [...style.matchAll(/url\((['"]?)([.\w/-]+)\1\)/g)].map((match) => match[2]));
-  const lostPaths = paths.filter((file) => !existsSync(path.join(dir, file)));
+  const lostPaths = paths.filter((file) => !existsSync(path.join(file.startsWith('/') ? PUBLIC : dir, file)));
   check(`${slug}: all local assets in the page's inline styles resolve`, lostPaths.length === 0, few(lostPaths));
   const head = built.split('</head>')[0];
   const tag = (name) => {
@@ -219,8 +219,13 @@ for (const slug of kept) {
     const text = bytes.toString('utf8'), licence = ext === '.txt' || ext === '.md';
     if (/pplx/i.test(text) && !named.includes(rel(file))) named.push(rel(file));
     if (text.includes('\u2014')) named.push(`${rel(file)} (an em dash)`);
+    // Printed licence text in the tree's notices, not links. Only plain text, never nested elements.
+    const notices = slug === 'christmas-tree-builder' && ext === '.html'
+      ? [...text.matchAll(/<details><summary>The (?:fonts|icons)<\/summary><pre>[^<]+<\/pre><\/details>/g)] : [];
     for (const m of text.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) {
       const host = m[1].toLowerCase();
+      if (['github.com', 'www.fontshare.com', 'lucide.dev', 'tabler.io'].includes(host) &&
+          notices.some((n) => n.index <= m.index && m.index < n.index + n[0].length)) continue;
       if (mine.has(host) || others.has(host) || grammar.has(host) || (licence && inLicence.has(host))) continue;
       abroad.push(`${rel(file)} names ${host}`);
     }

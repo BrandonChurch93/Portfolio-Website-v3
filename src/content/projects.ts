@@ -24,6 +24,8 @@ export interface Shot {
   caption: string;
   slot?: 'video';
   video?: string;
+  // Keep even metadata off the wire until play is pressed.
+  waitForPlay?: boolean;
   playWidth?: Percent;
   playAt?: [left: Percent, top: Percent];
   pale?: boolean;
@@ -64,6 +66,40 @@ const still = (set: string, n: number, caption: string): Shot => ({ src: `/media
 // The seven earlier software entries now have their own films. The descriptions of their pictures come from
 // their portfolio entries; the words of the studies are his approved copy.
 export const projects: ProjectPage[] = [
+  {
+    kind: 'study',
+    slug: 'christmas-tree-builder',
+    sub: 'Decorate a Christmas tree in 3D in your browser, with a short film drawn from the same scene.',
+    shots: [
+      { src: '/media/work/christmas-tree-builder-poster.webp', alt: 'A film of 68 seconds with music: it opens close on two lit bulbs in fir needles, then a bare tree gets its lights, ornaments, garland and star. Every light goes out at once, and the finished tree comes back in a living room with a fire.', caption: 'The film: 68 seconds, drawn frame by frame, set to music.', slot: 'video', video: '/media/work/christmas-tree-builder-video.mp4', waitForPlay: true },
+      { src: '/media/work/christmas-tree-builder-1.webp', thumb: '/media/work/christmas-tree-builder-1-thumb.webp', alt: 'A very close view of fir needles on brown stems, with two lit warm white bulbs in green sockets on a green wire.', caption: 'The film’s first shot: two bulbs deep in the needles.' },
+      { src: '/media/work/christmas-tree-builder-2.webp', thumb: '/media/work/christmas-tree-builder-2-thumb.webp', alt: 'Four small bulbs on a twisted green wire among dark fir needles, two glowing red and two glowing white.', caption: 'One strand close up: bulbs, sockets and twisted wire.' },
+      { src: '/media/work/christmas-tree-builder-3.webp', thumb: '/media/work/christmas-tree-builder-3-thumb.webp', alt: 'A low view up at the decorated tree, with wrapped gifts at its foot, a stone fireplace at the left and a window and armchair at the right.', caption: 'The finished tree, seen from low in the room.' },
+      { src: '/media/work/christmas-tree-builder-4.webp', thumb: '/media/work/christmas-tree-builder-4-thumb.webp', alt: 'The middle of the tree up close: blue, green, red and orange lights, red and gold ornaments and strings of white beads.', caption: 'Multicolored lights, glass ornaments and bead garland.' },
+      { src: '/media/work/christmas-tree-builder-5.webp', thumb: '/media/work/christmas-tree-builder-5-thumb.webp', alt: 'The tree seen from the floor, rising to a gold star, with a stone chimney at the left and a window with falling snow at the right.', caption: 'Looking up from the floor to the gold star.' },
+    ],
+    why: [
+      'I had already made a PC builder and wanted another project where you put the thing together yourself. Decorating a Christmas tree sounded like a good time. The goal was a tree that still looks real with the camera right in the needles, running in a web browser like my snow globe, and a film to show it off.',
+    ],
+    what: [
+      'It is a living room in 3D with a 7.5 foot Fraser fir in it, and the tree is yours to decorate. You go in six steps: lights, ornaments, garland, topper, base and room. Drag to turn the tree, zoom in until single needles fill the screen, and tap a branch to hang an ornament right there.',
+      'The lights go from 50 to 800, in six colors, and they can hold steady, twinkle, fade, chase or sparkle. Hang up to 160 ornaments yourself, or let the app fill the tree. Add a bead garland, a gold star and wrapped gifts. Then turn off the room lamps, so only the tree and the fire light the room, and save a photo or copy a link that opens the same tree.',
+      'The film is 68 seconds and uses that same room and tree. It is not a screen recording: code draws each frame on its own, in time with the music. It starts close on two bulbs in the needles, adds the lights, ornaments, garland and star, cuts every light on one beat, and brings the finished tree back on the next. There is no image or video generation in the app or the film.',
+    ],
+    how: [
+      { title: 'A tree grown in code', text: 'The fir is not a downloaded model. Code grows it from the trunk out: tiers of limbs, then twigs, then needles, at the size of a real 7.5 foot tree. The lights, ornaments, garland and star are built the same way, so there is real detail to find when you zoom in.' },
+      { title: 'The bulbs light the tree', text: 'Each bulb lights the needles, wood and wire around it, so the tree is lit by its own lights and not by a glow painted over it. That is why the room still looks right with the lamps off, when the tree and the fire are the only light left.' },
+      { title: 'One scene, an app and a film', text: 'The app and the film share one scene. For the film, the same code draws 4,080 frames one at a time in 4K, each placed on the beat of the music. So the tree in the film is the same one you can decorate yourself.' },
+    ],
+    built: [
+      ['3D', ['TypeScript', 'three.js', 'WebGL', 'custom shaders']],
+      ['Interface', ['Boska and Satoshi typefaces', 'Lucide and Tabler icons']],
+      ['Room surfaces', ['Free-license photo textures from Poly Haven and ambientCG', 'a rug and book spines drawn by code']],
+      ['Film', ['Frames drawn one at a time in 4K at 60 frames a second', 'H.264', 'AAC']],
+      ['Build and tests', ['Vite', 'Vitest', 'Playwright']],
+      ['Sound', ['One music track at 120 beats a minute, matched to the cut']],
+    ],
+  },
   // From the project's own chat, Nov 29 (Fantasy Weapon Pack 1 - Portfolio Entry.md, in its handoff). Its line under
   // the name and its why, what and how are his own words of Dec 16. The entry's other words are kept. The film's
   // place carries the film's own alt text and caption, as on the other films' pages. What it is built with is given

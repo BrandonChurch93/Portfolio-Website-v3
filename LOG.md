@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-19 · Christmas Tree Builder on Work
+
+- **Brandon, 12:54 PM MT.** "Yes it’s approved and can be added to the live site under work > software not on the landing page"
+- **Work.** Christmas Tree Builder follows Generative UI for GitHub under Software. Try it out opens the decorator. The project and How it’s made share one film that waits for a press. The gallery, card loop and sharing picture are included. No homepage selection changes.
+- **Checked.** 1,146 checks passed and 105 pages built. Verified the six categories on both pages at laptop, wide desktop and phone sizes. No extra initial script or stylesheet requests across 40 existing pages.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-19 · Homepage selections and Slow Motion Film
 
 - **Brandon, 11:12 AM MT.** "anything that's currently outstanding can be approved and added to the live site"

@@ -56,7 +56,7 @@ export function MetalButton({ label, variant = 'primary', href, out, download, o
   if (!href) return <button type={submit ? 'submit' : 'button'} aria-disabled={disabled || undefined} onClick={disabled ? (e) => e.preventDefault() : onClick} {...shared}>{face}</button>;
   // Another site, or a project's own How it’s made page: a plain page of this site with a design of its own, outside
   // the pages Next draws, so it is opened whole and beside this one, as the page it replaced was.
-  if (/^https?:/.test(href) || href.endsWith('/how-its-made')) {
+  if (/^https?:/.test(href) || href.endsWith('/how-its-made') || href.startsWith('/try/')) {
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" {...shared}>
         {face}

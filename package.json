@@ -5,6 +5,10 @@
   "description": "Brandon Church's portfolio. Third build.",
   "type": "module",
   "scripts": {
+    "fonts": "node tools/fonts.mjs",
+    "predev": "npm run fonts",
+    "pretest": "npm run fonts",
+    "prebuild": "npm run fonts",
     "dev": "next dev -p 5330 -H 127.0.0.1",
     "build": "next build",
     "start": "next start -p 5331 -H 127.0.0.1",
