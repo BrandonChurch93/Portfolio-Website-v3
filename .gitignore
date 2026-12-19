@@ -14,3 +14,5 @@ next-env.d.ts
 /AGENTS.md
 # The new world's planet without its falling sand, written by `npm run picture -- --look d`. Nothing asks for it.
 /public/media/world-d/planet-no-sand.webp
+# Self-host the app's unmodified faces, but never redistribute the binaries in Git.
+/public/try/christmas-tree-builder/fonts/*.woff2
