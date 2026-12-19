@@ -22,7 +22,8 @@ export const loading = {
   // Something has begun that the first screen waits for. weight is how much of the whole wait it is, against the
   // others.
   begin(key: string, weight = 1): void {
-    if (items.has(key)) return;
+    // A turn during the opening can bring a finished item back with a different picture.
+    if (items.get(key)?.done === false) return;
     items.set(key, { share: 0, weight, done: false });
     tell();
   },

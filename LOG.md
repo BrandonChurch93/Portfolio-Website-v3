@@ -2,6 +2,14 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-19 · Homepage selections and Slow Motion Film
+
+- **Brandon, 11:12 AM MT.** "anything that's currently outstanding can be approved and added to the live site"
+- **Home.** Featured starts with Solar System Fly-Through, Desktop PC Builder, Halation 2 and Fantasy Weapon Pack 2, in that order. Software, Cinematics and AI follow his Dec 17 lists. Games and 3D Assets keep their order.
+- **Work.** Slow Motion Film follows Sunflower in the full Cinematics list. The ornament is already pierced at rest. Hover follows the burst. The project includes the film, gallery, How it’s made and a sharing picture.
+- **Also included.** The Halation 2 name, RAG Chatbot label, corrected design and blockchain wording, the planet on a fast return and the sharing notice on the public domain. Existing project addresses, the stream and launch settings stay as they were.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-18 · Working Watch Movement comes apart and back together
 
 - **Brandon, 11:03 AM MT.** "Yes, let's publish the watch animation new video to our live site."

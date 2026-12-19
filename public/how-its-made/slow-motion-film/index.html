@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slow Motion Film: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/slow-motion-film/how-its-made" />
+    <meta name="description" content="A glass of water, a Christmas ornament and a wire come apart in one take, up to 20,000 times slower than real time. A 64 second film, drawn frame by frame in code." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Slow Motion Film: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A glass of water, a Christmas ornament and a wire come apart in one take, up to 20,000 times slower than real time. A 64 second film, drawn frame by frame in code." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/slow-motion-film/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/slow-motion-film.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0908" />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+    <main>
+      <header>
+        <p class="mark">Three events in one take</p>
+        <h1>Slow Motion Film</h1>
+        <p class="intro">It starts with a glass of water, already falling.</p>
+      </header>
+
+      <div class="screen">
+        <video id="film" controls playsinline preload="none" width="1920" height="1080"
+          poster="/media/work/slow-motion-film-poster.webp"
+          aria-label="A film of 64 seconds with music: in one continuous take along a dark stone slab, a glass of water breaks, a bullet goes through a red glass ornament and a copper wire bursts into sparks, and the camera ends on a wide view of all three.">
+          <source src="/media/work/slow-motion-film-video.mp4" type="video/mp4" />
+          <a href="/media/work/slow-motion-film-video.mp4">Open the film</a>
+        </video>
+        <button id="start" type="button" aria-controls="film" hidden>
+          <span class="play"><span aria-hidden="true"></span>Play film</span>
+        </button>
+      </div>
+      <p class="notice" role="status" hidden>Playback stopped. <a href="/media/work/slow-motion-film-video.mp4">Open the film file</a></p>
+      <div class="guide">
+        <p>64 seconds. Sound on.</p>
+        <nav aria-label="Film process">
+          <a href="#process">Timing sketches</a>
+          <a href="#changes">Comparisons</a>
+          <a href="#take">How it’s made</a>
+          <a href="#light">Light and materials</a>
+        </nav>
+      </div>
+
+      <section id="process" aria-labelledby="timing">
+        <h2 id="timing">Timing sketches</h2>
+        <div class="pair">
+          <figure>
+            <img src="studies/sketch-1.webp" width="960" height="540" loading="lazy" decoding="async" alt="A cluster of outlined shards and blue spheres rises from the slab." />
+            <figcaption>The break</figcaption>
+          </figure>
+          <figure>
+            <img src="studies/sketch-3.webp" width="960" height="540" loading="lazy" decoding="async" alt="The camera moves among the same spheres and the wire outlines of the shards." />
+            <figcaption>Inside the spray</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="changes" aria-labelledby="compare">
+        <h2 id="compare">Earlier and revised</h2>
+        <article id="glass">
+          <div class="take">
+            <h3>Water above the broken glass</h3>
+            <button type="button" data-frame="588" aria-controls="film" aria-label="Play the glass shot from 00:09.800" hidden>00:09.800</button>
+          </div>
+          <div class="pair">
+            <figure>
+              <img src="studies/glass-early.webp" width="736" height="414" loading="lazy" decoding="async" alt="A dark shard close to the camera blocks the view of the large drop." />
+              <figcaption>Earlier</figcaption>
+            </figure>
+            <figure>
+              <img src="studies/glass-late.webp" width="736" height="414" loading="lazy" decoding="async" alt="The large drop is clear of the glass, suspended against black." />
+              <figcaption>Revised</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article id="ornament">
+          <div class="take">
+            <h3>Red and silver fragments</h3>
+            <button type="button" data-frame="1729" aria-controls="film" aria-label="Play the ornament shot from 00:28.817" hidden>00:28.817</button>
+          </div>
+          <div class="pair">
+            <figure>
+              <img src="studies/ornament-early.webp" width="736" height="414" loading="lazy" decoding="async" alt="Thick pale edges on the fragments behind the copper bullet." />
+              <figcaption>Earlier</figcaption>
+            </figure>
+            <figure>
+              <img src="studies/ornament-late.webp" width="736" height="414" loading="lazy" decoding="async" alt="The same fragments have fine edges and show more of the red surface." />
+              <figcaption>Revised</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article id="wire">
+          <div class="take">
+            <h3>Light beside the right post</h3>
+            <button type="button" data-frame="2533" aria-controls="film" aria-label="Play the wire shot from 00:42.217" hidden>00:42.217</button>
+          </div>
+          <div class="pair">
+            <figure>
+              <img src="studies/wire-early.webp" width="736" height="414" loading="lazy" decoding="async" alt="A violet haze fills the space above the right brass post." />
+              <figcaption>Earlier</figcaption>
+            </figure>
+            <figure>
+              <img src="studies/wire-late.webp" width="736" height="414" loading="lazy" decoding="async" alt="Individual orange trails stand out against the dark around the right post." />
+              <figcaption>Revised</figcaption>
+            </figure>
+          </div>
+        </article>
+      </section>
+
+      <section id="take" aria-labelledby="camera">
+        <h2 id="camera">How it’s made</h2>
+        <figure>
+          <img src="/media/work/slow-motion-film-5.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The stone slab seen wide: the base of the glass in a puddle among shards, red and silver pieces of the ornament, and two smoking brass posts." />
+          <figcaption>All three wrecks at rest on the slab.</figcaption>
+        </figure>
+        <ol class="notes" role="list">
+          <li>
+            <h3>There is no high-speed camera.</h3>
+            <p>Everything on screen is one 3D scene built in code, from the stone and the water to the bullet and the light. None of it is footage, and there is no image or video generation in it.</p>
+          </li>
+          <li>
+            <h3>It is one take.</h3>
+            <p>The view moves along the slab from the glass to the ornament to the wire without a cut. Each wreck stays where it fell, and the last view holds all three.</p>
+          </li>
+          <li>
+            <h3>Only the speed changes.</h3>
+            <p>Each event’s motion is worked out once, at its true speed, and the film plays it back slower: 37 times slower as the glass falls, 20,000 times slower up close on the ornament. 6.4 seconds become 64.</p>
+          </li>
+          <li>
+            <h3>Each frame is drawn 96 times.</h3>
+            <p>Each pass looks from a slightly different point at a slightly different instant, and the frame is the average of all 96. That is where the shallow focus and the motion blur come from.</p>
+          </li>
+          <li>
+            <h3>3,816 frames, one at a time.</h3>
+            <p>At 3840 by 2160 and sixty frames a second, the film took just under six hours to draw on one desktop graphics card. A frame depends only on its number, so any of them can be drawn again and match.</p>
+          </li>
+          <li>
+            <h3>The music follows the action.</h3>
+            <p>The picture sets the timing, and the score follows it. It is piano and strings: calm, and rising each time something breaks.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="light" aria-labelledby="materials">
+        <h2 id="materials">Light and materials</h2>
+        <dl>
+          <div><dt>Slab</dt><dd>Dark stone</dd></div>
+          <div><dt>Light and dust</dt><dd>Warm gold</dd></div>
+          <div><dt>Ornament</dt><dd>Red glass</dd></div>
+          <div><dt>Bullet</dt><dd>Copper</dd></div>
+          <div><dt>Posts</dt><dd>Brass</dd></div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <p><a href="/work/slow-motion-film">Back to the portfolio</a></p>
+      <p>Inter · <a href="fonts/OFL.txt">SIL Open Font License</a></p>
+    </footer>
+    <script>
+      const film = document.getElementById('film');
+      const start = document.getElementById('start');
+      const notice = document.querySelector('.notice');
+      const cues = document.querySelectorAll('button[data-frame]');
+      function showPlayer() {
+        start.hidden = true;
+        film.controls = true;
+      }
+      function showError() {
+        showPlayer();
+        notice.hidden = false;
+      }
+      function play(frame) {
+        showPlayer();
+        notice.hidden = true;
+        if (frame !== undefined) film.currentTime = Number(frame) / 60;
+        const box = film.getBoundingClientRect();
+        if (frame !== undefined || box.top < 0 || box.bottom > window.innerHeight) {
+          film.scrollIntoView({block: 'center'});
+        }
+        film.focus({preventScroll: true});
+        film.play().catch(error => {
+          if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') showError();
+        });
+      }
+      if (film.canPlayType('video/mp4')) {
+        film.addEventListener('error', showError);
+        film.querySelector('source').addEventListener('error', showError);
+        film.addEventListener('playing', () => { showPlayer(); notice.hidden = true; });
+        start.addEventListener('click', () => play());
+        for (const cue of cues) {
+          cue.addEventListener('click', () => play(cue.dataset.frame));
+          cue.hidden = false;
+        }
+        film.controls = false;
+        start.hidden = false;
+      } else {
+        showError();
+      }
+    </script>
+  </body>
+</html>

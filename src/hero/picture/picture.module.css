@@ -11,6 +11,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  transform: translateZ(0);
 }
 
 /* What broke away. A group is moved as one and holds no pixels of its own: each of its tiles is a layer. */
@@ -64,8 +65,8 @@
   transform: scale(0);
 }
 
-/* Far from the screen it holds no layers. */
-.world[data-far] .field,
-.world[data-far] .reach {
-  display: none;
+/* Off screen the clock stops moving these. Release the promotion hints but keep the last
+   frame in the page: a fast return can paint before the observer reports the new position. */
+.world[data-far] :is(.group, .tile, .reach, .hold, .chip) {
+  will-change: auto;
 }

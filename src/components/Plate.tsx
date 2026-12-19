@@ -113,7 +113,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, f
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const photoKey = photo ? `${photo.src}|${photo.video ? 'v' : 'i'}|${photo.loop ?? ''}|${photo.focus?.join() ?? ''}|${photo.zoom ?? ''}` : '';
+  const photoKey = photo ? `${photo.src}|${photo.video ? 'v' : 'i'}|${photo.loop ?? ''}|${photo.focus?.join() ?? ''}|${photo.zoom ?? ''}|${photo.panRight?.join() ?? ''}` : '';
   // The picture as it is drawn with no WebGL: the lit card's, or the part named for a window with no wall. The lit
   // card is given the picture as it came, and its key is its own, so nothing of it changes with this.
   const plain = photo && flat ? { ...photo, ...flat } : photo;

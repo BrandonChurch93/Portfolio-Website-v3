@@ -13,7 +13,7 @@ import { PieceView } from '../PieceView';
 import type { Adrift } from '../../config/debris';
 import { Drift } from '../Drift';
 import { follow } from '../passing';
-import { Still } from '../Still';
+import { Still, waitForWorld } from '../Still';
 import { STILLS } from '../../config/stills';
 import { LoaderLine, Preloader, opens } from '../Preloader';
 import type { Hub } from '../../whole/hub';
@@ -84,15 +84,24 @@ export function HeroLab({ hub }: { hub?: Hub }) {
     setUi(new URLSearchParams(location.search).get('ui') !== '0' && !hub);
     setThird(new URLSearchParams(location.search).get('words') === 'third');
     setShort(isDrawn(new URLSearchParams(location.search)) && new URLSearchParams(location.search).get('short') !== '0');
-    const fits = matchMedia(`(min-width: ${BOARD.least}px)`), read = () => setWide(fits.matches);
+    const fits = matchMedia(`(min-width: ${BOARD.least}px)`);
+    let stop: (() => void) | undefined;
+    const read = () => {
+      setWide(fits.matches);
+      stop?.();
+      if (!WORLD.shown || !loading.covered() || scrollY >= innerHeight * 1.5) return;
+      const still = !fits.matches || !webgl();
+      const key = still ? 'world-still' : LOADING;
+      loading.begin(key, 9);
+      const end = () => loading.end(key);
+      const img = still && board.current?.querySelector<HTMLImageElement>('[data-still="world"] img');
+      const cancel = img ? waitForWorld(img, end) : null;
+      stop = () => { cancel?.(); end(); };
+    };
     setFlat(pictured('world'));
     read();
-    // The first screen waits for the world, where there is one and the page has been opened at its top: the
-    // preloader is told so before the world has begun to load (src/world/loading.ts). The world is by far the most
-    // of the wait.
-    if (fits.matches && WORLD.shown && webgl() && scrollY < innerHeight * 1.5) loading.begin(LOADING, 9);
     fits.addEventListener('change', read);
-    return () => { fits.removeEventListener('change', read); loading.clear(); };
+    return () => { fits.removeEventListener('change', read); stop?.(); loading.clear(); };
   }, []);
 
   useEffect(() => {
