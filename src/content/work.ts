@@ -31,17 +31,24 @@ export interface WorkItem {
   tags: string[];
   // focus: the part of the picture that stays in view when it is cropped, 0 to 1. zoom: how far it is cropped in.
   // loop: a short video of the same view, which plays while the card is awake. Its first frame is the picture.
+  // onDemand: wait for interest in the category instead of fetching this picture on an idle Work page.
   // share: where the picture a shared link shows (sharePicture, below) differs from the card's view: another part
   // of the picture, or another of the project's own pictures (src).
   // beside: where the part kept differs on a card that lies on its side (a phone held sideways, WorkCard.tsx). Its
   // window is less wide there than upright, 1.57 to 1 at the card's full width and 2 to 1 upright, so it shows
   // less of a wide picture's width. What this names takes the place of the card's focus and zoom there.
+  // panRight: in a loop that retraces its path, ease the crop to the right between these times in seconds.
   // flat: where the part kept differs when the picture is drawn with no wall over its edges, which is on the
   // upright card with no WebGL (Plate.tsx) and on the way on at the foot of a project's page (ProjectView.tsx).
   // The lit card's wall hides the picture's last few pixels at each side, so a part set for the lit card can end
   // on the first pixel of the next word, and a window with no wall then shows a speck of it at its edge. What
   // this names takes the place of the card's focus and zoom there. On its side a card keeps what beside names.
-  picture: { src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; share?: { src?: string; focus?: [number, number]; zoom?: number }; beside?: { focus?: [number, number]; zoom?: number }; flat?: { focus?: [number, number]; zoom?: number } };
+  picture: {
+    src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; onDemand?: boolean;
+    share?: { src?: string; focus?: [number, number]; zoom?: number };
+    beside?: { focus?: [number, number]; zoom?: number; panRight?: [from: number, to: number] };
+    flat?: { focus?: [number, number]; zoom?: number };
+  };
   page: string;
   links: WorkLink[];
   // Not a real project: a card that stands in until he has the work to show.
@@ -264,6 +271,25 @@ export const more: WorkItem[] = [
     links: [howMade('sunflower')],
   },
   {
+    slug: 'slow-motion-film',
+    name: 'Slow Motion Film',
+    kind: 'One take, made in code',
+    year: '2026',
+    line: 'A glass of water shatters, a bullet goes through a Christmas ornament, and a wire bursts into sparks, up to 20,000 times slower than real time. I directed it, and code draws every frame. There is no image or video generation in it.',
+    tags: ['Three.js', 'WebGL 2', '4K 60 fps'],
+    picture: {
+      src: '/media/work/slow-motion-film-card.avif',
+      alt: 'A red glass Christmas ornament with a gold cap, cracked all over and torn open on its right side. Red flakes and silver dust trail from it to a copper bullet that has just passed through, above a dark stone slab.',
+      focus: [0.5, 0.5],
+      // Keep the ornament and bullet together at rest. Follow the bullet only once the camera is through the spray.
+      beside: { focus: [0.54, 0.5], panRight: [2.5, 3.6] },
+      loop: '/media/work/slow-motion-film-loop.mp4',
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/slow-motion-film`,
+    links: [howMade('slow-motion-film')],
+  },
+  {
     slug: 'desktop-pc-builder',
     name: 'Desktop PC Builder',
     kind: '3D builder made in code',
@@ -459,8 +485,8 @@ const photography = (n: number): WorkItem[] => count(n).map((n) => standIn('phot
 
 // The stand ins that keep a page of their own (PAGED, above), each as its card last stood. No card leads to them
 // now, so the pages open by their address alone: they are for judging the gallery page, and are kept out of the
-// sitemap and away from search engines (standsIn in projects.ts).
-export const stood: WorkItem[] = [...art(1).map((item) => ({ ...item, kind: '3D print' })), ...photography(1)];
+// sitemap and away from search engines (standsIn in projects.ts). Only the page builder needs their descriptions.
+export const stood: WorkItem[] = typeof window === 'undefined' ? [...art(1).map((item) => ({ ...item, kind: '3D print' })), ...photography(1)] : [];
 
 // The bar, in his order, and what each category holds, in his order (his list of Dec 7: "The new categories, in
 // order", and "Where every project sits today"). The names are his, spelled as he wrote them, and may still
@@ -490,7 +516,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     kind: 'home',
     slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github'],
   },
-  { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower'] },
+  { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
   { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-weapon-pack-2', 'cultist-leader'] },
   { id: 'physical', name: 'Physical Products', kind: 'home', slugs: [] },
