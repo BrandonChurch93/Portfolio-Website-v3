@@ -180,7 +180,7 @@ a:hover {
 .film__frame,
 .film__bar {
   width: 100%;
-  max-width: min(1600px, max(480px, calc((100vh - 112px) * 16 / 9)));
+  max-width: min(1600px, max(480px, calc((var(--page-max, 100vh) - 112px) * 16 / 9)));
   margin: 0 auto;
 }
 

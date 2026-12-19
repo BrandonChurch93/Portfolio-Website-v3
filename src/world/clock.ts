@@ -1,4 +1,5 @@
 import { CLOCK } from '../config/site';
+import { pageHeight } from '../config/page-height';
 
 export type FrameListener = (t: number, dt: number) => void;
 
@@ -22,14 +23,16 @@ class Clock {
   private faults = new WeakMap<FrameListener, number>();
   // Where the page is scrolled and how big the window is, read once at the start of a frame, before anything writes:
   // read after a write, these make the browser recalculate styles there and then.
-  readonly view = { x: 0, y: 0, w: 1, h: 1 };
+  // h locates the stream, its strikes and the light. visible is the actual lower edge for clipping.
+  readonly view = { x: 0, y: 0, w: 1, h: 1, visible: 1 };
 
   readView(): void {
     if (typeof window === 'undefined') return;
     this.view.x = scrollX;
     this.view.y = scrollY;
     this.view.w = innerWidth;
-    this.view.h = innerHeight;
+    this.view.h = pageHeight();
+    this.view.visible = innerHeight;
   }
 
   now(): number {

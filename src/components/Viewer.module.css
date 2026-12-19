@@ -22,8 +22,7 @@
    two columns of a wide one are not touched. */
 @media (max-width: 959.98px) {
   .viewer[data-rail='side'] {
-    max-width: max(16rem, calc((100vh - var(--nav) - var(--space-4)) * var(--frame)));
-    max-width: max(16rem, calc((100svh - var(--nav) - var(--space-4)) * var(--frame)));
+    max-width: max(16rem, calc((var(--page-min) - var(--nav) - var(--space-4)) * var(--frame)));
   }
 }
 
@@ -116,7 +115,8 @@
 /* Where the page has two columns (ProjectView.module.css, the same condition): a rail of thumbnails beside the
    large one, six to a column, and what stands under it kept to the viewer's foot, so a viewer stretched to stand
    level with what is beside it ends on its links. */
-@media (min-width: 1100px), (min-width: 960px) and (max-height: 820px) {
+@container page (min-width: 1100px) or
+  ((min-width: 960px) and (max-height: 820px)) {
   .viewer[data-rail='side'] {
     --thumb: clamp(3.6rem, 6vw, 5.2rem);
     /* The rail's room is given by rule: as many thumbnails wide as it has columns (Viewer.tsx), and the gaps
@@ -512,7 +512,8 @@
    rest and on a press. That leaves the one page a press moves there: Meridian's, whose links stand 38.6px higher
    under a picture than under its film at 1728px wide, the film's line being three rows there and a picture's
    one. Without this rule they stay where they are. */
-@media (min-width: 1100px), (min-width: 960px) and (max-height: 820px) {
+@container page (min-width: 1100px) or
+  ((min-width: 960px) and (max-height: 820px)) {
   .caption[aria-hidden='true'] {
     display: none;
   }

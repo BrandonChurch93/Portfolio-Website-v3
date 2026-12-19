@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .film-frame {
   position: relative;
   width: 100%;
-  max-width: calc((100svh - 178px) * 16 / 9);
+  max-width: calc((var(--page-min, 100svh) - 178px) * 16 / 9);
   min-width: min(100%, 560px);
   margin-inline: auto;
   aspect-ratio: 16 / 9;

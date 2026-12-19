@@ -172,7 +172,7 @@ ul {
 .film-frame,
 .scrub {
   width: 100%;
-  max-width: calc((100svh - 96px) * 16 / 9);
+  max-width: calc((var(--page-min, 100svh) - 96px) * 16 / 9);
   margin-inline: auto;
 }
 .film-frame {

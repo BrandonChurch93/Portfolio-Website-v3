@@ -201,13 +201,13 @@
   @media not (prefers-reduced-motion: reduce) {
     .walls[data-arrived] [data-near] > .moved {
       animation: quarry-pass linear both, quarry-seen linear none;
-      animation-timeline: view(block -100%), view(block -100%);
+      animation-timeline: var(--pass-100, view(block -100%)), var(--pass-100, view(block -100%));
       animation-range: cover 0% cover 100%, cover var(--from, 0%) cover var(--till, 100%);
     }
 
     .walls[data-arrived] [data-near][data-ride] > .moved {
       animation: quarry-pass linear both, quarry-seen linear none, quarry-stay linear backwards, quarry-turn cubic-bezier(0.3333, 0, 0.6667, 0.3333) none;
-      animation-timeline: view(block -100%), view(block -100%), view(block -100%), view(block -100%);
+      animation-timeline: var(--pass-100, view(block -100%)), var(--pass-100, view(block -100%)), var(--pass-100, view(block -100%)), var(--pass-100, view(block -100%));
       animation-range: cover 0% cover 100%, cover var(--from, 0%) cover var(--till, 100%), cover 0% cover var(--ride), cover var(--ride) cover var(--meet);
     }
 
@@ -221,11 +221,11 @@
 
   @keyframes quarry-pass {
     from {
-      translate: 0 calc(var(--lag) * (50% + 150vh) + var(--reg));
+      translate: 0 calc(var(--lag) * (50% + 1.5 * var(--page-h, 100vh)) + var(--reg));
     }
 
     to {
-      translate: 0 calc(var(--lag) * (-50% - 150vh) + var(--reg));
+      translate: 0 calc(var(--lag) * (-50% - 1.5 * var(--page-h, 100vh)) + var(--reg));
     }
   }
 

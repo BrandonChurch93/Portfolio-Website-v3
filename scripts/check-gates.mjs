@@ -110,7 +110,7 @@ const SHEETS = ['src/components/lab/WorkLab.module.css', 'src/components/lab/Ski
 const sheets = SHEETS.map((file) => {
   const block = read(file).split(/\/\* (?:The gates:|On a screen of the gates)/)[1] ?? '';
   const first = /@media ([^{]*?)\s*\{/.exec(block)?.[1];
-  return { file, rules: [first, ...(block.includes('@media ' + MINI + ' {') ? [MINI] : [])] };
+  return { file, rules: [first, ...(block.includes('@container page ' + MINI + ' {') ? [MINI] : [])] };
 });
 const stray = sheets.filter((s) => s.rules[0] !== G.GATES).map((s) => s.file);
 let miniIn = true;
@@ -303,7 +303,8 @@ const PLACES = 'src/components/Places.tsx', part = read(PLACES), look = read('sr
 const moves = [...look.matchAll(/@keyframes [\w-]+ \{([\s\S]*?\})\s*\}/g)].map((m) => m[1]);
 check('the painted places are plain pictures the browser draws: no canvas and no drawing of its own, nothing written to a picture in a frame; they are moved by a transform alone, tied to the scroll by the browser where it can be',
   !/getContext|<canvas|createElement\(|requestAnimationFrame|drawImage|ImageData/.test(part) && !/\b(filter|backdrop-filter|mask|mask-image|mix-blend-mode)\s*:/.test(look)
-    && moves.length === 1 && [...moves[0].matchAll(/([\w-]+)\s*:/g)].every((m) => m[1] === 'translate') && look.includes('animation-timeline: view(block -30%);')
+    && moves.length === 1 && [...moves[0].matchAll(/([\w-]+)\s*:/g)].every((m) => m[1] === 'translate') && look.includes('animation-timeline: var(--pass-30, view(block -30%));')
+    && ['50% + 0.8', '-50% - 0.8'].every((end) => look.includes('translate: 0 calc(var(--lag) * (' + end + ' * var(--page-h, 100vh)));'))
     && count(look, 'will-change') === 1 && look.includes('  translate: 0 calc(var(--pass, 0px) * var(--gain, 1));\n  will-change: translate;') && part.includes('return follow(el, { reach: REACH, mark: true });')
     && !/\b(top|left|height|width|background-position)\s*:[^;]*var\(--pass/.test(look),
   `${moves.length} sets of keyframes; or a line of the pass has changed`);
