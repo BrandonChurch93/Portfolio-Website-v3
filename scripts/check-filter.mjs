@@ -6,7 +6,8 @@
 // His words of Dec 7 are the rules: his order of the categories; one shows at a time, the first as the page
 // arrives, and there is no "All"; "No sub categories anymore"; "an empty category stays off the bar until its
 // first project lands"; and "Don't design around exact word lengths". This holds them against the list of
-// categories as it stands and against the three files:
+// categories as it stands and against the files below. His Dec 20 choice adds one exception: Software on
+// desktop Work can open a list of topics. Home and the touch layouts keep the original bar:
 //
 //   the widths the layouts change at are written once, and the sheet, the script and the page's own sheet go by
 //   them;
@@ -58,20 +59,22 @@ import { fileURLToPath } from 'node:url';
 // taken away again, and the check reads those (as scripts/check-switch.mjs does).
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const plain = mkdtempSync(path.join(tmpdir(), 'check-filter-'));
-let rule, work;
+let rule, work, filters;
 try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/filter.ts'), path.join(root, 'src/content/work.ts')], { stdio: 'inherit' });
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/filter.ts'), path.join(root, 'src/content/work-topics.ts')], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   const at = (name) => [`./${name}.js`, `./components/${name}.js`, `./content/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   rule = load(at('filter'));
   work = load(at('work'));
+  filters = load(at('work-topics'));
 } finally {
   rmSync(plain, { recursive: true, force: true });
 }
 const { FILTER, WHEEL, coursesOf, loopOf, leanOf, numberOf, restOf, slideOf, swipeOf, wheelOf } = rule;
 const { catalog, categories, PLACES } = work;
+const { SOFTWARE, topics, views, primaryOf } = filters;
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const part = read('src/components/WorkFilter.tsx'), sheet = read('src/components/WorkFilter.module.css');
 const list = read('src/content/work.ts');
@@ -90,13 +93,16 @@ const upTo = (n) => Array.from({ length: n }, (_, i) => i);
 // ---- The widths. His sheet of Dec 8: "the Index from a window 1400 px wide, the Plate from 700 to 1399, the Rail
 // under 700". The Work page's Index is a column beside the cards, from where that page goes to three cards across.
 // On Dec 12 the home page's Index gave its place to the Glow row, at the same width.
-check('the Rail stands under 700 px, the Plate from there, and a page\'s own wide layout from 1400 on the home page and from 1600 on the page of all his work', same(FILTER, { rail: 700, wide: { home: 1400, work: 1600 }, across: 4, swipe: 24 }), JSON.stringify(FILTER));
+check('the three layouts keep their widths, with the desktop Index also available on a laptop from 1100 px', same(FILTER, { rail: 700, wide: { home: 1400, work: 1600 }, laptop: 1100, across: 4, swipe: 24 }), JSON.stringify(FILTER));
 // Every width the sheet changes at. A window narrower than 320 has smaller letters and no other layout.
 const NARROW = 319.98;
-const widths = [...sheet.matchAll(/@media[^{]*?\((min|max)-width: ([\d.]+)px\)/g)].map((m) => `${m[1]} ${m[2]}`);
-const known = new Set([`min ${FILTER.rail}`, `max ${FILTER.rail - 0.02}`, `max ${NARROW}`, `min ${FILTER.wide.home}`, `min ${FILTER.wide.work}`]);
+const desktop = `(min-width: ${FILTER.laptop}px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse))`;
+const indexAt = `(min-width: ${FILTER.wide.work}px), ${desktop}`;
+const queries = [...sheet.matchAll(/^@media ([^{]+) \{/gm)].map((m) => m[1]);
+const widths = queries.flatMap((q) => [...q.matchAll(/\((min|max)-width: ([\d.]+)px\)/g)].map((m) => `${m[1]} ${m[2]}`));
+const known = new Set([`min ${FILTER.rail}`, `max ${FILTER.rail - 0.02}`, `max ${NARROW}`, `min ${FILTER.wide.home}`, `min ${FILTER.wide.work}`, `min ${FILTER.laptop}`]);
 const strange = [...new Set(widths.filter((w) => !known.has(w)))];
-check(`the sheet lays the Plate from ${FILTER.rail} px, the Rail under it, the home page's Glow row from ${FILTER.wide.home} and the Work page's Index from ${FILTER.wide.work}, and changes layout at no other width`, widths.includes(`min ${FILTER.rail}`) && widths.includes(`max ${FILTER.rail - 0.02}`) && widths.filter((w) => w === `min ${FILTER.wide.home}`).length === 1 && widths.filter((w) => w === `min ${FILTER.wide.work}`).length === 1 && strange.length === 0, `found ${few(widths, 12)}`);
+check(`the sheet lays the Plate from ${FILTER.rail} px, the Rail under it, the home page's Glow row from ${FILTER.wide.home} and the Work Index from ${FILTER.wide.work} or ${FILTER.laptop} on a desktop, and changes layout at no other width`, widths.includes(`min ${FILTER.rail}`) && widths.includes(`max ${FILTER.rail - 0.02}`) && widths.filter((w) => w === `min ${FILTER.wide.home}`).length === 1 && widths.filter((w) => w === `min ${FILTER.wide.work}`).length === 1 && widths.filter((w) => w === `min ${FILTER.laptop}`).length === 1 && queries.includes(indexAt) && strange.length === 0, `found ${few(widths, 12)}`);
 const narrow = /@media \(max-width: 319\.98px\) \{([\s\S]*?)\n\}/.exec(sheet)?.[1] ?? '';
 const narrowSets = [...narrow.matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]);
 check('a window narrower than 320 px changes the letters and nothing of the layout', narrowSets.length > 0 && narrowSets.every((name) => name === 'font-size' || name === '--track-label'), `it sets ${few([...new Set(narrowSets)], 8)}`);
@@ -355,10 +361,10 @@ const counts = catalog.filter((c, at) => (at === 0 ? c.kind !== 'pick' || c.coun
 check('the first category is his pick and has no count, and every other says how many projects it holds', catalog.length > 0 && catalog[0].id === 'featured' && counts.length === 0, few(counts));
 const alls = [...catalog, ...categories].filter((c) => /^all\b/i.test(c.name) || c.id === 'all').map((c) => c.id);
 check('there is no "All": no such category, and no such key written by the filter', alls.length === 0 && !/\bAll\b/.test(does), alls.length ? few(alls) : 'WorkFilter.tsx writes an "All"');
-check('there are no sub categories: a category holds projects and nothing between', catalog.every((c) => same(Object.keys(c).sort(), c.count === undefined ? ['id', 'items', 'kind', 'name'] : ['count', 'id', 'items', 'kind', 'name'])) && !/\bsubs?\b|subcategor/i.test(does), `a category holds ${few([...new Set(catalog.flatMap((c) => Object.keys(c)))], 8)}`);
+check('the main lists stay flat: a category holds projects and nothing between', [...catalog, ...categories].every((c) => same(Object.keys(c).sort(), c.count === undefined ? ['id', 'items', 'kind', 'name'] : ['count', 'id', 'items', 'kind', 'name'])) && !/\bsubs?\b|subcategor/i.test(does), `a category holds ${few([...new Set(catalog.flatMap((c) => Object.keys(c)))], 8)}`);
 const apart = categories.filter((c, at) => c.id !== catalog[at]?.id || c.name !== catalog[at]?.name || c.count !== catalog[at]?.count || c.items.length !== Math.min(PLACES, catalog[at].items.length)).map((c) => c.id);
 check(`the home page's bar is the same list with the same counts, each category showing up to ${PLACES} of its own`, categories.length === catalog.length && apart.length === 0, few(apart));
-check('each page hands the filter its own list, and the filter draws a key for each and no other', /<WorkFilter [^>]*page="work"[^>]*list=\{catalog\}/.test(read('src/components/AllWork.tsx')) && /<WorkFilter [^>]*page="home"[^>]*list=\{categories\}/.test(read('src/components/lab/WorkLab.tsx')) && (part.match(/<button\b/g) ?? []).length === 1 && part.includes('{list.map((cat, index) => (\n          <button'), 'AllWork.tsx or WorkLab.tsx hands over another list, or the filter writes a key of its own');
+check('each page hands the filter its own list, and only the main keys count for the Rail', /<WorkFilter [^>]*page="work"[^>]*list=\{catalog\}/.test(read('src/components/AllWork.tsx')) && /<WorkFilter [^>]*page="home"[^>]*list=\{categories\}/.test(read('src/components/lab/WorkLab.tsx')) && (part.match(/<button\b/g) ?? []).length === 1 && part.includes('{list.map((cat, index) => (\n          <Fragment key={cat.id}>\n            <button') && part.includes("el.querySelectorAll<HTMLButtonElement>(':scope > button')"), 'AllWork.tsx or WorkLab.tsx hands over another list, or the filter writes a key of its own');
 
 // ---- The landing selections have their own order, independent of the Work page.
 const home = (id) => categories.find((c) => c.id === id)?.items.map((i) => i.slug);
@@ -373,13 +379,57 @@ for (const [id, slugs] of Object.entries({
 })) {
   check(`home: ${id} has its chosen cards in order`, same(home(id), slugs), String(home(id)));
 }
-check('Work keeps its Featured selection', same(all('featured'), ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2']), String(all('featured')));
+check('Work opens with its eight Featured projects in order, separate from the four on Home', same(all('featured'), [
+  'generative-ui-github', 'galactic-war', 'desktop-pc-builder', 'snow-globe-seasons',
+  'kestrel', 'halation-v2', 'fantasy-weapon-pack-2', 'slow-motion-film',
+]), String(all('featured')));
 check('each landing list is unique and draws from its own category except Featured', categories.every((c) => new Set(c.items).size === c.items.length && (c.kind === 'pick' || c.items.every((i) => all(c.id).includes(i.slug)))), 'duplicate or misplaced pick');
 check('the second game and the chatbot use their public labels', catalog.some((c) => c.items.some((i) => i.slug === 'halation-v2' && i.name === 'Halation 2')) && catalog.some((c) => c.items.some((i) => i.slug === 'ask-the-claude-docs' && i.kind === 'RAG Chatbot')), 'project label mismatch');
 
+// The extra views have stable ids of their own for Back, but use only the parent key in the bar.
+check('the desktop topics belong only to Software, after the six normal views, never in the main list',
+  SOFTWARE === catalog.findIndex((c) => c.id === 'software') && SOFTWARE > 0 &&
+  views.length === catalog.length + topics.length && new Set(views.map((v) => v.id)).size === views.length &&
+  catalog.every((c, i) => views[i] === c && primaryOf(i) === i) &&
+  same(topics.map((t) => t.title), ['Live 3D', 'Builders']) &&
+  topics.every((t, i) => {
+    const at = catalog.length + i, view = views[at];
+    return primaryOf(at) === SOFTWARE && view.id === t.id && view.kind === 'topic' &&
+      view.name === catalog[SOFTWARE].name + ' · ' + t.title && view.items === t.items &&
+      same(t.items, catalog[SOFTWARE].items.filter((item) => t.items.includes(item)));
+  }), views.map((v) => v.id).join(', '));
+check('Live 3D and Builders keep their own projects and may overlap', same(topics.map((t) => t.items.map((i) => i.slug)), [
+  ['kestrel', 'desktop-pc-builder', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'christmas-tree-builder'],
+  ['hero-animation-builder', 'desktop-pc-builder', 'christmas-tree-builder'],
+]), 'wrong members or order');
+const workPage = read('src/components/AllWork.tsx'), homePage = read('src/components/lab/WorkLab.tsx');
+check('only Work offers topics, with a fine pointer, hover, room for the Index and no handheld or coarse pointer',
+  !/branch=|work-topics/.test(homePage) && workPage.includes('const DESKTOP = `' + desktop.replace(String(FILTER.laptop), '${FILTER.laptop}') + '`;') &&
+  workPage.includes('if (handheld() || !topics.length) return;') && workPage.includes("media.addEventListener('change', sync);") &&
+  workPage.includes('const branch = !canExpand ? undefined :') && workPage.includes('lit={primary} pick={pickCategory} reach={reach} branch={branch}'),
+  'the topic list is not gated to desktop Work');
+check('Back and an interrupted change cannot leave a hidden Software filter on a smaller screen',
+  workPage.includes('chosenIn(history.state, CHOSEN, views)') && workPage.includes('category: views[category].id') &&
+  workPage.includes('if (handheld() || !matchMedia(DESKTOP).matches) was.category = primaryOf(was.category);') &&
+  workPage.includes('const primary = primaryOf(change.lit);') && workPage.includes('if (primary !== change.lit) pick(primary);'),
+  'restore or resize did not use the parent category');
+check('a long view can recover its place only on reload of that same entry when history lost the position',
+  workPage.includes('was.y ??= reloadPlace(was.category);') && workPage.includes('if (view.items.length <= catalog[0].items.length) return null;') &&
+  workPage.includes('window.navigation?.currentEntry?.key') && workPage.includes("?.type === 'reload'") &&
+  workPage.includes('entry === key && id === view.id && Number.isFinite(y) && y >= 0') &&
+  workPage.includes("addEventListener('pagehide', leave)") && !workPage.includes("addEventListener('scroll'"),
+  'the tab fallback is not limited to the same entry or it listens to scrolling');
+check('the topic keys follow their parent, declare their state and can be cleared by a second press or Escape',
+  part.includes('aria-expanded={branch?.at === index ? !!branch.content : undefined}') &&
+  part.includes('aria-controls={branch?.at === index && branch.content ? branch.id : undefined}') &&
+  part.includes('{branch?.at === index && branch.content}') && part.includes("if (event.key !== 'Escape') return;") &&
+  part.includes('key.focus({ preventScroll: true });') && workPage.includes('role="group" aria-label="Software topics"') &&
+  workPage.includes('aria-pressed={active}') && workPage.includes('const to = active ? SOFTWARE : view;'),
+  'a keyboard or accessibility control is missing');
+
 // ---- One group of keys. A reader and a keyboard have the keys: the Rail's arrows and ticks are for the eye and
 // the finger, and are kept from both.
-check('the filter is one group named Categories, and each key is a button that says whether it is lit', /<div ref=\{ref\} className=\{`\$\{box\} \$\{styles\.filter\}`\} role="group" aria-label="Categories"/.test(part) && /<button\s+key=\{cat\.id\} type="button" className=\{styles\.key\} aria-pressed=\{lit === index\}/.test(part), 'the group or its keys are not written so');
+check('the filter is one group named Categories, and each key is a button that says whether it is lit', /<div ref=\{ref\} className=\{`\$\{box\} \$\{styles\.filter\}`\} role="group" aria-label="Categories"/.test(part) && /<Fragment key=\{cat\.id\}>\s+<button\s+type="button" className=\{styles\.key\} aria-pressed=\{lit === index\}/.test(part), 'the group or its keys are not written so');
 const signs = /<div className=\{styles\.signs\} aria-hidden="true">([\s\S]*?)\n      <\/div>/.exec(part)?.[1] ?? null;
 check('the arrows and the ticks are hidden from a reader and hold nothing the keyboard stops at', signs !== null && !/<button|<a\b|tabIndex|role=/.test(signs) && (signs.match(/styles\.arrow/g) ?? []).length === 2 && signs.includes('styles.ticks'), signs === null ? 'no hidden block of signs' : 'the signs hold a button, a link, a role or a tab stop');
 check('an arrow lights the name before or the name after, round the loop, through what a press on a key goes through', part.includes('const to = (((lit + by) % n) + n) % n;') && /reach\?\.\(to\);\s+pick\(to\);/.test(part) && part.includes('onClick={() => step(-1)}') && part.includes('onClick={() => step(1)}'), 'step does not go one name back or on, or does not call reach and pick');
@@ -396,12 +446,16 @@ check('no key is given a width: a key is as wide as its name wants, the Plate\'s
 // ---- The wide layouts. On the home page the Glow row in the bar's place, from FILTER.wide.home (his pick of Dec 12:
 // "my favorite is Glow row"). On the page of all his work the Index, a column beside the cards, from
 // FILTER.wide.work. Each is one block of the sheet, at its page's own width.
-const blockAt = (wide) => new RegExp(`@media \\(min-width: ${wide}px\\) \\{\\n([\\s\\S]*?)\\n\\}`).exec(sheet)?.[1] ?? '';
+const blockAt = (css, query) => {
+  const prefix = `@media ${query} {\n`;
+  const start = css.indexOf(prefix);
+  return start < 0 ? '' : css.slice(start + prefix.length, css.indexOf('\n}', start));
+};
 const rulesOf = (block) => [...block.matchAll(/^ {2}(\S[^\n]*?)(?: \{|,)$/gm)].map((m) => m[1]);
-const line = blockAt(FILTER.wide.home), column = blockAt(FILTER.wide.work);
+const line = blockAt(sheet, `(min-width: ${FILTER.wide.home}px)`), column = blockAt(sheet, indexAt);
 const HOME = ".filter[data-page='home'] ", WORK = ".filter[data-page='work'] ";
 const others = rulesOf(line).filter((rule) => !rule.startsWith(HOME));
-check(`from ${FILTER.wide.home} px every rule of the Glow row is the home page's own: the page of all his work keeps the Plate there`, rulesOf(line).length > 0 && others.length === 0, rulesOf(line).length ? few(others) : 'the sheet has no such rules');
+check(`from ${FILTER.wide.home} px every rule of the Glow row is the home page's own: the page of all his work is not changed by it`, rulesOf(line).length > 0 && others.length === 0, rulesOf(line).length ? few(others) : 'the sheet has no such rules');
 const homes = rulesOf(column).filter((rule) => !rule.startsWith(WORK));
 check(`from ${FILTER.wide.work} px every rule of the column is the Work page's own: the home page keeps its row`, rulesOf(column).length > 0 && homes.length === 0, rulesOf(column).length ? few(homes) : 'the sheet has no such rules');
 // Outside the column two rules name them: the one that hides them, and the one that stills them for a turn.
@@ -434,9 +488,16 @@ check('the Index has no ground of its own, so the bar\'s box shows behind it, an
 // ---- Room for the column, on the page of all his work (AllWork.module.css, AllWork.tsx): the bar's box is the
 // page's, and so is where it stands.
 const allSheet = read('src/components/AllWork.module.css'), allDoes = read('src/components/AllWork.tsx').replace(/^\s*\/\/.*$/gm, '');
-const beside = [...allSheet.matchAll(new RegExp(`@media \\(min-width: ${FILTER.wide.work}px\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'g'))].map((m) => m[1]).filter((block) => block.includes('.page > .side {'));
-const room = beside[0] ?? '';
-check(`the page of all his work has a column for the Index from ${FILTER.wide.work} px, in one block of its sheet: the column, the room after it and the cards beside it are as wide together as the cards alone were`, beside.length === 1 && /\.page \{\n {4}--side: [\d.]+rem;\n {4}--between: [\d.]+rem;\n {4}grid-template-columns:\n {6}minmax\(0, 1fr\) var\(--side\) var\(--between\)\n {6}minmax\(0, calc\(var\(--grid\) - var\(--side\) - var\(--between\)\)\) minmax\(0, 1fr\);\n {2}\}/.test(room), beside.length === 1 ? 'the page\'s columns are written another way' : `${beside.length} blocks stand the bar at that width`);
+const beside = [...allSheet.matchAll(/^@media ([^{]+) \{\n([\s\S]*?)\n\}/gm)].filter((m) => m[2].includes('.page > .side {')).map((m) => m[1]);
+const room = blockAt(allSheet, indexAt);
+const wide = blockAt(allSheet, `(min-width: ${FILTER.wide.work}px)`);
+check('the Index leaves two cards on a laptop and the original three-card grid on wide screens',
+  same(beside, [indexAt]) && room.includes('--grid: min(76.25rem, 100vw - 2 * var(--gut));') &&
+  room.includes('--side: 14.25rem;') && room.includes('--between: 2rem;') &&
+  wide.includes('--grid: min(91.25rem, 100vw - 2 * var(--gut));') && wide.includes('--side: 15.5rem;') &&
+  wide.includes('--between: 3.25rem;') && wide.includes('grid-template-columns: repeat(6, minmax(0, 1fr));'),
+  'a card lost its room or the column and bar use different rules');
+check(`the page of all his work has a column for the Index at the same widths as the bar, in one block of its sheet: the column, the room after it and the cards beside it are as wide together as the page grid`, beside.length === 1 && /\.page \{\n {4}--grid: [^;]+;\n {4}--side: [\d.]+rem;\n {4}--between: [\d.]+rem;\n {4}grid-template-columns:\n {6}minmax\(0, 1fr\) var\(--side\) var\(--between\)\n {6}minmax\(0, calc\(var\(--grid\) - var\(--side\) - var\(--between\)\)\) minmax\(0, 1fr\);\n {2}\}/.test(room), beside.length === 1 ? 'the page\'s columns are written another way' : `${beside.length} blocks stand the bar at that width`);
 check('the bar stands in that column beside the count and the cards, which stand in theirs at their own height, and every other part of the page lies across all of it', room.includes('.page > * {\n    grid-column: 1 / -1;\n  }') && room.includes('.page > .side {\n    display: block;\n    grid-column: 2;\n    grid-row: span 2;\n    justify-self: stretch;\n  }') && room.includes('.side > .bar {\n    width: auto;\n    margin-top: 2.25rem;\n  }') && room.includes('.page > .count {\n    grid-column: 4;') && room.includes('.page > .cell {\n    grid-column: 4;\n    justify-self: stretch;\n    align-self: start;\n  }') && /\.grid \{\n {4}width: 100%;/.test(room), 'the bar, the count, the cards or the rest are placed another way');
 check('what holds the bar is no box under that width, so the bar is the page\'s own part there, and from it a plain block as tall as the two rows, which the bar sticks within in every engine', allSheet.includes('\n.side {\n  display: contents;\n}\n') && (allSheet.match(/\.side \{/g) ?? []).length === 2 && (allDoes.match(/styles\.side/g) ?? []).length === 1 && /<div className=\{styles\.side\}>\s*<WorkFilter ref=\{bar\} page="work" box=\{styles\.bar\}[^\n]*\/>\s*<\/div>/.test(allDoes), 'the holder is a box under that width, is ruled a second time, or does not hold the bar');
 check('in a room the bar stands over it as every part of the page does, at every width, and the rule that sticks it is the stronger of the two', allSheet.includes('.page[data-room] > :not(canvas),\n.page[data-room] .bar {\n  position: relative;\n  z-index: 1;\n}') && (allSheet.match(/z-index:/g) ?? []).length === 1 && room.includes('.page > .side > .bar[data-sticks] {'), 'the bar is not named with the page\'s parts, the sheet has a second level, or the rule that sticks the bar is the weaker');

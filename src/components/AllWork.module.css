@@ -19,8 +19,7 @@
   background: none;
 }
 
-/* Every part of the page stands over the room. The bar is named with them: what holds it is no box under 1600 px
-   wide (.side, below), and there it is the bar that is the page's part. */
+/* Every part of the page stands over the room. Without the Index the bar itself is the page's part. */
 .page[data-room] > :not(canvas),
 .page[data-room] .bar {
   position: relative;
@@ -83,7 +82,7 @@
    (WorkFilter.module.css). Its box is set here: how wide it is, where it stands, its rim, its ground and its
    shadow. Under 700 px wide it is as wide as the page's column, which is narrower than the 42rem it stops at. From
    there it holds the filter's keys in two courses and may be 50rem wide, as on the sheet he said yes to on Dec 8
-   (800 px in a window 1280 wide). From 1600 it is a column beside the cards (further down). */
+   (800 px in a window 1280 wide). Where the Index fits it is a column beside the cards (further down). */
 .bar {
   width: min(var(--grid), 42rem);
   min-height: 3.5rem;
@@ -100,8 +99,7 @@
   }
 }
 
-/* What holds the bar (AllWork.tsx). Under 1600 px wide it is no box at all, so the bar is the page's own part, laid
-   by the rules above as it was. From 1600 it is the column the bar stands in (further down). */
+/* Only the Index needs a column of its own. */
 .side {
   display: contents;
 }
@@ -125,51 +123,14 @@
   margin-top: clamp(1.5rem, 3.4vw, 2.25rem);
 }
 
-/* Three across on a wide screen (the visual audit's 51). His ruling of Nov 17 was two columns and not three. His
-   yes of Nov 30 changes it for windows 1600 wide and wider, and under that it stands. From 1600 wide the grid is
-   as wide as three of those cards and the room between them, so a card is the size it was wherever the window has
-   the width, and a little narrower where it has not. The columns are set and not fitted to the count: six half
-   columns, of which a card takes two. So a category with two cards (Games) shows them at a card's size in the middle
-   of the page, where a grid fitted to the count stretches them to fill it, and a lone card's place is the middle
-   two half columns (number 208's rule, further down, leaves it as wide as its place). A short last row starts at
-   the left, as in any grid. */
-@media (min-width: 1600px) {
+/* The Index sits beside the count and the cards. Keep the full two-card width where it fits on a laptop,
+   giving the column its own room. At 1100 px each card still has 349 px. A touch screen keeps the Plate
+   up to the original wide layout. Match WorkFilter.module.css and DESKTOP in AllWork.tsx. */
+@media (min-width: 1600px), (min-width: 1100px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
   .page {
-    --grid: min(91.25rem, 100vw - 2 * var(--gut));
-  }
-
-  .grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .grid > article {
-    grid-column: span 2;
-  }
-
-  .grid > article:only-of-type {
-    grid-column: 3 / span 2;
-  }
-
-  .grid > article:first-of-type:nth-last-of-type(2) {
-    grid-column: 2 / span 2;
-  }
-}
-
-/* From 1600 px wide the filter is the Index (FILTER.wide.work in ./filter.ts; what stands in it is
-   WorkFilter.module.css): a column beside the cards, as on the sheet he said yes to on Dec 8. The page has a
-   column for it. The bar stands at the left, then the room between, then the count and the cards, which have the
-   rest of the grid's width: so the three stand in the width the cards alone had, and a card is narrower by its
-   share of the column (386 px for 495 on his MacBook's screen, as that sheet said). Every other part of the page
-   lies across all of it, as it did. What holds the bar (.side) lies beside two rows, the count's and the cards',
-   and is as tall as the two: the bar stands at its top, level with the count.
-   Beside the count and one row of cards the column is the shorter (measured Dec 8 on his MacBook's screen with
-   eight keys: 400 px beside 507), so the two rows are as tall as the count and the cards make them. A column
-   taller than both would have the two rows share what it needs more: the cards keep their own height then
-   (.cell, below) and stand lower by half of it. */
-@media (min-width: 1600px) {
-  .page {
-    --side: 15.5rem;
-    --between: 3.25rem;
+    --grid: min(76.25rem, 100vw - 2 * var(--gut));
+    --side: 14.25rem;
+    --between: 2rem;
     grid-template-columns:
       minmax(0, 1fr) var(--side) var(--between)
       minmax(0, calc(var(--grid) - var(--side) - var(--between))) minmax(0, 1fr);
@@ -222,6 +183,135 @@
     top: calc(var(--nav) + 1.5rem);
     max-height: calc(100vh - var(--nav) - 3rem);
     overflow-y: auto;
+  }
+}
+
+/* Three across on a wide screen (number 51). Six half columns keep two cards or a lone one at a card's
+   own size and centre them. A short last row starts at the left, as in any grid. */
+@media (min-width: 1600px) {
+  .page {
+    --grid: min(91.25rem, 100vw - 2 * var(--gut));
+    --side: 15.5rem;
+    --between: 3.25rem;
+  }
+
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .grid > article {
+    grid-column: span 2;
+  }
+
+  .grid > article:only-of-type {
+    grid-column: 3 / span 2;
+  }
+
+  .grid > article:first-of-type:nth-last-of-type(2) {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* A fine copper branch from the number of the open category. A topic's name lines up with the name above
+   it after its icon. Only its count changes to the clear mark, so no letters shift when the choice changes. */
+.topics {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 0 0.5rem 1.82rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.topics::before {
+  content: '';
+  position: absolute;
+  inset: 0.04rem auto 0.52rem 0.53rem;
+  width: 1px;
+  background: linear-gradient(var(--copper), var(--line-strong) 20%, var(--line-strong) 82%, transparent);
+}
+
+.topic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: max(var(--touch), 2.58rem);
+  padding: 0 0 0 0.35rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  font: 480 0.86rem/1.25 var(--font-body);
+  letter-spacing: 0.003em;
+  text-align: start;
+}
+
+.topic::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 0.4rem);
+  top: 50%;
+  width: 0.89rem;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.topic svg {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.topic > svg {
+  color: var(--copper-light);
+}
+
+.total {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  min-width: 1rem;
+  color: color-mix(in srgb, var(--text-2) 65%, var(--text-3));
+  font: 450 0.79rem/1.25 var(--font-mono);
+}
+
+.topic:hover,
+.topic[aria-pressed='true'] {
+  color: var(--pale);
+  background: linear-gradient(95deg, color-mix(in srgb, var(--bronze-deep) 48%, transparent), transparent);
+}
+
+.topic[aria-pressed='true'] {
+  box-shadow: inset 1px 0 var(--copper);
+}
+
+.topic[aria-pressed='true']::before {
+  background: var(--copper-light);
+}
+
+.topic[aria-pressed='true'] > svg {
+  color: var(--hot);
+}
+
+.total svg {
+  color: var(--pale);
+  stroke-width: 2;
+}
+
+.topic:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .topic[aria-pressed='true'] {
+    text-decoration: underline;
   }
 }
 

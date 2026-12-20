@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactElement, type Ref } from 'react';
 import { clock } from '../world/clock';
 import { FILTER, WHEEL, coursesOf, leanOf, loopOf, numberOf, restOf, slideOf, swipeOf, wheelOf, type FilterPage, type Run, type Span } from './filter';
 import styles from './WorkFilter.module.css';
@@ -24,9 +24,9 @@ const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matc
 const adrift = (key: Element): number => parseFloat(getComputedStyle(key).translate) || 0;
 
 // The Work filter: the bar of categories, on the home page and on the page of all his work (his yes of Dec 8).
-// One category shows at a time and the first is lit as the page arrives. There is no "All" and there are no sub
-// categories (his words of Dec 7). A category that holds nothing is not in the list a page hands over
-// (src/content/work.ts), so it has no key.
+// One category shows at a time and the first is lit as the page arrives. There is no "All". A category that
+// holds nothing is not in the list a page hands over (src/content/work.ts), so it has no key. On desktop Work
+// a key can unfold a branch. Its choices follow it for the keyboard but never count as keys of the bar.
 // It is one group of keys, written once and in the bar's order, and the sheet lays it out three ways by the
 // window's width (./filter.ts, WorkFilter.module.css). Each key holds its number, its name and how many projects
 // it holds. The Rail, the Plate and the home page's Glow row show the name alone. The Index, on the page of all
@@ -56,12 +56,13 @@ const adrift = (key: Element): number => parseFloat(getComputedStyle(key).transl
 // turned sideways over it (wheelOf), the keyboard's focus. Each key is moved from where it was drawn to where it
 // stands (slideOf), by translate alone, which the sheet leaves free. A category the page itself put back stands
 // at once, and so does every turn for a visitor who asked for less motion.
-export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: {
+export function WorkFilter({ page, list, lit, pick, reach, branch, box, ref, ...rest }: {
   page: FilterPage;
   list: readonly { id: string; name: string; count?: number }[];
   lit: number;
   pick: (index: number) => void;
   reach?: (index: number) => void;
+  branch?: { at: number; id: string; content: ReactElement | null };
   box: string;
   ref?: Ref<HTMLDivElement>;
   'data-stands'?: string;
@@ -93,7 +94,7 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
     const el = row.current;
     if (!el) return;
     const rail = matchMedia(`(max-width: ${FILTER.rail - 0.02}px)`);
-    const keys = [...el.children] as HTMLElement[];
+    const keys = [...el.querySelectorAll<HTMLButtonElement>(':scope > button')];
     const loop = loopOf(keys.length, mid);
     const clear = () => { el.style.removeProperty('--shift'); el.style.removeProperty('--half'); };
     const lay = () => {
@@ -215,20 +216,33 @@ export function WorkFilter({ page, list, lit, pick, reach, box, ref, ...rest }: 
 
   return (
     <div ref={ref} className={`${box} ${styles.filter}`} role="group" aria-label="Categories" data-page={page} {...rest} onPointerDown={down} onPointerMove={along} onPointerUp={up} onPointerCancel={up} onClickCapture={quiet}>
-      <div ref={row} className={styles.row} style={{ '--cols': cols, '--lean': lean, '--odd': odd } as CSSProperties}>
+      <div ref={row} className={styles.row} style={{ '--cols': cols, '--lean': lean, '--odd': odd } as CSSProperties}
+        onKeyDown={branch?.content ? (event) => {
+          if (event.key !== 'Escape') return;
+          const key = row.current?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="true"]');
+          if (!key || (event.target !== key && !key.nextElementSibling?.contains(event.target as Node))) return;
+          event.preventDefault();
+          key.focus({ preventScroll: true });
+          pick(branch.at);
+        } : undefined}>
         {list.map((cat, index) => (
-          <button
-            key={cat.id} type="button" className={styles.key} aria-pressed={lit === index}
-            style={{ '--at': place(index), ...(runs > 1 && index === n - 1 ? { '--runs': runs } : null) } as CSSProperties}
-            onPointerDown={reach && ((press) => { if (press.isPrimary && press.button === 0) reach(index); })}
-            onFocus={(focus) => { if (keyboards(focus.currentTarget)) { asked.current = index; setHeld(index); } }}
-            onBlur={() => { asked.current = lit; setHeld(null); }}
-            onClick={() => { asked.current = index; pick(index); }}
-          >
-            <span className={styles.num} aria-hidden="true">{numberOf(index)}</span>
-            <span className={styles.word}>{cat.name}</span>
-            {cat.count !== undefined && <span className={styles.count}>{` ${cat.count}`}</span>}
-          </button>
+          <Fragment key={cat.id}>
+            <button
+              type="button" className={styles.key} aria-pressed={lit === index}
+              aria-expanded={branch?.at === index ? !!branch.content : undefined}
+              aria-controls={branch?.at === index && branch.content ? branch.id : undefined}
+              style={{ '--at': place(index), ...(runs > 1 && index === n - 1 ? { '--runs': runs } : null) } as CSSProperties}
+              onPointerDown={reach && ((press) => { if (press.isPrimary && press.button === 0) reach(index); })}
+              onFocus={(focus) => { if (keyboards(focus.currentTarget)) { asked.current = index; setHeld(index); } }}
+              onBlur={() => { asked.current = lit; setHeld(null); }}
+              onClick={() => { asked.current = index; pick(index); }}
+            >
+              <span className={styles.num} aria-hidden="true">{numberOf(index)}</span>
+              <span className={styles.word}>{cat.name}</span>
+              {cat.count !== undefined && <span className={styles.count}>{` ${cat.count}`}</span>}
+            </button>
+            {branch?.at === index && branch.content}
+          </Fragment>
         ))}
       </div>
       <div className={styles.signs} aria-hidden="true">

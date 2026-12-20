@@ -7,7 +7,7 @@ import type { WorkItem } from '../content/work';
 import { cardLinks } from '../content/work-links';
 import { besideWindow, CARD, cardPicture, type CardBeside, type CardEdge } from '../metal/mask';
 import { useCarry } from './ending';
-import { Plate } from './Plate';
+import { Plate, type PlateProps } from './Plate';
 import styles from './WorkCard.module.css';
 
 // The picture's window is twice as wide as it is tall: most of the screenshots are wide, and a lower window keeps the
@@ -37,6 +37,7 @@ interface Props {
   // The page it is on has room for it only with its picture beside its words on a phone held sideways, and the
   // stylesheet lays it out so there. Not asked for, it is the same card at every size of screen.
   beside?: boolean;
+  lazyPhoto?: PlateProps['lazyPhoto'];
   className?: string;
 }
 
@@ -147,7 +148,7 @@ const extra = (label: string, i: number) => i > 0 && first(label) !== label;
 // The whole card opens the case study, and says so at its foot. The links at its foot (View it live, Code and the
 // like: `cardLinks` says which of a project's links a card shows) go elsewhere: with the pointer on one of them the
 // case study's words go quiet and that link lights, so it is always plain where a click leads.
-export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Props) {
+export function WorkCard({ item, look = CARD_LOOK, held, beside, lazyPhoto, className }: Props) {
   const el = useRef<HTMLElement>(null);
   const band = useRef<HTMLDivElement>(null);
   // A page opened with the address's ending keeps it on the way to the case study (./ending.tsx). The links at the
@@ -289,7 +290,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   return (
     <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-beside={beside ? '' : undefined} data-plate-area="" style={vars} {...on}>
       <div className={styles.turn}>
-        <Plate finish="card" kind="card" card={shape} photo={photo} flat={flat} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
+        <Plate finish="card" kind="card" card={shape} photo={photo} lazyPhoto={lazyPhoto} flat={flat} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
           <span role="img" aria-label={item.picture.alt} />
         </Plate>
         <div className={styles.inner}>
