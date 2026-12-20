@@ -241,8 +241,8 @@ export const more: WorkItem[] = [
     year: '2026',
     line: 'A three minute flight from the Sun to Neptune, past nine worlds without a single cut. I directed the film, and code draws every frame of it in 3D. None of it is filmed, and none of it is generated video.',
     tags: ['Three.js', 'WebGL Shaders', 'Short Film'],
-    // The loop's first frame is the picture.
-    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'The whole Sun as a granulated orange globe with dark spots, a bright corona and loops of plasma, stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4' },
+    // The loop's first frame. On Work this large picture can wait for Cinematics. Home still shows it first.
+    picture: { src: '/media/work/solar-system-fly-through-card.webp', alt: 'The whole Sun as a granulated orange globe with dark spots, a bright corona and loops of plasma, stars behind.', focus: [0.5, 0.5], loop: '/media/work/solar-system-fly-through-loop.mp4', onDemand: true },
     page: `${ALL_WORK}/solar-system-fly-through`,
     links: [howMade('solar-system-fly-through')],
   },
@@ -529,7 +529,12 @@ export const stood: WorkItem[] = typeof window === 'undefined' ? [...art(1).map(
 // standalone project within the 3-D category section"). Where it stands among the three is his to say.
 // Keep the full lists and their order separate from the smaller selection on the landing page.
 const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string[] }[] = [
-  { id: 'featured', name: 'Featured', kind: 'pick', slugs: ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2'] },
+  {
+    id: 'featured',
+    name: 'Featured',
+    kind: 'pick',
+    slugs: ['generative-ui-github', 'galactic-war', 'desktop-pc-builder', 'snow-globe-seasons', 'kestrel', 'halation-v2', 'fantasy-weapon-pack-2', 'slow-motion-film'],
+  },
   {
     id: 'software',
     name: 'Software',

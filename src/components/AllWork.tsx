@@ -27,6 +27,7 @@ import styles from './AllWork.module.css';
 // category that is never opened costs nothing there. idle: the longest the next one waits for the page to be idle,
 // in ms, and how long it waits where the browser has no word for idle. slow: the lines that are left alone.
 const AHEAD = { from: 1100, idle: 2000, slow: /2g|3g/ } as const;
+const FIRST = 4;
 // The pictures that have been asked for, so none is asked for twice, and the ones still on their way.
 const asked = new Set<string>(), coming = new Set<HTMLImageElement>();
 // Only the idle queue can omit a picture. A press and the visible category always include the whole set.
@@ -84,6 +85,24 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // go, so that its making, which is the page's own work, holds none of them back. None at rest.
   const next = desk && change.sent && change.lit !== category ? change.lit : null;
   const now = catalog[category], shown = now.items, n = shown.length;
+  // On an upright tablet all eight Featured pictures can fall inside both the renderer's and the browser's
+  // loading distance. Keep the first four ready. At the first scroll give the others their usual head start,
+  // not a shorter one that could leave a fast flick waiting for a picture. The words and links never wait.
+  const [firstOnly, setFirstOnly] = useState(handheld);
+  useEffect(() => {
+    if (!firstOnly) return;
+    const extra = page.current?.querySelectorAll('section[data-shades]:not([data-waits]) > article')[FIRST];
+    if (now.kind !== 'pick' || !extra) {
+      setFirstOnly(false);
+      return;
+    }
+    // A tall window or a rotation can bring the next row into view without a scroll.
+    const near = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setFirstOnly(false);
+    }, { rootMargin: '160px 0px' });
+    near.observe(extra);
+    return () => near.disconnect();
+  }, [firstOnly, now.kind]);
   // Back, Forward and a reload show what the visitor left: the category and where the page stood (./chosen.ts).
   // The page arrives as the server wrote it, with the first category, and what its entry holds takes that one's
   // place before the browser paints again. It goes straight in: nobody pressed, so no card goes and none comes
@@ -102,7 +121,10 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // before the bar comes to the place it sticks at, which is under the head. At rest the bar is laid as every
   // other part is, so the page has no layer there that it did not have.
   const head = useRef<HTMLElement>(null);
-  const stick = (top = head.current?.getBoundingClientRect().top ?? 0) => { bar.current?.toggleAttribute('data-sticks', top < 0); };
+  const stick = (top = head.current?.getBoundingClientRect().top ?? 0) => {
+    bar.current?.toggleAttribute('data-sticks', top < 0);
+    if (top < 0) setFirstOnly(false);
+  };
   useEffect(() => {
     if (!head.current) return;
     // Told as the head's top crosses the window's, both ways, and once as the page is made. Only its top is asked
@@ -251,7 +273,10 @@ export function AllWork({ look = null }: { look?: Look | null }) {
           <section key={cat.id} className={waits ? `${styles.grid} ${styles.made}` : styles.grid} aria-labelledby={waits ? undefined : 'work-shown'} inert={waits} data-waits={waits ? '' : undefined} data-shades="">
             {!waits && <h2 id="work-shown" className="visually-hidden">{cat.name}</h2>}
             {/* beside: on a phone held sideways the card lies on its side, so one is whole on the screen (WorkCard). */}
-            {items.map((item) => <WorkCard key={item.slug} item={item} beside />)}
+            {items.map((item, index) => (
+              <WorkCard key={item.slug} item={item} beside
+                lazyPhoto={cat.kind === 'pick' && index >= FIRST ? (firstOnly ? 'hold' : 'near') : undefined} />
+            ))}
           </section>
         ))}
       </div>

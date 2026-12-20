@@ -80,7 +80,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 ### Preview and future work
 
-No approved site change remains on the preview alone. The home selections and the full Work lists are independent.
+- [~] Dec 20. Featured on Work opens with Generative UI for GitHub, Galactic War, Desktop PC Builder, Snow Globe Seasons, Warehouse Robot Manager, Halation 2, Fantasy Weapon Pack 2 and Slow Motion Film, in that order. Home keeps its four. The other categories are unchanged.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

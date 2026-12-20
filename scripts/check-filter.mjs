@@ -373,7 +373,10 @@ for (const [id, slugs] of Object.entries({
 })) {
   check(`home: ${id} has its chosen cards in order`, same(home(id), slugs), String(home(id)));
 }
-check('Work keeps its Featured selection', same(all('featured'), ['kestrel', 'proactive-ui-for-ai-glasses', 'solar-system-fly-through', 'halation-v2']), String(all('featured')));
+check('Work opens with its eight Featured projects in order, separate from the four on Home', same(all('featured'), [
+  'generative-ui-github', 'galactic-war', 'desktop-pc-builder', 'snow-globe-seasons',
+  'kestrel', 'halation-v2', 'fantasy-weapon-pack-2', 'slow-motion-film',
+]), String(all('featured')));
 check('each landing list is unique and draws from its own category except Featured', categories.every((c) => new Set(c.items).size === c.items.length && (c.kind === 'pick' || c.items.every((i) => all(c.id).includes(i.slug)))), 'duplicate or misplaced pick');
 check('the second game and the chatbot use their public labels', catalog.some((c) => c.items.some((i) => i.slug === 'halation-v2' && i.name === 'Halation 2')) && catalog.some((c) => c.items.some((i) => i.slug === 'ask-the-claude-docs' && i.kind === 'RAG Chatbot')), 'project label mismatch');
 

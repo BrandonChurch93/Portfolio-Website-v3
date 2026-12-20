@@ -14,6 +14,8 @@ export interface PlateProps {
   big?: string;
   facts?: string;
   photo?: PlatePhoto;
+  // A later card on Work. Hold leaves the space in place. Near lets the renderer or the plain image load by distance.
+  lazyPhoto?: 'hold' | 'near';
   // Where the part of its picture a card keeps with no WebGL differs from the lit card's (WorkItem.picture.flat).
   flat?: Pick<PlatePhoto, 'focus' | 'zoom'>;
   // A project card: its shape, how its picture's colors come back, and how far it turns under the pointer, in
@@ -109,7 +111,7 @@ const OUT = '0 300vmax';
 let reading: Promise<void> = Promise.resolve();
 
 // A lit metal plate. Its words are painted into the metal and also kept in the DOM.
-export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, flat, card, look, turn = 0, pinned, className, style, tilt = true, hover, children }: PlateProps) {
+export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, lazyPhoto, flat, card, look, turn = 0, pinned, className, style, tilt = true, hover, children }: PlateProps) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -122,7 +124,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, f
   useEffect(() => {
     const h = host.current;
     const c = canvas.current;
-    if (!h || !c) return;
+    if (!h || !c || lazyPhoto === 'hold') return;
     const off = plates.add({
       host: h,
       canvas: c,
@@ -134,7 +136,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, f
     return off;
     // The spec is fixed for a plate's life; a new photo or new words make a new plate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finish, kind, label, out, big, facts, photoKey, card?.aspect, card?.stripH, card?.edge, card?.plain, card?.near, card?.beside?.join(), look?.reveal, look?.push]);
+  }, [finish, kind, label, out, big, facts, photoKey, lazyPhoto, card?.aspect, card?.stripH, card?.edge, card?.plain, card?.near, card?.beside?.join(), look?.reveal, look?.push]);
 
   useEffect(() => {
     const h = host.current;
@@ -273,7 +275,7 @@ export function Plate({ finish, kind = 'plate', label, out, big, facts, photo, f
       <div className={state === 'failed' ? styles.plain : 'visually-hidden'} data-plate-text="">
         {state === 'failed' && photo && !photo.video && card && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo.src} alt="" decoding="async" className={styles.plainPhoto} data-beside={card.beside ? '' : undefined} data-zoomed={((plain ?? photo).zoom ?? 1) > 1 ? '' : undefined} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, '--bezel': CARD.bezel / CARD.width, '--end': card.beside ? `${card.beside[0]}px` : undefined, '--top': card.beside ? `${card.beside[1]}px` : undefined, aspectRatio: card.beside ? undefined : String(card.aspect), objectPosition: OUT } as CSSProperties} />
+          <img loading={lazyPhoto ? 'lazy' : undefined} src={photo.src} alt="" decoding="async" className={styles.plainPhoto} data-beside={card.beside ? '' : undefined} data-zoomed={((plain ?? photo).zoom ?? 1) > 1 ? '' : undefined} style={{ '--pad': CARD.edges[card.edge ?? 'thin'].pad / CARD.width, '--bezel': CARD.bezel / CARD.width, '--end': card.beside ? `${card.beside[0]}px` : undefined, '--top': card.beside ? `${card.beside[1]}px` : undefined, aspectRatio: card.beside ? undefined : String(card.aspect), objectPosition: OUT } as CSSProperties} />
         )}
         {children ?? (
           <>
