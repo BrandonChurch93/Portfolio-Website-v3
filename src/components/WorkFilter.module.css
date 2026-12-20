@@ -6,7 +6,7 @@
    row and its keys.
    The Rail stands under 700 px wide on both pages and the Plate from there. Where the screen is wide a page's own
    layout takes the Plate's place: from 1400 on the home page the Glow row, one slim row of names with the chosen
-   one lit, and from 1600 on the page of all his work the Index, a column beside the cards. */
+   one lit, and on the page of all his work the Index, a column beside the cards. */
 .filter {
   /* One cell as wide as the box: the row. A row wider than the box runs over its own edge and does not widen
      the cell. */
@@ -252,12 +252,12 @@
   }
 }
 
-/* The Index on the page of all his work, from 1600 px wide (FILTER.wide.work in ./filter.ts): a column beside
+/* The Index on the page of all his work, including laptops with room for the desktop topics: a column beside
    the cards, in the bar's own box, which the page stands there (AllWork.module.css). One key to a line: its
    number, its name, and at the line's right how many projects it holds. The keys have no ground of their own, so
    the box shows behind them, and a hairline is ruled between one key and the next.
    A name has the room its line leaves and takes the lines it needs there. No width is written for a name. */
-@media (min-width: 1600px) {
+@media (min-width: 1600px), (min-width: 1100px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
   .filter[data-page='work'] .row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

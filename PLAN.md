@@ -80,7 +80,8 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 ### Preview and future work
 
-- [~] Dec 20. Featured on Work opens with Generative UI for GitHub, Galactic War, Desktop PC Builder, Snow Globe Seasons, Warehouse Robot Manager, Halation 2, Fantasy Weapon Pack 2 and Slow Motion Film, in that order. Home keeps its four. The other categories are unchanged.
+- [~] Dec 20. Featured on Work opens with Generative UI for GitHub, Galactic War, Desktop PC Builder, Snow Globe Seasons, Warehouse Robot Manager, Halation 2, Fantasy Weapon Pack 2 and Slow Motion Film, in that order. Home keeps its four.
+- [~] Dec 20. On desktop Work, Software opens a list of topics: Live 3D and Builders. A second press clears the topic. Phones, tablets and Home keep their existing filters. No change to the order of projects within Software. A reload near the end of Software keeps the same card in place when the tab can remember it.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

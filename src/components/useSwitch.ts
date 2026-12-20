@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { standing } from '../atmosphere/standing';
-import { catalog } from '../content/work';
+import { views } from '../content/work-topics';
 import { clock } from '../world/clock';
 import { between, frameOf, gapsOf, picking, plays, POSE, REST, roleOf, slotsOf, SWITCH, turnedOn, type Hand, type Role, type Wall } from './switch';
 import { askWhichIsNearest } from './WorkCard';
@@ -28,7 +28,7 @@ const still = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matc
 const near = (r: DOMRect): boolean => r.top < innerHeight + SWITCH.near && r.bottom > -SWITCH.near;
 const seen = (top: number, bottom: number): boolean => top < innerHeight && bottom > 0;
 // The projects a wall shows, in the order their cards stand.
-const itemsOn = (at: Wall) => catalog[at.category]?.items ?? [];
+const itemsOn = (at: Wall) => views[at.category]?.items ?? [];
 const loading = (card: Element): boolean => card.querySelector<HTMLElement>('[data-kind="card"]')?.dataset.state === 'loading';
 // How long a thing that is moving has left, in ms.
 const left = (m: Moving): number => Number(m.anim.effect?.getComputedTiming().endTime ?? 0) - Number(m.anim.currentTime ?? 0);
@@ -138,7 +138,7 @@ function mover(page: RefObject<HTMLElement | null>, said: (picked: Wall | null, 
     const items = itemsOn(shown), now = performance.now();
     const out: { el: HTMLElement; shows: boolean }[] = [];
     cardsOf(w).forEach((el, i) => {
-      if (roleOf(catalog, shown, hand, items[i]?.slug ?? '') === 'rest') pose(el, 'rest');
+      if (roleOf(views, shown, hand, items[i]?.slug ?? '') === 'rest') pose(el, 'rest');
       else out.push({ el, shows: !held.has(el) && near(el.getBoundingClientRect()) });
     });
     // The ones this press sends: they show, are not going yet and have no turn yet.

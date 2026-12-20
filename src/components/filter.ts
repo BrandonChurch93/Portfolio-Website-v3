@@ -18,9 +18,10 @@ export const FILTER = {
   // From this width, in px, a page's own wide layout. On the home page it is the Glow row: the names in one slim
   // row with no number and no count (his words of Dec 11: no counts on the home page's filter), the chosen one
   // lit by the stream's light. On the page of all his work it is the Index, each name with its number and how
-  // many projects it holds: a column beside the cards, from the width where that page goes to three cards across
-  // (AllWork.module.css): under that, the room beside a column held one card.
+  // many projects it holds: a column beside the cards, from the width where that page goes to three cards across.
   wide: { home: 1400, work: 1600 },
+  // On a laptop with a fine pointer the Index fits beside two cards from here. Only desktop Work has topics.
+  laptop: 1100,
   // The most keys in one course of the Plate.
   across: 4,
   // How far, in px, a finger is drawn along the Rail before the row turns. Less is a press.

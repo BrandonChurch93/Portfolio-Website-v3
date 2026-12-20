@@ -4,7 +4,7 @@
 // (his words of Dec 6: "the cards freeze and become transparent for a second and then the new cards come in").
 // Now the cards that show go at the press, one after another, and the new ones come the same way when the last
 // of them is gone. What goes, what comes and when is one rule that reads no page. This holds that rule against
-// the list of categories as it stands:
+// all the views, including the desktop Software topics:
 //
 //   for every change of category, all that showed goes and all that will show comes. No card stays, even where
 //   both walls show the same project: a project shows under its home category and may show under Featured, AI
@@ -71,12 +71,12 @@ try {
   const tsc = path.join(root, 'node_modules/typescript/lib/tsc.js');
   // The line to the worker is written out with them where the tree has it: a tree without it is told so below.
   const line = path.join(root, 'src/metal/line.ts');
-  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work.ts'), path.join(root, 'src/lamp/workWall.ts'), ...(existsSync(line) ? [line] : [])], { stdio: 'inherit' });
+  execFileSync(process.execPath, [tsc, '--ignoreConfig', '--module', 'commonjs', '--target', 'es2022', '--skipLibCheck', '--outDir', plain, path.join(root, 'src/components/switch.ts'), path.join(root, 'src/content/work-topics.ts'), path.join(root, 'src/lamp/workWall.ts'), ...(existsSync(line) ? [line] : [])], { stdio: 'inherit' });
   writeFileSync(path.join(plain, 'package.json'), '{ "type": "commonjs" }\n');
   const load = createRequire(path.join(plain, 'check.cjs'));
   const at = (name) => [`./${name}.js`, `./components/${name}.js`, `./content/${name}.js`, `./metal/${name}.js`].find((file) => existsSync(path.join(plain, file)));
   rule = load(at('switch'));
-  ({ catalog } = load(at('work')));
+  ({ views: catalog } = load(at('work-topics')));
   lineOf = at('line') ? load(at('line')).lineOf : null;
 
   // The real light and the real clock, with only the kind of device and the nearest wall supplied here.
@@ -204,6 +204,10 @@ check('only a press plays the change: a page that wakes with what the visitor le
 // The files themselves: the curve, what is written to the page, and the page's own lines.
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const mover = read('src/components/useSwitch.ts'), ruled = read('src/components/switch.ts'), page = read('src/components/AllWork.tsx');
+check('the same set of views drives the current wall, the hidden wall and their motion',
+  mover.includes('views[at.category]?.items') && mover.includes('roleOf(views, shown, hand,') &&
+  page.includes('const now = views[category]') && page.includes('cat: views[next], items: views[next].items') &&
+  page.includes('views[index].items.flatMap('), 'a topic falls outside the switch or its pictures');
 check('the change is moved on the site\'s own curve, and none is written into it', /--ease-settle:\s*cubic-bezier\(/.test(read('src/styles/tokens.css')) && mover.includes("getPropertyValue('--ease-settle')") && !/cubic-bezier|steps\(/.test(mover + ruled), 'another curve');
 check('every card of the next wall that is near the window comes in its turn, and the cards that showed are not read for it', mover.includes('const fresh = cardsOf(w).filter((el) => near(el.getBoundingClientRect()));') && !/stood\.cards|before\.cards/.test(mover), 'the mover reads the old cards');
 check('the change writes no style and no class: the browser moves opacity and transform, and what ends at rest is taken off', !/\.style\b|setProperty|classList|className/.test(mover) && mover.includes('.animate(between(') && mover.includes('anim.cancel()'), 'something is written');
