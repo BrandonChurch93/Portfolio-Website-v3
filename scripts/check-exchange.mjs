@@ -21,7 +21,24 @@ for (const file of files) {
   if (!file.isFile()) continue;
   assert.match(file.name, /^(?:THIRD-PARTY-NOTICES\.txt|index\.html|meta\.json|favicon\.svg|[\w-]+\.(?:js|css|jpg|webp))$/);
 }
-const bundles = readdirSync(new URL('assets/', site)).filter(s => s.endsWith('.js')).map(s => read('assets/' + s)).join('\n');
+// The entry script loads the scene and network code on demand. Catch a partial update
+// even if index.html itself and the first script both exist.
+const assets = readdirSync(new URL('assets/', site)).sort();
+const pending = paths.filter(path => path.startsWith('./assets/')).map(path => path.slice('./assets/'.length));
+const reached = new Set();
+const scripts = [];
+while (pending.length) {
+  const name = pending.pop();
+  if (reached.has(name)) continue;
+  assert.ok(assets.includes(name), 'Missing exchange asset: ' + name);
+  reached.add(name);
+  if (!name.endsWith('.js')) continue;
+  const script = read('assets/' + name);
+  scripts.push(script);
+  for (const match of script.matchAll(/["']\.\/([\w-]+\.(?:js|css))["']/g)) pending.push(match[1]);
+}
+assert.deepEqual([...reached].sort(), assets, 'Unused exchange files from an older build');
+const bundles = scripts.join('\n');
 assert.match(bundles, /\.\/api\/fee/);
 assert.doesNotMatch(html + bundles, /CDX_FEE_KEY|BEGIN [A-Z ]*PRIVATE KEY|process\.env\.CDX_/);
 assert.match(read('THIRD-PARTY-NOTICES.txt'), /viem [\d.]+ \(MIT\)/);

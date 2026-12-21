@@ -12,10 +12,10 @@ function refuse(status: number, why: string) {
 async function serve(request: Request) {
   try {
     const reply = await web(request);
-    // Only return the service's public status or outcome. Never relay diagnostics from the signer or RPC.
-    return reply.status >= 500 ? refuse(502, 'drip-refused') : reply;
+    // A server failure is not evidence of an empty wallet. Keep signer and RPC details private.
+    return reply.status >= 500 ? refuse(502, 'no-answer') : reply;
   } catch {
-    return refuse(502, 'drip-refused');
+    return refuse(502, 'no-answer');
   }
 }
 
