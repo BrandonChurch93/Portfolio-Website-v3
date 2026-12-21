@@ -182,8 +182,7 @@ export const more: WorkItem[] = [
     page: `${ALL_WORK}/snow-globe-seasons`,
     links: [{ label: 'Try it out', href: SNOW_GLOBE_LIVE }],
   },
-  // His approved card wording of Dec 16. The app has no public address and its code is private.
-  // The link opens the page showing how the app and its film were made.
+  // The exchange opens in its own page, separate from the film and how it was made.
   {
     slug: 'crypto-dex-app',
     name: 'Crypto DEX App',
@@ -194,7 +193,10 @@ export const more: WorkItem[] = [
     // The loop's first frame is the picture.
     picture: { src: '/media/work/crypto-dex-app-card.webp', alt: 'The whole swap screen seen head on, on a curved sheet of frosted glass in a city made of moving data: a gold Bitcoin coin under the number 0.5 on the left, a navy Ethereum coin under 15.896 on the right, a ring of chained blocks between them and a frosted Swap key in front.', focus: [0.5, 0.5], loop: '/media/work/crypto-dex-app-loop.mp4' },
     page: `${ALL_WORK}/crypto-dex-app`,
-    links: [howMade('crypto-dex-app')],
+    links: [
+      { label: 'View it live', href: '/try/crypto-dex-app/index.html' },
+      howMade('crypto-dex-app'),
+    ],
   },
   // From the project's own portfolio entry (the-carcass-portfolio-entry.md, as it came to this site on Dec 2), each
   // figure with its source there. A draft of his to rewrite. It has no Code link, by the entry's own word, and no

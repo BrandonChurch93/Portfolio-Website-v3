@@ -1,0 +1,58 @@
+{
+ "coin": "ltc",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.05000000074505806,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 1450574,
+  "orm.webp": 320048,
+  "color.webp": 327670,
+  "height.webp": 169736
+ },
+ "total_bytes": 2268028,
+ "mark": {
+  "width": 0.7651384505872583,
+  "height": 0.84,
+  "k": 0.005102384624510618,
+  "mid": [
+   165.474609375,
+   159.529296875
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ]
+ },
+ "rim": [
+  232,
+  236,
+  243
+ ],
+ "rim_rough": 0.22,
+ "paints": [
+  {
+   "name": "silver",
+   "hi": [
+    240,
+    243,
+    248
+   ],
+   "lo": [
+    122,
+    128,
+    142
+   ],
+   "metal": 1.0
+  }
+ ]
+}

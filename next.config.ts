@@ -25,6 +25,10 @@ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 's
 // made it: Galactic War's and Cultist Leader's. Each of the two may fetch that one stylesheet and its type, and
 // nothing else from anywhere.
 const SATOSHI_MADE = ['galactic-war', 'cultist-leader'];
+// Only the exchange document can reach the public test network. No general change to the site policy.
+const DEX = '/try/crypto-dex-app';
+const DEX_PAGE = `${DEX}/index.html`;
+const CSP_DEX = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src 'self' https://cdn.fontshare.com; img-src 'self' data: blob:; connect-src 'self' https://sepolia.base.org https://base-sepolia-rpc.publicnode.com https://base-sepolia.blockscout.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 const CSP_SATOSHI_MADE = CSP.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline' https://api.fontshare.com").replace("font-src 'self' data:", "font-src 'self' data: https://cdn.fontshare.com");
 const OLD_PROJECTS = ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'modern-softworks', 'hero-animation-builder', 'meridian', 'micro-interactions-library'];
 
@@ -63,7 +67,16 @@ const nextConfig: NextConfig = {
       { source: `/media/share/${former}.jpg`, destination: `/media/share/${pack}.jpg`, permanent: true },
       { source: `/media/work/${former}-:asset`, destination: `/media/work/${pack}-:asset`, permanent: true },
     ];
-    return [...lab, ...packMoves, ...moved, ...rest, ...made, ...kept];
+    // The framework strips trailing slashes. Land on the file itself so the exchange's relative paths,
+    // including ./api/fee, always stay inside its directory. An unconfigured build uses the app's own
+    // clearly marked Practice mode instead of offering network transactions that a guest cannot fund.
+    const practice = !process.env.CDX_FEE_KEY?.trim();
+    const dex = { source: DEX, destination: practice ? `${DEX_PAGE}?practice=1` : DEX_PAGE, permanent: false };
+    const unfunded = practice ? [{
+      source: DEX_PAGE, missing: [{ type: 'query' as const, key: 'practice' }],
+      destination: `${DEX_PAGE}?practice=1`, permanent: false,
+    }] : [];
+    return [...lab, ...packMoves, ...moved, ...rest, ...made, ...kept, dex, ...unfunded];
   },
   // Each making-of page is built as plain HTML at its own address. Its relative files are served from the
   // project's folder as before, tried last so that the rule cannot take another page's address.
@@ -109,6 +122,22 @@ const nextConfig: NextConfig = {
         source: `/work/${slug}/how-its-made`,
         headers: [{ key: 'Content-Security-Policy', value: CSP_SATOSHI_MADE }],
       })),
+      {
+        source: DEX_PAGE,
+        headers: [{ key: 'Content-Security-Policy', value: CSP_DEX }],
+      },
+      {
+        source: `${DEX}/:path*`,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
+        source: `${DEX}/assets/:path*`,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: `${DEX}/coins/:path*`,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
       {
         // The world's files, when asked for by a name: their own, or this build's.
         source: '/world/:file*',

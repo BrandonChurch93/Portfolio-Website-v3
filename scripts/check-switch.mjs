@@ -215,6 +215,9 @@ check('a motion begins at the moment the page names, not a frame or two after it
 check('nothing waits for a picture and no motion is stopped part way: a card comes when its plate is made, in its turn', !/new Image|\.decode\(|\.pause\(|playbackRate/.test(mover) && /if \(!made \|\| now < turn - frame \/ 2\) continue;/.test(mover) && /if \(commit && gone\(now\) <= SWITCH\.spare \+ frame \/ 2\) turn\(true\);/.test(mover), 'the mover waits');
 // The card that is awake on a phone, which nothing hovers (WorkCard.tsx): the one nearest the middle of the screen.
 const cards = read('src/components/WorkCard.tsx');
+check('moving focus to another link on the same card keeps it awake for touch as well as keyboard (WorkCard.tsx)',
+  cards.includes('if (!e.currentTarget.contains(e.relatedTarget as Node | null)) unkeyed(e.currentTarget);'),
+  'a tap within the card can be cancelled by the previous link losing focus');
 const asks = [
   ['a card that is out of sight is passed over', /if \(getComputedStyle\(el\)\.visibility === 'hidden'\) continue;/],
   ['which is nearest is read on the next frame, once however often it is asked', /const ask = \(\) => \{ if \(!queued\) \{ queued = true; requestAnimationFrame\(pick\); \} \};/],

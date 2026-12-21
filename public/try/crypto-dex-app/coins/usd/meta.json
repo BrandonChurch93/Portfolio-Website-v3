@@ -1,0 +1,72 @@
+{
+ "coin": "usd",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.04600000008940697,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 573886,
+  "orm.webp": 240710,
+  "color.webp": 206550,
+  "height.webp": 44008
+ },
+ "total_bytes": 1065154,
+ "mark": {
+  "width": 0.5094072127192038,
+  "height": 0.84,
+  "k": 0.0009265371192209919,
+  "mid": [
+   353.0,
+   693.30078125
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ]
+ },
+ "rim": [
+  228,
+  230,
+  228
+ ],
+ "rim_rough": 0.26,
+ "paints": [
+  {
+   "name": "emerald enamel",
+   "hi": [
+    9,
+    76,
+    43
+   ],
+   "lo": [
+    3,
+    26,
+    15
+   ],
+   "metal": 0.15
+  },
+  {
+   "name": "white metal",
+   "hi": [
+    238,
+    238,
+    234
+   ],
+   "lo": [
+    126,
+    130,
+    134
+   ],
+   "metal": 1.0
+  }
+ ]
+}

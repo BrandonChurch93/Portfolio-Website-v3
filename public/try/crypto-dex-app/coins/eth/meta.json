@@ -1,0 +1,63 @@
+{
+ "coin": "eth",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.060877155512571335,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 554850,
+  "orm.webp": 241114,
+  "color.webp": 187914,
+  "height.webp": 65766
+ },
+ "total_bytes": 1049644,
+ "mark": {
+  "width": 0.5710711848987946,
+  "height": 0.93
+ },
+ "rim": [
+  200,
+  208,
+  224
+ ],
+ "rim_rough": 0.3,
+ "paints": [
+  {
+   "name": "navy enamel",
+   "hi": [
+    28,
+    44,
+    98
+   ],
+   "lo": [
+    10,
+    18,
+    44
+   ],
+   "metal": 0.2
+  },
+  {
+   "name": "steel",
+   "hi": [
+    226,
+    230,
+    240
+   ],
+   "lo": [
+    120,
+    130,
+    152
+   ],
+   "metal": 1.0
+  }
+ ]
+}

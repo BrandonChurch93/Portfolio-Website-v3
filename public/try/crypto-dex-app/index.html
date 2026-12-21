@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crypto DEX</title>
+<meta name="description" content="A decentralized exchange in a live 3D world. Swap seven test coins through one shared pool. No real money.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crypto DEX">
+<meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/crypto-dex-app.jpg">
+<meta property="og:description" content="A decentralized exchange in a live 3D world. Swap seven test coins through one shared pool. No real money.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Crypto DEX">
+<meta name="twitter:image" content="https://www.brandonchurchportfolio.com/media/share/crypto-dex-app.jpg">
+<meta name="twitter:description" content="A decentralized exchange in a live 3D world. Swap seven test coins through one shared pool. No real money.">
+<meta name="theme-color" content="#05070c">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<!-- the typeface is asked for with the page, before the app's code has arrived -->
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+  <script type="module" crossorigin src="./assets/index-CRyHsleo.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-FBu95kwj.css">
+</head>
+<body class="is-loading">
+<canvas id="gl" aria-hidden="true"></canvas>
+<i id="safe" aria-hidden="true"></i>
+<div id="ui">
+  <div class="no3d" id="no3d" hidden>
+    <img id="no3dPic" alt="The Crypto DEX swap screen: a Bitcoin coin and an Ethereum coin on a curved glass display, with a Swap key below." data-src="./still-swap.jpg" data-src-tall="./still-swap-tall.jpg">
+    <section class="panel sheet sheet-note" role="alert" aria-labelledby="no3dTitle">
+      <h2 id="no3dTitle">This device cannot draw the 3D world</h2>
+      <p id="no3dWhy">Crypto DEX is a live 3D scene, and this browser has no 3D graphics to draw it with.</p>
+      <p id="no3dNeed">It needs a current Chrome, Edge, Firefox or Safari with graphics acceleration switched on.</p>
+      <button class="btn btn-line" id="no3dAgain" type="button" hidden>Load again</button>
+      <p class="fine">Behind this note: the app as it looks when it runs.</p>
+    </section>
+  </div>
+  <header class="bar">
+    <div class="brand" aria-label="Crypto DEX">CRYPTO <span>DEX</span></div>
+    <nav class="tabs" aria-label="Views">
+      <button class="tab is-active" id="tabSwap" data-view="swap">Swap</button>
+      <button class="tab" id="tabPools" data-view="pools">Pools</button>
+      <button class="tab" id="tabActivity" data-view="activity">Activity</button>
+    </nav>
+    <div class="right">
+      <button class="gear" id="aboutBtn" type="button" aria-label="About this build and settings" title="About this build and settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 5h5.3M11.9 5h1.7M2.4 11h1.7M8.3 11h5.3"/><circle cx="9.8" cy="5" r="1.9"/><circle cx="6.2" cy="11" r="1.9"/></svg></button>
+      <span class="pill is-practice"><i></i><span id="net">Practice</span></span>
+      <button class="wallet" id="wallet">Guest wallet</button>
+    </div>
+  </header>
+  <div class="blockline" id="blockline" aria-live="off"><i></i><span>Block</span> <b id="blockno">4,812,907</b>
+    <span class="poolline" id="poolline" hidden><i></i><span>Fee</span> <b id="plFee">0.30%</b><i></i><span>Swaps</span> <b id="plSwaps">0</b><i></i><span>Coins</span> <b id="plCoins">7</b></span>
+  </div>
+  <button class="back" id="backBtn" type="button" hidden>&larr; Back</button>
+  <button class="watch" id="watchBtn" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.7v8.6L10.4 6z"/></svg>Watch a swap</button>
+  <div class="caption" id="caption" hidden>
+    <div class="cap-top"><span>Watching a swap</span><span class="cap-dots" id="capDots" aria-hidden="true"></span></div>
+    <p class="cap-text" id="capText" role="status" aria-live="polite"></p>
+    <p class="cap-hint">Any key or click takes over</p>
+  </div>
+  <div class="note" id="note">Practice mode · test coins · no real money · click a coin to change it</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="panel" id="walletPanel" role="dialog" aria-modal="true" aria-labelledby="wpTitle" hidden>
+    <div class="panel-head">
+      <h2 id="wpTitle">Guest wallet</h2>
+      <button class="x" id="wpClose" aria-label="Close wallet"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg></button>
+    </div>
+    <div class="face" id="wpMain">
+      <button class="addr" id="wpAddr" aria-label="Copy the wallet address"><span id="wpAddrText">0x7a3f…c41e</span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8" height="8.6" rx="1.6"/><path d="M10.6 2.9H4.4a1.6 1.6 0 0 0-1.6 1.6v6.6"/></svg><em id="wpCopied" aria-live="polite"></em></button>
+      <ul class="holdings" id="wpList"></ul>
+      <div class="panel-link"><a id="wpExplore" target="_blank" rel="noopener" hidden>View on explorer <span aria-hidden="true">›</span></a><span id="wpNoRecord">Practice mode · no public record</span></div>
+      <button class="btn btn-key" id="wpTap">Get test coins</button>
+      <p class="hint" id="wpTapNote">Free test coins, once a day</p>
+      <button class="btn btn-line" id="wpOwn" disabled>Connect your own wallet</button>
+      <p class="foot" id="wpFoot">This wallet lives in this browser tab</p>
+    </div>
+    <div class="face face-pick" id="wpPick" hidden>
+      <p class="lede" id="wpPickLede">Wallets found in this browser</p>
+      <ul class="wallets" id="wpWallets"></ul>
+      <p class="hint" id="wpPickNote" aria-live="polite"></p>
+      <button class="btn btn-line" id="wpPickBack">Back</button>
+    </div>
+  </aside>
+  <div class="duo" id="aboutDuo" role="dialog" aria-modal="true" aria-labelledby="abTitle" hidden>
+    <section class="panel sheet sheet-about" id="aboutSheet">
+      <div class="panel-head">
+        <h2 id="abTitle">About this build</h2>
+        <button class="x" id="abClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg></button>
+      </div>
+      <dl class="facts">
+        <div><dt>Network</dt><dd id="abNet">Practice chain in this page</dd></div>
+        <div><dt>Coins</dt><dd>Test coins with no value</dd></div>
+        <div><dt>Price</dt><dd>Set by the pool</dd></div>
+        <div><dt>Pool contract</dt><dd><a id="abPool" target="_blank" rel="noopener" hidden></a><span id="abNoPool">None in practice mode</span></dd></div>
+        <div><dt>Logos</dt><dd>Belong to their projects</dd></div>
+      </dl>
+      <p class="fine">Not affiliated with any coin shown.</p>
+    </section>
+    <section class="panel sheet sheet-set" id="setSheet" aria-labelledby="setTitle">
+      <h2 id="setTitle">Settings</h2>
+      <h3 id="gfxLabel">Graphics</h3>
+      <div class="seg" role="group" aria-labelledby="gfxLabel"><button type="button" data-gfx="high" aria-pressed="true">High</button><button type="button" data-gfx="medium" aria-pressed="false">Medium</button><button type="button" data-gfx="low" aria-pressed="false">Low</button></div>
+      <h3 id="motionLabel">Motion</h3>
+      <div class="seg" role="group" aria-labelledby="motionLabel"><button type="button" data-motion="full" aria-pressed="true">Full</button><button type="button" data-motion="calm" aria-pressed="false">Calm</button></div>
+    </section>
+  </div>
+  <div class="cursor" id="cursor" aria-hidden="true"><b></b><svg viewBox="0 0 24 24"><path d="M4.5 2.2v17.6l4.7-4.4 3 6.8 2.7-1.2-3-6.7h6.5z" fill="#0a0e17" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+  <form class="sr" id="a11y" autocomplete="off">
+    <label for="paySel">Coin to pay with</label>
+    <select id="paySel"></select>
+    <label for="amt">Amount to pay</label>
+    <input id="amt" inputmode="decimal" value="0.10">
+    <label for="recvSel">Coin to receive</label>
+    <select id="recvSel"></select>
+    <button type="button" id="maxBtn">Pay with everything I hold of this coin</button>
+    <label for="limitSel">Price limit: cancel the swap if the price moves against me by more than</label>
+    <select id="limitSel"></select>
+    <button type="submit" id="swapBtn">Swap</button>
+    <button type="button" id="flipBtn">Switch direction</button>
+    <p id="says" role="status" aria-live="polite"></p>
+    <a id="recLink" href="#" target="_blank" rel="noopener" hidden>See this on the public record of the test network</a>
+  </form>
+  <section class="sr" id="a11yViews" aria-label="The pool and the list of swaps">
+    <h2>The pool</h2>
+    <ul id="poolList"></ul>
+    <h2>Activity: everyone's swaps, newest first</h2>
+    <ol id="recList"></ol>
+  </section>
+  <div class="loader" id="loader">
+    <b id="loadPct" role="progressbar" aria-label="Loading the world" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</b>
+    <span>Loading the world</span>
+  </div>
+  <div class="loading" id="loading" role="alert" hidden><span></span></div>
+</div>
+</body>
+</html>

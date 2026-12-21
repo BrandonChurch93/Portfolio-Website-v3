@@ -1,0 +1,77 @@
+{
+ "coin": "ada",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.016499999910593033,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 1166486,
+  "orm.webp": 345436,
+  "color.webp": 303454,
+  "height.webp": 119460
+ },
+ "total_bytes": 1934836,
+ "mark": {
+  "width": 1.24,
+  "height": 1.1457930666666667
+ },
+ "rim": [
+  236,
+  239,
+  244
+ ],
+ "rim_rough": 0.22,
+ "paints": [
+  {
+   "name": "pearl",
+   "hi": [
+    216,
+    220,
+    230
+   ],
+   "lo": [
+    150,
+    155,
+    170
+   ],
+   "metal": 0.75
+  },
+  {
+   "name": "silver",
+   "hi": [
+    240,
+    243,
+    248
+   ],
+   "lo": [
+    122,
+    128,
+    142
+   ],
+   "metal": 1.0
+  },
+  {
+   "name": "cardano blue",
+   "hi": [
+    0,
+    22,
+    96
+   ],
+   "lo": [
+    0,
+    9,
+    40
+   ],
+   "metal": 0.5
+  }
+ ]
+}

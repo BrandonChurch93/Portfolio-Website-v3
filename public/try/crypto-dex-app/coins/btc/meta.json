@@ -1,0 +1,57 @@
+{
+ "coin": "btc",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.05000000074505806,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 1642156,
+  "orm.webp": 372022,
+  "color.webp": 190906,
+  "height.webp": 183438
+ },
+ "total_bytes": 2388522,
+ "mark": {
+  "width": 0.7024754193175247,
+  "height": 0.93,
+  "k": 0.02294968189705032,
+  "mid": [
+   30.875,
+   31.4140625
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ]
+ },
+ "rim": [
+  242,
+  216,
+  172
+ ],
+ "paints": [
+  {
+   "name": "yellow gold",
+   "hi": [
+    242,
+    216,
+    172
+   ],
+   "lo": [
+    188,
+    148,
+    96
+   ],
+   "metal": 1.0
+  }
+ ]
+}
