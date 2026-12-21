@@ -1,0 +1,58 @@
+{
+ "coin": "doge",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.04600000008940697,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 563066,
+  "orm.webp": 247846,
+  "color.webp": 189072,
+  "height.webp": 40930
+ },
+ "total_bytes": 1040914,
+ "mark": {
+  "width": 0.6980246913580247,
+  "height": 0.66,
+  "k": 0.0009053497942386831,
+  "mid": [
+   401.6015625,
+   635.5
+  ],
+  "centre": [
+   0.0,
+   0.0
+  ]
+ },
+ "rim": [
+  220,
+  150,
+  124
+ ],
+ "rim_rough": 0.24,
+ "paints": [
+  {
+   "name": "copper",
+   "hi": [
+    222,
+    150,
+    124
+   ],
+   "lo": [
+    98,
+    52,
+    42
+   ],
+   "metal": 1.0
+  }
+ ]
+}

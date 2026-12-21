@@ -1,0 +1,77 @@
+{
+ "coin": "sol",
+ "face_radius": 0.92,
+ "height_max": 0.064,
+ "highest": 0.01899999938905239,
+ "normal_px": 2048,
+ "orm_px": 1024,
+ "color_px": 1024,
+ "height_px": 512,
+ "files": {
+  "normal": "normal.webp",
+  "orm": "orm.webp",
+  "color": "color.webp",
+  "height": "height.webp"
+ },
+ "bytes": {
+  "normal.webp": 1467970,
+  "orm.webp": 315524,
+  "color.webp": 335814,
+  "height.webp": 163000
+ },
+ "total_bytes": 2282308,
+ "mark": {
+  "width": 0.669657411148418,
+  "height": 0.6
+ },
+ "rim": [
+  150,
+  140,
+  170
+ ],
+ "rim_rough": 0.22,
+ "paints": [
+  {
+   "name": "violet-black metal",
+   "hi": [
+    136,
+    126,
+    156
+   ],
+   "lo": [
+    30,
+    26,
+    42
+   ],
+   "metal": 1.0
+  },
+  {
+   "name": "bezel",
+   "hi": [
+    226,
+    224,
+    238
+   ],
+   "lo": [
+    120,
+    116,
+    136
+   ],
+   "metal": 1.0
+  },
+  {
+   "name": "bars",
+   "hi": [
+    110,
+    110,
+    230
+   ],
+   "lo": [
+    60,
+    50,
+    140
+   ],
+   "metal": 0.1
+  }
+ ]
+}
