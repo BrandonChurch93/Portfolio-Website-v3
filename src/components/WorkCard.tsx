@@ -278,9 +278,10 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, lazyPhoto, clas
       const r = e.currentTarget.getBoundingClientRect();
       setHover({ on: true, x: r.width / 2, y: r.height / 3, meant: true });
     },
-    // The keyboard going from one thing in the card to another has not left the card.
+    // Moving between links on one card is not leaving it. On a tablet, blur on the
+    // previous link comes after the tap that woke the card and must not cancel it.
     onBlur: (e: FocusEvent<HTMLElement>) => {
-      if (!(holds.current.keys && e.currentTarget.contains(e.relatedTarget as Node | null))) unkeyed(e.currentTarget);
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) unkeyed(e.currentTarget);
     },
   };
 
