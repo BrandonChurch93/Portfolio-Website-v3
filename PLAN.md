@@ -80,7 +80,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 ### Preview and future work
 
-- [~] Dec 20. The Crypto DEX App runs under /try/crypto-dex-app/ with View it live next to How it’s made. Practice mode is for builds without a guest fee service. No project moves.
+- [~] Dec 21. The Crypto DEX App runs under /try/crypto-dex-app/ with View it live next to How it’s made. The display is lit as the camera moves in. Network mode wakes the fee service during loading and retries unanswered requests. Builds without that service use Practice mode. No project moves.
 
 - [~] Dec 20. Featured on Work opens with Generative UI for GitHub, Galactic War, Desktop PC Builder, Snow Globe Seasons, Warehouse Robot Manager, Halation 2, Fantasy Weapon Pack 2 and Slow Motion Film, in that order. Home keeps its four.
 - [~] Dec 20. On desktop Work, Software opens a list of topics: Live 3D and Builders. A second press clears the topic. Phones, tablets and Home keep their existing filters. No change to the order of projects within Software. A reload near the end of Software keeps the same card in place when the tab can remember it.
