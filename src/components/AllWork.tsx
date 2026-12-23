@@ -6,7 +6,7 @@ import { useRoom } from '../atmosphere/useRoom';
 import { HANDHELD, HOME } from '../config/site';
 import { allWork, PHOTOGRAPHY_LINKED, PHOTOGRAPHY_PAGE, photography } from '../content/site-pages';
 import { catalog, standIns } from '../content/work';
-import { primaryOf, SOFTWARE, topics, views } from '../content/work-topics';
+import { AI, desktopCatalog, primaryOf, SOFTWARE, topics, viewFor, views } from '../content/work-topics';
 import { handheld } from '../world/device';
 import { chosenIn, chosenOut, placeOf, type Chosen, type Shown } from './chosen';
 import { Carried } from './ending';
@@ -110,6 +110,9 @@ export function AllWork({ look = null }: { look?: Look | null }) {
 
   // The change is moved (./useSwitch.ts): the cards that show go at the press, and the new ones come.
   const change = useSwitch(page, category);
+  // Positions in a shorter Index need not be the positions of those views in the catalog.
+  const keys = canExpand ? desktopCatalog : catalog;
+  const fromKey = (pos: number) => catalog.indexOf(keys[pos]);
   const primary = primaryOf(change.lit);
   const expanded = canExpand && primary === SOFTWARE && !folded;
   // The category that was picked, while it is made behind the one that shows: from when every card has begun to
@@ -169,7 +172,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     if (!was) return;
     was.y ??= reloadPlace(was.category);
     // The window can change while a case study is open. Do not restore a hidden filter.
-    if (handheld() || !matchMedia(DESKTOP).matches) was.category = primaryOf(was.category);
+    was.category = viewFor(was.category, !handheld() && matchMedia(DESKTOP).matches);
     const stood = was.y === null ? scrollY : 0;
     back.current = { ...was, stood, most: stood > 0 ? document.documentElement.scrollHeight - innerHeight : 0 };
     page.current?.style.setProperty('overflow-anchor', 'none');
@@ -242,24 +245,34 @@ export function AllWork({ look = null }: { look?: Look | null }) {
     change.after(index, () => setCategory(index));
     if (index !== category) land();
   };
-  const pickCategory = (index: number) => {
+  const pickCategory = (pos: number) => {
+    const index = fromKey(pos);
     setFolded(index === SOFTWARE && expanded);
     pick(index);
   };
   // A change of pointer or width can take the list away even during a press. Look at the last request,
   // not the cards still leaving. Use the same switch so it also cancels a topic waiting to come in.
+  const refocus = useRef(false);
   const fit = useEffectEvent((enabled: boolean) => {
-    if (!enabled) {
-      const group = document.getElementById(TOPIC_ID);
-      if (group?.contains(document.activeElement)) {
-        bar.current?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus({ preventScroll: true });
-      }
-      if (primary !== change.lit) pick(primary);
-    }
+    refocus.current = enabled
+      ? bar.current?.querySelector('[data-nested]') === document.activeElement
+      : !!document.getElementById(TOPIC_ID)?.contains(document.activeElement);
+    const to = viewFor(change.lit, enabled);
+    if (to !== change.lit) pick(to);
     setCanExpand(enabled);
     setFolded(false);
   });
+  // The old button just left the page. Follow AI if it was selected, otherwise use its parent.
   useLayoutEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    const key = canExpand ? `#${TOPIC_ID} button[aria-pressed="true"]` : 'button[aria-pressed="true"]';
+    const target = bar.current?.querySelector<HTMLButtonElement>(key) ?? bar.current?.querySelector<HTMLButtonElement>('button[aria-expanded]');
+    target?.focus({ preventScroll: true });
+  }, [canExpand]);
+  useLayoutEffect(() => {
+    // From here on the actual keys decide, even on an iPad reporting a fine pointer.
+    bar.current?.setAttribute('data-fitted', '');
     if (handheld() || !topics.length) return;
     const media = matchMedia(DESKTOP);
     const sync = () => fit(media.matches);
@@ -310,7 +323,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
   // A second press on a topic clears it. The name and count remain available to a reader when the
   // visible count becomes a clear mark. Pressing Software itself folds the list and clears the topic.
   const branch = !canExpand ? undefined : {
-    at: SOFTWARE, id: TOPIC_ID, content: !expanded ? null : (
+    at: keys.indexOf(catalog[SOFTWARE]), id: TOPIC_ID, content: !expanded ? null : (
       <div className={styles.topics} id={TOPIC_ID} role="group" aria-label="Software topics">
         {topics.map(({ id, title, icon, items }, index) => {
           const view = catalog.length + index, active = change.lit === view;
@@ -344,7 +357,7 @@ export function AllWork({ look = null }: { look?: Look | null }) {
       </header>
       {/* Only the Index needs a column. The bar sticks within it, beside the count and the cards. */}
       <div className={styles.side}>
-        <WorkFilter ref={bar} page="work" box={styles.bar} list={catalog} lit={primary} pick={pickCategory} reach={reach} branch={branch} data-stands="" />
+        <WorkFilter ref={bar} page="work" box={styles.bar} list={keys} lit={keys.indexOf(catalog[primary])} pick={pickCategory} reach={(pos) => reach(fromKey(pos))} branch={branch} nested={canExpand ? undefined : AI} data-stands="" />
       </div>
       <p className={styles.count} role="status">{now.name} · {n ? [said(n - standIns(shown), allWork.project, allWork.projects), said(standIns(shown), allWork.standIn, allWork.standIns)].filter(Boolean).join(' · ') : `0 ${allWork.projects}`}</p>
       {/* One section for each, written the same way, so the next category's cards are the same cards when they

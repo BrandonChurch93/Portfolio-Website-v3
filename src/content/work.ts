@@ -519,7 +519,7 @@ export const stood: WorkItem[] = typeof window === 'undefined' ? [...art(1).map(
 //   home: "Every project has one home category out of Software, Cinematics, Games, 3D Assets and Physical Products."
 //   across: "AI and Virtual & Augmented Reality pull from every category. One press shows every project of that
 //     kind, wherever its home is." So a project shows under its home and under each of these it belongs to.
-// There are no sub categories (his words: "No sub categories anymore").
+// These are the full lists. On desktop Work only, AI is reached from Software (work-topics.ts).
 // A category that holds nothing is not on the bar, on the home page or on the page of all his work, and comes onto
 // it with its first project (his words: "an empty category stays off the bar until its first project lands").
 // Physical Products and Virtual & Augmented Reality hold nothing yet. Nothing is filled out with stand ins.
