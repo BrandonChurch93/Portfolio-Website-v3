@@ -74,7 +74,7 @@ try {
 }
 const { FILTER, WHEEL, coursesOf, loopOf, leanOf, numberOf, restOf, slideOf, swipeOf, wheelOf } = rule;
 const { catalog, categories, PLACES } = work;
-const { SOFTWARE, topics, views, primaryOf } = filters;
+const { AI, SOFTWARE, desktopCatalog, topics, views, primaryOf, viewFor } = filters;
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const part = read('src/components/WorkFilter.tsx'), sheet = read('src/components/WorkFilter.module.css');
 const list = read('src/content/work.ts');
@@ -364,7 +364,7 @@ check('there is no "All": no such category, and no such key written by the filte
 check('the main lists stay flat: a category holds projects and nothing between', [...catalog, ...categories].every((c) => same(Object.keys(c).sort(), c.count === undefined ? ['id', 'items', 'kind', 'name'] : ['count', 'id', 'items', 'kind', 'name'])) && !/\bsubs?\b|subcategor/i.test(does), `a category holds ${few([...new Set(catalog.flatMap((c) => Object.keys(c)))], 8)}`);
 const apart = categories.filter((c, at) => c.id !== catalog[at]?.id || c.name !== catalog[at]?.name || c.count !== catalog[at]?.count || c.items.length !== Math.min(PLACES, catalog[at].items.length)).map((c) => c.id);
 check(`the home page's bar is the same list with the same counts, each category showing up to ${PLACES} of its own`, categories.length === catalog.length && apart.length === 0, few(apart));
-check('each page hands the filter its own list, and only the main keys count for the Rail', /<WorkFilter [^>]*page="work"[^>]*list=\{catalog\}/.test(read('src/components/AllWork.tsx')) && /<WorkFilter [^>]*page="home"[^>]*list=\{categories\}/.test(read('src/components/lab/WorkLab.tsx')) && (part.match(/<button\b/g) ?? []).length === 1 && part.includes('{list.map((cat, index) => (\n          <Fragment key={cat.id}>\n            <button') && part.includes("el.querySelectorAll<HTMLButtonElement>(':scope > button')"), 'AllWork.tsx or WorkLab.tsx hands over another list, or the filter writes a key of its own');
+check('each page hands the filter its own list, and only the main keys count for the Rail', /<WorkFilter [^>]*page="work"[^>]*list=\{keys\}/.test(read('src/components/AllWork.tsx')) && /<WorkFilter [^>]*page="home"[^>]*list=\{categories\}/.test(read('src/components/lab/WorkLab.tsx')) && (part.match(/<button\b/g) ?? []).length === 1 && part.includes('{list.map((cat, index) => (\n          <Fragment key={cat.id}>\n            <button') && part.includes("el.querySelectorAll<HTMLButtonElement>(':scope > button')"), 'AllWork.tsx or WorkLab.tsx hands over another list, or the filter writes a key of its own');
 
 // ---- The landing selections have their own order, independent of the Work page.
 const home = (id) => categories.find((c) => c.id === id)?.items.map((i) => i.slug);
@@ -387,32 +387,51 @@ check('each landing list is unique and draws from its own category except Featur
 check('the second game and the chatbot use their public labels', catalog.some((c) => c.items.some((i) => i.slug === 'halation-v2' && i.name === 'Halation 2')) && catalog.some((c) => c.items.some((i) => i.slug === 'ask-the-claude-docs' && i.kind === 'RAG Chatbot')), 'project label mismatch');
 
 // The extra views have stable ids of their own for Back, but use only the parent key in the bar.
-check('the desktop topics belong only to Software, after the six normal views, never in the main list',
+check('only Software has desktop topics, with separate history ids and the original project objects',
   SOFTWARE === catalog.findIndex((c) => c.id === 'software') && SOFTWARE > 0 &&
   views.length === catalog.length + topics.length && new Set(views.map((v) => v.id)).size === views.length &&
   catalog.every((c, i) => views[i] === c && primaryOf(i) === i) &&
-  same(topics.map((t) => t.title), ['Live 3D', 'Builders']) &&
+  same(topics.map((t) => t.title), ['AI', 'Interactive 3D', 'Front end']) &&
   topics.every((t, i) => {
     const at = catalog.length + i, view = views[at];
     return primaryOf(at) === SOFTWARE && view.id === t.id && view.kind === 'topic' &&
       view.name === catalog[SOFTWARE].name + ' · ' + t.title && view.items === t.items &&
-      same(t.items, catalog[SOFTWARE].items.filter((item) => t.items.includes(item)));
+      t.items.length > 0 && t.items.every((item) => catalog[SOFTWARE].items.includes(item));
   }), views.map((v) => v.id).join(', '));
-check('Live 3D and Builders keep their own projects and may overlap', same(topics.map((t) => t.items.map((i) => i.slug)), [
-  ['kestrel', 'desktop-pc-builder', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'christmas-tree-builder'],
-  ['hero-animation-builder', 'desktop-pc-builder', 'christmas-tree-builder'],
+const grouped = topics.map((t) => t.items.map((item) => item.slug));
+check('each Software project appears exactly once across the three topics',
+  same(grouped.flat().sort(), all('software').sort()) && new Set(grouped.flat()).size === grouped.flat().length,
+  grouped.flat().join(', '));
+check('the topic lists keep their chosen order independently from Software', same(grouped, [
+  ['generative-ui-github', 'ask-the-claude-docs', 'design-system-extractor', 'proactive-ui-for-ai-glasses'],
+  ['kestrel', 'desktop-pc-builder', 'christmas-tree-builder', 'snow-globe-seasons', 'meridian', 'crypto-dex-app'],
+  ['modern-softworks', 'hero-animation-builder', 'micro-interactions-library'],
 ]), 'wrong members or order');
+const nestedAI = views.findIndex((v) => v.id === 'software:ai');
+check('AI has one route per layout: directly on phones, tablets and Home, first under Software on desktop Work',
+  AI > 0 && catalog[AI].id === 'ai' && nestedAI === catalog.length &&
+  same(desktopCatalog, catalog.filter((c) => c.id !== 'ai')) && same([...grouped[0]].sort(), all('ai').sort()) &&
+  same(all('ai'), ['proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github']) &&
+  viewFor(AI, true) === nestedAI && viewFor(nestedAI, false) === AI,
+  'missing, repeated or changed AI selection');
+check('restoring each view twice is stable and always leaves exactly one reachable primary key',
+  [true, false].every((wide) => views.every((_, index) => {
+    const to = viewFor(index, wide), list = wide ? desktopCatalog : catalog;
+    const expected = wide ? (index === AI ? nestedAI : index) : (index === nestedAI ? AI : index >= catalog.length ? SOFTWARE : index);
+    return to === expected && viewFor(to, wide) === to && list.includes(catalog[primaryOf(to)]);
+  })), 'a resize or reload can restore a view without a control');
 const workPage = read('src/components/AllWork.tsx'), homePage = read('src/components/lab/WorkLab.tsx');
 check('only Work offers topics, with a fine pointer, hover, room for the Index and no handheld or coarse pointer',
   !/branch=|work-topics/.test(homePage) && workPage.includes('const DESKTOP = `' + desktop.replace(String(FILTER.laptop), '${FILTER.laptop}') + '`;') &&
   workPage.includes('if (handheld() || !topics.length) return;') && workPage.includes("media.addEventListener('change', sync);") &&
-  workPage.includes('const branch = !canExpand ? undefined :') && workPage.includes('lit={primary} pick={pickCategory} reach={reach} branch={branch}'),
+  workPage.includes('const branch = !canExpand ? undefined :') && workPage.includes('const keys = canExpand ? desktopCatalog : catalog;') &&
+  workPage.includes('lit={keys.indexOf(catalog[primary])}') && workPage.includes('pick={pickCategory} reach={(pos) => reach(fromKey(pos))} branch={branch}'),
   'the topic list is not gated to desktop Work');
 check('Back and an interrupted change cannot leave a hidden Software filter on a smaller screen',
   workPage.includes('chosenIn(history.state, CHOSEN, views)') && workPage.includes('category: views[category].id') &&
-  workPage.includes('if (handheld() || !matchMedia(DESKTOP).matches) was.category = primaryOf(was.category);') &&
-  workPage.includes('const primary = primaryOf(change.lit);') && workPage.includes('if (primary !== change.lit) pick(primary);'),
-  'restore or resize did not use the parent category');
+  workPage.includes('was.category = viewFor(was.category, !handheld() && matchMedia(DESKTOP).matches);') &&
+  workPage.includes('const primary = primaryOf(change.lit);') && workPage.includes('const to = viewFor(change.lit, enabled);') &&
+  workPage.includes('if (to !== change.lit) pick(to);'), 'restore or resize did not use the available view');
 check('a long view can recover its place only on reload of that same entry when history lost the position',
   workPage.includes('was.y ??= reloadPlace(was.category);') && workPage.includes('if (view.items.length <= catalog[0].items.length) return null;') &&
   workPage.includes('window.navigation?.currentEntry?.key') && workPage.includes("?.type === 'reload'") &&
@@ -488,6 +507,11 @@ check('the Index has no ground of its own, so the bar\'s box shows behind it, an
 // ---- Room for the column, on the page of all his work (AllWork.module.css, AllWork.tsx): the bar's box is the
 // page's, and so is where it stands.
 const allSheet = read('src/components/AllWork.module.css'), allDoes = read('src/components/AllWork.tsx').replace(/^\s*\/\/.*$/gm, '');
+check('only an unfitted desktop Index hides a key before the page knows the pointer',
+  blockAt(allSheet, desktop).includes('.bar:not([data-fitted]) [data-nested] {\n    display: none;') &&
+  part.includes("data-nested={nested === index ? '' : undefined}") && allDoes.includes('nested={canExpand ? undefined : AI}') &&
+  allDoes.includes("bar.current?.setAttribute('data-fitted', '');") && !homePage.includes('nested='),
+  'the initial Work keys can change on first paint or a touch screen can lose the AI key');
 const beside = [...allSheet.matchAll(/^@media ([^{]+) \{\n([\s\S]*?)\n\}/gm)].filter((m) => m[2].includes('.page > .side {')).map((m) => m[1]);
 const room = blockAt(allSheet, indexAt);
 const wide = blockAt(allSheet, `(min-width: ${FILTER.wide.work}px)`);

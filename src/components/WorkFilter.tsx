@@ -56,13 +56,15 @@ const adrift = (key: Element): number => parseFloat(getComputedStyle(key).transl
 // turned sideways over it (wheelOf), the keyboard's focus. Each key is moved from where it was drawn to where it
 // stands (slideOf), by translate alone, which the sheet leaves free. A category the page itself put back stands
 // at once, and so does every turn for a visitor who asked for less motion.
-export function WorkFilter({ page, list, lit, pick, reach, branch, box, ref, ...rest }: {
+export function WorkFilter({ page, list, lit, pick, reach, branch, nested, box, ref, ...rest }: {
   page: FilterPage;
   list: readonly { id: string; name: string; count?: number }[];
   lit: number;
   pick: (index: number) => void;
   reach?: (index: number) => void;
   branch?: { at: number; id: string; content: ReactElement | null };
+  // Where a primary key goes into the desktop branch, mark it for the page's first paint.
+  nested?: number;
   box: string;
   ref?: Ref<HTMLDivElement>;
   'data-stands'?: string;
@@ -229,6 +231,7 @@ export function WorkFilter({ page, list, lit, pick, reach, branch, box, ref, ...
           <Fragment key={cat.id}>
             <button
               type="button" className={styles.key} aria-pressed={lit === index}
+              data-nested={nested === index ? '' : undefined}
               aria-expanded={branch?.at === index ? !!branch.content : undefined}
               aria-controls={branch?.at === index && branch.content ? branch.id : undefined}
               style={{ '--at': place(index), ...(runs > 1 && index === n - 1 ? { '--runs': runs } : null) } as CSSProperties}

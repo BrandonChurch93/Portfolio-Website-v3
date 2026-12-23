@@ -83,7 +83,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [~] Dec 21. The Crypto DEX App runs under /try/crypto-dex-app/ with View it live next to How it’s made. The opening guards against invalid light levels in the trails, glass and glow that could turn the display black. On desktop the tabs, settings and network label sit together with even spacing, centered when the wallet on the right leaves room. Network mode wakes the fee service during loading and retries unanswered requests. Builds without that service use Practice mode. No project moves.
 
 - [~] Dec 20. Featured on Work opens with Generative UI for GitHub, Galactic War, Desktop PC Builder, Snow Globe Seasons, Warehouse Robot Manager, Halation 2, Fantasy Weapon Pack 2 and Slow Motion Film, in that order. Home keeps its four.
-- [~] Dec 20. On desktop Work, Software opens a list of topics: Live 3D and Builders. A second press clears the topic. Phones, tablets and Home keep their existing filters. No change to the order of projects within Software. A reload near the end of Software keeps the same card in place when the tab can remember it.
+- [~] Dec 23. On desktop Work, Software opens AI (4), Interactive 3D (6) and Front end (3). Each project belongs to one topic. A second press clears it. Phones, tablets and Home keep their direct AI filter. The full Software list keeps its order, and a reload near the end keeps the same card in place when the tab can remember it.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

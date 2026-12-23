@@ -123,6 +123,14 @@
   margin-top: clamp(1.5rem, 3.4vw, 2.25rem);
 }
 
+/* While scripts load, show the same number of primary keys as the desktop Index. After that
+   leave focus and visibility to the page when a resize moves a key in or out of the branch. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  .bar:not([data-fitted]) [data-nested] {
+    display: none;
+  }
+}
+
 /* The Index sits beside the count and the cards. Keep the full two-card width where it fits on a laptop,
    giving the column its own room. At 1100 px each card still has 349 px. A touch screen keeps the Plate
    up to the original wide layout. Match WorkFilter.module.css and DESKTOP in AllWork.tsx. */
