@@ -61,6 +61,7 @@ export interface GalleryPage extends Base {
 export type ProjectPage = StudyPage | GalleryPage;
 
 const STAND_IN = 'Stand in';
+const firstPersonFilms = 'NVIDIA and Perplexity work closely together, and Perplexity’s agents run on NVIDIA GPUs. I build the showcase work on Perplexity’s marketing team, and these two films were my part of the work for NVIDIA. The test was simple to say and hard to pass: take a real ride, and get a scene built in Blender to look like it.';
 const still = (set: string, n: number, caption: string): Shot => ({ src: `/media/work/stand-in-${set}-${((n - 1) % 4) + 1}.webp`, alt: 'A plain picture standing in for a real one', caption, standIn: true });
 
 // The seven earlier software entries now have their own films. The descriptions of their pictures come from
@@ -569,6 +570,71 @@ export const projects: ProjectPage[] = [
       ['Film', ['ffmpeg', 'H.264', 'AAC']],
       ['Build and tests', ['Vite', 'Vitest']],
       ['Sound', ['Narration with its words on screen, music and sound effects']],
+    ],
+  },
+  {
+    kind: 'study',
+    slug: 'neon-night-drive',
+    sub: 'Thirty seconds through a windshield on a neon street at night, in the rain, built in Blender.',
+    shots: [
+      { src: '/media/work/neon-night-drive-poster.webp', alt: 'Through a wet windshield at night: a car with red tail lights ahead, a rider in a teal poncho on a scooter to the right, green traffic lights over the crossing and pink shop signs on the left. The navigation screen on the dash reads 200 m.', caption: '30 seconds. Sound on.', slot: 'video', video: '/media/work/neon-night-drive-video.mp4', waitForPlay: true, playAt: ['13%', '78%'] },
+      { src: '/media/work/neon-night-drive-1.webp', thumb: '/media/work/neon-night-drive-1-thumb.webp', alt: 'View through a rain-beaded windshield from the driver’s seat at night. A shop with a bright blue and yellow sign stands on the right, headlights approach on the left, and the wet road reflects red and white light. A gloved hand rests on the steering wheel and the navigation screen on the dash reads 510 m.', caption: 'The opening second, with a lit shopfront on the right and headlights coming the other way.' },
+      { src: '/media/work/neon-night-drive-2.webp', thumb: '/media/work/neon-night-drive-2-thumb.webp', alt: 'A darker stretch of the same street through the wet windshield. Headlights approach beyond a planted median on the left, a red sign glows in the distance, and a rider in a poncho passes the shops on the right. The navigation screen reads 410 m.', caption: 'A quieter stretch, with one rider far ahead on the right.' },
+      { src: '/media/work/neon-night-drive-3.webp', thumb: '/media/work/neon-night-drive-3-thumb.webp', alt: 'Through the wet windshield, a long shopfront lit yellow fills the left side and a purple neon sign glows on the right. Riders on scooters and a car with red tail lights are ahead under green traffic lights. The wipers lie at the bottom of the glass and the navigation screen reads 270 m.', caption: 'A shop lit yellow on the left, a purple sign on the right, and scooters ahead at the green light.' },
+      { src: '/media/work/neon-night-drive-4.webp', thumb: '/media/work/neon-night-drive-4-thumb.webp', alt: 'The wiper blades cross the left half of the windshield. Behind them a pink building with a lit sign stands on the left corner and red and pink neon covers the right. A rider in a teal poncho is ahead on the right, and the navigation screen reads 160 m.', caption: 'The wiper partway through its sweep at the junction.' },
+      { src: '/media/work/neon-night-drive-5.webp', thumb: '/media/work/neon-night-drive-5-thumb.webp', alt: 'Beads of water on the windshield blur the street lights into soft discs. Close on the right, a rider in a teal striped poncho and a light helmet rides beside the car, with red tail lights ahead. The navigation screen reads 120 m and its clock shows 21:38.', caption: 'Passing the rider in the teal poncho.' },
+    ],
+    why: [firstPersonFilms],
+    what: [
+      'It is a thirty second drive down a city street at night, in the rain. You sit inside the car and look out through the windshield. The wipers sweep, the drops catch the neon from the shop signs, and riders in rain ponchos pass on scooters.',
+      'Nothing happens beyond the drive. The navigation screen on the dash counts down the meters as the car moves, and its clock turns over from 21:37 to 21:38. In that time the car covers 457 meters of street, all of it built for this one shot.',
+    ],
+    how: [
+      { title: 'The water on the glass', text: 'The street is rendered in Blender. The rain on the windshield is a separate pass over each frame, made for this film. It bends the signs and headlights behind it, gathers between sweeps and leaves streaks where the blade has passed. The wipers follow the real clip closely: all 22 turns land within a tenth of a second of the original.' },
+      { title: 'A cabin that is doing something', text: 'Early on, the inside of the car was a dark wheel and gauges that looked painted on. Now there is a gloved hand on the wheel, the needles move, the navigation screen draws its own map, and headlights follow in the mirror. The shop signs are made up, with lettering done for the scene.' },
+      { title: 'A street with people in it', text: 'The first whole cut drove through an empty crossing. The final one has scooters, riders in rain gear and a reason to slow down. Late in the shot the rider in teal turns to look left.' },
+      { title: 'Three cards, 600 frames each', text: 'The 1,800 frames were split across three RTX 4090 cards in the cloud, 600 each. The final pass took just under nineteen minutes from its first test frame to its last, gaps included.' },
+      { title: 'Sound', text: 'Rain on the glass and the roof, wet tires, the motor, a car passing, the city in the distance, and a quiet piece of music under it. The wipers make no sound.' },
+    ],
+    built: [
+      ['Scene', ['Blender 4.5.4']],
+      ['Rendering', ['Cycles', 'OptiX', 'three RTX 4090 cards']],
+      ['Glass and lens', ['A separate pass in code, outside Blender']],
+      ['Film', ['1080p', '60 fps', 'H.264']],
+      ['Sound', ['Six source sounds, including music']],
+      ['Reference', ['A drive filmed by Chó Và Mèo, from Pexels']],
+    ],
+  },
+  {
+    kind: 'study',
+    slug: 'autumn-forest-ride',
+    sub: 'Thirty-two seconds over the handlebars on a leaf-covered forest road in autumn, built in Blender.',
+    shots: [
+      { src: '/media/work/autumn-forest-ride-poster.webp', alt: 'Over the handlebars of a motorcycle on a long straight road through dark trunks and gold leaves, with fallen leaves along both edges, two round mirrors and a phone mounted between the grips.', caption: '32 seconds. Sound on.', slot: 'video', video: '/media/work/autumn-forest-ride-video.mp4', waitForPlay: true, playAt: ['13%', '78%'] },
+      { src: '/media/work/autumn-forest-ride-1.webp', thumb: '/media/work/autumn-forest-ride-1-thumb.webp', alt: 'View over the handlebars of a motorcycle on a narrow paved road. Tall trees with yellow leaves arch overhead, fallen leaves line both edges of the road, two round mirrors reflect the trees, and a phone is mounted between the grips.', caption: 'Under the gold canopy, with the road running straight ahead.' },
+      { src: '/media/work/autumn-forest-ride-2.webp', thumb: '/media/work/autumn-forest-ride-2-thumb.webp', alt: 'Over the handlebars on a darker stretch of the forest road. Copper and orange leaves cover the ground on the left and are scattered across the damp pavement, with green undergrowth on the right and the bike low in the frame.', caption: 'Copper leaves along the damp road, under darker trees.' },
+      { src: '/media/work/autumn-forest-ride-3.webp', thumb: '/media/work/autumn-forest-ride-3-thumb.webp', alt: 'Dark gloved hands hold both grips. The phone mounted between them shows the rider’s helmet with a red recording mark, and the two round mirrors reflect the trees behind. Ahead, the road runs straight between leaf-covered banks.', caption: 'The phone on the bars is filming the rider, and the mirrors show the forest behind.' },
+      { src: '/media/work/autumn-forest-ride-4.webp', thumb: '/media/work/autumn-forest-ride-4-thumb.webp', alt: 'The forest opens out and the wet road turns pale gray in the light. Green leaves fill the right side, fallen leaves cover the bank on the left, and a single trunk leans in at the left edge.', caption: 'The first clearing, where the road turns pale in the light.' },
+      { src: '/media/work/autumn-forest-ride-5.webp', thumb: '/media/work/autumn-forest-ride-5-thumb.webp', alt: 'Dark wet pavement with a pale sheen runs ahead through thinner woods. A grass verge and a side track lie to the right, red and copper leaves cover the left bank, and the handlebars, mirrors and phone sit at the bottom of the frame.', caption: 'Wet pavement near the end, with a side track leaving to the right.' },
+    ],
+    why: [firstPersonFilms],
+    what: [
+      'It is a thirty-two second ride down a narrow paved road through a forest in autumn. You look over the handlebars, with a gloved hand on each grip. Fallen leaves line the road and lie scattered across it, and the trees show in both round mirrors.',
+      'A phone clipped to the bars is recording the ride, with a red timer counting the seconds on its screen. There is no story and no cut. It is one ride from start to finish, with its own sound.',
+    ],
+    how: [
+      { title: 'Less road time than the real ride', text: 'The real clip takes 48 seconds to cover this stretch of road. The film covers it in 32, on a path of its own.' },
+      { title: 'Scanned surfaces on built shapes', text: 'The asphalt, the bark, the forest floor and the leaves are scanned materials, free to use, wrapped onto shapes built in Blender. The sky and the light are made by the scene itself. The phone on the bars shows the rider through its front camera, and that rider is a model as well.' },
+      { title: 'Six cards at once', text: 'The final was rendered in 4K on six RTX 4090 cards working at the same time, 320 frames each. From the first card starting to the last frame checked took an hour and a quarter, setup and file transfers included.' },
+      { title: 'Sound in nine layers', text: 'There is no music. The sound is nine separate layers of effects: the engine cruising, opening up, under load and braking, the wind and the tires, and the trees and leaves going by.' },
+    ],
+    built: [
+      ['Scene', ['Blender 4.5.4']],
+      ['Rendering', ['Cycles', 'OptiX', 'six RTX 4090 cards']],
+      ['Materials', ['Poly Haven', 'ambientCG']],
+      ['Film', ['4K and 1080p', '60 fps', 'H.264']],
+      ['Sound', ['Nine layers of sound effects, no music']],
+      ['Reference', ['A ride filmed by Tom Jurman, from Pexels']],
     ],
   },
   // From its repository, Nov 26: README.md, kit/ and kit/PROGRESS.md. Its line under the name and its why, what and

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Neon Night Drive: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/neon-night-drive/how-its-made">
+    <meta name="description" content="It is one thirty second shot from the driver’s seat. This page shows the real drive it was measured against and what changed along the way.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Brandon Church">
+    <meta property="og:title" content="Neon Night Drive: how it’s made · Brandon Church">
+    <meta property="og:description" content="It is one thirty second shot from the driver’s seat. This page shows the real drive it was measured against and what changed along the way.">
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/neon-night-drive/how-its-made">
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/neon-night-drive.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#101112">
+    <link rel="preload" href="/media/ride-studies/type/geist.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/media/work/neon-night-drive-poster.webp" as="image">
+    <link rel="stylesheet" href="/media/ride-studies/study.css">
+    <script type="module" src="/media/ride-studies/player.mjs"></script>
+  </head>
+  <body>
+    <div data-ride-study="night">
+      <header class="wrap mast" id="top" tabindex="-1">
+        <a href="/work/neon-night-drive" class="person">Brandon Church</a>
+        <span class="employer">Neon Night Drive</span>
+        <a href="#method" data-jump="method" class="sections">How it’s made<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></span></a>
+      </header>
+      <main class="wrap">
+        <section id="film" aria-label="Finished film">
+          <div class="player hero" data-player="film" data-label="film" data-duration="30">
+          <div class="stage">
+            <video playsinline preload="none" width="1920" height="1080" poster="/media/work/neon-night-drive-poster.webp" data-src="/media/work/neon-night-drive-video.mp4" aria-label="Through a wet windshield at night: a car with red tail lights ahead, a rider in a teal poncho on a scooter to the right, green traffic lights over the crossing and pink shop signs on the left. The navigation screen on the dash reads 200 m." disablepictureinpicture></video>
+            <button type="button" class="cover" aria-label="Play film">Play</button>
+          </div>
+        </div>
+          <noscript><a href="/media/work/neon-night-drive-video.mp4">Play Neon Night Drive</a></noscript>
+          <div class="intro">
+            <div>
+              <h1>Neon Night Drive</h1>
+              <p class="credit">I built this at Perplexity for NVIDIA.</p>
+            </div>
+            <p class="meta">2026   /   00:30   /   1080p60</p>
+          </div>
+          <p class="lead">It is one thirty second shot from the driver’s seat. This page shows the real drive it was measured against and what changed along the way.</p>
+        </section>
+        <section class="part" id="method" tabindex="-1" aria-labelledby="method-head">
+          <div class="tag">How it’s made</div>
+          <div class="section-head">
+            <div>
+              <h2 id="method-head">How both films were made</h2>
+              <div class="related"><span>Neon Night Drive</span><a href="/work/autumn-forest-ride">Autumn Forest Ride <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+            </div>
+            <div id="method-body">
+              <p>Each film started from a real clip of the same kind of ride, and I kept that clip beside the Blender version the whole way to judge it. The clip is a yardstick and nothing more. None of it is in the film, not as a background and not in a mirror or on a screen.</p>
+              <p>Each film is a 3D scene built in Blender and rendered with Cycles: the road, the trees or the street, the vehicle, the hands on the controls. The camera moves through it in one continuous shot. Every one of the 60 frames in each second is rendered on its own, with none filled in between.</p>
+              <p>The frames were split across RTX 4090 cards in the cloud, each card taking its own stretch of the film. Every stretch did its even frames first. Put together, the even frames gave me a complete backup of the film at half the frame rate.</p>
+            </div>
+          </div>
+          <nav class="chapters" aria-label="Chapters">
+              <a data-jump="reference" href="#reference"><span>01</span>Reference<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a data-jump="cuts" href="#cuts"><span>02</span>Moving comparison<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a data-jump="details" href="#details"><span>03</span>Before and after<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a data-jump="look" href="#look"><span>04</span>How it looks<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a data-jump="render" href="#render"><span>05</span>Cloud rendering<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+              <a data-jump="sound" href="#sound"><span>06</span>Sound<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          </nav>
+        </section>
+        <section class="part" id="reference" tabindex="-1" aria-labelledby="reference-head">
+        <div class="tag"><span>01</span> Reference</div>
+        <div class="section-head">
+          <h2 id="reference-head">A night drive, built in Blender</h2>
+          <div><p>The real drive is a clip filmed by Chó Và Mèo, from Pexels. It is real footage, shown here for comparison only. None of it is in the film.</p></div>
+        </div>
+        <div class="twocol">
+          <figure>
+            <div class="caption"><b>Real footage</b><span>00:29 to 00:59</span></div>
+            <div class="player embedded" data-player="reference" data-label="real footage" data-duration="30">
+          <div class="stage">
+            <video playsinline muted preload="none" width="1920" height="1080" poster="/how-its-made/neon-night-drive/reference.webp" data-src="/how-its-made/neon-night-drive/reference.mp4" aria-label="The real clip: a drive down a city street at night in the rain, filmed through the windshield with the wipers going." disablepictureinpicture></video>
+            <button type="button" class="cover" aria-label="Play real footage">Play</button>
+          </div>
+        </div>
+            <figcaption>Chó Và Mèo, Pexels</figcaption>
+          </figure>
+          <figure>
+            <div class="caption"><b>3D reconstruction</b><span>Film still</span></div>
+            <div class="scene"><img class="" src="/media/work/neon-night-drive-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="View through a rain-beaded windshield from the driver’s seat at night. A shop with a bright blue and yellow sign stands on the right, headlights approach on the left, and the wet road reflects red and white light. A gloved hand rests on the steering wheel and the navigation screen on the dash reads 510 m."></div>
+            <figcaption>The opening second, with a lit shopfront on the right and headlights coming the other way.</figcaption>
+          </figure>
+        </div>
+      </section>
+        <section class="part" id="cuts" tabindex="-1" aria-labelledby="cuts-head">
+        <div class="tag"><span>02</span> Moving comparison</div>
+        <div class="section-head">
+          <h2 id="cuts-head">Six seconds, first cut and final</h2>
+          <div><p>Thirteen to nineteen seconds of the first full cut and of the final, playing together without sound. The final drives the street at a different pace, so the two are not at the same place at the same moment.</p></div>
+        </div>
+        <div class="player paired" data-player="comparison" data-label="both cuts" data-duration="6">
+          <div class="twocol">
+            <div>
+              <div class="caption"><b>First full cut</b><span>00:13 to 00:19</span></div>
+              <div class="stage">
+            <video playsinline muted preload="none" width="1920" height="1080" poster="/how-its-made/neon-night-drive/early.webp" data-src="/how-its-made/neon-night-drive/early.mp4" aria-label="First full cut of Neon Night Drive" disablepictureinpicture></video>
+          </div>
+            </div>
+            <div>
+              <div class="caption"><b>Final</b><span>00:13 to 00:19</span></div>
+              <div class="stage">
+            <video playsinline muted preload="none" width="1920" height="1080" poster="/how-its-made/neon-night-drive/final.webp" data-src="/how-its-made/neon-night-drive/final.mp4" aria-label="Final cut of Neon Night Drive" disablepictureinpicture></video>
+          </div>
+            </div>
+          </div>
+        </div>
+      </section>
+        <section class="part" id="details" tabindex="-1" aria-labelledby="details-head">
+        <div class="tag"><span>03</span> </div>
+        <div class="section-head">
+          <h2 id="details-head">Before and after</h2>
+          <div><p>Drag across a picture to compare the two.</p></div>
+        </div>
+        <article class="detail">
+          <div><h3>The same second, early and final</h3><p>Both frames are thirteen seconds in. In the first full cut the dash is a glow with a couple of dials, and the rain on the glass is big soft blobs of color. In the final there is a gloved hand on the wheel, gauges you can read, a navigation screen counting down to the turn, and lights in the mirror.</p></div>
+          <figure>
+            <figcaption class="labels">
+              <button type="button" data-split="100" aria-label="Show First full cut.">First full cut.</button>
+              <button type="button" data-split="0" aria-label="Show Final.">Final.</button>
+            </figcaption>
+            <div class="wipe">
+              <img class="first" src="/how-its-made/neon-night-drive/process-01.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="An early version of the drive, seen from the driver’s seat at night. Large blurred blobs of teal, red and blue light cover the windshield, a wiper blade is partway through its sweep, and the dashboard is dark apart from glowing blue and red dials and a small blue screen.">
+              <img class="last" src="/how-its-made/neon-night-drive/process-02.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The final film at the same second. Through a rain-beaded windshield a shop lit yellow stands on the left and green and purple light reflects off the wet road, with a wiper blade partway through its sweep. A gloved hand holds the wheel, the gauges are lit, and the navigation screen reads 300 m.">
+              <div class="blade" aria-hidden="true"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+              <input type="range" min="0" max="100" step="1" value="48" aria-label="The same second, early and final: compare the two pictures" data-wipe="first full cut">
+            </div>
+          </figure>
+        </article>
+        <article class="detail">
+          <div><h3>The crossing got its traffic</h3><p>The first full cut drove through this crossing with nobody in it. In the final the same crossing has a car ahead with its tail lights on, a rider in a rain poncho on a scooter, and headlights coming the other way. The two frames are four seconds apart because the final drives the street at a different pace.</p></div>
+          <figure>
+            <figcaption class="labels">
+              <button type="button" data-split="100" aria-label="Show First full cut, 15 seconds in.">First full cut, 15 seconds in.</button>
+              <button type="button" data-split="0" aria-label="Show Final, 19 seconds in.">Final, 19 seconds in.</button>
+            </figcaption>
+            <div class="wipe">
+              <img class="first" src="/how-its-made/neon-night-drive/process-03.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="An early version of the crossing at night: a pink shopfront on the left, a row of green traffic lights, blue and green neon signs on the right, and an empty wet road. The wipers lie flat at the bottom of the glass and the dashboard is dark.">
+              <img class="last" src="/media/work/neon-night-drive-poster.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The final film at the same crossing: a car with red tail lights ahead, a rider in a teal poncho on a scooter to the right, headlights approaching on the left and green traffic lights overhead. The navigation screen on the dash reads 200 m.">
+              <div class="blade" aria-hidden="true"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+              <input type="range" min="0" max="100" step="1" value="48" aria-label="The crossing got its traffic: compare the two pictures" data-wipe="first full cut, 15 seconds in">
+            </div>
+          </figure>
+        </article>
+        <article class="detail">
+          <div><h3>The water on the glass</h3><p>This is one frame from earlier in the build, before and after the pass that adds the wet glass. Before, the shop on the left and the blue road signs have clean edges. After, they have halos, beads of water and broken light, the way a street looks through a wet windshield. Every frame of the final film goes through a pass like this one.</p></div>
+          <figure>
+            <figcaption class="labels">
+              <button type="button" data-split="100" aria-label="Show Before the water pass.">Before the water pass.</button>
+              <button type="button" data-split="0" aria-label="Show After the water pass.">After the water pass.</button>
+            </figcaption>
+            <div class="wipe">
+              <img class="first" src="/how-its-made/neon-night-drive/process-04.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="An earlier frame of the night drive before the wet-glass pass, seen from the driver's seat. A shop lit yellow on the left, blue road signs over the street and the cars ahead all have sharp edges, and the windshield is clear. The navigation screen on the dash reads 300 m.">
+              <img class="last" src="/how-its-made/neon-night-drive/process-05.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The same frame after the pass. Beads of water cover the windshield, the yellow shop and the blue signs have gone soft with halos around them, and the headlights and tail lights break into discs of light.">
+              <div class="blade" aria-hidden="true"><span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+              <input type="range" min="0" max="100" step="1" value="48" aria-label="The water on the glass: compare the two pictures" data-wipe="before the water pass">
+            </div>
+          </figure>
+        </article>
+      </section>
+        <section class="part" id="look" tabindex="-1" aria-labelledby="look-head">
+        <div class="tag"><span>04</span> </div>
+        <div class="section-head">
+          <h2 id="look-head">How it looks</h2>
+          <div><p>The cabin stays dark, and the color comes from outside: shop signs, traffic lights and tail lights, each one doubled in the wet road and broken up by the water on the glass. The gauges and the navigation screen stay sharp while everything past the glass goes soft.</p></div>
+        </div>
+        <figure class="panorama">
+          <div class="scene"><img class="" src="/media/work/neon-night-drive-3.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Through the wet windshield, a long shopfront lit yellow fills the left side and a purple neon sign glows on the right. Riders on scooters and a car with red tail lights are ahead under green traffic lights. The wipers lie at the bottom of the glass and the navigation screen reads 270 m."></div>
+          <div class="palette" aria-hidden="true"><span style="background:#19232d"></span><span style="background:#304c61"></span><span style="background:#859fc9"></span><span style="background:#65d6d0"></span><span style="background:#eb5f76"></span></div>
+          <figcaption>A shop lit yellow on the left, a purple sign on the right, and scooters ahead at the green light.</figcaption>
+        </figure>
+      </section>
+        <section class="part" id="render" tabindex="-1" aria-labelledby="render-head">
+        <div class="tag"><span>05</span> Cloud rendering</div>
+        <div class="section-head">
+          <h2 id="render-head">Three cards, 600 frames each</h2>
+          <div><p>The 1,800 frames were split across three RTX 4090 cards in the cloud, 600 each. The final pass took just under nineteen minutes from its first test frame to its last, gaps included.</p></div>
+        </div>
+        
+      </section>
+        <section class="part" id="sound" tabindex="-1" aria-labelledby="sound-head">
+        <div class="tag"><span>06</span> </div>
+        <div class="section-head">
+          <h2 id="sound-head">Sound</h2>
+          <div><p>Rain on the glass and the roof, wet tires, the motor, a car passing, the city in the distance, and a quiet piece of music under it. The wipers make no sound.</p></div>
+        </div>
+        <div class="player listen" data-player="sound" data-label="soundtrack" data-duration="30">
+          <audio preload="none" data-src="/how-its-made/neon-night-drive/sound.m4a" aria-label="Soundtrack only"></audio>
+        </div>
+      </section>
+      </main>
+      <footer class="wrap">
+        <div><a href="/work/neon-night-drive">Back to the portfolio</a></div>
+        <a href="#top" data-jump="top" class="sections">Back to film<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></span></a>
+      </footer>
+    </div>
+  </body>
+</html>

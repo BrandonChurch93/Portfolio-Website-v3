@@ -78,6 +78,7 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Dec 19, 12:54 PM MT. Brandon approved Christmas Tree Builder for Work under Software only, after Generative UI for GitHub. The project includes the interactive decorator, film, gallery and How it’s made. All homepage selections keep their order.
 - [x] Dec 19, 3:20 PM MT. Brandon authorized publishing the in-app browser scrolling fix as soon as it was ready. The page and stream keep their place as the bottom bar moves. Galactic War reserves space for its process pictures before they load.
 - [x] Dec 28, 9:35 PM MT. Worst Job Application Ever follows Slow Motion Film under Cinematics on Work. The card, project page, film, gallery, sharing picture and How it’s made are approved. No new Home or Featured selection.
+- [x] Dec 28, 9:35 PM MT. Neon Night Drive and Autumn Forest Ride follow Worst Job Application Ever in Work under Cinematics. Each has a card, project page, film, gallery, sharing picture and How it’s made. All homepage selections stay as they were.
 
 ### Preview and future work
 

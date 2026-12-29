@@ -261,6 +261,14 @@
   overflow: hidden;
 }
 
+.credit {
+  display: block;
+  color: var(--copper-light);
+  font-weight: 600;
+  margin-bottom: 0.3em;
+  text-wrap: pretty;
+}
+
 /* The tags are part of the copy too. Reserve the height of the fullest set at this card width so swapping a
    category does not move the next row or its strike. This is a minimum: a different font can always take more.
    The four boundaries were read for the full catalog in Chromium, Firefox and WebKit, in card pixels. */
