@@ -539,6 +539,38 @@ export const projects: ProjectPage[] = [
       ['Sound', ['One piano and strings score, fitted to the picture']],
     ],
   },
+  {
+    kind: 'study',
+    slug: 'worst-job-application-ever',
+    sub: 'A four minute comedy in which a mouse cursor applies for a job and the application fights back.',
+    shots: [
+      { src: '/media/work/worst-job-application-ever-poster.webp', alt: 'The whole film with sound. A mouse cursor applies for a job through a four-step form that shoots at it, shreds its resume, plays pinball with it and ends in a fight with the Submit button.', caption: 'Just under four minutes. Sound on.', slot: 'video', video: '/media/work/worst-job-application-ever-video.mp4', waitForPlay: true, playAt: ['13%', '78%'] },
+      { src: '/media/work/worst-job-application-ever-1.webp', thumb: '/media/work/worst-job-application-ever-1-thumb.webp', alt: 'The careers page of Mandatory Optional Overtime: a white page with a large headline, an orange Apply for a Job button, a row of five award badges and a strip of perks along the bottom. The mouse cursor sits at the left edge.', caption: 'The careers page. It looks friendly.' },
+      { src: '/media/work/worst-job-application-ever-2.webp', thumb: '/media/work/worst-job-application-ever-2-thumb.webp', alt: 'Step 1 of the form, About You. An email address is half typed in the field. Below it a keyboard is set into the page with a turret at each end. Loose keys are in the air, a bolt of fire crosses the keys, and the cursor stands on the bottom row.', caption: 'Step 1: typing an email address under fire.' },
+      { src: '/media/work/worst-job-application-ever-3.webp', thumb: '/media/work/worst-job-application-ever-3-thumb.webp', alt: 'A pinball table seen from above, laid out like a city block: a building marked You’re Fired with a red lamp, a Student Loans sign, a wire ramp, round bumpers and two orange flippers. The cursor is sealed in a clear ball near the middle.', caption: 'Step 2: the skills assessment.' },
+      { src: '/media/work/worst-job-application-ever-4.webp', thumb: '/media/work/worst-job-application-ever-4-thumb.webp', alt: 'The orange Submit button, seen close, set in the middle of black jointed steel. Orange light glows along the seams, small flames burn at its edges and spikes point outward all around it.', caption: 'Step 3: the Submit button, no longer part of the form.' },
+      { src: '/media/work/worst-job-application-ever-5.webp', thumb: '/media/work/worst-job-application-ever-5-thumb.webp', alt: 'The white cursor, at the left, pushes a ball of blue-white light forward with both black hands. An orange beam from the machine meets it in the middle, with sparks and lightning where the two hit.', caption: 'Everything it has left, against the machine’s beam.' },
+    ],
+    why: [],
+    what: [
+      'It is a short comedy set on a careers page. A company called Mandatory Optional Overtime is hiring, and the applicant is a mouse cursor. It clicks Apply for a Job and works through the form: About You, a skills assessment, Submit, and the decision.',
+      'Each step goes wrong in a bigger way than the one before. Turrets rise at both ends of a keyboard built into the form and fire while the cursor types on it. A shredder takes its resume, and the cursor grows arms to pull it back. The skills assessment turns out to be a pinball table, with the cursor sealed inside the ball. Then the Submit button unfolds into a four-legged machine, and the longest stretch of the film is the fight to click it.',
+      'A narrator follows the applicant the way a nature film follows an animal, with each line on screen as it is spoken. The page never breaks character. It stays polite and corporate from the first headline to the decision at the end.',
+    ],
+    how: [
+      { title: 'A form made of real parts', text: 'Every page starts as an ordinary web form: a header, a progress bar, labeled fields, one orange button. Each of those is built as a solid object with real height, in ceramic and glass. So when keys get shot off the keyboard or the page cracks open, things break the way objects do.' },
+      { title: 'One character, no face', text: 'The cursor is the only character, and it has no face. What it feels shows in how it moves and in the damage it takes: scorched, flattened, cracked, then back in shape a moment later. Arms and legs show up only when it needs them, for the tug of war over the resume and for the fight.' },
+      { title: 'Who the joke is on', text: 'The narrator is slow, dry and a little bored, and he speaks only at chosen moments. The rest is left to the picture and the sound. The joke is on the job hunt and on the company. The applicant is the one you are meant to root for.' },
+    ],
+    built: [
+      ['Scene', ['TypeScript', 'three.js', 'WebGL 2']],
+      ['Motion and physics', ['GSAP', 'Rapier']],
+      ['Drawing the frames', ['Node.js', 'Playwright', 'Chrome']],
+      ['Film', ['ffmpeg', 'H.264', 'AAC']],
+      ['Build and tests', ['Vite', 'Vitest']],
+      ['Sound', ['Narration with its words on screen, music and sound effects']],
+    ],
+  },
   // From its repository, Nov 26: README.md, kit/ and kit/PROGRESS.md. Its line under the name and its why, what and
   // how are his own words of Dec 16. The film is the cut with no opening, which began on a tool's prompt box
   // (BRIEF.md, Open 33).

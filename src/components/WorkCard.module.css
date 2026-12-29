@@ -1,7 +1,7 @@
 /* Every size inside a card is in design units: one unit is a CSS pixel on a card 460 wide, so a card is the same
    card at any width. Words keep a least size, so on a narrow card they stay readable and the card grows taller.
-   At any one width every card is the same size, whatever is written on it. The title, the description and the tags
-   each have a set number of lines there, the most a Software card's words need, and the words are written to fit. */
+   The running home page needs its cards to stay the same size. On the separate Work page these line counts are
+   a minimum: the row can grow with longer titles, a different font or larger text (data-goes, below). */
 .card {
   position: relative;
   display: grid;
@@ -664,6 +664,7 @@
       grid-area: 1 / 2;
       display: block;
       padding: calc(var(--u) * 18) calc(var(--u) * 22) 10px calc(var(--u) * 16);
+      --copy-space: calc(var(--u) * 18 + 10px + 8px);
     }
 
     .card[data-beside] .line {
@@ -675,7 +676,7 @@
        what is spare lies under the description. */
     @container (max-width: 587.98px) {
       .card[data-beside] .say {
-        height: calc(var(--u) * 18 + 10px + var(--title-lines) * 1.15 * var(--title-size) + 8px + var(--lines) * 1.55 * var(--line-size));
+        height: calc(var(--copy-space) + var(--title-lines) * 1.15 * var(--title-size) + var(--lines) * 1.55 * var(--line-size));
         overflow: hidden;
       }
 
@@ -702,4 +703,27 @@
       font-size: 12px;
     }
   }
+}
+
+/* Both grids in AllWork, including the one being measured before a category change. The same amount of
+   space is reserved as before, but a long title can borrow a spare line or extend the row. No script has
+   to count letters, and the stream on the home page does not share this layout. */
+[data-goes] .card .say {
+  display: block;
+  height: auto;
+  min-height: calc(var(--copy-space, var(--u) * 9) + var(--title-lines) * 1.15 * var(--title-size) + var(--lines) * 1.55 * var(--line-size));
+  overflow: visible;
+}
+
+[data-goes] .card .title,
+[data-goes] .card .line {
+  display: block;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+[data-goes] .card .title {
+  padding-bottom: 0.14em;
 }

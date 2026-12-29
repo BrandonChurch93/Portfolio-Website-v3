@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Worst Job Application Ever: how it’s made · Brandon Church</title>
+    <link rel="canonical" href="https://www.brandonchurchportfolio.com/work/worst-job-application-ever/how-its-made" />
+    <meta name="description" content="A mouse cursor applies for a job, and the application fights back. The early designs and film frames behind the careers page, the pinball table and the fight with the Submit button." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Brandon Church" />
+    <meta property="og:title" content="Worst Job Application Ever: how it’s made · Brandon Church" />
+    <meta property="og:description" content="A mouse cursor applies for a job, and the application fights back. The early designs and film frames behind the careers page, the pinball table and the fight with the Submit button." />
+    <meta property="og:url" content="https://www.brandonchurchportfolio.com/work/worst-job-application-ever/how-its-made" />
+    <meta property="og:image" content="https://www.brandonchurchportfolio.com/media/share/worst-job-application-ever.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#131210" />
+    <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="review.css" />
+  </head>
+  <body>
+    <a class="skip" href="#process">Skip to the process</a>
+    <main>
+      <div class="cinema" id="watch">
+        <div class="reel">
+          <header>
+            <div class="strap">
+              <p>From a web form to a boss fight</p>
+              <a href="#process">How it’s made <span aria-hidden="true">↓</span></a>
+            </div>
+            <h1>Worst Job Application Ever</h1>
+            <p class="intro">It starts as an ordinary careers page. It does not stay one.</p>
+          </header>
+          <div class="screen">
+            <video id="film" width="1920" height="1080" playsinline controls preload="none"
+              poster="/media/work/worst-job-application-ever-poster.webp"
+              aria-label="The whole film with sound. A mouse cursor applies for a job through a four-step form that shoots at it, shreds its resume, plays pinball with it and ends in a fight with the Submit button.">
+              <source src="/media/work/worst-job-application-ever-video.mp4" type="video/mp4" />
+              <a href="/media/work/worst-job-application-ever-video.mp4">Open the film</a>
+            </video>
+            <button id="start" type="button" aria-controls="film" hidden><span>Play film</span></button>
+          </div>
+          <p id="notice" role="status" hidden>Playback stopped. <a href="/media/work/worst-job-application-ever-video.mp4">Open the film file</a></p>
+          <div class="cue">
+            <p>Just under four minutes. Sound on.</p>
+            <a href="#process">See the process <span aria-hidden="true">↓</span></a>
+          </div>
+          <nav class="scenes" aria-label="Play from a scene" hidden>
+            <button type="button" data-at="0" aria-controls="film"><span>0:00</span>Careers page</button>
+            <button type="button" data-at="27.5" aria-controls="film"><span>0:27</span>Keyboard</button>
+            <button type="button" data-at="62.4" aria-controls="film"><span>1:02</span>Pinball</button>
+            <button type="button" data-at="118.96" aria-controls="film"><span>1:58</span>Submit</button>
+            <button type="button" data-at="169.56" aria-controls="film"><span>2:49</span>Boss fight</button>
+          </nav>
+        </div>
+      </div>
+      <div id="process" tabindex="-1">
+        <div class="paper">
+          <section aria-labelledby="looks">
+            <div class="copy">
+              <h2 id="looks">The pictures came first</h2>
+              <p>Before any of it was built, I chose a picture of what each part should look like: the page, the keyboard, the pinball table, the boss. This is the one I chose for the careers page, beside the film’s opening frame. The build was held against pictures like it, side by side, until the two matched.</p>
+            </div>
+            <div class="pair">
+              <figure>
+                <img src="studies/page-study.webp" width="1152" height="648" loading="lazy" decoding="async" alt="A reference picture of the careers page: the same white page with its headline, orange Apply for a Job button, award badges and strip of perks, and a large mouse cursor pointing at the button." />
+                <figcaption>The picture I chose for the careers page.</figcaption>
+              </figure>
+              <figure>
+                <img src="/media/work/worst-job-application-ever-1.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The careers page of Mandatory Optional Overtime: a white page with a large headline, an orange Apply for a Job button, a row of five award badges and a strip of perks along the bottom. The mouse cursor sits at the left edge." />
+                <figcaption>The film’s opening frame.</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section aria-labelledby="cursor">
+            <div class="copy">
+              <h2 id="cursor">The cursor stays a cursor</h2>
+              <p>The cursor is the only character, and it never gets a face. For the pinball scene the easy move was to turn it into the ball, but then there is no one left to watch. So it rides sealed inside a clear ball, where you can still see it. In the fight it gets black rubber arms and legs for as long as it needs them, and everything it feels is in how it moves.</p>
+            </div>
+            <div class="pair">
+              <figure>
+                <img src="studies/glass.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="A low view across the pinball table. The cursor rides inside a clear ball on a rail at the right, with two orange flippers and a sign reading Retirement behind it." />
+                <figcaption>Still a cursor, inside the ball.</figcaption>
+              </figure>
+              <figure>
+                <img src="studies/flight.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The white cursor is in midair at the left with its knees bent and one black fist raised. At the right the black spiked machine turns its lit red eye toward it, and rubble flies up from the ground below." />
+                <figcaption>Arms and legs, for as long as the fight needs them.</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section aria-labelledby="boss">
+            <div class="copy">
+              <h2 id="boss">The Submit button became the boss</h2>
+              <p>In an early picture the boss was a gun turret still attached to the form, and the fight happened on the page. In the film it leaves the form altogether. The page cracks open, and the fight moves to an arena of its own, with the same orange button in the middle of the machine. The orange never changes, so you always know what the cursor is trying to press.</p>
+            </div>
+            <div class="pair">
+              <figure>
+                <img src="studies/boss-study.webp" width="1152" height="648" loading="lazy" decoding="async" alt="An early picture of the boss, seen from above on the form page itself. A steel gun turret on jointed legs holds the orange Submit button and fires a blast at a metal block. A small cursor shoots back from the lower left, and the page cracks around them." />
+                <figcaption>An early picture: the boss as a turret, still on the form.</figcaption>
+              </figure>
+              <figure>
+                <img src="studies/arena.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The arena in the film. The white cursor stands large at the left, facing a black spiked machine on jointed legs under a dusk sky, with a pale glass slab behind the cursor and a button-shaped hole in the floor." />
+                <figcaption>The film: the machine off the page, in an arena of its own.</figcaption>
+              </figure>
+              <figure>
+                <img src="studies/button.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="A close view of the white cursor resting on the left end of the orange Submit button, on a pale ceramic page that has begun to split below it." />
+                <figcaption>The button as the cursor finds it.</figcaption>
+              </figure>
+              <figure>
+                <img src="/media/work/worst-job-application-ever-4.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="The orange Submit button, seen close, set in the middle of black jointed steel. Orange light glows along the seams, small flames burn at its edges and spikes point outward all around it." />
+                <figcaption>The same button, seconds later.</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section aria-labelledby="details">
+            <div class="copy">
+              <h2 id="details">How it is put together</h2>
+              <p>The page is set in Inter, and the signs on the pinball table in Playfair Display. Everything the cursor is meant to press is the same orange, and the surfaces are ceramic, glass and rubber. The film is the real 3D scene running in a browser. A written cut list moves the camera and the cursor, and the frames are captured one at a time. Nothing in it was filmed.</p>
+            </div>
+            <ul class="finishes" aria-label="Materials in the film">
+              <li>Ceramic</li><li>Glass</li><li>Rubber</li><li>Controls</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <a href="/work/worst-job-application-ever">Back to the portfolio</a>
+      <a href="#watch">Back to the film <span aria-hidden="true">↑</span></a>
+    </footer>
+    <dialog id="lightbox" aria-label="Film and design pictures">
+      <div class="tools">
+        <button type="button" aria-label="Previous picture">←</button>
+        <span id="position"></span>
+        <button type="button" aria-label="Next picture">→</button>
+        <button type="button" aria-label="Close picture" autofocus>Close <span aria-hidden="true">×</span></button>
+      </div>
+      <img alt="" />
+      <p aria-live="polite"></p>
+    </dialog>
+    <script>
+      (() => {
+        const film = document.getElementById('film');
+        const start = document.getElementById('start');
+        const label = start.querySelector('span');
+        const notice = document.getElementById('notice');
+        const nav = document.querySelector('.scenes');
+        const chapters = Array.from(nav.querySelectorAll('button'));
+        const visited = new Set([0]);
+        let pending = null;
+        let request = 0;
+        function seek() {
+          if (pending === null || !film.readyState) return;
+          if (film.currentTime !== pending) film.currentTime = pending;
+        }
+        // A short, disconnected piece of an earlier chapter can play a frame
+        // and then stall while WebKit keeps fetching the previous byte range.
+        // Keep ordinary first visits and seeks within one buffer native.
+        function crossesGap(at) {
+          if (!visited.has(at)) return false;
+          const ranges = film.buffered;
+          const from = Math.min(at, film.currentTime);
+          const to = Math.max(at, film.currentTime);
+          for (let i = 0; i < ranges.length; i++) {
+            if (ranges.start(i) <= from && ranges.end(i) >= to) return false;
+          }
+          return ranges.length > 0;
+        }
+        function resetStream() {
+          visited.clear();
+          visited.add(0);
+          film.load();
+        }
+        function show() {
+          start.hidden = true;
+          film.controls = true;
+          film.tabIndex = 0;
+        }
+        function promptPlay(text) {
+          const focused = document.activeElement === film;
+          film.controls = false;
+          film.tabIndex = -1;
+          label.textContent = text;
+          start.hidden = false;
+          if (focused) start.focus({ preventScroll: true });
+        }
+        function fail() {
+          promptPlay('Retry film');
+          notice.hidden = false;
+        }
+        function play(at) {
+          const id = ++request;
+          const moveFocus = document.activeElement === start;
+          const reload = film.error || !notice.hidden || crossesGap(at);
+          show();
+          notice.hidden = true;
+          pending = at;
+          if (reload) resetStream();
+          visited.add(at);
+          seek();
+          film.play().catch(e => {
+            if (id === request && e.name !== 'AbortError') fail();
+          });
+          const bounds = film.getBoundingClientRect();
+          if (bounds.top < 0 || bounds.bottom > innerHeight) film.scrollIntoView({ block: 'center' });
+          if (moveFocus) film.focus({ preventScroll: true });
+        }
+        if (film.canPlayType('video/mp4')) {
+          film.controls = false;
+          film.tabIndex = -1;
+          film.addEventListener('loadedmetadata', seek);
+          film.addEventListener('error', fail);
+          // An unsuccessful request can fire only on the source, leaving play() pending.
+          film.querySelector('source').addEventListener('error', fail);
+          film.addEventListener('playing', () => {
+            if (!film.seeking) pending = null;
+            show();
+            notice.hidden = true;
+          });
+          film.addEventListener('ended', () => {
+            promptPlay('Replay film');
+            for (const button of chapters) button.removeAttribute('aria-current');
+            resetStream();
+          });
+          film.addEventListener('timeupdate', () => {
+            const now = chapters.filter(button => +button.dataset.at <= film.currentTime).pop();
+            for (const button of chapters) {
+              if (button === now) button.setAttribute('aria-current', 'true');
+              else button.removeAttribute('aria-current');
+            }
+          });
+          start.addEventListener('click', () => play(notice.hidden ? 0 : pending ?? film.currentTime));
+          for (const button of chapters) button.addEventListener('click', () => play(+button.dataset.at));
+          start.hidden = nav.hidden = false;
+        } else notice.hidden = false;
+
+        const view = document.getElementById('lightbox');
+        if (!view.showModal) return;
+        const frames = Array.from(document.querySelectorAll('.pair figure'));
+        const [prev, next, close] = view.querySelectorAll('button');
+        const image = view.querySelector('img');
+        const position = document.getElementById('position');
+        let index = 0;
+        function select(i) {
+          index = (i + frames.length) % frames.length;
+          const frame = frames[index], picture = frame.querySelector('img');
+          image.src = picture.src;
+          image.alt = picture.alt;
+          position.textContent = (index + 1) + ' / ' + frames.length;
+          view.querySelector('p').textContent = frame.querySelector('figcaption').textContent;
+        }
+        frames.forEach((frame, i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.setAttribute('aria-label', 'Enlarge: ' + frame.querySelector('figcaption').textContent);
+          button.addEventListener('click', () => {
+            film.pause();
+            select(i);
+            view.showModal();
+          });
+          frame.appendChild(button);
+        });
+        prev.onclick = () => select(index - 1);
+        next.onclick = () => select(index + 1);
+        close.onclick = () => view.close();
+        view.addEventListener('click', e => { if (e.target === view) view.close(); });
+        view.addEventListener('keydown', e => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            select(index + (e.key === 'ArrowRight' ? 1 : -1));
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
