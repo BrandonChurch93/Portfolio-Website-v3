@@ -77,10 +77,11 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Dec 19. Slow Motion Film follows Sunflower on Work under Cinematics, without displacing any homepage selection. Its ornament card, project page, gallery, film, How it’s made and sharing picture are approved.
 - [x] Dec 19, 12:54 PM MT. Brandon approved Christmas Tree Builder for Work under Software only, after Generative UI for GitHub. The project includes the interactive decorator, film, gallery and How it’s made. All homepage selections keep their order.
 - [x] Dec 19, 3:20 PM MT. Brandon authorized publishing the in-app browser scrolling fix as soon as it was ready. The page and stream keep their place as the bottom bar moves. Galactic War reserves space for its process pictures before they load.
+- [x] Dec 28, 9:35 PM MT. Worst Job Application Ever follows Slow Motion Film under Cinematics on Work. The card, project page, film, gallery, sharing picture and How it’s made are approved. No new Home or Featured selection.
 
 ### Preview and future work
 
-No approved site change remains on the preview alone. The home selections and the full Work lists are independent.
+The home selections and the full Work lists are independent. Separate previews are not part of a film release.
 
 - [ ] Small mends still to come: 411 and the fault 412.
 - [ ] The 3D pieces not signed off: the palette and brush.

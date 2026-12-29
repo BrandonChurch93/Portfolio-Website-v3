@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-28 · Worst Job Application Ever
+
+- **Brandon, 9:35 PM MT.** "we need to get all that moving I want all three of those live tonight"
+- **Work.** First of the three, under Cinematics. The Beam Clash card opens a film with five stills, a sharing picture and a separate How it’s made page with five chapter controls. Longer titles and descriptions can extend their row on Work. Home keeps its own layout and selections.
+- **Checked.** 1,163 checks passed and 107 pages built. Tested playback, chapter changes, gallery controls, sharing and the Work order at desktop and phone sizes. The full film waits for Play.
+- **Undo.** Revert this merge against its first parent through a pull request.
+
 ## 2026-12-19 · Steady scrolling in an in-app browser
 
 - **Brandon, 3:20 PM MT.** "As soon as that fix is in place he needs to go ahead and push that to the live side immediately"
