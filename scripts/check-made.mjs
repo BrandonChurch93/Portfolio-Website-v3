@@ -205,12 +205,20 @@ for (const slug of kept) {
     check(`${slug}: a frame's size is held whole on a narrow phone`, lost.length === 0, few(lost));
   }
 
+  // The employment line is not a tool credit. Require it once, in the same words as
+  // the card, on these two pages only. Scan everything else, including the media.
+  const ride = slug === 'neon-night-drive' || slug === 'autumn-forest-ride';
+  const credit = 'I built this at Perplexity for NVIDIA.';
+  const line = '<p class="credit">' + credit + '</p>';
+  const match = ride && project?.item.credit === credit && page.split(line).length === 2;
+  if (ride) check(`${slug}: the employment line matches the card exactly once`, match, 'missing, changed or repeated credit');
   const missing = [], abroad = [], named = [], signed = [], early = [], heavy = [];
   for (const file of files) {
     const ext = path.extname(file).toLowerCase(), size = statSync(file).size, bytes = readFileSync(file);
     if (size > 95 * 1024 * 1024) heavy.push(`${rel(file)} is ${(size / 1048576).toFixed(1)} MB`);
     // The name of the tool, in any file's bytes: a picture's or a film's own notes are bytes too.
-    const low = bytes.toString('latin1').toLowerCase();
+    const raw = bytes.toString('latin1');
+    const low = (file === index && match ? raw.replace(line, '') : raw).toLowerCase();
     if (low.includes('perplexity')) named.push(rel(file));
     // A signed note of where a picture or a film came from (C2PA), by the names its boxes carry in each kind of file.
     const read = FILM.has(ext) ? besideMedia(bytes) : bytes;

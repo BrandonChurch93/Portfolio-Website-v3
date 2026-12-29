@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-28 · Neon Night Drive and Autumn Forest Ride
+
+- **Brandon, 9:35 PM MT.** "we need to get all that moving I want all three of those live tonight"
+- **Work.** The two rides follow Worst Job Application Ever under Cinematics. Each has its own card, film, five stills, sharing picture and How it’s made page. Home and Featured keep their selections.
+- **Checked.** 1,193 checks passed. The combined preview served all three 1080p films byte for byte. Checked card fit from 320 to 3840 px, both galleries, the comparisons and on-demand playback. The 42 existing routes added no initial script or stylesheet requests.
+- **Undo.** Revert this merge against its first parent through a pull request. Worst Job Application Ever stays.
+
 ## 2026-12-28 · Worst Job Application Ever
 
 - **Brandon, 9:35 PM MT.** "we need to get all that moving I want all three of those live tonight"

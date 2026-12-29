@@ -310,7 +310,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
                   </a>
                 ) : item.name}
               </h3>
-              <p className={styles.line}>{item.line}</p>
+              <p className={styles.line}>{item.credit && <strong className={styles.credit}>{item.credit} </strong>}{item.line}</p>
             </div>
             <ul className={styles.tags}>
               {item.tags.map((t) => <li key={t}>{t}</li>)}

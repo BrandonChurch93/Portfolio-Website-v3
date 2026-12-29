@@ -27,6 +27,8 @@ export interface WorkItem {
   name: string;
   kind: string;
   year: string;
+  // A project credit leads the description, including on narrow cards.
+  credit?: string;
   line: string;
   tags: string[];
   // focus: the part of the picture that stays in view when it is cropped, 0 to 1. zoom: how far it is cropped in.
@@ -328,6 +330,40 @@ export const more: WorkItem[] = [
     links: [howMade('worst-job-application-ever')],
   },
   {
+    slug: 'neon-night-drive',
+    name: 'Neon Night Drive',
+    kind: 'First-person Blender film',
+    year: '2026',
+    credit: 'I built this at Perplexity for NVIDIA.',
+    line: 'Thirty seconds in a car at night in the rain: wipers going, neon running down the wet glass, riders in ponchos on scooters. Rendered in Blender, with a separate pass for the water on the glass.',
+    tags: ['Blender', 'Cloud GPUs', '1080p 60 fps'],
+    picture: {
+      src: '/media/work/neon-night-drive-card.webp',
+      alt: 'A clip from the driver’s seat of a car at night in the rain, moving through a crossing lit by neon signs, with a rider in a poncho ahead.',
+      loop: '/media/work/neon-night-drive-loop.mp4',
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/neon-night-drive`,
+    links: [howMade('neon-night-drive')],
+  },
+  {
+    slug: 'autumn-forest-ride',
+    name: 'Autumn Forest Ride',
+    kind: 'First-person Blender film',
+    year: '2026',
+    credit: 'I built this at Perplexity for NVIDIA.',
+    line: 'Thirty-two seconds on a motorcycle in an autumn forest: wet pavement, fallen leaves, and the trees sliding by in both mirrors. Every frame is rendered in Blender.',
+    tags: ['Blender', 'Cloud GPUs', '4K 60 fps'],
+    picture: {
+      src: '/media/work/autumn-forest-ride-card.webp',
+      alt: 'A clip over the handlebars of a motorcycle riding a straight forest road in autumn, with fallen leaves along the pavement.',
+      loop: '/media/work/autumn-forest-ride-loop.mp4',
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/autumn-forest-ride`,
+    links: [howMade('autumn-forest-ride')],
+  },
+  {
     slug: 'desktop-pc-builder',
     name: 'Desktop PC Builder',
     kind: '3D builder made in code',
@@ -554,7 +590,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     kind: 'home',
     slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder'],
   },
-  { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film', 'worst-job-application-ever'] },
+  { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film', 'worst-job-application-ever', 'neon-night-drive', 'autumn-forest-ride'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },
   { id: 'assets', name: '3D Assets', kind: 'home', slugs: ['fantasy-weapon-pack-1', 'fantasy-weapon-pack-2', 'cultist-leader'] },
   { id: 'physical', name: 'Physical Products', kind: 'home', slugs: [] },
