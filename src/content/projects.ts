@@ -73,6 +73,53 @@ const still = (set: string, n: number, caption: string): Shot => ({ src: `/media
 export const projects: ProjectPage[] = [
   {
     kind: 'study',
+    slug: 'weather-app',
+    shareTitle: 'Weather App',
+    sub: 'A weather app with photorealistic 3D models rendered in real time in your browser.',
+    shots: [
+      {
+        src: '/media/work/weather-app-poster.webp',
+        thumb: '/media/work/weather-app-cover.avif',
+        posterText: {
+          caption: 'Film poster: The 3D models for rain and the weekly forecast.',
+          alt: 'A rainbow extends from a large rain cloud to the right. Below it, seven smaller models show rain, sun, partly cloudy skies and a thunderstorm.',
+        },
+        alt: 'The demo shows the hourly and weekly forecasts, moon phase and weather map, followed by close-ups of the 3D models.',
+        caption: 'Weather App on desktop, tablet and phone.',
+        slot: 'video',
+        video: '/media/work/weather-app-video.mp4',
+        captions: '/media/work/weather-app.en.vtt',
+        waitForPlay: true,
+      },
+      { src: '/media/work/weather-app-1.webp', thumb: '/media/work/weather-app-1-thumb.webp', alt: 'The app shows 46° and light rain beside a 3D glass cloud over water. Hourly temperatures appear on the right, with seven daily forecasts below.', caption: 'Current conditions, hourly temperatures and the week ahead on one screen.' },
+      { src: '/media/work/weather-app-2.webp', thumb: '/media/work/weather-app-2-thumb.webp', alt: 'Seven glass columns show a weather model for each day. Wednesday is selected, with a high of 36° and a low of 29°. Friday is the warmest day at 44°.', caption: 'The week’s highs, lows and forecast conditions.' },
+      { src: '/media/work/weather-app-3.webp', thumb: '/media/work/weather-app-3-thumb.webp', alt: 'The timeline is set to Now. Blue marks colder temperatures in the north, while yellow shows warmer areas in the Southwest and South.', caption: 'Current temperatures across the lower 48 states.' },
+      { src: '/media/work/weather-app-4.webp', thumb: '/media/work/weather-app-4-thumb.webp', alt: 'The wind is from the southeast at 6 mph, dropping to 3 mph by 4 p.m. An hourly chart sits beside a compass with a glass wind symbol and a needle.', caption: 'Current wind direction and hourly wind speeds.' },
+      { src: '/media/work/weather-app-5.webp', thumb: '/media/work/weather-app-5-thumb.webp', alt: 'The selected hour, 6 p.m., shows 35° and mostly clear skies. A line tracks temperatures down to 30° at 5 a.m., with 3D weather icons above it.', caption: 'Hourly temperatures and conditions overnight.' },
+      { src: '/media/work/weather-app-6.webp', thumb: '/media/work/weather-app-6-thumb.webp', alt: 'The app shows 21° and clear skies. A crescent moon appears in front of the northern lights. The hourly forecast drops to 14° by 4 a.m.', caption: 'The northern lights in the desktop app’s showcase mode.' },
+      { src: '/media/work/weather-app-7.webp', thumb: '/media/work/weather-app-7-thumb.webp', alt: 'A 3D rain cloud marks the Rockies on a nighttime map of the lower 48 states. The selected location shows 72° and thunderstorms.', caption: 'The rain layer at 10 p.m.' },
+      { src: '/media/work/weather-app-8.webp', thumb: '/media/work/weather-app-8-thumb.webp', alt: 'All three screens show 21° and clear skies, with a crescent moon in front of the northern lights.', caption: 'Film still: The same forecast on a tablet, desktop monitor and phone.' },
+      { src: '/media/work/weather-app-9.webp', thumb: '/media/work/weather-app-9-thumb.webp', alt: 'Icicles hang from the underside of a glass cloud. The longest one points toward the center of a ripple in the water below.', caption: 'Film still: A close-up of the 3D ice model.' },
+    ],
+    why: [],
+    what: [
+      'I built 3D models for 25 different weather conditions, from a clear night to a hurricane. Your browser renders them in real time using three.js.',
+      'You can look up a U.S. city, check the forecast hour by hour or see the week ahead. The map lets you play through the next 24 hours and switch between rain, wind, temperature and cloud cover across the lower 48 states.',
+    ],
+    how: [
+      { title: 'Connecting the forecast to the models', text: 'I use the National Weather Service API to get current conditions and forecasts for each location. When it’s raining, the app takes the wind speed and direction and uses them to calculate how far each drop travels sideways. Smaller drops get pushed farther than larger ones.' },
+      { title: 'Running in a browser', text: 'I built the forecast and the 3D graphics separately. The app can show the forecast while the models load, and you can still use it if your device can’t render the full scene.' },
+      { title: 'Recording the demo', text: 'For the video, I used a set of weather conditions I could replay. That let me record a thunderstorm, a blizzard and the northern lights without waiting for them to happen.' },
+    ],
+    built: [
+      ['App', ['TypeScript', 'React']],
+      ['3D graphics', ['three.js']],
+      ['Forecasts', ['National Weather Service API']],
+      ['Sun and moon calculations', ['Astronomy Engine']],
+    ],
+  },
+  {
+    kind: 'study',
     slug: 'city-compare',
     shareTitle: 'City Compare',
     sub: 'Compare places you might move to with the U.S. cities and towns you know best.',

@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-30 · Weather App
+
+- **Brandon, 3:30 PM MT.** "Looks great go ahead and pass that to portfolio and get it on the main site live"
+- **Release.** Weather App follows City Compare under Work, Software. Its card cycles through rain, thunderstorms, snow and a clear night. View it live opens the existing app. The project page includes the captioned film, seven 4K app captures and two labeled film stills.
+- **Scope.** No change to Home, Featured, the app or the stream.
+- **Undo.** Revert this merge against its first parent in a pull request.
+
 ## 2026-12-30 · City Compare
 
 - **Brandon, 2:26 PM MT.** "go ahead and pass portfolio and have it live on the site"
