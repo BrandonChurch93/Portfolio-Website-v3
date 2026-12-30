@@ -47,6 +47,8 @@ export interface WorkItem {
   // this names takes the place of the card's focus and zoom there. On its side a card keeps what beside names.
   picture: {
     src: string; alt: string; focus?: [number, number]; zoom?: number; loop?: string; onDemand?: boolean;
+    caption?: string;
+    loopText?: { alt: string; caption: string };
     share?: { src?: string; focus?: [number, number]; zoom?: number };
     beside?: { focus?: [number, number]; zoom?: number; panRight?: [from: number, to: number] };
     flat?: { focus?: [number, number]; zoom?: number };
@@ -161,6 +163,30 @@ export const software: WorkItem[] = [
       { label: 'Try it out', href: '/try/christmas-tree-builder/index.html' },
       howMade('christmas-tree-builder'),
     ],
+  },
+  {
+    slug: 'city-compare',
+    name: 'City Compare',
+    kind: 'Relocation research app',
+    year: '2026',
+    line: 'I built a web app that lets you compare up to six U.S. cities and towns at once. Use Boston as your point of reference for rent, switch to Chicago for your commute and keep the same six places on screen.',
+    tags: ['TypeScript', 'React', 'D3 Geo'],
+    picture: {
+      src: '/media/work/city-compare-card.avif',
+      alt: 'Six city photos in a row, with Boston, Chicago, Seattle and Denver beside San Jose and New York.',
+      caption: 'Four familiar cities and two possible moves.',
+      focus: [0.5, 0.5],
+      loop: '/media/work/city-compare-loop.mp4',
+      loopText: {
+        caption: 'Change the city you’re comparing against.',
+        alt: 'New York stays in focus as the starting city switches from Boston to Chicago and back. The rent difference changes from $421 less per month to $360 more, then back to $421 less.',
+      },
+      // Keep both sets of controls in the link preview, with a little room above and below.
+      share: { src: '/media/work/city-compare-share.webp' },
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/city-compare`,
+    links: [{ label: 'View it live', href: '/try/city-compare/index.html' }],
   },
 ];
 
@@ -588,7 +614,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     id: 'software',
     name: 'Software',
     kind: 'home',
-    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder'],
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder', 'city-compare'],
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film', 'worst-job-application-ever', 'neon-night-drive', 'autumn-forest-ride'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },

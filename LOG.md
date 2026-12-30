@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-30 · City Compare
+
+- **Brandon, 2:26 PM MT.** "go ahead and pass portfolio and have it live on the site"
+- **Release.** City Compare follows Christmas Tree Builder in Work under Software. View it live opens the app. The project page has the one-minute film with its fade, English captions, five 4K captures from the app and screen credits.
+- **Checked.** Changed the starting city, filtered rents, compared population and climate, and restored a private backup. The basic export leaves notes and quotes out. The film waits for a press.
+- **Undo.** Revert the merge against its first parent through a pull request. This removes the new entry, app and media together.
+
 ## 2026-12-29 · Christmas Tree Builder loading progress
 
 - **Brandon, 10:28 PM MT.** "the preloader is at 0%" and "Once the preloader issue has been identified and resolved also push that to portfolio".
