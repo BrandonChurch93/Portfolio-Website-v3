@@ -188,6 +188,29 @@ export const software: WorkItem[] = [
     page: `${ALL_WORK}/city-compare`,
     links: [{ label: 'View it live', href: '/try/city-compare/index.html' }],
   },
+  {
+    slug: 'weather-app',
+    name: 'Weather App',
+    kind: '3D weather app',
+    year: '2026',
+    line: 'I wanted to build the best-looking weather app I could. I connected photorealistic 3D models to the National Weather Service API and built the whole thing to run in a browser.',
+    tags: ['TypeScript', 'React', 'three.js'],
+    picture: {
+      src: '/media/work/weather-app-card.avif',
+      alt: 'The app shows 64° and light rain. A glass rain cloud and rainbow appear over water, with an hourly temperature graph on the right and seven daily forecasts below.',
+      caption: 'Current conditions and the seven-day forecast on desktop.',
+      focus: [0.5, 0.5],
+      loop: '/media/work/weather-app-loop.mp4',
+      loopText: {
+        caption: 'Four examples of the app’s 3D weather models.',
+        alt: 'The preview cycles through light rain at 64°, thunderstorms at 72°, snow at 27° and a clear night at 21° with a crescent moon and northern lights, then returns to rain.',
+      },
+      share: { src: '/media/work/weather-app-share.webp' },
+      onDemand: true,
+    },
+    page: `${ALL_WORK}/weather-app`,
+    links: [{ label: 'View it live', href: 'https://brandonchurch93.github.io/Weather-App/' }],
+  },
 ];
 
 // The rest of what he has built in code: software, films drawn in code and 3D pieces. Which categories each stands
@@ -614,7 +637,7 @@ const BAR: { id: string; name: string; kind: WorkCategory['kind']; slugs: string
     id: 'software',
     name: 'Software',
     kind: 'home',
-    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder', 'city-compare'],
+    slugs: ['kestrel', 'modern-softworks', 'hero-animation-builder', 'desktop-pc-builder', 'micro-interactions-library', 'snow-globe-seasons', 'meridian', 'crypto-dex-app', 'proactive-ui-for-ai-glasses', 'ask-the-claude-docs', 'design-system-extractor', 'generative-ui-github', 'christmas-tree-builder', 'city-compare', 'weather-app'],
   },
   { id: 'films', name: 'Cinematics', kind: 'home', slugs: ['the-carcass', 'galactic-war', 'solar-system-fly-through', 'cyberpunk-car-showcase', 'sunflower', 'slow-motion-film', 'worst-job-application-ever', 'neon-night-drive', 'autumn-forest-ride'] },
   { id: 'games', name: 'Games', kind: 'home', slugs: ['halation-v2', 'halation'] },

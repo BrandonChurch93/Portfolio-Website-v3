@@ -86,6 +86,8 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 - [x] Dec 30, 2:26 PM MT. City Compare is approved for Work under Software, after Christmas Tree Builder. Include the app, approved copy, film, gallery and sharing image. Keep Home and Featured selections unchanged.
 
+- [x] Dec 30, 3:30 PM MT. Weather App follows City Compare under Work, Software. The card, page, film, gallery and sharing image are approved. View it live opens the existing app. The Home and Featured selections stay the same.
+
 ### Preview and future work
 
 The home selections and the full Work lists are independent. Separate previews are not part of a film release.
