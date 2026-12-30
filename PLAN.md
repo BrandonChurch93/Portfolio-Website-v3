@@ -80,6 +80,8 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 - [x] Dec 28, 9:35 PM MT. Worst Job Application Ever follows Slow Motion Film under Cinematics on Work. The card, project page, film, gallery, sharing picture and How it’s made are approved. No new Home or Featured selection.
 - [x] Dec 28, 9:35 PM MT. Neon Night Drive and Autumn Forest Ride follow Worst Job Application Ever in Work under Cinematics. Each has a card, project page, film, gallery, sharing picture and How it’s made. All homepage selections stay as they were.
 
+- [x] Dec 29. Christmas Tree Builder under Work, Software: repair the white screen after loading and restore the design after a graphics interruption. The address, project pages and homepage selections stay the same.
+
 ### Preview and future work
 
 The home selections and the full Work lists are independent. Separate previews are not part of a film release.
