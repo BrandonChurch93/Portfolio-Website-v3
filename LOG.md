@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-29 · Christmas Tree Builder startup
+
+- **Brandon, 3:17 PM MT.** "on page load after the preloader the screen is white". He asked for the repair to be "updated and hosted live on Personal".
+- **Repair.** The tree now draws its ornament finishes with smaller programs. If the browser loses its graphics, the decorator waits for a visible tab and rebuilds the saved or shared design. Repeated failure offers a way back instead of another reload.
+- **Checked.** All 1,193 site checks passed. The complete tree appeared before any click on 11 Windows starts, including the window that reproduced the white screen. Checked all four finishes, saved designs, shared links, photo export and recovery on desktop and phone layouts.
+- **Undo.** Revert this merge against its first parent through a pull request. The project page, film and gallery stay in place.
+
 ## 2026-12-28 · Neon Night Drive and Autumn Forest Ride
 
 - **Brandon, 9:35 PM MT.** "we need to get all that moving I want all three of those live tonight"
