@@ -2,6 +2,13 @@
 
 Newest first. Since Dec 4, 2026: one short entry for each merge to `main`, saying what it is, what Brandon said and how to undo it. Entries from before that date are history: look a thing up in them, do not reread them.
 
+## 2026-12-29 · Christmas Tree Builder loading progress
+
+- **Brandon, 10:28 PM MT.** "the preloader is at 0%" and "Once the preloader issue has been identified and resolved also push that to portfolio".
+- **Repair.** The browser can now paint the percentage and light the strand between stages of building the tree. The star waits for the room and the first tree frames. A missing room light shows the existing warning instead of Ready.
+- **Checked.** Recorded the opening on desktop and phone layouts. Tested a slow connection, a return visit, a background tab, graphics recovery, all four ornament finishes, saved and shared designs and photo export.
+- **Undo.** Revert this merge against its first parent through a pull request. The earlier white screen repair stays in place.
+
 ## 2026-12-29 · Christmas Tree Builder startup
 
 - **Brandon, 3:17 PM MT.** "on page load after the preloader the screen is white". He asked for the repair to be "updated and hosted live on Personal".

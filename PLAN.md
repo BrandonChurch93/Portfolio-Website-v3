@@ -82,6 +82,8 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 - [x] Dec 29. Christmas Tree Builder under Work, Software: repair the white screen after loading and restore the design after a graphics interruption. The address, project pages and homepage selections stay the same.
 
+- [x] Dec 29, 10:28 PM MT. Christmas Tree Builder shows progress as the tree and room load. Brandon asked to publish the fix on the same portfolio address.
+
 ### Preview and future work
 
 The home selections and the full Work lists are independent. Separate previews are not part of a film release.
