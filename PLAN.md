@@ -84,6 +84,8 @@ Since Dec 4, 2026, on Brandon's word. `main` is what he has approved and is the 
 
 - [x] Dec 29, 10:28 PM MT. Christmas Tree Builder shows progress as the tree and room load. Brandon asked to publish the fix on the same portfolio address.
 
+- [x] Dec 30, 2:26 PM MT. City Compare is approved for Work under Software, after Christmas Tree Builder. Include the app, approved copy, film, gallery and sharing image. Keep Home and Featured selections unchanged.
+
 ### Preview and future work
 
 The home selections and the full Work lists are independent. Separate previews are not part of a film release.

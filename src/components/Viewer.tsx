@@ -200,8 +200,10 @@ export function Viewer({ shots, aspect, rail = 'side', label, under }: { shots: 
                   <video ref={film} key={now.video} src={now.waitForPlay && !started ? undefined : now.video} poster={poster} aria-label={now.alt} disablePictureInPicture={!started} controls={started} tabIndex={started ? 0 : -1} playsInline preload={meant && !now.waitForPlay ? 'metadata' : 'none'} onPlaying={() => setPlays(true)} onPause={() => setPlays(false)} onEnded={() => { if (document.fullscreenElement !== film.current) rest(); }}
                     style={started && !moved ? { background: `url(${JSON.stringify(poster)}) center / contain no-repeat` } : undefined}
                     onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0 && e.currentTarget.readyState > 1) setMoved(true); }}
-                    onKeyDownCapture={filmKeys} />
-                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={onPage} aria-label={`${words.play}: ${now.alt}`}
+                    onKeyDownCapture={filmKeys}>
+                    {started && now.captions && <track kind="captions" src={now.captions} srcLang="en" label="English" />}
+                  </video>
+                  {!started && <button ref={sign} type="button" className={styles.start} onClick={start} onKeyDown={onPage} aria-label={`${words.play}: ${now.posterText?.alt ?? now.alt}`} aria-description={now.posterText?.caption}
                     onPointerMove={meant ? undefined : moving} onPointerLeave={() => { met.current = null; }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setMeant(true); }}>
                     {now.pale && tint}
                     {play(now)}

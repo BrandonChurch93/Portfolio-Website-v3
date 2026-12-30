@@ -401,6 +401,7 @@ function Study({ page, item, prev, next }: Found & { page: StudyPage }) {
         <h2 id="built" className={styles.heading}>{words.parts.built}</h2>
         <ul className={styles.stack}>
           {page.built.map(([group, items]) => <li key={group}><span className={styles.group}>{group}</span><Items items={items} /></li>)}
+          {page.credits && <li data-plain=""><a className={styles.group} href={page.credits.href}><u>{page.credits.label}</u></a></li>}
         </ul>
       </section>
 

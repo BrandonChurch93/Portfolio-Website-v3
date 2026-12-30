@@ -166,6 +166,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
   const [side, setSide] = useState<CardBeside | null>(null);
   const shape = { aspect: PICTURE_ASPECT, stripH: stripH || undefined, edge: look.edge, beside: side ?? undefined };
   const picture = cardPicture(shape);
+  const description = hover.on && item.picture.loopText ? item.picture.loopText : item.picture;
   const sideKey = side?.join();
   // On its side the card may keep another part of its picture, which its window there shows less of the width of
   // (WorkItem.picture.beside). The lit card and the card with no WebGL are both handed it, and cut alike.
@@ -290,7 +291,7 @@ export function WorkCard({ item, look = CARD_LOOK, held, beside, className }: Pr
     <article ref={el} className={`${styles.card} ${className ?? ''}`} data-awake={hover.on} data-beside={beside ? '' : undefined} data-plate-area="" style={vars} {...on}>
       <div className={styles.turn}>
         <Plate finish="card" kind="card" card={shape} photo={photo} flat={flat} look={plateLook} turn={turn} pinned={!!held} hover={hover} tilt={false} className={styles.plate}>
-          <span role="img" aria-label={item.picture.alt} />
+          <span role="img" aria-label={description.alt} aria-description={description.caption} />
         </Plate>
         <div className={styles.inner}>
           <div className={styles.picture} />

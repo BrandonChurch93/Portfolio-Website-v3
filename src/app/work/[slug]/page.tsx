@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // Its own picture at the size link previews ask for, where it has one (npm run share). Else the hero's.
   const file = sharePicture(item), own = file && pictureAt(file);
   const images = own ? [{ url: own, width: SHARE_SIZE.w, height: SHARE_SIZE.h, type: 'image/jpeg', alt: item.picture.alt }] : SHARE.openGraph.images;
-  const title = `${item.name} · ${SITE_NAME}`;
+  const title = page.shareTitle ?? `${item.name} · ${SITE_NAME}`;
   return {
     title: item.name,
     description: page.sub,

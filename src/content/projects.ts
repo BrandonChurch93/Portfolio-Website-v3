@@ -24,6 +24,8 @@ export interface Shot {
   caption: string;
   slot?: 'video';
   video?: string;
+  posterText?: { alt: string; caption: string };
+  captions?: string;
   // Keep even metadata off the wire until play is pressed.
   waitForPlay?: boolean;
   playWidth?: Percent;
@@ -34,6 +36,7 @@ export interface Shot {
 export interface ProjectStep { title: string; text: string }
 interface Base {
   slug: string;
+  shareTitle?: string;
   // One line under the name.
   sub: string;
   shots: Shot[];
@@ -41,6 +44,7 @@ interface Base {
 
 export interface StudyPage extends Base {
   kind: 'study';
+  credits?: { label: string; href: string };
   // Empty until he has written it. A real project's page then has no such part, and gets it back when the words
   // are written here. A stand in's page says in its place that it is not written yet.
   why: string[];
@@ -67,6 +71,56 @@ const still = (set: string, n: number, caption: string): Shot => ({ src: `/media
 // The seven earlier software entries now have their own films. The descriptions of their pictures come from
 // their portfolio entries; the words of the studies are his approved copy.
 export const projects: ProjectPage[] = [
+  {
+    kind: 'study',
+    slug: 'city-compare',
+    shareTitle: 'City Compare',
+    sub: 'Compare places you might move to with the U.S. cities and towns you know best.',
+    shots: [
+      {
+        src: '/media/work/city-compare-poster.webp',
+        thumb: '/media/work/city-compare-cover.avif',
+        posterText: {
+          caption: 'What would change if you moved from Boston to New York?',
+          alt: 'Boston is marked as the baseline and New York is in focus. Below the six photos, New York’s estimated two-bedroom rent is $421 less per month than Boston’s.',
+        },
+        alt: 'San Jose and New York join four familiar cities. The comparison switches from Boston to Chicago, then moves through the housing map, population charts, monthly humidity and a Pittsburgh profile.',
+        caption: 'A minute with City Compare, from picking cities to checking a rent budget.',
+        slot: 'video',
+        video: '/media/work/city-compare-video.mp4',
+        captions: '/media/work/city-compare.en.vtt',
+        waitForPlay: true, playWidth: '10.5%', playAt: ['54%', '12%'], pale: true,
+      },
+      { src: '/media/work/city-compare-1.webp', thumb: '/media/work/city-compare-1-thumb.webp', alt: 'The search for San Jose shows six results. San Jose, California, is highlighted above matches in New Mexico, Illinois and Arizona.', caption: 'There’s more than one San Jose.', pale: true },
+      { src: '/media/work/city-compare-2.webp', thumb: '/media/work/city-compare-2-thumb.webp', alt: 'A U.S. map shows estimated median two-bedroom rents of $1,827 in New York and $2,732 in San Jose. The list shows New York $173 under the limit and San Jose $732 over.', caption: 'Only one of the two rent estimates falls under $2,000 a month.', pale: true },
+      { src: '/media/work/city-compare-3.webp', thumb: '/media/work/city-compare-3-thumb.webp', alt: 'Six line charts run from July 2020 to July 2025. Seattle grew 6%, Denver 3.2% and Boston 0.5%. Chicago, San Jose and New York ended below their starting populations.', caption: 'Five years of population change on one scale.', pale: true },
+      { src: '/media/work/city-compare-4.webp', thumb: '/media/work/city-compare-4-thumb.webp', alt: 'July is selected in a chart of monthly dew points. The average near New York is 64.1°F, compared with 54.1°F near San Jose.', caption: 'By July, the humidity comparison has flipped.', pale: true },
+      { src: '/media/work/city-compare-5.webp', thumb: '/media/work/city-compare-5-thumb.webp', alt: 'A photo of downtown Pittsburgh and a yellow bridge sits above the housing tab. The estimated monthly rent for a two-bedroom is $1,345, with a $45 margin of error.', caption: 'A closer look at Pittsburgh before adding it to the list.', pale: true },
+    ],
+    why: [
+      'I travel a lot, and I’m always looking for the next place I might want to live. Crime is a big one for me. A crime rate on its own doesn’t tell me much, so I’d look up the same few cities every time just to put it in perspective. I built City Compare so I could leave those cities up and change the one I’m curious about.',
+    ],
+    what: [
+      'City Compare is a web app with a mobile companion. Pick a place you’re considering and see how it compares with places you already know.',
+      'Take New York. The estimated median rent for a two-bedroom was $1,827 a month. If you’re coming from Boston, that’s $421 less. If you’re coming from Chicago, it’s $360 more.',
+      'Those estimates come from the 2020–24 American Community Survey. They include utilities and reflect what tenants paid, not what a landlord is asking for an apartment today.',
+    ],
+    how: [
+      { title: 'A different starting point for each question', text: 'You can change either side of the comparison. Keep New York in view and switch your starting point, or start with Boston and see how several possible moves stack up.' },
+      { title: 'A budget on the map', text: 'Pick a bedroom count and a monthly rent limit. The map and the list use the same estimates. You can narrow the search by state, population or distance to an airport, and check the margin of error when a number falls close to your limit.' },
+      { title: 'The same scale for every city', text: 'New York lost more residents than San Jose from July 2020 to July 2025. San Jose lost a slightly larger share of its population. I plotted the percentage change on the same scale for every city so you can see both sides of that comparison.' },
+      { title: 'A month at a time', text: 'Which city feels more humid depends on when you move. The average dew point near New York is lower than San Jose’s in January and higher in July. You can move through the year month by month to see when that changes.' },
+      { title: 'What stays private', text: 'You can keep notes and quotes with the places on your shortlist. I left them out of the basic file you can send someone else. A separate backup includes them, so anyone with that file can read them.' },
+    ],
+    built: [
+      ['Web', ['TypeScript', 'React']],
+      ['Mobile', ['React Native']],
+      ['Maps', ['D3 Geo', 'TopoJSON', 'Natural Earth']],
+      ['Housing and population', ['American Community Survey', 'Census population estimates']],
+      ['Climate', ['PRISM monthly climate estimates']],
+    ],
+    credits: { label: 'Screen credits and data', href: '/media/work/city-compare-credits.html' },
+  },
   {
     kind: 'study',
     slug: 'christmas-tree-builder',
